@@ -1,0 +1,30 @@
+[
+  {
+    "concept": "Grip",
+    "reason": "Unresolved drawing provenance"
+  },
+  {
+    "concept": "PaperPlaneFilled",
+    "reason": "Unresolved drawing provenance"
+  },
+  {
+    "concept": "Source/google-chat",
+    "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Source/google-doc",
+    "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Source/google-sheet",
+    "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Source/google-slides",
+    "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Source/meeting-notes",
+    "reason": "Third-party service identity"
+  }
+]

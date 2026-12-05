@@ -1,0 +1,29 @@
+# Open Icon Library
+
+The reusable interface glyphs extracted from Command Space. Browse the [SVG files](svg/), use the [sprite](sprite.svg), or look up a legacy component name in the [catalog](icons.json).
+
+```sh
+npm install git+https://github.com/phil8-li/open-icon-library.git#v0.1.0
+```
+
+```tsx
+import { SearchIcon } from "@phil8-li/open-icon-library/react"
+
+<button aria-label="Search"><SearchIcon size={16} /></button>
+```
+
+With plain HTML, inline the sprite once and use a symbol by name.
+
+```html
+<svg width="16" height="16" aria-hidden="true"><use href="#icon-search"></use></svg>
+```
+
+Action glyphs use a 24-unit grid, typically shown at 16 px. The file viewBox, paint and related states are recorded in the assets. Keep decorative icons hidden from assistive technology and give icon-only actions an accessible name. Open Design System owns interface icon sizing, layout and motion.
+
+## Contributing
+
+Add a reviewed SVG, record its source and license in the catalog, and update the corresponding sprite and React geometry when the glyph has React aliases. Compare the glyph alongside its peers at 16 px. Run `npm test` to check coverage and parity.
+
+The [excluded inventory](excluded.json) records two drawings with unresolved provenance and five service identities. The Command Space brand mark lives in [Open Design System](https://github.com/phil8-li/open-design-system). Artwork lives in [Open Illustration](https://github.com/phil8-li/open-illustration).
+
+[MIT license](LICENSE) for original work. Lucide and Feather drawings retain their [ISC and MIT notices](LICENSE-lucide.txt).

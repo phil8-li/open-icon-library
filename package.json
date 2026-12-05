@@ -1,0 +1,38 @@
+{
+  "name": "@phil8-li/open-icon-library",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "repository": "git+https://github.com/phil8-li/open-icon-library.git",
+  "files": [
+    "svg",
+    "sprite.svg",
+    "icons.json",
+    "excluded.json",
+    "react.mjs",
+    "react.d.mts",
+    "drawings.mjs",
+    "LICENSE-lucide.txt"
+  ],
+  "exports": {
+    "./icons.json": "./icons.json",
+    "./sprite.svg": "./sprite.svg",
+    "./svg/*": "./svg/*",
+    "./react": {
+      "types": "./react.d.mts",
+      "default": "./react.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
