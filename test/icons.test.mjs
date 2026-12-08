@@ -7,7 +7,8 @@ test("catalog, sprite, SVG files and React aliases cover the released glyphs", a
   const icons = JSON.parse(await read("icons.json"))
   const exclusions = JSON.parse(await read("excluded.json"))
   const sprite = await read("sprite.svg")
-  const react = await read("react.mjs")
+  const react = await import("../react.mjs")
+  assert.deepEqual(Object.keys(react).sort(), icons.flatMap(icon => icon.aliases).sort())
   assert.ok(icons.length > 0)
   const names = icons.map(icon => icon.name)
   assert.equal(new Set(names).size, names.length)
@@ -20,7 +21,10 @@ test("catalog, sprite, SVG files and React aliases cover the released glyphs", a
     assert.equal((await read(`svg/${name}.svg`)).trim(), svg)
     assert.ok(sprite.includes(`id="icon-${name}"`))
     if (compactSvg) assert.equal((await read(`svg/compact/${name}.svg`)).trim(), compactSvg)
-    for (const alias of aliases) assert.ok(react.includes(`export const ${alias} = icons["${name}"]`))
+    for (const alias of aliases) {
+      assert.equal(react[alias].displayName, name)
+      assert.equal(react[alias], react[aliases[0]])
+    }
   }
   assert.equal(exclusions.filter(row => row.reason === "Unresolved drawing provenance").length, 2)
 })
