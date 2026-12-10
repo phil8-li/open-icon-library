@@ -12,7 +12,8 @@
     "react.mjs",
     "react.d.mts",
     "drawings.mjs",
-    "LICENSE-lucide.txt"
+    "LICENSE-lucide.txt",
+    "coverage.json"
   ],
   "exports": {
     "./icons.json": "./icons.json",
@@ -22,7 +23,8 @@
       "types": "./react.d.mts",
       "default": "./react.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./coverage.json": "./coverage.json"
   },
   "peerDependencies": {
     "react": ">=18"

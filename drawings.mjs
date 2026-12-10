@@ -29,7 +29,6 @@ export const drawingAperture = [
   ],
   null
 ]
-
 export const drawingArchive = [
   [
     {
@@ -79,7 +78,6 @@ export const drawingArchive = [
   ],
   null
 ]
-
 export const drawingArrowLeft = [
   [
     {
@@ -102,7 +100,6 @@ export const drawingArrowLeft = [
   ],
   null
 ]
-
 export const drawingArrowRight = [
   [
     {
@@ -133,7 +130,6 @@ export const drawingArrowRight = [
   ],
   null
 ]
-
 export const drawingArrowUp = [
   [
     {
@@ -164,7 +160,6 @@ export const drawingArrowUp = [
   ],
   null
 ]
-
 export const drawingArrowUpRight = [
   [
     {
@@ -187,7 +182,6 @@ export const drawingArrowUpRight = [
   ],
   null
 ]
-
 export const drawingAtSign = [
   [
     {
@@ -229,7 +223,6 @@ export const drawingAtSign = [
   ],
   null
 ]
-
 export const drawingBarChart3 = [
   [
     {
@@ -252,7 +245,6 @@ export const drawingBarChart3 = [
   ],
   null
 ]
-
 export const drawingBell = [
   [
     {
@@ -282,7 +274,6 @@ export const drawingBell = [
   ],
   null
 ]
-
 export const drawingBlocks = [
   [
     {
@@ -338,7 +329,6 @@ export const drawingBlocks = [
   ],
   null
 ]
-
 export const drawingBookOpen = [
   [
     {
@@ -396,7 +386,6 @@ export const drawingBookOpen = [
   ],
   null
 ]
-
 export const drawingBookmark = [
   [
     {
@@ -419,7 +408,6 @@ export const drawingBookmark = [
   ],
   null
 ]
-
 export const drawingBot = [
   [
     {
@@ -475,7 +463,6 @@ export const drawingBot = [
   ],
   null
 ]
-
 export const drawingBrainCircuit = [
   [
     {
@@ -590,7 +577,6 @@ export const drawingBrainCircuit = [
   ],
   null
 ]
-
 export const drawingBriefcase = [
   [
     {
@@ -624,7 +610,6 @@ export const drawingBriefcase = [
   ],
   null
 ]
-
 export const drawingBug = [
   [
     {
@@ -658,7 +643,6 @@ export const drawingBug = [
   ],
   null
 ]
-
 export const drawingBuilding2 = [
   [
     {
@@ -692,7 +676,6 @@ export const drawingBuilding2 = [
   ],
   null
 ]
-
 export const drawingCalendar = [
   [
     {
@@ -792,7 +775,6 @@ export const drawingCalendar = [
   ],
   null
 ]
-
 export const drawingCheck = [
   [
     {
@@ -815,7 +797,6 @@ export const drawingCheck = [
   ],
   null
 ]
-
 export const drawingChevronDown = [
   [
     {
@@ -838,7 +819,6 @@ export const drawingChevronDown = [
   ],
   null
 ]
-
 export const drawingChevronLeft = [
   [
     {
@@ -869,7 +849,6 @@ export const drawingChevronLeft = [
   ],
   null
 ]
-
 export const drawingChevronRight = [
   [
     {
@@ -900,7 +879,6 @@ export const drawingChevronRight = [
   ],
   null
 ]
-
 export const drawingChevronsUpDown = [
   [
     {
@@ -953,7 +931,6 @@ export const drawingChevronsUpDown = [
   ],
   null
 ]
-
 export const drawingCircleAlert = [
   [
     {
@@ -996,7 +973,6 @@ export const drawingCircleAlert = [
   ],
   null
 ]
-
 export const drawingCircleCheck = [
   [
     {
@@ -1028,7 +1004,6 @@ export const drawingCircleCheck = [
   ],
   null
 ]
-
 export const drawingCircleDot = [
   [
     {
@@ -1071,7 +1046,6 @@ export const drawingCircleDot = [
   ],
   null
 ]
-
 export const drawingCircleHelp = [
   [
     {
@@ -1133,7 +1107,6 @@ export const drawingCircleHelp = [
   ],
   null
 ]
-
 export const drawingCircleStop = [
   [
     {
@@ -1168,7 +1141,6 @@ export const drawingCircleStop = [
   ],
   null
 ]
-
 export const drawingCircleX = [
   [
     {
@@ -1200,7 +1172,6 @@ export const drawingCircleX = [
   ],
   null
 ]
-
 export const drawingClapperboard = [
   [
     {
@@ -1234,7 +1205,6 @@ export const drawingClapperboard = [
   ],
   null
 ]
-
 export const drawingClipboardCheck = [
   [
     {
@@ -1275,7 +1245,6 @@ export const drawingClipboardCheck = [
   ],
   null
 ]
-
 export const drawingClock = [
   [
     {
@@ -1307,7 +1276,6 @@ export const drawingClock = [
   ],
   null
 ]
-
 export const drawingCode2 = [
   [
     {
@@ -1353,7 +1321,6 @@ export const drawingCode2 = [
   ],
   null
 ]
-
 export const drawingColumns2 = [
   [
     {
@@ -1387,7 +1354,6 @@ export const drawingColumns2 = [
   ],
   null
 ]
-
 export const drawingCompass = [
   [
     {
@@ -1428,7 +1394,6 @@ export const drawingCompass = [
   ],
   null
 ]
-
 export const drawingContactRound = [
   [
     {
@@ -1469,7 +1434,42 @@ export const drawingContactRound = [
   ],
   null
 ]
-
+export const drawingContentQuote = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M4 4.5v15"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M9 9.5h12"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M9 15.5h8"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingCopy = [
   [
     {
@@ -1515,7 +1515,6 @@ export const drawingCopy = [
   ],
   null
 ]
-
 export const drawingCornerDownLeft = [
   [
     {
@@ -1545,7 +1544,39 @@ export const drawingCornerDownLeft = [
   ],
   null
 ]
-
+export const drawingCornerRadius = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M3.5 21V10a6.5 6.5 0 0 1 6.5-6.5h11"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "10",
+          "cy": "10",
+          "r": "1.8",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingCornerUpLeft = [
   [
     {
@@ -1584,7 +1615,68 @@ export const drawingCornerUpLeft = [
   ],
   null
 ]
-
+export const drawingDisclosureCaret = [
+  [
+    {
+      "viewBox": "0 0 8 8",
+      "fill": "currentColor"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M2.2 1.6 L5.8 4 L2.2 6.4 Z"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingEasingCurve = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M4 19.5C10.4 19.5 7.2 4.5 20 4.5"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "4",
+          "cy": "19.5",
+          "r": "2.2",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "20",
+          "cy": "4.5",
+          "r": "2.2",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingEllipsis = [
   [
     {
@@ -1633,7 +1725,6 @@ export const drawingEllipsis = [
   ],
   null
 ]
-
 export const drawingExternalLink = [
   [
     {
@@ -1679,7 +1770,6 @@ export const drawingExternalLink = [
   ],
   null
 ]
-
 export const drawingEye = [
   [
     {
@@ -1711,7 +1801,6 @@ export const drawingEye = [
   ],
   null
 ]
-
 export const drawingFile = [
   [
     {
@@ -1741,7 +1830,6 @@ export const drawingFile = [
   ],
   null
 ]
-
 export const drawingFileCode2 = [
   [
     {
@@ -1794,7 +1882,6 @@ export const drawingFileCode2 = [
   ],
   null
 ]
-
 export const drawingFilePen = [
   [
     {
@@ -1824,7 +1911,6 @@ export const drawingFilePen = [
   ],
   null
 ]
-
 export const drawingFileText = [
   [
     {
@@ -1861,7 +1947,6 @@ export const drawingFileText = [
   ],
   null
 ]
-
 export const drawingFileX2 = [
   [
     {
@@ -1914,7 +1999,6 @@ export const drawingFileX2 = [
   ],
   null
 ]
-
 export const drawingFlag = [
   [
     {
@@ -1937,7 +2021,6 @@ export const drawingFlag = [
   ],
   null
 ]
-
 export const drawingFlaskConical = [
   [
     {
@@ -1983,7 +2066,6 @@ export const drawingFlaskConical = [
   ],
   null
 ]
-
 export const drawingFolder = [
   [
     {
@@ -2006,7 +2088,60 @@ export const drawingFolder = [
   ],
   null
 ]
-
+export const drawingFolderOpen = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor",
+      "data-folder-state": "open"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M3.5 4h4c.7 0 1.1.2 1.5.8L11 7h9c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.4-2 1.5-2Z",
+          "fill": "none",
+          "stroke": "currentColor",
+          "strokeWidth": "2",
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "opacity": "0",
+          "style": "transform-origin:50% 50%;transform:scaleY(1);transform-box:fill-box"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M2 9.889 V6.11 A2 2 0 0 1 4 4.11 H7.161 A2 2 0 0 1 8.764 4.916 L10.4 7.11 H20 A2 2 0 0 1 22 9.11 V9.889",
+          "fill": "none",
+          "stroke": "currentColor",
+          "strokeWidth": "2",
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "opacity": "1"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M6 13.889 L7.5 10.989 A2 2 0 0 1 9.29 9.889 L20 9.889 A2 2 0 0 1 21.94 12.389 L20.4 18.389 A2 2 0 0 1 18.46 19.889 H4 A2 2 0 0 1 2 17.889 Z",
+          "fill": "currentColor",
+          "fillOpacity": "0.07",
+          "stroke": "currentColor",
+          "strokeWidth": "2",
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "opacity": "1",
+          "style": "transform-origin:50% 50%;transform:translateY(0px) scaleY(1);transform-box:fill-box"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingFolderPlus = [
   [
     {
@@ -2036,7 +2171,6 @@ export const drawingFolderPlus = [
   ],
   null
 ]
-
 export const drawingGauge = [
   [
     {
@@ -2084,7 +2218,6 @@ export const drawingGauge = [
   ],
   null
 ]
-
 export const drawingGitBranch = [
   [
     {
@@ -2134,7 +2267,6 @@ export const drawingGitBranch = [
   ],
   null
 ]
-
 export const drawingGitFork = [
   [
     {
@@ -2184,7 +2316,6 @@ export const drawingGitFork = [
   ],
   null
 ]
-
 export const drawingGitPullRequest = [
   [
     {
@@ -2244,7 +2375,6 @@ export const drawingGitPullRequest = [
   ],
   null
 ]
-
 export const drawingGlobe = [
   [
     {
@@ -2276,7 +2406,75 @@ export const drawingGlobe = [
   ],
   null
 ]
-
+export const drawingGrip = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "circle",
+        {
+          "cx": "9",
+          "cy": "12",
+          "r": "1"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "9",
+          "cy": "5",
+          "r": "1"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "9",
+          "cy": "19",
+          "r": "1"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "15",
+          "cy": "12",
+          "r": "1"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "15",
+          "cy": "5",
+          "r": "1"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "15",
+          "cy": "19",
+          "r": "1"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingHammer = [
   [
     {
@@ -2318,7 +2516,6 @@ export const drawingHammer = [
   ],
   null
 ]
-
 export const drawingHand = [
   [
     {
@@ -2341,7 +2538,6 @@ export const drawingHand = [
   ],
   null
 ]
-
 export const drawingHeart = [
   [
     {
@@ -2364,7 +2560,6 @@ export const drawingHeart = [
   ],
   null
 ]
-
 export const drawingHistory = [
   [
     {
@@ -2410,7 +2605,6 @@ export const drawingHistory = [
   ],
   null
 ]
-
 export const drawingHome = [
   [
     {
@@ -2433,7 +2627,43 @@ export const drawingHome = [
   ],
   null
 ]
-
+export const drawingIconKeyline = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "3",
+          "width": "18",
+          "height": "18",
+          "rx": "5"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "3.4",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingImage = [
   [
     {
@@ -2486,7 +2716,6 @@ export const drawingImage = [
   ],
   null
 ]
-
 export const drawingInfo = [
   [
     {
@@ -2534,7 +2763,51 @@ export const drawingInfo = [
   ],
   null
 ]
-
+export const drawingInvitePerson = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M2 21a8 8 0 0 1 13.292-6"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "10",
+          "cy": "8",
+          "r": "5"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M19 16v6"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M22 19h-6"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingLayers = [
   [
     {
@@ -2577,7 +2850,6 @@ export const drawingLayers = [
   ],
   null
 ]
-
 export const drawingLayers3 = [
   [
     {
@@ -2600,7 +2872,6 @@ export const drawingLayers3 = [
   ],
   null
 ]
-
 export const drawingLayoutTemplate = [
   [
     {
@@ -2634,7 +2905,6 @@ export const drawingLayoutTemplate = [
   ],
   null
 ]
-
 export const drawingLightbulb = [
   [
     {
@@ -2664,7 +2934,6 @@ export const drawingLightbulb = [
   ],
   null
 ]
-
 export const drawingLink2 = [
   [
     {
@@ -2713,7 +2982,6 @@ export const drawingLink2 = [
   ],
   null
 ]
-
 export const drawingListChecks = [
   [
     {
@@ -2736,7 +3004,6 @@ export const drawingListChecks = [
   ],
   null
 ]
-
 export const drawingListCollapse = [
   [
     {
@@ -2789,7 +3056,6 @@ export const drawingListCollapse = [
   ],
   null
 ]
-
 export const drawingLoaderCircle = [
   [
     {
@@ -2821,7 +3087,6 @@ export const drawingLoaderCircle = [
   ],
   null
 ]
-
 export const drawingLock = [
   [
     {
@@ -2855,7 +3120,28 @@ export const drawingLock = [
   ],
   null
 ]
-
+export const drawingMacAppDownload = [
+  [
+    {
+      "viewBox": "0 0 20 20",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.75",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M10 2.5v9m0 0 3.25-3.25M10 11.5 6.75 8.25M4 15.5h12"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingMail = [
   [
     {
@@ -2898,7 +3184,6 @@ export const drawingMail = [
   ],
   null
 ]
-
 export const drawingMap = [
   [
     {
@@ -2944,7 +3229,6 @@ export const drawingMap = [
   ],
   null
 ]
-
 export const drawingMapPin = [
   [
     {
@@ -2985,7 +3269,6 @@ export const drawingMapPin = [
   ],
   null
 ]
-
 export const drawingMenu = [
   [
     {
@@ -3008,7 +3291,6 @@ export const drawingMenu = [
   ],
   null
 ]
-
 export const drawingMessageCircle = [
   [
     {
@@ -3031,7 +3313,46 @@ export const drawingMessageCircle = [
   ],
   null
 ]
-
+export const drawingMicrophone = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M12 19v3"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M19 10v2a7 7 0 0 1-14 0v-2"
+        },
+        []
+      ],
+      [
+        "rect",
+        {
+          "x": "9",
+          "y": "2",
+          "width": "6",
+          "height": "13",
+          "rx": "3"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingMinus = [
   [
     {
@@ -3063,7 +3384,6 @@ export const drawingMinus = [
   ],
   null
 ]
-
 export const drawingMinusCircle = [
   [
     {
@@ -3104,7 +3424,6 @@ export const drawingMinusCircle = [
   ],
   null
 ]
-
 export const drawingMoon = [
   [
     {
@@ -3136,7 +3455,6 @@ export const drawingMoon = [
   ],
   null
 ]
-
 export const drawingMove = [
   [
     {
@@ -3194,7 +3512,6 @@ export const drawingMove = [
   ],
   null
 ]
-
 export const drawingMusic2 = [
   [
     {
@@ -3235,7 +3552,65 @@ export const drawingMusic2 = [
   ],
   null
 ]
-
+export const drawingOverviewGrid = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "2",
+          "y": "2",
+          "width": "8",
+          "height": "8",
+          "rx": "2.5"
+        },
+        []
+      ],
+      [
+        "rect",
+        {
+          "x": "14",
+          "y": "2",
+          "width": "8",
+          "height": "8",
+          "rx": "2.5"
+        },
+        []
+      ],
+      [
+        "rect",
+        {
+          "x": "2",
+          "y": "14",
+          "width": "8",
+          "height": "8",
+          "rx": "2.5"
+        },
+        []
+      ],
+      [
+        "rect",
+        {
+          "x": "14",
+          "y": "14",
+          "width": "8",
+          "height": "8",
+          "rx": "2.5"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingPalette = [
   [
     {
@@ -3307,7 +3682,6 @@ export const drawingPalette = [
   ],
   null
 ]
-
 export const drawingPanelLeft = [
   [
     {
@@ -3341,7 +3715,73 @@ export const drawingPanelLeft = [
   ],
   null
 ]
-
+export const drawingPanelLeftOpen = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "3",
+          "width": "18",
+          "height": "18",
+          "rx": "2"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M9 3v18"
+        },
+        []
+      ],
+      [
+        "defs",
+        {},
+        [
+          [
+            "clipPath",
+            {
+              "id": "panel-left-pane-_R_0_"
+            },
+            [
+              [
+                "path",
+                {
+                  "d": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+                },
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "3",
+          "height": "18",
+          "fill": "currentColor",
+          "stroke": "none",
+          "clipPath": "url(#panel-left-pane-_R_0_)",
+          "width": "6px"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingPanelRight = [
   [
     {
@@ -3375,7 +3815,74 @@ export const drawingPanelRight = [
   ],
   null
 ]
-
+export const drawingPanelRightOpen = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "3",
+          "width": "18",
+          "height": "18",
+          "rx": "2"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M15 3v18"
+        },
+        []
+      ],
+      [
+        "defs",
+        {},
+        [
+          [
+            "clipPath",
+            {
+              "id": "panel-right-pane-_R_0_"
+            },
+            [
+              [
+                "path",
+                {
+                  "d": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+                },
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "rect",
+        {
+          "x": "15",
+          "y": "3",
+          "height": "18",
+          "fill": "currentColor",
+          "stroke": "none",
+          "clipPath": "url(#panel-right-pane-_R_0_)",
+          "width": "6px",
+          "style": "transform:none;transform-origin:50% 50%;transform-box:fill-box"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingPanelTopOpen = [
   [
     {
@@ -3425,7 +3932,64 @@ export const drawingPanelTopOpen = [
   ],
   null
 ]
-
+export const drawingPaperPlane = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M4.8 3.5h14.5c2.1 0 3.1 1.6 2 3.4L13.8 20c-1.2 2-3.3 1.7-3.8-.5l-1.5-6.6-5.1-5C1.5 6.1 2.2 3.5 4.8 3.5Z"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M8.5 12.9 15.7 8.4"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingPaperPlaneFilled = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "m21.854 2.147-10.94 10.939"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingPaperclip = [
   [
     {
@@ -3457,7 +4021,6 @@ export const drawingPaperclip = [
   ],
   null
 ]
-
 export const drawingPenTool = [
   [
     {
@@ -3512,7 +4075,6 @@ export const drawingPenTool = [
   ],
   null
 ]
-
 export const drawingPencil = [
   [
     {
@@ -3551,7 +4113,6 @@ export const drawingPencil = [
   ],
   null
 ]
-
 export const drawingPhone = [
   [
     {
@@ -3574,7 +4135,6 @@ export const drawingPhone = [
   ],
   null
 ]
-
 export const drawingPin = [
   [
     {
@@ -3604,7 +4164,36 @@ export const drawingPin = [
   ],
   null
 ]
-
+export const drawingPinFilled = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "fillOpacity": "1"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M8 12H2.5"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M20 5h-1c-.6 0-1 .4-1 1v2h-6.5L9.8 5.8C9 4.8 8 5.2 8 6.5v11c0 1.3 1 1.7 1.8.7l1.7-2.2H18v2c0 .6.4 1 1 1h1c1 0 1.5-.5 1.5-1.5v-11C21.5 5.5 21 5 20 5Z"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingPinOff = [
   [
     {
@@ -3641,7 +4230,6 @@ export const drawingPinOff = [
   ],
   null
 ]
-
 export const drawingPlay = [
   [
     {
@@ -3673,7 +4261,6 @@ export const drawingPlay = [
   ],
   null
 ]
-
 export const drawingPlayCircle = [
   [
     {
@@ -3714,7 +4301,6 @@ export const drawingPlayCircle = [
   ],
   null
 ]
-
 export const drawingPlus = [
   [
     {
@@ -3744,7 +4330,6 @@ export const drawingPlus = [
   ],
   null
 ]
-
 export const drawingPower = [
   [
     {
@@ -3767,7 +4352,6 @@ export const drawingPower = [
   ],
   null
 ]
-
 export const drawingPresentation = [
   [
     {
@@ -3801,7 +4385,28 @@ export const drawingPresentation = [
   ],
   null
 ]
-
+export const drawingProjectCommand = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M9 7V17A3 3 0 1 1 6 14H18A3 3 0 1 1 15 17V7A3 3 0 1 1 18 10H6A3 3 0 1 1 9 7Z"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingQrCode = [
   [
     {
@@ -3864,7 +4469,6 @@ export const drawingQrCode = [
   ],
   null
 ]
-
 export const drawingRefreshCw = [
   [
     {
@@ -3903,7 +4507,6 @@ export const drawingRefreshCw = [
   ],
   null
 ]
-
 export const drawingRotateCcw = [
   [
     {
@@ -3942,7 +4545,6 @@ export const drawingRotateCcw = [
   ],
   null
 ]
-
 export const drawingRoute = [
   [
     {
@@ -3990,7 +4592,6 @@ export const drawingRoute = [
   ],
   null
 ]
-
 export const drawingRows3 = [
   [
     {
@@ -4013,7 +4614,6 @@ export const drawingRows3 = [
   ],
   null
 ]
-
 export const drawingSave = [
   [
     {
@@ -4043,7 +4643,6 @@ export const drawingSave = [
   ],
   null
 ]
-
 export const drawingSearch = [
   [
     {
@@ -4084,7 +4683,6 @@ export const drawingSearch = [
   ],
   null
 ]
-
 export const drawingSettings = [
   [
     {
@@ -4116,7 +4714,6 @@ export const drawingSettings = [
   ],
   null
 ]
-
 export const drawingShare = [
   [
     {
@@ -4162,7 +4759,24 @@ export const drawingShare = [
   ],
   null
 ]
-
+export const drawingSharedSpace = [
+  [
+    {
+      "viewBox": "174 162 910 910"
+    },
+    [
+      [
+        "path",
+        {
+          "fill": "currentColor",
+          "d": "M 855.500 253.637 C 853.850 253.823, 847.775 254.464, 842 255.062 C 823.962 256.928, 792.460 261.657, 779 264.518 C 763.023 267.915, 751.403 273.637, 743.795 281.854 C 737.307 288.863, 735 294.577, 735 303.641 C 735 318.423, 744.227 330.783, 759.863 336.946 C 767.709 340.039, 782.566 342.722, 804.500 345.008 C 841.016 348.814, 860.237 352.464, 870.750 357.588 C 877.700 360.976, 886.213 368.881, 889.956 375.424 C 893.916 382.344, 897.731 392.592, 899.527 401.130 C 900.321 404.903, 901.433 415.530, 901.999 424.745 C 904.423 464.215, 905.206 475.046, 906.571 487.900 C 913.056 549.010, 913.977 570.376, 913.990 660.023 C 913.997 714.086, 913.642 735.934, 912.534 749.523 C 908.012 804.990, 906.742 817.872, 904.456 831.414 C 903.072 839.617, 900.799 849.726, 899.405 853.878 C 894.670 867.984, 885.119 878.373, 869.782 886.101 C 854.589 893.757, 836.816 897.381, 809.201 898.455 C 782.025 899.513, 760.620 904.399, 748.909 912.219 C 741.649 917.067, 738.625 921.357, 736.442 929.901 C 734.353 938.078, 735.158 944.995, 739.121 952.926 C 744.711 964.112, 756.604 972.514, 773.500 977.213 C 780.900 979.271, 783.636 979.440, 810 979.457 C 837.382 979.475, 845.358 978.975, 875 975.382 C 905.827 971.645, 939.139 964.459, 952.790 958.600 C 975.506 948.850, 991.304 935.227, 1000.100 917.802 C 1005.154 907.789, 1008.038 898.948, 1012.102 881 C 1020.644 843.280, 1023.323 823.729, 1024.999 786.879 C 1025.559 774.570, 1026.485 758.200, 1027.057 750.500 C 1027.629 742.800, 1028.740 718.050, 1029.526 695.500 C 1030.312 672.950, 1031.638 642.800, 1032.471 628.500 C 1033.305 614.200, 1034.273 585.850, 1034.622 565.500 C 1035.191 532.307, 1035.041 526.339, 1033.161 507.500 C 1032.008 495.950, 1030.358 476.150, 1029.494 463.500 C 1026.967 426.502, 1025.264 409.789, 1021.487 384.908 C 1014.023 335.741, 1010.388 324.275, 996.155 305 C 985.299 290.299, 972.510 278.857, 957.646 270.545 C 943.643 262.714, 917.142 256.163, 890.500 253.947 C 880.014 253.075, 861.916 252.915, 855.500 253.637 M 438.500 255.524 C 437.400 255.740, 423.820 256.393, 408.323 256.976 C 375.514 258.210, 361.839 259.779, 342.346 264.548 C 308.714 272.776, 285.481 283.509, 272.846 296.657 C 259.336 310.715, 246.341 338.688, 239.703 368 C 234.299 391.864, 232.206 406.643, 229.079 443 C 225.112 489.127, 224.494 508.791, 224.650 584 C 224.848 679.925, 226.193 713.596, 232.018 768.336 C 235.552 801.548, 235.899 805.930, 236.978 831 C 239.196 882.503, 243.898 903.229, 258.414 925.499 C 264.843 935.362, 276.686 948.090, 285.949 955.089 C 293.852 961.062, 311.881 970.082, 321.500 972.877 C 333.062 976.236, 352.749 979.846, 365.500 980.945 C 381.063 982.286, 416.391 982.288, 432.696 980.948 C 439.738 980.369, 451.350 978.988, 458.500 977.880 C 496.085 972.054, 512.593 963.729, 521.191 946.263 C 523.966 940.626, 524.359 938.823, 524.315 931.938 C 524.274 925.503, 523.777 923.064, 521.602 918.620 C 517.008 909.229, 509.290 903.677, 495.823 900.075 C 486.086 897.471, 477.985 896.397, 450 894.002 C 412.584 890.800, 400.109 888.822, 386.818 883.985 C 369.736 877.768, 360.423 867.154, 355.633 848.442 C 352.848 837.561, 349.070 805.302, 347.034 775 C 344.012 730.050, 343.277 694.270, 343.470 601.500 C 343.635 522.065, 343.939 503.577, 345.324 488.658 C 347.043 470.138, 349.642 444.443, 350.500 437.500 C 350.771 435.300, 351.473 425.400, 352.059 415.500 C 353.837 385.464, 357.165 374.547, 367.667 364.294 C 374.162 357.953, 381.862 353.976, 393.319 351.046 C 406.106 347.776, 435.063 344.138, 457.500 342.984 C 486.676 341.482, 500.128 339.122, 510.716 333.647 C 516.840 330.480, 524.862 322.026, 528.226 315.194 C 531.265 309.022, 531.500 307.823, 531.500 298.522 C 531.500 289.988, 531.160 287.862, 529.207 284.205 C 521.970 270.651, 506.841 261.197, 486.500 257.516 C 478.156 256.007, 443.389 254.563, 438.500 255.524 M 619.500 501.487 C 573.361 511.089, 572.285 511.431, 559.500 520.577 C 535.210 537.953, 518.479 560.747, 508.427 590.161 L 504.551 601.500 504.542 620.500 C 504.534 636.071, 504.938 641.628, 506.782 651.292 C 509.379 664.906, 511.867 672.671, 516.779 682.500 C 522.822 694.593, 529.953 704.115, 541.919 716.071 C 554.474 728.614, 565.319 736.117, 579 741.724 C 592.327 747.187, 600.411 748.502, 620.500 748.479 C 640.308 748.457, 648.090 747.287, 665 741.791 C 688.716 734.082, 703.878 725.233, 718.529 710.549 C 732.988 696.059, 741.988 681.773, 747.370 664.770 C 750.886 653.663, 752.593 642.822, 754.028 622.500 C 755.427 602.696, 754.445 591.097, 750.349 579.032 C 743.319 558.323, 723.426 531.762, 706.247 520.149 C 695.492 512.878, 674.149 504.810, 657.140 501.585 C 647.286 499.717, 628.244 499.667, 619.500 501.487"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingShieldAlert = [
   [
     {
@@ -4203,7 +4817,6 @@ export const drawingShieldAlert = [
   ],
   null
 ]
-
 export const drawingShieldCheck = [
   [
     {
@@ -4242,7 +4855,89 @@ export const drawingShieldCheck = [
   ],
   null
 ]
-
+export const drawingSignInDoor = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M14 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-6"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "m9 7 5 5-5 5"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M2 12h12"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingSliders = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M14 17H5"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M19 7h-9"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "17",
+          "cy": "17",
+          "r": "3"
+        },
+        []
+      ],
+      [
+        "circle",
+        {
+          "cx": "7",
+          "cy": "7",
+          "r": "3"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingSlidersHorizontal = [
   [
     {
@@ -4283,7 +4978,6 @@ export const drawingSlidersHorizontal = [
   ],
   null
 ]
-
 export const drawingSmartphone = [
   [
     {
@@ -4317,7 +5011,6 @@ export const drawingSmartphone = [
   ],
   null
 ]
-
 export const drawingSmile = [
   [
     {
@@ -4371,7 +5064,6 @@ export const drawingSmile = [
   ],
   null
 ]
-
 export const drawingSmilePlus = [
   [
     {
@@ -4416,7 +5108,68 @@ export const drawingSmilePlus = [
   ],
   null
 ]
-
+export const drawingSpacingGap = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "3",
+          "width": "18",
+          "height": "2.6",
+          "rx": "1",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ],
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "18.4",
+          "width": "18",
+          "height": "2.6",
+          "rx": "1",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M12 7v10"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M9.9 9.1 12 7l2.1 2.1"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M9.9 14.9 12 17l2.1-2.1"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingSparkles = [
   [
     {
@@ -4446,7 +5199,6 @@ export const drawingSparkles = [
   ],
   null
 ]
-
 export const drawingSquare = [
   [
     {
@@ -4473,7 +5225,6 @@ export const drawingSquare = [
   ],
   null
 ]
-
 export const drawingSquarePen = [
   [
     {
@@ -4503,7 +5254,6 @@ export const drawingSquarePen = [
   ],
   null
 ]
-
 export const drawingSquarePlus = [
   [
     {
@@ -4544,7 +5294,6 @@ export const drawingSquarePlus = [
   ],
   null
 ]
-
 export const drawingStar = [
   [
     {
@@ -4576,7 +5325,37 @@ export const drawingStar = [
   ],
   null
 ]
-
+export const drawingStarFilled = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "g",
+        {
+          "transform": "translate(0.000 0.450) scale(1.0000)",
+          "strokeWidth": "2"
+        },
+        [
+          [
+            "path",
+            {
+              "d": "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+            },
+            []
+          ]
+        ]
+      ]
+    ]
+  ],
+  null
+]
 export const drawingSun = [
   [
     {
@@ -4666,7 +5445,6 @@ export const drawingSun = [
   ],
   null
 ]
-
 export const drawingTable2 = [
   [
     {
@@ -4698,7 +5476,6 @@ export const drawingTable2 = [
   ],
   null
 ]
-
 export const drawingTarget = [
   [
     {
@@ -4772,7 +5549,39 @@ export const drawingTarget = [
   ],
   null
 ]
-
+export const drawingThemeContrast = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "9"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M12 3a9 9 0 0 1 0 18Z",
+          "fill": "currentColor",
+          "stroke": "none"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingThumbsDown = [
   [
     {
@@ -4838,7 +5647,6 @@ export const drawingThumbsDown = [
     ]
   ]
 ]
-
 export const drawingThumbsUp = [
   [
     {
@@ -4904,7 +5712,6 @@ export const drawingThumbsUp = [
     ]
   ]
 ]
-
 export const drawingTrash2 = [
   [
     {
@@ -4944,7 +5751,6 @@ export const drawingTrash2 = [
   ],
   null
 ]
-
 export const drawingTriangleAlert = [
   [
     {
@@ -4985,7 +5791,89 @@ export const drawingTriangleAlert = [
   ],
   null
 ]
-
+export const drawingTypeScale = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M2.5 20 7.5 4l5 16"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M4.3 14.8h6.4"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M15 20l3-9.5 3 9.5"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M16.1 16.5h3.8"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingUiTextScale = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "5",
+          "width": "18",
+          "height": "14",
+          "rx": "3"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M7 10.5h10"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M7 14.5h5.5"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingUnplug = [
   [
     {
@@ -5052,7 +5940,6 @@ export const drawingUnplug = [
   ],
   null
 ]
-
 export const drawingUploadCloud = [
   [
     {
@@ -5075,7 +5962,6 @@ export const drawingUploadCloud = [
   ],
   null
 ]
-
 export const drawingUsers = [
   [
     {
@@ -5130,7 +6016,53 @@ export const drawingUsers = [
   ],
   null
 ]
-
+export const drawingViewportResize = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "3",
+          "y": "5",
+          "width": "18",
+          "height": "14",
+          "rx": "3"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M7 12h10"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M9.1 9.9 7 12l2.1 2.1"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M14.9 9.9 17 12l-2.1 2.1"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingWand2 = [
   [
     {
@@ -5153,7 +6085,6 @@ export const drawingWand2 = [
   ],
   null
 ]
-
 export const drawingWifiOff = [
   [
     {
@@ -5227,7 +6158,29 @@ export const drawingWifiOff = [
   ],
   null
 ]
-
+export const drawingWorkspaceFolder = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M3.5 4h4c.7 0 1.1.2 1.5.8L11 7h9c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.4-2 1.5-2Z",
+          "fill": "none",
+          "stroke": "currentColor",
+          "strokeWidth": "2",
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
 export const drawingX = [
   [
     {

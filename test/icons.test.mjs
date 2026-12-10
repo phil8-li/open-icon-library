@@ -28,3 +28,19 @@ test("catalog, sprite, SVG files and React aliases cover the released glyphs", a
   }
   assert.equal(exclusions.filter(row => row.reason === "Unresolved drawing provenance").length, 2)
 })
+
+test("every registered Command Space icon has an asset, licensed alternative, or service exclusion", async () => {
+  const coverage = JSON.parse(await read("coverage.json"))
+  const icons = new Map(JSON.parse(await read("icons.json")).map(icon => [icon.name, icon]))
+  assert.ok(coverage.length > 100)
+  assert.equal(new Set(coverage.map(row => row.concept)).size, coverage.length)
+  for (const row of coverage) {
+    if (row.exclusion) {
+      assert.equal(row.source, "service")
+      continue
+    }
+    const icon = icons.get(row.asset ?? row.replacement)
+    assert.ok(icon, row.concept)
+    if (row.replacement) assert.equal(icon.source, "lucide", row.concept)
+  }
+})

@@ -1,0 +1,797 @@
+[
+  {
+    "concept": "Aperture",
+    "source": "authored",
+    "asset": "aperture"
+  },
+  {
+    "concept": "Archive",
+    "source": "lucide",
+    "asset": "archive"
+  },
+  {
+    "concept": "ArrowLeft",
+    "source": "authored",
+    "asset": "arrow-left"
+  },
+  {
+    "concept": "ArrowRight",
+    "source": "authored",
+    "asset": "arrow-right"
+  },
+  {
+    "concept": "ArrowUp",
+    "source": "authored",
+    "asset": "arrow-up"
+  },
+  {
+    "concept": "ArrowUpRight",
+    "source": "authored",
+    "asset": "arrow-up-right"
+  },
+  {
+    "concept": "AtSign",
+    "source": "authored",
+    "asset": "at-sign"
+  },
+  {
+    "concept": "BarChart3",
+    "source": "authored",
+    "asset": "bar-chart-3"
+  },
+  {
+    "concept": "Bell",
+    "source": "lucide",
+    "asset": "bell"
+  },
+  {
+    "concept": "Blocks",
+    "source": "authored",
+    "asset": "blocks"
+  },
+  {
+    "concept": "Bookmark",
+    "source": "lucide",
+    "asset": "bookmark"
+  },
+  {
+    "concept": "BookOpen",
+    "source": "lucide",
+    "asset": "book-open"
+  },
+  {
+    "concept": "Bot",
+    "source": "authored",
+    "asset": "bot"
+  },
+  {
+    "concept": "Briefcase",
+    "source": "authored",
+    "asset": "briefcase"
+  },
+  {
+    "concept": "Bug",
+    "source": "authored",
+    "asset": "bug"
+  },
+  {
+    "concept": "Building2",
+    "source": "authored",
+    "asset": "building-2"
+  },
+  {
+    "concept": "Calendar",
+    "source": "authored",
+    "asset": "calendar"
+  },
+  {
+    "concept": "Check",
+    "source": "authored",
+    "asset": "check"
+  },
+  {
+    "concept": "ChevronDown",
+    "source": "authored",
+    "asset": "chevron-down"
+  },
+  {
+    "concept": "ChevronLeft",
+    "source": "authored",
+    "asset": "chevron-left"
+  },
+  {
+    "concept": "ChevronRight",
+    "source": "authored",
+    "asset": "chevron-right"
+  },
+  {
+    "concept": "ChevronsUpDown",
+    "source": "lucide",
+    "asset": "chevrons-up-down"
+  },
+  {
+    "concept": "CircleAlert",
+    "source": "authored",
+    "asset": "circle-alert"
+  },
+  {
+    "concept": "CircleCheck",
+    "source": "authored",
+    "asset": "circle-check"
+  },
+  {
+    "concept": "CircleDot",
+    "source": "lucide",
+    "asset": "circle-dot"
+  },
+  {
+    "concept": "CircleHelp",
+    "source": "lucide",
+    "asset": "circle-help"
+  },
+  {
+    "concept": "CircleStop",
+    "source": "lucide",
+    "asset": "circle-stop"
+  },
+  {
+    "concept": "CircleX",
+    "source": "authored",
+    "asset": "circle-x"
+  },
+  {
+    "concept": "Clapperboard",
+    "source": "authored",
+    "asset": "clapperboard"
+  },
+  {
+    "concept": "ClipboardCheck",
+    "source": "authored",
+    "asset": "clipboard-check"
+  },
+  {
+    "concept": "Clock",
+    "source": "authored",
+    "asset": "clock"
+  },
+  {
+    "concept": "Code2",
+    "source": "lucide",
+    "asset": "code-2"
+  },
+  {
+    "concept": "Columns2",
+    "source": "authored",
+    "asset": "columns-2"
+  },
+  {
+    "concept": "Compass",
+    "source": "lucide",
+    "asset": "compass"
+  },
+  {
+    "concept": "ContactRound",
+    "source": "lucide",
+    "asset": "contact-round"
+  },
+  {
+    "concept": "Copy",
+    "source": "lucide",
+    "asset": "copy"
+  },
+  {
+    "concept": "CornerDownLeft",
+    "source": "lucide",
+    "asset": "corner-down-left"
+  },
+  {
+    "concept": "CornerUpLeft",
+    "source": "lucide",
+    "asset": "corner-up-left"
+  },
+  {
+    "concept": "Ellipsis",
+    "source": "authored",
+    "asset": "ellipsis"
+  },
+  {
+    "concept": "ExternalLink",
+    "source": "lucide",
+    "asset": "external-link"
+  },
+  {
+    "concept": "Eye",
+    "source": "authored",
+    "asset": "eye"
+  },
+  {
+    "concept": "File",
+    "source": "authored",
+    "asset": "file"
+  },
+  {
+    "concept": "FileCode2",
+    "source": "lucide",
+    "asset": "file-code-2"
+  },
+  {
+    "concept": "FilePen",
+    "source": "authored",
+    "asset": "file-pen"
+  },
+  {
+    "concept": "FileText",
+    "source": "authored",
+    "asset": "file-text"
+  },
+  {
+    "concept": "FileX2",
+    "source": "lucide",
+    "asset": "file-x-2"
+  },
+  {
+    "concept": "Flag",
+    "source": "authored",
+    "asset": "flag"
+  },
+  {
+    "concept": "FlaskConical",
+    "source": "lucide",
+    "asset": "flask-conical"
+  },
+  {
+    "concept": "Folder",
+    "source": "authored",
+    "asset": "folder"
+  },
+  {
+    "concept": "FolderPlus",
+    "source": "authored",
+    "asset": "folder-plus"
+  },
+  {
+    "concept": "Gauge",
+    "source": "lucide",
+    "asset": "gauge"
+  },
+  {
+    "concept": "GitBranch",
+    "source": "lucide",
+    "asset": "git-branch"
+  },
+  {
+    "concept": "GitFork",
+    "source": "authored",
+    "asset": "git-fork"
+  },
+  {
+    "concept": "GitPullRequest",
+    "source": "lucide",
+    "asset": "git-pull-request"
+  },
+  {
+    "concept": "Globe",
+    "source": "authored",
+    "asset": "globe"
+  },
+  {
+    "concept": "Grip",
+    "source": "retained",
+    "replacement": "grip"
+  },
+  {
+    "concept": "Hammer",
+    "source": "authored",
+    "asset": "hammer"
+  },
+  {
+    "concept": "Hand",
+    "source": "authored",
+    "asset": "hand"
+  },
+  {
+    "concept": "Heart",
+    "source": "lucide",
+    "asset": "heart"
+  },
+  {
+    "concept": "History",
+    "source": "lucide",
+    "asset": "history"
+  },
+  {
+    "concept": "Home",
+    "source": "authored",
+    "asset": "home"
+  },
+  {
+    "concept": "Image",
+    "source": "lucide",
+    "asset": "image"
+  },
+  {
+    "concept": "Info",
+    "source": "lucide",
+    "asset": "info"
+  },
+  {
+    "concept": "Layers",
+    "source": "lucide",
+    "asset": "layers"
+  },
+  {
+    "concept": "Layers3",
+    "source": "authored",
+    "asset": "layers-3"
+  },
+  {
+    "concept": "LayoutTemplate",
+    "source": "authored",
+    "asset": "layout-template"
+  },
+  {
+    "concept": "Lightbulb",
+    "source": "authored",
+    "asset": "lightbulb"
+  },
+  {
+    "concept": "Link2",
+    "source": "lucide",
+    "asset": "link-2"
+  },
+  {
+    "concept": "ListChecks",
+    "source": "authored",
+    "asset": "list-checks"
+  },
+  {
+    "concept": "ListCollapse",
+    "source": "lucide",
+    "asset": "list-collapse"
+  },
+  {
+    "concept": "LoaderCircle",
+    "source": "lucide",
+    "asset": "loader-circle"
+  },
+  {
+    "concept": "Lock",
+    "source": "authored",
+    "asset": "lock"
+  },
+  {
+    "concept": "Mail",
+    "source": "lucide",
+    "asset": "mail"
+  },
+  {
+    "concept": "Map",
+    "source": "lucide",
+    "asset": "map"
+  },
+  {
+    "concept": "MapPin",
+    "source": "lucide",
+    "asset": "map-pin"
+  },
+  {
+    "concept": "Menu",
+    "source": "authored",
+    "asset": "menu"
+  },
+  {
+    "concept": "MessageCircle",
+    "source": "authored",
+    "asset": "message-circle"
+  },
+  {
+    "concept": "Minus",
+    "source": "lucide",
+    "asset": "minus"
+  },
+  {
+    "concept": "MinusCircle",
+    "source": "lucide",
+    "asset": "minus-circle"
+  },
+  {
+    "concept": "Moon",
+    "source": "lucide",
+    "asset": "moon"
+  },
+  {
+    "concept": "Move",
+    "source": "lucide",
+    "asset": "move"
+  },
+  {
+    "concept": "Music2",
+    "source": "authored",
+    "asset": "music-2"
+  },
+  {
+    "concept": "Palette",
+    "source": "lucide",
+    "asset": "palette"
+  },
+  {
+    "concept": "PanelLeft",
+    "source": "authored",
+    "asset": "panel-left"
+  },
+  {
+    "concept": "PanelRight",
+    "source": "authored",
+    "asset": "panel-right"
+  },
+  {
+    "concept": "PanelTopOpen",
+    "source": "lucide",
+    "asset": "panel-top-open"
+  },
+  {
+    "concept": "Paperclip",
+    "source": "lucide",
+    "asset": "paperclip"
+  },
+  {
+    "concept": "Pencil",
+    "source": "lucide",
+    "asset": "pencil"
+  },
+  {
+    "concept": "PenTool",
+    "source": "lucide",
+    "asset": "pen-tool"
+  },
+  {
+    "concept": "Phone",
+    "source": "authored",
+    "asset": "phone"
+  },
+  {
+    "concept": "Pin",
+    "source": "authored",
+    "asset": "pin"
+  },
+  {
+    "concept": "PinOff",
+    "source": "authored",
+    "asset": "pin-off"
+  },
+  {
+    "concept": "Play",
+    "source": "lucide",
+    "asset": "play"
+  },
+  {
+    "concept": "PlayCircle",
+    "source": "lucide",
+    "asset": "play-circle"
+  },
+  {
+    "concept": "Plus",
+    "source": "lucide",
+    "asset": "plus"
+  },
+  {
+    "concept": "Power",
+    "source": "authored",
+    "asset": "power"
+  },
+  {
+    "concept": "Presentation",
+    "source": "authored",
+    "asset": "presentation"
+  },
+  {
+    "concept": "QrCode",
+    "source": "authored",
+    "asset": "qr-code"
+  },
+  {
+    "concept": "RefreshCw",
+    "source": "lucide",
+    "asset": "refresh-cw"
+  },
+  {
+    "concept": "RotateCcw",
+    "source": "lucide",
+    "asset": "rotate-ccw"
+  },
+  {
+    "concept": "Route",
+    "source": "lucide",
+    "asset": "route"
+  },
+  {
+    "concept": "Rows3",
+    "source": "authored",
+    "asset": "rows-3"
+  },
+  {
+    "concept": "Save",
+    "source": "authored",
+    "asset": "save"
+  },
+  {
+    "concept": "Search",
+    "source": "lucide",
+    "asset": "search"
+  },
+  {
+    "concept": "Settings",
+    "source": "authored",
+    "asset": "settings"
+  },
+  {
+    "concept": "Share",
+    "source": "lucide",
+    "asset": "share"
+  },
+  {
+    "concept": "ShieldAlert",
+    "source": "authored",
+    "asset": "shield-alert"
+  },
+  {
+    "concept": "ShieldCheck",
+    "source": "lucide",
+    "asset": "shield-check"
+  },
+  {
+    "concept": "SlidersHorizontal",
+    "source": "authored",
+    "asset": "sliders-horizontal"
+  },
+  {
+    "concept": "Smartphone",
+    "source": "authored",
+    "asset": "smartphone"
+  },
+  {
+    "concept": "Smile",
+    "source": "authored",
+    "asset": "smile"
+  },
+  {
+    "concept": "SmilePlus",
+    "source": "authored",
+    "asset": "smile-plus"
+  },
+  {
+    "concept": "Sparkles",
+    "source": "authored",
+    "asset": "sparkles"
+  },
+  {
+    "concept": "Square",
+    "source": "authored",
+    "asset": "square"
+  },
+  {
+    "concept": "SquarePen",
+    "source": "authored",
+    "asset": "square-pen"
+  },
+  {
+    "concept": "SquarePlus",
+    "source": "lucide",
+    "asset": "square-plus"
+  },
+  {
+    "concept": "Star",
+    "source": "authored",
+    "asset": "star"
+  },
+  {
+    "concept": "Sun",
+    "source": "lucide",
+    "asset": "sun"
+  },
+  {
+    "concept": "Table2",
+    "source": "lucide",
+    "asset": "table-2"
+  },
+  {
+    "concept": "Target",
+    "source": "lucide",
+    "asset": "target"
+  },
+  {
+    "concept": "ThumbsDown",
+    "source": "lucide",
+    "asset": "thumbs-down"
+  },
+  {
+    "concept": "ThumbsUp",
+    "source": "lucide",
+    "asset": "thumbs-up"
+  },
+  {
+    "concept": "Trash2",
+    "source": "lucide",
+    "asset": "trash-2"
+  },
+  {
+    "concept": "TriangleAlert",
+    "source": "authored",
+    "asset": "triangle-alert"
+  },
+  {
+    "concept": "Unplug",
+    "source": "lucide",
+    "asset": "unplug"
+  },
+  {
+    "concept": "UploadCloud",
+    "source": "authored",
+    "asset": "upload-cloud"
+  },
+  {
+    "concept": "Users",
+    "source": "lucide",
+    "asset": "users"
+  },
+  {
+    "concept": "Wand2",
+    "source": "authored",
+    "asset": "wand-2"
+  },
+  {
+    "concept": "WifiOff",
+    "source": "lucide",
+    "asset": "wifi-off"
+  },
+  {
+    "concept": "X",
+    "source": "authored",
+    "asset": "x"
+  },
+  {
+    "concept": "BrainCircuit",
+    "source": "lucide",
+    "asset": "brain-circuit"
+  },
+  {
+    "concept": "SharedSpace",
+    "source": "authored",
+    "asset": "shared-space"
+  },
+  {
+    "concept": "ContentQuote",
+    "source": "authored",
+    "asset": "content-quote"
+  },
+  {
+    "concept": "CornerRadius",
+    "source": "authored",
+    "asset": "corner-radius"
+  },
+  {
+    "concept": "PaperPlane",
+    "source": "authored",
+    "asset": "paper-plane"
+  },
+  {
+    "concept": "PaperPlaneFilled",
+    "source": "retained",
+    "replacement": "paper-plane-filled"
+  },
+  {
+    "concept": "DisclosureCaret",
+    "source": "authored",
+    "asset": "disclosure-caret"
+  },
+  {
+    "concept": "EasingCurve",
+    "source": "authored",
+    "asset": "easing-curve"
+  },
+  {
+    "concept": "FolderOpen",
+    "source": "authored",
+    "asset": "folder-open"
+  },
+  {
+    "concept": "IconKeyline",
+    "source": "authored",
+    "asset": "icon-keyline"
+  },
+  {
+    "concept": "OverviewGrid",
+    "source": "authored",
+    "asset": "overview-grid"
+  },
+  {
+    "concept": "InvitePerson",
+    "source": "lucide",
+    "asset": "invite-person"
+  },
+  {
+    "concept": "MacAppDownload",
+    "source": "authored",
+    "asset": "mac-app-download"
+  },
+  {
+    "concept": "Microphone",
+    "source": "lucide",
+    "asset": "microphone"
+  },
+  {
+    "concept": "ProjectCommand",
+    "source": "authored",
+    "asset": "project-command"
+  },
+  {
+    "concept": "SignInDoor",
+    "source": "authored",
+    "asset": "sign-in-door"
+  },
+  {
+    "concept": "Sliders",
+    "source": "lucide",
+    "asset": "sliders"
+  },
+  {
+    "concept": "Source/app-doc",
+    "source": "authored",
+    "asset": "source-app-doc"
+  },
+  {
+    "concept": "Source/google-chat",
+    "source": "service",
+    "exclusion": "Third-party service identity"
+  },
+  {
+    "concept": "Source/google-doc",
+    "source": "service",
+    "exclusion": "Third-party service identity"
+  },
+  {
+    "concept": "Source/google-sheet",
+    "source": "service",
+    "exclusion": "Third-party service identity"
+  },
+  {
+    "concept": "Source/google-slides",
+    "source": "service",
+    "exclusion": "Third-party service identity"
+  },
+  {
+    "concept": "Source/meeting-notes",
+    "source": "service",
+    "exclusion": "Third-party service identity"
+  },
+  {
+    "concept": "SpacingGap",
+    "source": "authored",
+    "asset": "spacing-gap"
+  },
+  {
+    "concept": "ThemeContrast",
+    "source": "authored",
+    "asset": "theme-contrast"
+  },
+  {
+    "concept": "TypeScale",
+    "source": "authored",
+    "asset": "type-scale"
+  },
+  {
+    "concept": "UiTextScale",
+    "source": "authored",
+    "asset": "ui-text-scale"
+  },
+  {
+    "concept": "ViewportResize",
+    "source": "authored",
+    "asset": "viewport-resize"
+  },
+  {
+    "concept": "WorkspaceFolder",
+    "source": "authored",
+    "asset": "workspace-folder"
+  }
+]
