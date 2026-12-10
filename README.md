@@ -27,3 +27,7 @@ Add a reviewed SVG, record its source and license in the catalog, and update the
 The [coverage map](coverage.json) accounts for each registered facade and product concept plus the authored marks used outside the registry. Grip and the filled paper plane have licensed alternatives. The [excluded inventory](excluded.json) records the original versions with unresolved provenance and eight third-party service identities. The Command Space brand mark lives in [Open Design System](https://github.com/phil8-li/open-design-system). Artwork lives in [Open Illustration](https://github.com/phil8-li/open-illustration).
 
 [MIT license](LICENSE) for original work. Lucide and Feather drawings retain their [ISC and MIT notices](LICENSE-lucide.txt).
+
+## Specimen sheet
+
+Run `python3 -m http.server 8094 --bind 127.0.0.1` from the repository root and open the [icon specimen sheet](http://localhost:8094/).

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Open Icon Library</title>
+  <style>
+    :root { color-scheme:light dark; --page:light-dark(#fafafa,#141516); --card:light-dark(#fff,#1d1f21); --line:light-dark(#e3e5e7,#383b40); --muted:light-dark(#555d68,#adb5bf); --accent:light-dark(#153ca8,#acc4ff); font: 15px/1.5 system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--page); color:light-dark(#15171a,#f2f4f6); }
+    main { max-width:1120px; margin:auto; padding:clamp(24px,6vw,80px) max(20px,4vw); }
+    header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; column-gap:24px; }
+    h1 { font-size:clamp(36px,7vw,68px); line-height:1.02; letter-spacing:-.065em; margin:0; }
+    p { color:var(--muted); }
+    a { color:var(--accent); }
+    label { font-weight:600; }
+    .filters { display:flex; flex-wrap:wrap; gap:16px; align-items:end; margin:32px 0 16px; }
+    .filters label { display:grid; gap:5px; }
+    input,select { font:inherit; min-height:44px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+    input { width:min(68vw,280px); }
+    output { align-self:center; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .icons { display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:8px; list-style:none; padding:0; }
+    .icons a { display:grid; align-content:center; justify-items:center; gap:12px; min-height:105px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .icons a:hover { border-color:var(--accent); color:var(--accent); }
+    .icons span { font:12px/1.4 ui-monospace,monospace; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Open Icon Library</h1><a href="https://github.com/phil8-li/open-icon-library">GitHub</a></header>
+  <p>Browse Command Space glyphs by name, React alias, or set. Open a glyph to view its SVG.</p>
+  <div class="filters">
+    <label>Find an icon <input id="search" type="search" autocomplete="off"></label>
+    <label>Icon set <select id="set"><option value="">All sets</option></select></label>
+    <output id="count" aria-live="polite"></output>
+  </div>
+  <ul class="icons" aria-label="Icon specimens"></ul>
+  <p id="message" role="status">Loading the icon catalog…</p>
+</main>
+<noscript><p><a href="./icons.json">Read the icon catalog</a></p></noscript>
+<script type="module">
+  const search = document.querySelector("#search")
+  const set = document.querySelector("#set")
+  const count = document.querySelector("#count")
+  const list = document.querySelector(".icons")
+  const message = document.querySelector("#message")
+  const svgNamespace = "http://www.w3.org/2000/svg"
+
+  try {
+    const response = await fetch("./icons.json")
+    if (!response.ok) throw new Error("Catalog unavailable")
+    const icons = await response.json()
+    for (const name of [...new Set(icons.map(icon => icon.set))].sort()) {
+      set.add(new Option(name.charAt(0).toUpperCase() + name.slice(1), name))
+    }
+    const specimens = icons.map(icon => {
+      const row = document.createElement("li")
+      const link = document.createElement("a")
+      link.href = "./svg/" + encodeURIComponent(icon.name) + ".svg"
+      const glyph = document.createElementNS(svgNamespace, "svg")
+      glyph.setAttribute("width", "24")
+      glyph.setAttribute("height", "24")
+      glyph.setAttribute("aria-hidden", "true")
+      const use = document.createElementNS(svgNamespace, "use")
+      use.setAttribute("href", "./sprite.svg#icon-" + icon.name)
+      glyph.append(use)
+      const label = document.createElement("span")
+      label.textContent = icon.name
+      link.append(glyph, label)
+      row.append(link)
+      list.append(row)
+      return { row, set: icon.set, terms: [icon.name, ...icon.aliases].join(" ").toLowerCase() }
+    })
+    function filter() {
+      const terms = search.value.trim().toLowerCase().split(/\s+/)
+      let visible = 0
+      for (const specimen of specimens) {
+        const matches = (!set.value || specimen.set === set.value) && terms.every(term => specimen.terms.includes(term))
+        specimen.row.hidden = !matches
+        visible += Number(matches)
+      }
+      count.textContent = visible + (visible === 1 ? " icon" : " icons")
+      message.hidden = visible > 0
+      message.textContent = "No icons match."
+    }
+    search.addEventListener("input", filter)
+    set.addEventListener("change", filter)
+    filter()
+  } catch {
+    message.textContent = "The icon catalog could not load."
+  }
+</script>
+</body>
+</html>
