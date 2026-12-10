@@ -44,3 +44,12 @@ test("every registered Command Space icon has an asset, licensed alternative, or
     if (row.replacement) assert.equal(icon.source, "lucide", row.concept)
   }
 })
+
+test("React glyphs preserve the native stroke and scale it to the actual view box", async () => {
+  const { SystemAppearanceIcon, TaskInlineCheckIcon } = await import("../react.mjs")
+  const system = SystemAppearanceIcon.render({}, null)
+  assert.equal(system.props.strokeWidth, 1.75)
+  assert.equal(system.props.viewBox, "0 0 20 20")
+  const inline = TaskInlineCheckIcon.render({ size: 24, strokeWidth: 2, absoluteStrokeWidth: true }, null)
+  assert.equal(inline.props.strokeWidth, 1)
+})

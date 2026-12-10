@@ -6203,3 +6203,273 @@ export const drawingX = [
   ],
   null
 ]
+export const drawingAssistantMonogramCc = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor"
+    },
+    [
+      [
+        "g",
+        {},
+        [
+          [
+            "path",
+            {
+              "d": "M10.9 7.1C9.9 5.7 8.6 5 7 5c-3 0-4.5 2.7-4.5 7s1.5 7 4.5 7c1.6 0 2.9-.7 3.9-2.1L9 15.3c-.6.8-1.2 1.2-2 1.2-1.4 0-2-1.5-2-4.5s.6-4.5 2-4.5c.8 0 1.4.4 2 1.2z"
+            },
+            []
+          ],
+          [
+            "path",
+            {
+              "transform": "translate(10.6 0)",
+              "d": "M10.9 7.1C9.9 5.7 8.6 5 7 5c-3 0-4.5 2.7-4.5 7s1.5 7 4.5 7c1.6 0 2.9-.7 3.9-2.1L9 15.3c-.6.8-1.2 1.2-2 1.2-1.4 0-2-1.5-2-4.5s.6-4.5 2-4.5c.8 0 1.4.4 2 1.2z"
+            },
+            []
+          ]
+        ]
+      ]
+    ]
+  ],
+  null
+]
+export const drawingAssistantMonogramM = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M2.5 21.5v-19h3.2L12 13l6.3-10.5h3.2v19h-3V8.1L12 18.7 5.5 8.1v13.4z"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingAssistantMonogramG = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "currentColor"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M12 2.5a9.5 9.5 0 1 0 9.5 9.5v-1.5h-9v3h5.82a6.5 6.5 0 1 1-1.72-6.6l2.12-2.12A9.47 9.47 0 0 0 12 2.5z"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingChatExpand = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.75",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M9 15 5 19M15 9l4-4"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M5 14v5h5"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M14 5h5v5"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingChatCollapse = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.75",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M9 15 5 19M15 9l4-4"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M5 14v5h5",
+          "transform": "rotate(180 7.5 16.5)"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M14 5h5v5",
+          "transform": "rotate(180 16.5 7.5)"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingTaskSelectionCheck = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "m20 6-11 11-5-5"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingTaskInlineCheck = [
+  [
+    {
+      "viewBox": "0 0 12 12",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.8",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M2.5 6.2 4.7 8.4 9.5 3.6"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingSystemAppearance = [
+  [
+    {
+      "viewBox": "0 0 20 20",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.75",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "rect",
+        {
+          "x": "2.5",
+          "y": "4",
+          "width": "15",
+          "height": "10",
+          "rx": "2"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M7.5 17h5"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingDownloadChevron = [
+  [
+    {
+      "viewBox": "0 0 16 16",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.7",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "m6 3 5 5-5 5"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]
+export const drawingDownloadShield = [
+  [
+    {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "1.7",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    [
+      [
+        "path",
+        {
+          "d": "M12 3 4.75 6v5.2c0 4.58 2.92 7.82 7.25 9.8 4.33-1.98 7.25-5.22 7.25-9.8V6L12 3Z"
+        },
+        []
+      ],
+      [
+        "path",
+        {
+          "d": "M12 8v5M12 16.5v.1"
+        },
+        []
+      ]
+    ]
+  ],
+  null
+]

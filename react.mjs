@@ -9,10 +9,15 @@ function renderNode([tag, attributes, children], key, scale) {
 
 function createIcon(name, [master, compact]) {
   const Icon = forwardRef(function OpenIcon({
-    size = 24, strokeWidth = 2, absoluteStrokeWidth = false, children, ...props
+    size = 24, strokeWidth, absoluteStrokeWidth = false, children, ...props
   }, ref) {
     const [attributes, nodes] = compact && Number(size) <= 16 ? compact : master
-    const effectiveStroke = absoluteStrokeWidth && Number(size) > 0 ? Number(strokeWidth) * 24 / Number(size) : strokeWidth
+    const nativeStroke = Number(attributes.strokeWidth ?? 2)
+    const requestedStroke = strokeWidth ?? nativeStroke
+    const viewBoxWidth = Number(attributes.viewBox?.split(/\s+/)[2] ?? 24)
+    const effectiveStroke = absoluteStrokeWidth && Number(size) > 0
+      ? Number(requestedStroke) * viewBoxWidth / Number(size)
+      : requestedStroke
     const aria = children == null && !Object.keys(props).some(key => key.startsWith("aria-") || key === "role" || key === "title")
       ? { "aria-hidden": true } : {}
     return createElement("svg", {
@@ -20,7 +25,7 @@ function createIcon(name, [master, compact]) {
       ...attributes, ...aria, width: size, height: size,
       ...(attributes.strokeWidth ? { strokeWidth: effectiveStroke } : {}),
       ...props, ref,
-    }, nodes.map((node, index) => renderNode(node, index, Number(effectiveStroke) / 2)), children)
+    }, nodes.map((node, index) => renderNode(node, index, Number(effectiveStroke) / nativeStroke)), children)
   })
   Icon.displayName = name
   return Icon
@@ -216,3 +221,13 @@ export const WifiOff = /* @__PURE__ */ createIcon("wifi-off", drawings.drawingWi
 export const WorkspaceFolderIcon = /* @__PURE__ */ createIcon("workspace-folder", drawings.drawingWorkspaceFolder)
 export const X = /* @__PURE__ */ createIcon("x", drawings.drawingX)
 export const XIcon = X
+export const AssistantMonogramCcIcon = /* @__PURE__ */ createIcon("assistant-monogram-cc", drawings.drawingAssistantMonogramCc)
+export const AssistantMonogramMIcon = /* @__PURE__ */ createIcon("assistant-monogram-m", drawings.drawingAssistantMonogramM)
+export const AssistantMonogramGIcon = /* @__PURE__ */ createIcon("assistant-monogram-g", drawings.drawingAssistantMonogramG)
+export const ChatExpandIcon = /* @__PURE__ */ createIcon("chat-expand", drawings.drawingChatExpand)
+export const ChatCollapseIcon = /* @__PURE__ */ createIcon("chat-collapse", drawings.drawingChatCollapse)
+export const TaskSelectionCheckIcon = /* @__PURE__ */ createIcon("task-selection-check", drawings.drawingTaskSelectionCheck)
+export const TaskInlineCheckIcon = /* @__PURE__ */ createIcon("task-inline-check", drawings.drawingTaskInlineCheck)
+export const SystemAppearanceIcon = /* @__PURE__ */ createIcon("system-appearance", drawings.drawingSystemAppearance)
+export const DownloadChevronIcon = /* @__PURE__ */ createIcon("download-chevron", drawings.drawingDownloadChevron)
+export const DownloadShieldIcon = /* @__PURE__ */ createIcon("download-shield", drawings.drawingDownloadShield)

@@ -193,3 +193,13 @@ export declare const WifiOff: LucideIcon
 export declare const WorkspaceFolderIcon: LucideIcon
 export declare const X: LucideIcon
 export declare const XIcon: LucideIcon
+export declare const AssistantMonogramCcIcon: LucideIcon
+export declare const AssistantMonogramMIcon: LucideIcon
+export declare const AssistantMonogramGIcon: LucideIcon
+export declare const ChatExpandIcon: LucideIcon
+export declare const ChatCollapseIcon: LucideIcon
+export declare const TaskSelectionCheckIcon: LucideIcon
+export declare const TaskInlineCheckIcon: LucideIcon
+export declare const SystemAppearanceIcon: LucideIcon
+export declare const DownloadChevronIcon: LucideIcon
+export declare const DownloadShieldIcon: LucideIcon

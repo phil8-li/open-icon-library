@@ -793,5 +793,83 @@
     "concept": "WorkspaceFolder",
     "source": "authored",
     "asset": "workspace-folder"
+  },
+  {
+    "concept": "AssistantMonogramCc",
+    "source": "authored",
+    "asset": "assistant-monogram-cc",
+    "owner": "src/components/workspace/source-glyph/assistant-mark.tsx"
+  },
+  {
+    "concept": "AssistantMonogramM",
+    "source": "authored",
+    "asset": "assistant-monogram-m",
+    "owner": "src/components/workspace/source-glyph/assistant-mark.tsx"
+  },
+  {
+    "concept": "AssistantMonogramG",
+    "source": "authored",
+    "asset": "assistant-monogram-g",
+    "owner": "src/components/workspace/source-glyph/assistant-mark.tsx"
+  },
+  {
+    "concept": "ChatExpand",
+    "source": "authored",
+    "asset": "chat-expand",
+    "owner": "src/components/chat/canvas-chat.tsx"
+  },
+  {
+    "concept": "ChatCollapse",
+    "source": "authored",
+    "asset": "chat-collapse",
+    "owner": "src/components/chat/canvas-chat.tsx"
+  },
+  {
+    "concept": "TaskSelectionCheck",
+    "source": "authored",
+    "asset": "task-selection-check",
+    "owner": "src/components/workspace/motion/task-check-stroke.tsx"
+  },
+  {
+    "concept": "TaskInlineCheck",
+    "source": "authored",
+    "asset": "task-inline-check",
+    "owner": "src/components/workspace/motion/task-check-stroke.tsx"
+  },
+  {
+    "concept": "SystemAppearance",
+    "source": "authored",
+    "asset": "system-appearance",
+    "owner": "src/components/workspace/settings-appearance-section.tsx"
+  },
+  {
+    "concept": "DownloadChevron",
+    "source": "authored",
+    "asset": "download-chevron",
+    "owner": "src/app/download/page.tsx"
+  },
+  {
+    "concept": "DownloadShield",
+    "source": "authored",
+    "asset": "download-shield",
+    "owner": "src/app/download/page.tsx"
+  },
+  {
+    "concept": "Assistant/OpenAI",
+    "source": "service",
+    "exclusion": "Third-party service identity",
+    "owner": "src/components/workspace/source-glyph/assistant-mark.tsx"
+  },
+  {
+    "concept": "Auth/Apple",
+    "source": "service",
+    "exclusion": "Third-party service identity",
+    "owner": "src/components/auth/sign-in-panel.tsx"
+  },
+  {
+    "concept": "Auth/Google",
+    "source": "service",
+    "exclusion": "Third-party service identity",
+    "owner": "src/components/auth/sign-in-panel.tsx"
   }
 ]

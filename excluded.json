@@ -26,5 +26,17 @@
   {
     "concept": "Source/meeting-notes",
     "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Assistant/OpenAI",
+    "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Auth/Apple",
+    "reason": "Third-party service identity"
+  },
+  {
+    "concept": "Auth/Google",
+    "reason": "Third-party service identity"
   }
 ]
