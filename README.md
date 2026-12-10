@@ -3,7 +3,7 @@
 The reusable interface glyphs extracted from Command Space. Browse the [SVG files](svg/), use the [sprite](sprite.svg), or look up a legacy component name in the [catalog](icons.json).
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/07d136d712383e7906f7e9004ca4657173cbf777
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
 ```
 
 ```tsx
