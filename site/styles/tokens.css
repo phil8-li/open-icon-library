@@ -1,0 +1,66 @@
+/* Luminous Design System tokens for Open Icon Library sticker sheets. */
+
+:root {
+  --color-surface: #faf9f9;
+  --color-surface-dim: #f2f0f0;
+  --color-surface-bright: #ffffff;
+  --color-on-surface: #000000;
+  --color-on-surface-variant: rgba(0, 0, 0, 0.55);
+  --color-on-surface-low: rgba(0, 0, 0, 0.08);
+  --color-state-hover: rgba(0, 0, 0, 0.06);
+  --color-state-pressed: rgba(0, 0, 0, 0.12);
+  --color-accent: #9dd2ff;
+  --color-accent-container: #dcf1ff;
+  --color-accent-fixed: #3186ff;
+  --color-elevation-1: rgba(0, 0, 0, 0.04);
+  --color-elevation-2: rgba(0, 0, 0, 0.11);
+  --color-tooltip-surface: #000000;
+  --color-tooltip-on-surface: #faf9f9;
+
+  --page-bg: var(--color-surface-bright);
+  --surface-tonal: var(--color-surface);
+  --surface-selected: var(--color-surface-dim);
+
+  --radius-xs: 4px;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+  --radius-full: 999px;
+
+  --font-sans: "Google Sans Flex", "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --shadow-float: 0 0 20px var(--color-elevation-1);
+  --shadow-overlay: 0 0 20px var(--color-elevation-2);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --color-surface: #0f0f0f;
+  --color-surface-dim: #171717;
+  --color-surface-bright: #1f1f1f;
+  --color-on-surface: #e6e6e6;
+  --color-on-surface-variant: rgba(255, 255, 255, 0.55);
+  --color-on-surface-low: rgba(255, 255, 255, 0.12);
+  --color-state-hover: rgba(230, 230, 230, 0.08);
+  --color-state-pressed: rgba(230, 230, 230, 0.14);
+  --color-accent: #1f3b9b;
+  --color-accent-container: #192967;
+  --color-accent-fixed: #63afff;
+  --color-elevation-1: rgba(0, 0, 0, 0.28);
+  --color-elevation-2: rgba(0, 0, 0, 0.4);
+  --color-tooltip-surface: #ffffff;
+  --color-tooltip-on-surface: #0f0f0f;
+
+  --page-bg: var(--color-surface);
+  --surface-tonal: var(--color-surface-dim);
+  --surface-selected: var(--color-surface-bright);
+
+  color-scheme: dark;
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Icon Library · Sticker Sheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@8..144,-10..0,25..151,100..1000,0..100,0..100&display=swap"
+    rel="stylesheet"
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="/site/styles/tokens.css" />
+  <link rel="stylesheet" href="/site/styles/sheet.css" />
+</head>
+<body>
+  <main class="sheet-page">
+    <nav class="sheet-topbar" aria-label="Sticker sheets">
+      <div class="sheet-nav">
+        <a class="sheet-nav-link" href="/" aria-current="page">Icon sticker sheet</a>
+        <a class="sheet-nav-link" href="/animated.html">Animated sticker sheet</a>
+      </div>
+      <div class="sheet-topbar-end">
+        <button id="theme-toggle" type="button" class="ctrl-icon-btn" aria-label="Switch theme"></button>
+      </div>
+    </nav>
+
+    <header class="sheet-header">
+      <div class="sheet-title-row">
+        <h1 class="sheet-title">Open Icon Library</h1>
+        <span id="visible-count" class="sheet-count">175 icons</span>
+      </div>
+      <p class="sheet-lede">
+        Every glyph in <code>@phil8-li/open-icon-library</code> on a 24-unit grid. Click an icon to inspect its React export, SVG markup, and sprite symbol. At 16 px, glyphs with compact masters swap automatically.
+      </p>
+    </header>
+
+    <section class="sheet-controls" aria-label="Filter and display controls">
+      <input
+        id="search-input"
+        type="search"
+        class="ctrl-search"
+        placeholder="Search name or React alias"
+        aria-label="Search icons by name or React alias"
+      />
+
+      <span class="ctrl-select-wrap">
+        <select id="group-select" class="ctrl-select" aria-label="Group or filter icons">
+          <optgroup label="Group by">
+            <option value="set:all">All by set</option>
+            <option value="category:all">All by category</option>
+            <option value="alpha:all">All A–Z</option>
+          </optgroup>
+          <optgroup label="Single set">
+            <option value="set:core">Core</option>
+            <option value="set:lucide">Lucide</option>
+            <option value="set:foundation">Foundation</option>
+            <option value="set:product">Product</option>
+          </optgroup>
+        </select>
+        <svg class="ctrl-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </span>
+
+      <div id="size-seg" class="ctrl-seg" role="group" aria-label="Icon size">
+        <button type="button" data-size="16" aria-pressed="false">16 px</button>
+        <button type="button" data-size="20" aria-pressed="false">20 px</button>
+        <button type="button" data-size="24" aria-pressed="true">24 px</button>
+        <button type="button" data-size="32" aria-pressed="false">32 px</button>
+      </div>
+
+      <div id="stroke-seg" class="ctrl-seg" role="group" aria-label="Stroke width">
+        <button type="button" data-stroke="1.5" aria-pressed="false">1.5</button>
+        <button type="button" data-stroke="2" aria-pressed="true">2.0</button>
+      </div>
+    </section>
+
+    <section id="groups-root" class="sheet-groups" aria-label="Icon catalog"></section>
+  </main>
+
+  <aside id="inspector" class="inspector-dock" aria-label="Selected icon details" hidden>
+    <div class="inspector-stage">
+      <div id="insp-preview" class="inspector-preview" aria-hidden="true"></div>
+      <div class="inspector-true-sizes">
+        <div id="insp-true-row" class="inspector-true-row"></div>
+        <div class="inspector-true-labels">
+          <span>16</span><span>20</span><span>24</span>
+        </div>
+      </div>
+    </div>
+    <div class="inspector-meta">
+      <div class="inspector-head">
+        <span id="insp-name" class="inspector-name"></span>
+        <span id="insp-facts" class="inspector-facts"></span>
+      </div>
+      <p id="insp-alias" class="inspector-story"></p>
+    </div>
+    <div class="inspector-actions">
+      <button id="copy-name-btn" type="button" class="ctrl-btn">Copy name</button>
+      <button id="copy-react-btn" type="button" class="ctrl-btn">Copy React</button>
+      <button id="copy-svg-btn" type="button" class="ctrl-btn">Copy SVG</button>
+      <button id="insp-close-btn" type="button" class="ctrl-icon-btn" aria-label="Close inspector">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <script type="module" src="/site/sticker-sheet.mjs"></script>
+</body>
+</html>

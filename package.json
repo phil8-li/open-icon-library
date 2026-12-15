@@ -35,6 +35,7 @@
     }
   },
   "scripts": {
+    "dev": "node site/server.mjs",
     "test": "node --test"
   },
   "devDependencies": {
