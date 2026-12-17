@@ -95,7 +95,7 @@ export const STORIES = {
     says: "The upper lid sweeps down over the masked pupil to meet the lower lid on a gently curved closed arc, holds briefly, and reopens smoothly at constant stroke weight.",
     whyRung: "Real eyelid morphing plus a flat <mask> aperture occludes the pupil cleanly with constant 2px ink (L-33, L-59, L-61).",
     holds: false,
-    duration: 720,
+    duration: 560,
     animate(svg, ctx) {
       const outline = svg.querySelector("path");
       const pupil = svg.querySelector("circle");
@@ -110,13 +110,13 @@ export const STORIES = {
       pupil.setAttribute("mask", `url(#${maskId})`);
 
       ctx.morph({
-        duration: 720,
+        duration: 560,
         onUpdate(_u, ms) {
-          // Crisp natural close (170ms), calm curved-lid "Ma" beat (150ms), gentle reopen (330ms), rest (70ms)
+          // Natural human blink: crisp 120ms close, brief 65ms closed beat (not a "hide" hold), smooth 290ms reopen
           let close = 0;
-          if (ms < 170) close = EASES.inOut(ms / 170);
-          else if (ms < 320) close = 1;
-          else if (ms < 650) close = 1 - EASES.out((ms - 320) / 330);
+          if (ms < 120) close = EASES.inOut(ms / 120);
+          else if (ms < 185) close = 1;
+          else if (ms < 475) close = 1 - EASES.out((ms - 185) / 290);
 
           // Upper lid sweeps down 2:1 vs lower lid to meet on a natural curved closed-eyelid arc (y=14.4 apex)
           const uy1 = lerp(7.0, 13.4, close);
@@ -460,7 +460,8 @@ export const STORIES = {
       const frontUser = wrapPart([kids[0], kids[3]], [9, 14]);
       const backUser = wrapPart([kids[1], kids[2]], [19, 14]);
 
-      // Live pure-flat occlusion mask matching the front person's silhouette so the companion tucks cleanly behind
+      // Untransformed stationary mask host in root viewBox coordinates so the mask does NOT inherit
+      // backUser's own translation (fixes P2.5 coordinate-space bug).
       const { id: maskId, mask } = addMask(svg, { baseFill: "white" });
       const maskFrontG = addExtra(mask, "g", {});
       addExtra(maskFrontG, "circle", { cx: "9", cy: "7", r: "5.3", fill: "black", stroke: "none" });
@@ -471,7 +472,11 @@ export const STORIES = {
         "stroke-width": "2.4",
         "stroke-linejoin": "round",
       });
-      backUser.setAttribute("mask", `url(#${maskId})`);
+      const backMaskHost = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      backMaskHost.dataset.fxPart = "true";
+      backMaskHost.setAttribute("mask", `url(#${maskId})`);
+      backUser.parentNode.insertBefore(backMaskHost, backUser);
+      backMaskHost.appendChild(backUser);
 
       const frontX = breathe(0.85, { at: 0, out: 210, hold: 190, back: 280, outEase: "out", backEase: "inOut" });
       const backX = breathe(-1.85, { at: 45, out: 210, hold: 190, back: 280, outEase: "out", backEase: "inOut" });

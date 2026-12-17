@@ -124,6 +124,13 @@
         <span id="insp-facts" class="inspector-facts"></span>
       </div>
       <p id="insp-story" class="inspector-story"></p>
+      <p id="insp-why" class="inspector-story" style="opacity:0.78;font-size:12px;margin-top:4px;"></p>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <button id="insp-step-back" type="button" class="ctrl-btn" style="padding:2px 8px;font-size:12px;" aria-label="Step back 20 ms">−20</button>
+        <input id="insp-scrubber" type="range" min="0" max="800" step="10" value="0" aria-label="Scrub icon animation timeline" style="flex:1;cursor:pointer;" />
+        <button id="insp-step-fwd" type="button" class="ctrl-btn" style="padding:2px 8px;font-size:12px;" aria-label="Step forward 20 ms">+20</button>
+        <span id="insp-time" style="font:12px/1 monospace;min-width:68px;text-align:right;opacity:0.8;">0 ms</span>
+      </div>
     </div>
     <div class="inspector-actions">
       <button id="insp-replay-btn" type="button" class="ctrl-btn">Replay</button>

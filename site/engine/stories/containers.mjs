@@ -9,13 +9,16 @@
 
 import {
   EASES,
+  MOTION,
   SPRINGS,
   addClipRect,
   addExtra,
   addMask,
+  arcLunge,
   breathe,
   explodePath,
   go,
+  hinge,
   lerp,
   lunge,
   settle,
@@ -154,15 +157,15 @@ export const STORIES = {
     says: "The box body holds steady while the lid lifts and hinges open 17 degrees on its left rim, staying open while hovered.",
     whyRung: "A container opens clearly using its own lid part on a real hinge (L-37, L-39).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const lid = wrapPart(c.children[0], [4, 8]);
+      // Anchored strictly on left rim hinge; -10° keeps painted lid ink cleanly inside 0..24 bounds (P1.5)
       ctx.track(
         lid,
         {
-          y: go(-1.0, { dur: 320, ease: "spring", spring: SPRINGS.soft }),
-          rotate: go(-17, { dur: 320, ease: "spring", spring: SPRINGS.soft }),
+          rotate: hinge(-10, { dur: 320, spring: MOTION.lid }),
         },
         360
       );
@@ -250,12 +253,14 @@ export const STORIES = {
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const front = wrapPart([c.children[0], c.children[1]], [14, 11]);
+      // Curved peel arc with slight lagged angular settle so the duplicate sheet genuinely lifts like paper
+      const peel = arcLunge([2.1, -2.1], { bend: 0.55, out: 190, hold: 165, ease: "out", spring: MOTION.paper });
       ctx.track(
         front,
         {
-          x: lunge(2.2, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
-          y: lunge(-2.2, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
-          rotate: lunge(5, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
+          x: peel.x,
+          y: peel.y,
+          rotate: lunge(5.2, { at: 35, anticipate: 0, out: 195, hold: 155, ease: "out", spring: MOTION.paper }),
         },
         780
       );
@@ -329,7 +334,7 @@ export const STORIES = {
     says: "Anchored at the bottom hinge, the front pocket tilts wider while a flat document sheet rises cleanly between the back tab and pocket.",
     whyRung: "Layered flat mask occlusion reveals contents inside the open pocket without detaching corners (L-39, L-59).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const paths = [...svg.querySelectorAll("path")];
       const backTab = paths[1];
@@ -444,7 +449,7 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "overlapping layers: front and back sheets separate in depth",
-    says: "The front sheet glides down-left while the back layer counter-glides up-right on a coupled spring, pausing apart before closing.",
+    says: "The front sheet glides down-right while the back layer counter-glides up-left on a coupled spring, pausing apart before closing.",
     whyRung: "Two-body coupled separation reads immediately as depth between overlapping layers (L-52, L-61).",
     holds: false,
     duration: 780,
@@ -523,7 +528,7 @@ export const STORIES = {
     says: "The lock body holds while the shackle pops up and swings open clockwise on its seated right leg, staying unlocked while hovered.",
     whyRung: "Masking an extended right leg inside the body keeps the hinge seated as the left leg pops cleanly free (L-39, L-59).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const shacklePath = svg.querySelector("path");
       if (!shacklePath) return;
@@ -547,13 +552,15 @@ export const STORIES = {
       maskHost.appendChild(shacklePath);
 
       const shackle = wrapPart(shacklePath, [17, 10]);
+      // Authentic padlock mechanics: axial vertical unlock release leads first (0ms),
+      // then the shackle swings open clockwise 10° on its right socket 65ms later (painted ink stays inside 0..24, P1.5)
       ctx.track(
         shackle,
         {
-          y: go(-2.0, { dur: 300, ease: "spring", spring: SPRINGS.brisk }),
-          rotate: go(18, { dur: 300, ease: "spring", spring: SPRINGS.brisk }),
+          y: go(-1.0, { at: 0, dur: 220, ease: "spring", spring: MOTION.detent }),
+          rotate: go(10, { at: 65, dur: 315, ease: "spring", spring: MOTION.lid }),
         },
-        360
+        380
       );
     },
   },
@@ -566,7 +573,7 @@ export const STORIES = {
     says: "The envelope body holds while the V-flap flips upward around its hinge line, revealing the open mouth while hovered.",
     whyRung: "Opening the envelope flap uses its own path cleanly on its real hinge (L-39, L-59).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const flap = c.children[0];
@@ -826,7 +833,7 @@ export const STORIES = {
     says: "The top divider and flat drawer shade pull smoothly downward while the chevron leads below it, staying open while hovered.",
     whyRung: "Both the panel divider and its guiding chevron act together to open the top drawer (L-39, L-47, L-52).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const frame = c.children[0];
@@ -934,11 +941,11 @@ export const STORIES = {
     animate(svg, ctx) {
       const lidParts = [...svg.querySelectorAll('[data-trash-part="lid"]')];
       const lid = wrapPart(lidParts, [5, 6]);
+      // Pure rotation strictly pinned to the left bin rim hinge [5, 6]; -10° keeps painted handle inside 0..24 (P1.5)
       ctx.track(
         lid,
         {
-          rotate: go(-24, { dur: 280, ease: "spring", spring: SPRINGS.soft }),
-          y: go(-0.3, { dur: 280, ease: "out" }),
+          rotate: hinge(-10, { dur: 320, spring: MOTION.lid }),
         },
         340
       );
@@ -1000,7 +1007,7 @@ export const STORIES = {
     says: "The center dot anchors while left and right brackets glide outward and tilt open symmetrically, staying open while hovered.",
     whyRung: "Opening both brackets around the true center dot directly expresses a welcoming shared container (L-39, L-59).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const [rightBracket, leftBracket] = explodePath(svg.querySelector("path"));
       const rPart = wrapPart(rightBracket, [629, 624]);
@@ -1044,7 +1051,7 @@ export const STORIES = {
     says: "A crisp solid flat ink curtain sweeps halfway across the clipped monitor screen to form a high-contrast light/dark split while hovered.",
     whyRung: "A pure-flat solid half-screen split unmistakably reads as system light/dark appearance at 20px (L-39, L-59, L-60).",
     holds: true,
-    duration: 360,
+    duration: 380,
     animate(svg, ctx) {
       const screen = svg.querySelector("rect");
       if (!screen) return;

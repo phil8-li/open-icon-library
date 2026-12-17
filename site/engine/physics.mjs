@@ -1,6 +1,9 @@
 /**
- * Physical motion for icon parts — ported from icon-animation-skill (`iconPhysics.ts` + `actTracks.ts`).
- * Pure closed-form damped springs sampled every 10ms, landing on exact rest.
+ * Physical motion primitives for @phil8-li/open-icon-library.
+ *
+ * Pure closed-form damped springs sampled every 10 ms, material-differentiated motion
+ * profiles (`MOTION`), progress-coupled curved arcs (`arcLunge`), causal followers (`follow`),
+ * contact impulses (`impulse`), and exact rest restoration.
  */
 
 export const PHYSICS_STEP_MS = 10;
@@ -12,7 +15,36 @@ export const SPRINGS = {
   home: { freq: 2.2, zeta: 0.9 },
 };
 
-const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
+/** Material-differentiated physical spring profiles for 16–32 px icons. */
+export const MOTION = {
+  /** Directional arrows, carets, crisp pointer cues. */
+  pointer: { freq: 3.1, zeta: 0.85 },
+  /** Lifted cards, copied sheets, book pages, ribbons. */
+  paper: { freq: 2.8, zeta: 0.68 },
+  /** Mechanical latches, switches, lock detents, snap toggles. */
+  detent: { freq: 4.2, zeta: 0.9 },
+  /** Hinged lids, envelopes, flaps with rotational weight. */
+  lid: { freq: 2.5, zeta: 0.78 },
+  /** Heavy layout panels, sidebars, dividers (almost zero rebound). */
+  panel: { freq: 2.2, zeta: 0.94 },
+  /** Loose secondary parts (clappers, antennae, hanging tails). */
+  loose: { freq: 3.8, zeta: 0.48 },
+  /** Calm controlled return to exact rest. */
+  quiet: { freq: 2.4, zeta: 0.95 },
+};
+
+/** Derive `{ freq, zeta }` from physical mass, stiffness, and viscous damping. */
+export function physicalSpring({ mass = 1, stiffness = 360, damping = 32 } = {}) {
+  const m = Math.max(1e-6, mass);
+  const k = Math.max(1e-6, stiffness);
+  const c = Math.max(0, damping);
+  return {
+    freq: Math.sqrt(k / m) / (2 * Math.PI),
+    zeta: c / (2 * Math.sqrt(k * m)),
+  };
+}
+
+export const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
 const smooth = (u) => {
   const v = clamp01(u);
   return v * v * (3 - 2 * v);
@@ -42,7 +74,7 @@ export const EASES = {
 };
 
 const easeOf = (e, fallback = "out") =>
-  typeof e === "function" ? (u) => e(clamp01(u)) : EASES[e ?? fallback];
+  typeof e === "function" ? (u) => e(clamp01(u)) : EASES[e ?? fallback] ?? EASES.out;
 
 const omegaOf = (s) => 2 * Math.PI * s.freq;
 const dampedOmegaOf = (s) =>
@@ -87,9 +119,29 @@ export function springEnvelope(s, x0, v0, t) {
 }
 
 export function settleMs(s, x0, v0 = 0) {
-  const e0 = Math.max(springEnvelope(s, x0, v0, 0), 1e-6);
+  // Handle zero-displacement impulses (`x0 === 0, v0 !== 0`) on critical/overdamped springs
+  // where envelope starts at 0 and grows to a peak before decaying (P2.2).
+  const w = omegaOf(s);
+  let peakE = springEnvelope(s, x0, v0, 0);
+  let startMs = 0;
+  if (s.zeta >= 1 && Math.abs(v0) > 1e-6) {
+    const tPeak =
+      s.zeta === 1
+        ? 1 / w
+        : Math.log(
+            Math.abs(
+              (-s.zeta * w - w * Math.sqrt(s.zeta * s.zeta - 1)) /
+                (-s.zeta * w + w * Math.sqrt(s.zeta * s.zeta - 1))
+            )
+          ) /
+          (2 * w * Math.sqrt(s.zeta * s.zeta - 1));
+    const safePeak = Number.isFinite(tPeak) && tPeak > 0 ? tPeak : 1 / w;
+    peakE = Math.max(peakE, Math.abs(springResponse(s, x0, v0, safePeak)), springEnvelope(s, x0, v0, safePeak));
+    startMs = Math.ceil(safePeak * 1000);
+  }
+  const e0 = Math.max(peakE, 1e-6);
   const floor = Math.max(0.015 * e0, 0.01);
-  let t = 0;
+  let t = startMs;
   while (t < 2400 && springEnvelope(s, x0, v0, t / 1000) > floor) t += 10;
   return Math.max(120, t);
 }
@@ -114,8 +166,8 @@ export function settle(to, o = {}) {
 }
 
 /**
- * Directional lunge: moves immediately in the meaning's direction (L-43: zero wrong-way wind-up by default),
- * breathes cleanly at peak (L-61), and springs home on `SPRINGS.home` (or custom).
+ * Directional lunge: moves immediately in the meaning's direction (zero wrong-way wind-up by default),
+ * breathes cleanly at peak, and springs home on `SPRINGS.home` (or custom).
  */
 export function lunge(to, o = {}) {
   const at = o.at ?? 0;
@@ -127,7 +179,7 @@ export function lunge(to, o = {}) {
   const tB = tA + out;
   const tC = tB + hold;
   const dip = -ant * to;
-  const back = settle(0, { from: to, at: tC, spring: o.spring ?? SPRINGS.home });
+  const back = settle(0, { from: to, at: tC, spring: o.spring ?? SPRINGS.home, within: o.backWithin });
   const drive = easeOf(o.ease, "soft");
   return (ms) => {
     if (ms <= at) return 0;
@@ -139,8 +191,46 @@ export function lunge(to, o = {}) {
 }
 
 /**
- * Calm apex-held curve ("Ma" — L-61): glides smoothly to `to`, breathes at the defining silhouette beat for `hold` ms,
- * then returns smoothly to 0. Ideal for geometric reveals, eclipses, shutters, and lenses.
+ * Progress-coupled curved lunge from `(0, 0)` to `(dx, dy)` and back, with zero-derivative
+ * perpendicular arch `16 * q^2 * (1 - q)^2`. Ideal for lifted sheets (`copy`), carried objects,
+ * and expressive gestures without endpoint hooks.
+ */
+export function arcLunge([dx, dy], { bend = 0.6, at = 0, out = 190, hold = 150, ease = "out", spring = MOTION.paper, backWithin } = {}) {
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-6) return { x: ZERO, y: ZERO };
+  const nx = -dy / len;
+  const ny = dx / len;
+  const prog = lunge(1, { at, out, hold, ease, spring, backWithin });
+  const evalXY = (ms) => {
+    const p = prog(ms);
+    const q = clamp01(p);
+    const arch = 16 * q * q * (1 - q) * (1 - q);
+    return [(dx * p + nx * bend * arch) || 0, (dy * p + ny * bend * arch) || 0];
+  };
+  return {
+    x: (ms) => evalXY(ms)[0],
+    y: (ms) => evalXY(ms)[1],
+  };
+}
+
+/** Causal lagged follower: evaluates `driver(ms - lag) * gain` for realistic overlapping action. */
+export function follow(driver, { lag = 35, gain = 1 } = {}) {
+  return (ms) => (ms <= lag ? 0 : driver(ms - lag) * gain);
+}
+
+/** Zero-displacement physical impact impulse returning to exact 0. */
+export function impulse({ at = 0, v0 = 28, spring = MOTION.detent, within } = {}) {
+  return settle(0, { from: 0, at, v0, spring, within });
+}
+
+/** Hinged rotational opening around a fixed pivot using a lid/flap spring profile. */
+export function hinge(angleDeg, { at = 0, dur = 320, spring = MOTION.lid, timing = "fit" } = {}) {
+  return go(angleDeg, { at, dur, ease: "spring", spring, timing });
+}
+
+/**
+ * Calm apex-held curve ("Ma"): glides smoothly to `to`, breathes at the defining silhouette beat
+ * for `hold` ms, then returns smoothly to 0.
  */
 export function breathe(to, o = {}) {
   const at = o.at ?? 0;
@@ -178,13 +268,19 @@ export function swing(o) {
   };
 }
 
-/** Move to a pose and hold (for `holds: true` stories). */
+/**
+ * Move to a pose and hold (for `holds: true` stories).
+ * When `spring` is supplied, honors explicit `within` or `dur` (unless `timing: "natural"`).
+ */
 export function go(to, o = {}) {
   const at = o.at ?? 0;
-  if (o.ease === "spring" && o.spring) return settle(to, { at, spring: o.spring });
+  if ((o.ease === "spring" || o.spring) && o.spring) {
+    const within = o.within ?? (o.timing === "natural" ? undefined : o.dur);
+    return settle(to, { from: o.from ?? 0, at, spring: o.spring, within });
+  }
   return keys(
     [
-      [at, 0],
+      [at, o.from ?? 0],
       [at + (o.dur ?? 260), to],
     ],
     o.ease ?? "out"
@@ -208,7 +304,7 @@ export function keys(points, ease = "out") {
   };
 }
 
-/** Elliptical roam track returning to rest. */
+/** Elliptical roam track returning cleanly to exact rest for integer turns. */
 export function orbit(o) {
   const rx = o.rx;
   const ry = o.ry ?? o.rx;
@@ -222,16 +318,14 @@ export function orbit(o) {
     return [rx * (Math.cos(a) - Math.cos(a0)), ry * (Math.sin(a) - Math.sin(a0))];
   };
   return {
-    x: (ms) => (ms <= at || ms >= at + dur ? 0 : pos((ms - at) / dur)[0]),
-    y: (ms) => (ms <= at || ms >= at + dur ? 0 : pos((ms - at) / dur)[1]),
+    x: (ms) => (ms <= at || ms >= at + dur ? (ms >= at + dur && Number.isInteger(turns) ? 0 : pos(clamp01((ms - at) / dur))[0]) : pos((ms - at) / dur)[0]),
+    y: (ms) => (ms <= at || ms >= at + dur ? (ms >= at + dur && Number.isInteger(turns) ? 0 : pos(clamp01((ms - at) / dur))[1]) : pos((ms - at) / dur)[1]),
   };
 }
 
 /** Calm constant-speed-then-linear-deceleration turn track (gear / refresh). */
 export function calmTurn(deg, dur, at = 0) {
-  // Constant speed for the first 45% of window, then smooth quadratic deceleration to exact `deg`.
   const cruise = 0.45;
-  // ∫0..cruise v dt + ∫cruise..1 v*(1 - (t-cruise)/(1-cruise)) dt = v * (cruise + (1 - cruise)/2) = deg
   const v = deg / (cruise + (1 - cruise) / 2);
   return (ms) => {
     const u = clamp01((ms - at) / dur);
@@ -255,10 +349,10 @@ export function transformStr(x, y, deg) {
 }
 
 /**
- * Samples { x, y, rotate, opacity } tracks every 10ms into WAAPI keyframes.
- * For one-shot stories (`holds = false`), pins the final 20ms to exact identity (or `endAngle` multiple of symmetry).
+ * Samples `{ x, y, rotate, opacity }` tracks every 10 ms into WAAPI keyframes.
+ * For one-shot stories (`holds = false`), pins the final 20 ms to exact rest (or explicit `end`).
  */
-export function sampleKeyframes(tracks, durationMs, { holds = false } = {}) {
+export function sampleKeyframes(tracks, durationMs, { holds = false, end = null } = {}) {
   const fx = tracks.x ?? ZERO;
   const fy = tracks.y ?? ZERO;
   const fr = tracks.rotate ?? ZERO;
@@ -270,9 +364,9 @@ export function sampleKeyframes(tracks, durationMs, { holds = false } = {}) {
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * durationMs;
     const isTail = !holds && t >= holdFrom;
-    const x = isTail ? fx(durationMs) : fx(t);
-    const y = isTail ? fy(durationMs) : fy(t);
-    const r = isTail ? fr(durationMs) : fr(t);
+    const x = isTail ? (end?.x ?? fx(durationMs)) : fx(t);
+    const y = isTail ? (end?.y ?? fy(durationMs)) : fy(t);
+    const r = isTail ? (end?.rotate ?? fr(durationMs)) : fr(t);
     const kf = {
       offset: i / steps,
       transform: transformStr(
@@ -282,7 +376,7 @@ export function sampleKeyframes(tracks, durationMs, { holds = false } = {}) {
       ),
     };
     if (fo) {
-      kf.opacity = clamp01(isTail ? fo(durationMs) : fo(t));
+      kf.opacity = clamp01(isTail ? (end?.opacity ?? fo(durationMs)) : fo(t));
     }
     frames.push(kf);
   }

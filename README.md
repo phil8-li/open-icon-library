@@ -28,6 +28,8 @@ The [coverage map](coverage.json) accounts for each registered facade and produc
 
 [MIT license](LICENSE) for original work. Lucide and Feather drawings retain their [ISC and MIT notices](LICENSE-lucide.txt).
 
-## Specimen sheet
+## Animation skill & specimen sheets
 
-Run `python3 -m http.server 8094 --bind 127.0.0.1` from the repository root and open the [icon specimen sheet](http://localhost:8094/).
+The [icon animation skill](skills/open-icon-animation/SKILL.md) defines the visual clarity invariants (16–32 px legibility, flat `currentColor` ink, constant stroke weight, geometric `<mask>` occlusion) and organic real-life physics rules for all 175 animated glyphs under `site/engine/`.
+
+Run `python3 -m http.server 8094 --bind 127.0.0.1` from the repository root and open the [icon specimen sheet](http://localhost:8094/) or the [animated icon laboratory](http://localhost:8094/site/animated.html).

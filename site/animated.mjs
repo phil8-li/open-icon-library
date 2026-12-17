@@ -17,7 +17,8 @@ const state = {
 const player = new IconMotionPlayer(ICON_STORIES);
 const slotByName = new Map();
 let loopTimer = null;
-let replayTimers = [];
+let manualReplayTimers = [];
+let loopReplayTimers = [];
 
 const els = {
   themeToggle: document.getElementById("theme-toggle"),
@@ -35,6 +36,11 @@ const els = {
   inspName: document.getElementById("insp-name"),
   inspFacts: document.getElementById("insp-facts"),
   inspStory: document.getElementById("insp-story"),
+  inspWhy: document.getElementById("insp-why"),
+  inspScrubber: document.getElementById("insp-scrubber"),
+  inspStepBack: document.getElementById("insp-step-back"),
+  inspStepFwd: document.getElementById("insp-step-fwd"),
+  inspTime: document.getElementById("insp-time"),
   inspReplayBtn: document.getElementById("insp-replay-btn"),
   inspCloseBtn: document.getElementById("insp-close-btn"),
 };
@@ -97,42 +103,84 @@ function groupIcons(list) {
   })).filter((g) => g.items.length > 0);
 }
 
-function clearReplayTimers() {
-  for (const t of replayTimers) window.clearTimeout(t);
-  replayTimers = [];
+function clearManualReplayTimers() {
+  for (const t of manualReplayTimers) window.clearTimeout(t);
+  manualReplayTimers = [];
 }
 
-function replayList(items, staggerMs = 36) {
-  clearReplayTimers();
+function clearLoopReplayTimers() {
+  for (const t of loopReplayTimers) window.clearTimeout(t);
+  loopReplayTimers = [];
+}
+
+function replayList(items, staggerMs = 36, { isLoop = false } = {}) {
+  if (isLoop) clearLoopReplayTimers();
+  else clearManualReplayTimers();
+  const bucket = isLoop ? loopReplayTimers : manualReplayTimers;
   items.forEach((icon, index) => {
     const tid = window.setTimeout(() => {
       const slot = slotByName.get(icon.name);
       if (slot) player.playSlot(slot, { restart: true, releaseAfterHold: true });
     }, index * staggerMs);
-    replayTimers.push(tid);
+    bucket.push(tid);
   });
 }
 
 let inspectorSlots = [];
+let inspectorDisposers = [];
+let galleryDisposers = [];
+
+function disposeInspector() {
+  for (const d of inspectorDisposers) d();
+  inspectorDisposers = [];
+  for (const slot of inspectorSlots) player.stopSlot(slot);
+  inspectorSlots = [];
+}
+
+function syncScrubberUi(ms, duration) {
+  const clamped = Math.max(0, Math.min(duration, Math.round(ms)));
+  if (els.inspScrubber) {
+    els.inspScrubber.max = String(duration);
+    els.inspScrubber.value = String(clamped);
+  }
+  if (els.inspTime) els.inspTime.textContent = `${clamped} / ${duration} ms`;
+}
 
 function replayInspector() {
+  if (!state.selected) return;
+  const story = ICON_STORIES[state.selected.name];
+  const runs = inspectorSlots.map((slot) =>
+    player.playSlot(slot, { restart: true, releaseAfterHold: true })
+  );
+  // Subscribe scrubber & timestamp directly to the primary run's authoritative clock (fixes P1.2!)
+  const primary = runs[0];
+  if (primary) {
+    primary.onTime((t, dur) => syncScrubberUi(t, dur));
+    primary.onDone(() => syncScrubberUi(0, story.duration));
+  }
+}
+
+function seekInspector(ms) {
+  if (!state.selected) return;
+  const story = ICON_STORIES[state.selected.name];
+  const clamped = Math.max(0, Math.min(story.duration, Math.round(ms)));
+  syncScrubberUi(clamped, story.duration);
   for (const slot of inspectorSlots) {
-    player.playSlot(slot, { restart: true, releaseAfterHold: true });
+    player.seekSlot(slot, clamped);
   }
 }
 
 function updateInspector() {
+  disposeInspector();
   const icon = state.selected;
   if (!icon) {
     els.inspector.hidden = true;
-    inspectorSlots = [];
     return;
   }
   const story = ICON_STORIES[icon.name];
   els.inspector.hidden = false;
-  inspectorSlots = [];
 
-  // Enlarged 32px preview
+  // Enlarged 32px preview (properly disposed on re-selection — fixes P2.7 listener leak!)
   els.inspPreview.replaceChildren();
   const bigSlot = document.createElement("span");
   bigSlot.className = "icon-slot";
@@ -140,10 +188,10 @@ function updateInspector() {
   const bigSvg = parseIconSvg(svgMarkupFor(icon, 32), { size: 32 });
   if (bigSvg) bigSlot.append(bigSvg);
   els.inspPreview.append(bigSlot);
-  player.bindHost(els.inspPreview, bigSlot, icon.name);
+  inspectorDisposers.push(player.bindHost(els.inspPreview, bigSlot, icon.name));
   inspectorSlots.push(bigSlot);
 
-  // True-size 16 / 20 / 24 px previews
+  // True-size 16 / 20 / 24 px previews synchronized with the scrubber
   els.inspTrueRow.replaceChildren();
   for (const s of [16, 20, 24]) {
     const wrap = document.createElement("span");
@@ -152,7 +200,7 @@ function updateInspector() {
     const el = parseIconSvg(svgMarkupFor(icon, s), { size: s });
     if (el) wrap.append(el);
     els.inspTrueRow.append(wrap);
-    player.bindHost(wrap, wrap, icon.name);
+    inspectorDisposers.push(player.bindHost(wrap, wrap, icon.name));
     inspectorSlots.push(wrap);
   }
 
@@ -161,13 +209,18 @@ function updateInspector() {
   const modeLabel = story.holds ? "Holds on hover (1.4× leave)" : "Plays once";
   els.inspFacts.textContent = `${rungLabel} · ${modeLabel} · ${story.duration} ms`;
   els.inspStory.textContent = `${story.means} — ${story.says}`;
+  if (els.inspWhy) els.inspWhy.textContent = (story.whyRung || "").replace(/\s*\(L-\d+[^)]*\)/g, "");
+  syncScrubberUi(0, story.duration);
 
   // Play immediately in the inspector so the user sees it at 32px and true sizes
   replayInspector();
 }
 
 function render() {
-  clearReplayTimers();
+  clearManualReplayTimers();
+  clearLoopReplayTimers();
+  for (const d of galleryDisposers) d();
+  galleryDisposers = [];
   slotByName.clear();
 
   const filtered = getFilteredIcons();
@@ -209,6 +262,13 @@ function render() {
     count.textContent = String(group.items.length);
 
     headStart.append(title, count);
+    if (group.subtitle) {
+      const sub = document.createElement("span");
+      sub.className = "group-subtitle";
+      sub.style.cssText = "font-size:12px;opacity:0.72;margin-left:6px;";
+      sub.textContent = group.subtitle;
+      headStart.append(sub);
+    }
 
     const actions = document.createElement("div");
     actions.className = "group-head-actions";
@@ -234,7 +294,9 @@ function render() {
       btn.dataset.icon = icon.name;
       btn.dataset.rung = String(story.rung);
       btn.dataset.holds = String(Boolean(story.holds));
-      btn.dataset.selected = state.selected?.name === icon.name ? "true" : "false";
+      const isSelected = state.selected?.name === icon.name;
+      btn.dataset.selected = isSelected ? "true" : "false";
+      btn.setAttribute("aria-pressed", String(isSelected));
       btn.setAttribute("aria-label", `${icon.name}: ${story.means}`);
       btn.title = `${story.means} (${story.duration} ms)`;
 
@@ -248,7 +310,7 @@ function render() {
       label.textContent = icon.name;
 
       btn.append(slot, label);
-      player.bindHost(btn, slot, icon.name);
+      galleryDisposers.push(player.bindHost(btn, slot, icon.name));
       slotByName.set(icon.name, slot);
 
       btn.addEventListener("click", () => {
@@ -256,8 +318,12 @@ function render() {
         state.selected = icon;
         els.groupsRoot
           .querySelectorAll('.icon-tile[data-selected="true"]')
-          .forEach((el) => (el.dataset.selected = "false"));
+          .forEach((el) => {
+            el.dataset.selected = "false";
+            el.setAttribute("aria-pressed", "false");
+          });
         btn.dataset.selected = "true";
+        btn.setAttribute("aria-pressed", "true");
         updateInspector();
       });
 
@@ -272,21 +338,28 @@ function render() {
 function setLooping(enabled) {
   state.looping = enabled;
   els.loopBtn.setAttribute("aria-pressed", String(enabled));
-  window.clearInterval(loopTimer);
+  window.clearTimeout(loopTimer);
   loopTimer = null;
-  if (!enabled) return;
+  if (!enabled) {
+    clearLoopReplayTimers();
+    return;
+  }
 
-  const tick = () => {
+  const scheduleNext = () => {
+    if (!state.looping) return;
     const visible = getFilteredIcons().filter((icon) => {
       const slot = slotByName.get(icon.name);
       if (!slot) return false;
       const r = slot.getBoundingClientRect();
       return r.bottom >= 0 && r.top <= window.innerHeight;
     });
-    replayList(visible, 55);
+    const stagger = 48;
+    replayList(visible, stagger, { isLoop: true });
+    // Schedule next cycle strictly AFTER the final visible icon finishes (fixes P2.8 starvation!)
+    const batchMs = Math.max(2400, visible.length * stagger + Math.round(950 / state.speed) + 450);
+    loopTimer = window.setTimeout(scheduleNext, batchMs);
   };
-  tick();
-  loopTimer = window.setInterval(tick, Math.round(2800 / state.speed));
+  scheduleNext();
 }
 
 els.search.addEventListener("input", () => {
@@ -332,13 +405,23 @@ els.replayAllBtn.addEventListener("click", () => {
 
 els.inspPreview.addEventListener("click", replayInspector);
 els.inspReplayBtn.addEventListener("click", replayInspector);
+els.inspScrubber?.addEventListener("input", () => seekInspector(Number(els.inspScrubber.value)));
+els.inspStepBack?.addEventListener("click", () => seekInspector(Number(els.inspScrubber?.value || 0) - 20));
+els.inspStepFwd?.addEventListener("click", () => seekInspector(Number(els.inspScrubber?.value || 0) + 20));
 
 els.inspCloseBtn.addEventListener("click", () => {
+  const prevName = state.selected?.name;
   state.selected = null;
   els.groupsRoot
     .querySelectorAll('.icon-tile[data-selected="true"]')
-    .forEach((el) => (el.dataset.selected = "false"));
+    .forEach((el) => {
+      el.dataset.selected = "false";
+      el.setAttribute("aria-pressed", "false");
+    });
   updateInspector();
+  if (prevName) {
+    els.groupsRoot.querySelector(`.icon-tile[data-icon="${CSS.escape(prevName)}"]`)?.focus?.();
+  }
 });
 
 document.addEventListener("keydown", (e) => {
@@ -348,9 +431,15 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function main() {
-  const res = await fetch("/icons.json");
-  state.icons = await res.json();
-  render();
+  try {
+    const res = await fetch("/icons.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.icons = await res.json();
+    render();
+  } catch (err) {
+    els.visibleCount.textContent = "Catalog unavailable";
+    els.groupsRoot.textContent = `Could not load icon catalog: ${err.message}`;
+  }
 }
 
 main();

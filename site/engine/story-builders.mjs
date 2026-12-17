@@ -1,21 +1,29 @@
 /**
- * Shared class builders for Open Icon Library stories — one class shares a dose and a feel (L-47).
- * Every builder obeys the icon-animation skill rules:
+ * Shared class builders for Open Icon Library stories — one class shares a dose and a feel.
+ * Every builder obeys skills/open-icon-animation/SKILL.md:
  * - Zero stroke scaling
- * - Exact rest frame
- * - Damped physical springs from physics.mjs
- * - Reach within 15% of the 24x24 box (<= 3.6 units) unless leaves: true
+ * - Pure flat currentColor ink & geometric <mask> occlusion (zero background-paint patches)
+ * - Exact rest frame restoration
+ * - Material-differentiated physical springs from physics.mjs
+ * - Swept ink bounds stay cleanly inside the icon viewBox unless explicitly clipped
  */
 
 import {
   EASES,
+  MOTION,
   SPRINGS,
+  arcLunge,
   breathe,
   calmTurn,
+  clamp01,
+  follow,
   go,
+  hinge,
+  impulse,
   keys,
   lunge,
   orbit,
+  physicalSpring,
   settle,
   swing,
 } from "./physics.mjs";
@@ -29,6 +37,8 @@ import {
   wrapPart,
   wrapWhole,
 } from "./svg-parts.mjs";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 export const RUNG_META = {
   1: {
@@ -47,7 +57,7 @@ export const RUNG_META = {
     id: 3,
     key: "draw",
     title: "3 · Draw",
-    subtitle: "Strokes draw themselves when drawing is the act or last resort.",
+    subtitle: "Strokes draw themselves when drawing is the act or clearest semantic option.",
   },
 };
 
@@ -62,7 +72,7 @@ export const MOTION_CLASSES = [
   { id: "tools", title: "Tools & media" },
 ];
 
-/** Point-lane directional lunge (L-37, L-41, L-43, L-61): starts immediately in the meaning's direction, breathes at peak, springs home. */
+/** Point-lane directional lunge: starts immediately in the meaning's direction, breathes at peak, springs home. */
 export function directionalLunge({ dx = 0, dy = 0, origin = [12, 12], means, says, motionClass = "directional", duration = 740 }) {
   return {
     rung: 1,
@@ -75,8 +85,8 @@ export function directionalLunge({ dx = 0, dy = 0, origin = [12, 12], means, say
     animate(svg, ctx) {
       const part = wrapWhole(svg, origin);
       const tracks = {};
-      if (dx) tracks.x = lunge(dx, { anticipate: 0, out: 170, hold: 140, ease: "out", spring: SPRINGS.home });
-      if (dy) tracks.y = lunge(dy, { anticipate: 0, out: 170, hold: 140, ease: "out", spring: SPRINGS.home });
+      if (dx) tracks.x = lunge(dx, { anticipate: 0, out: 170, hold: 140, ease: "out", spring: MOTION.quiet });
+      if (dy) tracks.y = lunge(dy, { anticipate: 0, out: 170, hold: 140, ease: "out", spring: MOTION.quiet });
       ctx.track(part, tracks, duration);
     },
   };
@@ -130,7 +140,6 @@ export function alertChime({ frameTag, origin = [12, 17], means, says }) {
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const kids = [...c.children];
-      // First child is frame (circle / shield / triangle); remaining children are stem + dot
       const alertParts = kids.slice(1);
       const g = wrapPart(alertParts, origin);
       ctx.track(
@@ -163,7 +172,7 @@ export function checkDrawInFrame({ checkIndex = 1, means, says, duration = 680 }
   };
 }
 
-/** Held container whose inner X strokes cross sequentially (Clarity rule). */
+/** Held container whose inner X strokes cross sequentially. */
 export function crossXStrokes({ getStrokes, means, says, duration = 680 }) {
   return {
     rung: 3,
@@ -181,7 +190,7 @@ export function crossXStrokes({ getStrokes, means, says, duration = 680 }) {
   };
 }
 
-/** Continuous 360° loop trace for closed circuits (L-20, whole silhouette kept >= 75%). */
+/** Continuous 360° loop trace for closed circuits (whole silhouette kept >= 78%). */
 export function closedLoopTrace({ getPath, means, says, duration = 840 }) {
   return {
     rung: 3,
@@ -203,55 +212,75 @@ export function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
-/** Opens a closed folder path smoothly into the open-folder pocket silhouette (L-39, holds: true). */
+/**
+ * Pure-flat, surface-independent `<mask>`-occluded folder pocket opener (fixes P2.6).
+ * Preserves full transparency on any light, dark, or colored background with zero fill patches.
+ */
 export function openFolderStory({ means, says }) {
   return {
     rung: 1,
     motionClass: "containers",
     means,
     says,
-    whyRung: "A folder contains things; its front pocket opens forward and stays open while hovered.",
+    whyRung: "A folder contains things; its front pocket opens forward over a flat geometric mask and stays open while hovered.",
     holds: true,
-    duration: 320,
+    duration: 340,
     animate(svg, ctx) {
       const origPath = svg.querySelector("path");
       if (!origPath) return;
-      origPath.style.opacity = "0";
 
-      // Back folder body & tab (continuous left wall down to bottom-left, no floating gap)
-      addExtra(svg, "path", {
-        d: "M2 19 V6 a2 2 0 0 1 2-2 H7.5 c.7 0 1.1.2 1.5.8 L11 7 H20 a2 2 0 0 1 2 2 V11",
+      const { id: maskId, mask } = addMask(svg, { x: -2, y: -2, width: 28, height: 28 });
+      const backGroup = document.createElementNS(SVG_NS, "g");
+      backGroup.dataset.fxPart = "true";
+      backGroup.setAttribute("mask", `url(#${maskId})`);
+      origPath.parentNode.insertBefore(backGroup, origPath);
+      backGroup.appendChild(origPath);
+
+      const occluder = addExtra(mask, "path", {
+        d: "M2 19 L2 7.4 H24 V24 H2 Z",
+        fill: "black",
+        stroke: "black",
+        "stroke-width": "2.4",
+        opacity: "0",
+      });
+
+      const pocket = addExtra(svg, "path", {
+        d: "M2 19 V9 A2 2 0 0 1 4 7 H20 A2 2 0 0 1 22 9 V19 A2 2 0 0 1 20 21 H4 A2 2 0 0 1 2 19 Z",
         fill: "none",
         stroke: "currentColor",
+        "stroke-width": "2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        opacity: "0",
       });
 
-      // Morphing front pocket (opens cleanly down to y=10.8 leaving crisp breathing room under y=7 back tab)
-      const pocket = addExtra(svg, "path", {
-        d: "M2 10 H22 V19 A2 2 0 0 1 20 21 H4 A2 2 0 0 1 2 19 Z",
-        fill: "var(--surface-tonal, #faf9f9)",
-        stroke: "currentColor",
-      });
+      const easeOpen = settle(1, { from: 0, spring: MOTION.lid, within: 340 });
 
       ctx.morph({
-        duration: 320,
-        onUpdate(u) {
-          const k = EASES.out(u);
+        duration: 340,
+        onUpdate(u, ms) {
+          const k = Math.max(0, easeOpen(ms));
           const lx = lerp(2, 5.2, k);
-          const ly = lerp(19, 14.4, k);
-          const tlx = lerp(2, 6.8, k);
-          const tly = lerp(7.4, 11.4, k);
-          const topY = lerp(7.0, 10.6, k);
-          const tStart = lerp(4, 8.6, k);
+          const ly = lerp(19, 14.2, k);
+          const tlx = lerp(2.2, 6.8, k);
+          const tly = lerp(8.0, 11.4, k);
+          const topY = lerp(7.2, 10.6, k);
+          const tStart = lerp(4.2, 8.6, k);
           const rTopX = lerp(22, 21.8, k);
           const rTopY = lerp(9.0, 12.6, k);
           const rBotX = lerp(22, 20.3, k);
           const rBotY = lerp(19, 19.2, k);
           const bRight = lerp(20, 18.4, k);
+
+          const topEdge = `M2 19 L${lx.toFixed(2)} ${ly.toFixed(2)} L${tlx.toFixed(2)} ${tly.toFixed(2)} Q${(tStart - 0.8).toFixed(2)} ${topY.toFixed(2)} ${tStart.toFixed(2)} ${topY.toFixed(2)} H20`;
           pocket.setAttribute(
             "d",
-            `M2 19 L${lx.toFixed(2)} ${ly.toFixed(2)} L${tlx.toFixed(2)} ${tly.toFixed(2)} Q${(tStart - 0.8).toFixed(2)} ${topY.toFixed(2)} ${tStart.toFixed(2)} ${topY.toFixed(2)} H20 A2 2 0 0 1 ${rTopX.toFixed(2)} ${rTopY.toFixed(2)} L${rBotX.toFixed(2)} ${rBotY.toFixed(2)} A2 2 0 0 1 ${bRight.toFixed(2)} 21 H4 A2 2 0 0 1 2 19 Z`
+            `${topEdge} A2 2 0 0 1 ${rTopX.toFixed(2)} ${rTopY.toFixed(2)} L${rBotX.toFixed(2)} ${rBotY.toFixed(2)} A2 2 0 0 1 ${bRight.toFixed(2)} 21 H4 A2 2 0 0 1 2 19 Z`
           );
-          pocket.style.opacity = u < 0.08 ? String((u / 0.08).toFixed(2)) : "1";
+          occluder.setAttribute("d", `${topEdge} H24 V24 H2 Z`);
+          const vis = u < 0.08 ? clamp01(u / 0.08) : 1;
+          pocket.style.opacity = vis.toFixed(3);
+          occluder.style.opacity = vis.toFixed(3);
         },
       });
     },
@@ -260,18 +289,25 @@ export function openFolderStory({ means, says }) {
 
 export {
   EASES,
+  MOTION,
   SPRINGS,
   addClipPath,
   addClipRect,
   addExtra,
   addMask,
+  arcLunge,
   breathe,
   calmTurn,
+  clamp01,
   explodePath,
+  follow,
   go,
+  hinge,
+  impulse,
   keys,
   lunge,
   orbit,
+  physicalSpring,
   settle,
   shapeContainer,
   swing,

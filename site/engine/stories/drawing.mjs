@@ -30,42 +30,48 @@ function tickCheckStroke(pathEl, ctx, { duration = 640, delay = 0, cornerRatio =
   const L = pathEl.getTotalLength();
   if (!L || !Number.isFinite(L)) return null;
 
-  pathEl.style.strokeDasharray = `${L} ${L + 6}`;
+  const gap = Math.max(6, L * 0.25);
+  const period = 2 * L + gap;
+  pathEl.style.strokeDasharray = `${L.toFixed(2)} ${(L + gap).toFixed(2)}`;
   ctx.cleanups.push(() => {
     pathEl.style.strokeDasharray = "";
     pathEl.style.strokeDashoffset = "";
   });
 
   const retractEnd = Math.min(0.16, 75 / duration);
-  const drawStart = retractEnd + 0.015;
+  const drawStart = retractEnd + 0.02;
   const downEnd = drawStart + 0.19;
   const pivotEnd = downEnd + 0.045;
   const upEnd = 0.84;
-  const cornerOff = L * (1 - cornerRatio);
+  // Unwrapped monotonic offsets: 0 -> -L -> -(L+gap) -> -(L+gap+L*cornerRatio) -> -(2L+gap)
+  const drawOrigin = -(L + gap);
+  const cornerOff = drawOrigin - L * cornerRatio;
   const steps = Math.max(28, Math.round(duration / 12));
-  const frames = [];
+  const offsets = new Set([0, retractEnd, drawStart, downEnd, pivotEnd, upEnd, 1]);
+  for (let i = 1; i < steps; i++) offsets.add(i / steps);
+  const sorted = [...offsets].sort((a, b) => a - b);
 
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
+  const frames = sorted.map((u) => {
     let off;
     if (u <= retractEnd) {
       off = -L * EASES.out(u / retractEnd);
     } else if (u < drawStart) {
-      off = L;
+      const k = (u - retractEnd) / (drawStart - retractEnd);
+      off = -L - gap * k;
     } else if (u <= downEnd) {
       const k = (u - drawStart) / (downEnd - drawStart);
-      off = lerp(L, cornerOff, EASES.inOut(k));
+      off = lerp(drawOrigin, cornerOff, EASES.inOut(k));
     } else if (u <= pivotEnd) {
       off = cornerOff;
     } else if (u <= upEnd) {
       const k = (u - pivotEnd) / (upEnd - pivotEnd);
-      off = cornerOff * (1 - EASES.out(k));
+      off = lerp(cornerOff, -period, EASES.out(k));
     } else {
-      off = 0;
+      off = -period;
     }
-    frames.push({ offset: u, strokeDashoffset: `${off.toFixed(2)}` });
-  }
-  return ctx.waapi(pathEl, frames, { duration, delay, easing: "linear", fill: "none" });
+    return { offset: u, strokeDashoffset: `${off.toFixed(2)}` };
+  });
+  return ctx.waapi(pathEl, frames, { duration, delay, easing: "linear", fill: "both" });
 }
 
 /**
