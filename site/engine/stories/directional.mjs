@@ -140,26 +140,28 @@ function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, means, says, 
       ctx.morph({
         duration,
         onUpdate(_u, ms) {
-          // Departing plane: starts immediately forward (zero wind-up), accelerates and banks out top-right
+          // Departing plane: starts immediately forward along a subtle curved flight arc coupled to bank angle
           if (ms <= exitEnd) {
             const uOut = clamp01(ms / exitEnd);
             const kOut = 0.25 * uOut + 0.75 * uOut ** 2.4;
+            const liftBow = -1.6 * Math.sin(Math.PI * uOut);
             const rotOut = bankDeg * EASES.out(uOut);
             planeOut.style.opacity = "1";
-            planeOut.style.transform = `translate(${f2(dx * kOut)}px, ${f2(dy * kOut)}px) rotate(${f2(rotOut)}deg)`;
+            planeOut.style.transform = `translate(${f2(dx * kOut)}px, ${f2(dy * kOut + liftBow)}px) rotate(${f2(rotOut)}deg)`;
           } else {
             planeOut.style.opacity = "0";
           }
 
-          // Fresh arriving copy: glides smoothly in from lower-left and levels onto exact rest
+          // Fresh arriving copy: glides smoothly in along a gentle leveling arc onto exact rest
           if (ms < enterStart) {
             planeIn.style.opacity = "0";
           } else if (ms < enterStart + enterDur) {
             const uIn = clamp01((ms - enterStart) / enterDur);
             const kIn = EASES.out(uIn);
+            const approachBow = 1.1 * Math.sin(Math.PI * uIn) * (1 - uIn);
             const rotIn = enterDeg * (1 - kIn);
             planeIn.style.opacity = "1";
-            planeIn.style.transform = `translate(${f2(-dx * (1 - kIn))}px, ${f2(-dy * (1 - kIn))}px) rotate(${f2(rotIn)}deg)`;
+            planeIn.style.transform = `translate(${f2(-dx * (1 - kIn))}px, ${f2(-dy * (1 - kIn) + approachBow)}px) rotate(${f2(rotIn)}deg)`;
           } else {
             planeIn.style.opacity = "1";
             planeIn.style.transform = "translate(0px, 0px) rotate(0deg)";
@@ -477,7 +479,8 @@ export const STORIES = {
     duration: 740,
     animate(svg, ctx) {
       const [vAxis, botHead, rightHead, hAxis, leftHead, topHead] = [...svg.querySelectorAll("path")];
-      const drive = lunge(2.2, { anticipate: 0, out: 170, hold: 150, ease: "out", spring: SPRINGS.home });
+      // Painted stroke radius = 1.0u -> 0.9u displacement keeps ink strictly inside 0.1..23.9 (P1.4)
+      const drive = lunge(0.9, { anticipate: 0, out: 170, hold: 150, ease: "out", spring: SPRINGS.home });
 
       ctx.morph({
         duration: 740,
@@ -544,7 +547,8 @@ export const STORIES = {
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const [shaft, head] = [...c.children];
-      const { tip, tail } = followPair(-2.9, { out: 165, hold: 155, lag: 28 });
+      // Painted stroke radius = 1.0u -> -0.9u lift keeps arrow tip ink strictly inside y >= 0.1 (P1.4)
+      const { tip, tail } = followPair(-0.9, { out: 165, hold: 155, lag: 28 });
 
       ctx.morph({
         duration: 740,
@@ -626,8 +630,8 @@ export const STORIES = {
       // Wrap rotated arrowheads so their SVG rotate(180 ...) attributes stay intact
       const headBL = wrapPart(rawBL, [7.5, 16.5]);
       const headTR = wrapPart(rawTR, [16.5, 7.5]);
-      // Rotated head tips sit at (10,14) and (14,10) -> 1.30 per axis leaves crisp center gap without overlap
-      const { tip, tail } = followPair(1.3, { out: 165, hold: 155, lag: 24 });
+      // Rotated head tips at (10,14)/(14,10) -> 0.8u per axis keeps ~3.39u centerline (~1.1 CSS px ink gap at 16px, P1.4)
+      const { tip, tail } = followPair(0.8, { out: 165, hold: 155, lag: 24 });
 
       ctx.morph({
         duration: 740,

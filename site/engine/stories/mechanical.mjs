@@ -7,6 +7,7 @@
 
 import {
   EASES,
+  MOTION,
   SPRINGS,
   addExtra,
   breathe,
@@ -195,24 +196,25 @@ export const STORIES = {
     },
   },
 
-  // 57. gauge (needle revs clockwise to peak load, breathes at redline, and returns on a damped spring)
+  // 57. gauge (acceleration-driven tachometer sweep to redline, crisp brief hold, tightly damped detent return)
   gauge: {
     rung: 1,
     motionClass: "mechanical",
-    means: "a gauge dial: its needle revs up to peak load and settles",
-    says: "The dial and hub hold steady while the needle revs clockwise toward redline, breathes at peak, and springs cleanly home.",
-    whyRung: "Pivoting the needle clockwise about the exact hub center acts out a real tachometer with calm apex Ma (L-43, L-61).",
+    means: "a gauge dial: its needle accelerates up to redline and settles",
+    says: "The dial and hub hold steady while the needle revs up with real rotational torque, pauses briefly at redline, and seats cleanly home.",
+    whyRung: "Pivoting the needle clockwise about the exact hub center with torque acceleration and crisp detent damping acts out a real tachometer.",
     holds: false,
-    duration: 820,
+    duration: 760,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const needle = wrapPart(c.children[2], [12, 12]);
+      const revEase = (u) => 0.35 * u * u + 0.65 * EASES.inOut(u);
       ctx.track(
         needle,
         {
-          rotate: lunge(58, { anticipate: 0, out: 210, hold: 150, ease: "out", spring: SPRINGS.brisk }),
+          rotate: lunge(58, { anticipate: 0, out: 230, hold: 90, ease: revEase, spring: MOTION.detent }),
         },
-        820
+        760
       );
     },
   },
@@ -506,24 +508,26 @@ export const STORIES = {
     duration: 360,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
+      // Snapshot live HTMLCollection BEFORE wrapPart mutates DOM order (fixes P1.3 dropped socket body!)
+      const kids = [...c.children];
       // Lower-left plug: [1] cord, [2] body, [3,4] prongs
-      const plug = wrapPart([c.children[1], c.children[2], c.children[3], c.children[4]], [8, 16]);
+      const plug = wrapPart([kids[1], kids[2], kids[3], kids[4]], [8, 16]);
       // Upper-right socket: [0] cord, [5] body
-      const socket = wrapPart([c.children[0], c.children[5]], [16, 8]);
+      const socket = wrapPart([kids[0], kids[5]], [16, 8]);
 
       ctx.track(
         plug,
         {
-          x: go(-2.1, { dur: 280, ease: "spring", spring: SPRINGS.brisk }),
-          y: go(2.1, { dur: 280, ease: "spring", spring: SPRINGS.brisk }),
+          x: go(-1.0, { dur: 280, ease: "spring", spring: MOTION.detent }),
+          y: go(1.0, { dur: 280, ease: "spring", spring: MOTION.detent }),
         },
         360
       );
       ctx.track(
         socket,
         {
-          x: go(2.1, { dur: 280, ease: "spring", spring: SPRINGS.brisk }),
-          y: go(-2.1, { dur: 280, ease: "spring", spring: SPRINGS.brisk }),
+          x: go(1.0, { dur: 280, ease: "spring", spring: MOTION.detent }),
+          y: go(-1.0, { dur: 280, ease: "spring", spring: MOTION.detent }),
         },
         360
       );

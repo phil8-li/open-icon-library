@@ -1,167 +1,100 @@
 /**
- * Icon animation playback engine — honors every rule from icon-animation-skill:
- * - 50ms hover intent (`ICON_FX_INTENT_MS`)
- * - One-shot stories play to exact rest and never snap on early pointer leave
- * - Held stories (`holds: true`) stay at pose while hovered and reverse 1.4x faster on leave
- * - Clean rest restoration (swaps back to exact unmodified static SVG when settled)
- * - Global speed control (1x, 0.5x, 0.25x) for craft inspection
- * - Reduced motion (`prefers-reduced-motion: reduce`): nothing plays
+ * Authoritative single-clock icon animation playback engine for @phil8-li/open-icon-library.
+ *
+ * Guarantees:
+ * - Single authoritative story clock (`renderAt(ms)`) driving paused WAAPI effects AND SVG
+ *   morphs in exact lockstep — zero desync after dropped frames, speed changes, or reversal
+ * - Mid-reverse re-hover calls `resumeForward()` smoothly from the exact playhead (zero snap!)
+ * - Deterministic `seek(ms)`, `pause()`, and `resume()` for frame-exact inspection & scrubbing
+ * - Continuous unwrapped `retract-draw` dash cycle (`0 -> -L -> -(L+gap) -> -(2L+gap)`) so
+ *   WAAPI never flashes the complete stroke through offset `0`
+ * - Live playback-rate propagation across all active runs preserving the `1.4x` leave rate
+ * - Disposer returned from `bindHost()` (zero listener leaks) + live `prefers-reduced-motion` subscription
  */
 
-import { sampleKeyframes, EASES } from "./physics.mjs";
+import { sampleKeyframes, EASES, clamp01 } from "./physics.mjs";
 
 export const ICON_FX_INTENT_MS = 50;
 export const ICON_FX_LEAVE_RATE = 1.4;
 const CLICK_HOLD_AFTER_MS = 500;
 
 export function prefersReducedMotion() {
-  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/**
- * A reversible `requestAnimationFrame` driver for SVG path morphs or attribute interpolation
- * (`folder`, `mail`, `eye`, `flag`, `globe`, `corner-radius`, `book-open`, `home` door, `sliders`).
- * Shares the same lifecycle as WAAPI animations: supports playbackRate, reverse(rate), cancel(), finished.
- */
-export class MorphTween {
-  constructor({ duration, delay = 0, holds = false, onUpdate, onFinish }) {
-    this.duration = duration;
-    this.delay = delay;
-    this.holds = holds;
-    this.onUpdate = onUpdate;
-    this.onFinish = onFinish;
-    this.rate = 1;
-    this.direction = 1; // 1 forward, -1 reverse
-    this.elapsed = -delay; // ms along [0, duration]
-    this.lastTs = null;
-    this.rafId = null;
-    this.stopped = false;
-    this.state = "running"; // running | held | finished | cancelled
-    this._resolve = null;
-    this.finished = new Promise((r) => {
-      this._resolve = r;
-    });
-    this._tick = this._tick.bind(this);
-    this.rafId = requestAnimationFrame(this._tick);
-  }
-
-  setRate(rate) {
-    this.rate = Math.max(0.05, rate);
-  }
-
-  reverse(leaveRate = ICON_FX_LEAVE_RATE) {
-    if (this.stopped || this.state === "cancelled") return;
-    this.direction = -1;
-    this.rate = Math.abs(this.rate) * leaveRate;
-    if (this.elapsed > this.duration) this.elapsed = this.duration;
-    if (this.state === "held" || this.state === "finished") {
-      this.state = "running";
-      this.lastTs = null;
-      this.rafId = requestAnimationFrame(this._tick);
-    }
-  }
-
-  cancel() {
-    this.stopped = true;
-    this.state = "cancelled";
-    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
-    this.rafId = null;
-    this._resolve?.();
-  }
-
-  _tick(ts) {
-    if (this.stopped) return;
-    if (this.lastTs === null) this.lastTs = ts;
-    const dt = Math.min(50, ts - this.lastTs) * this.rate;
-    this.lastTs = ts;
-    this.elapsed += dt * this.direction;
-
-    if (this.direction === 1) {
-      if (this.elapsed >= this.duration) {
-        this.onUpdate(1, this.duration);
-        if (this.holds) {
-          this.state = "held";
-          this.rafId = null;
-          return;
-        }
-        this.state = "finished";
-        this.rafId = null;
-        this.onFinish?.();
-        this._resolve?.();
-        return;
-      }
-      const u = this.elapsed <= 0 ? 0 : this.elapsed / this.duration;
-      this.onUpdate(u, Math.max(0, this.elapsed));
-    } else {
-      if (this.elapsed <= 0) {
-        this.onUpdate(0, 0);
-        this.state = "finished";
-        this.rafId = null;
-        this.onFinish?.();
-        this._resolve?.();
-        return;
-      }
-      const u = Math.min(1, this.elapsed / this.duration);
-      this.onUpdate(u, this.elapsed);
-    }
-    this.rafId = requestAnimationFrame(this._tick);
-  }
+  return Boolean(
+    typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 /**
  * Execution context handed to each story's `animate(svg, ctx)` function.
- * Collects all WAAPI `Animation`s and `MorphTween`s so the player can pause, slow-mo,
- * hold, reverse on leave, and cleanly restore the exact static SVG at rest.
+ * Drives both WAAPI animations and SVG morph callbacks from one authoritative `currentTime`.
  */
 export class StoryRun {
   constructor(slot, originalSvg, story, playbackRate = 1) {
     this.slot = slot;
     this.originalSvg = originalSvg;
     this.story = story;
-    this.baseRate = playbackRate;
+    this.duration = Math.max(1, story.duration || 600);
+    this.baseRate = Math.max(0.05, playbackRate);
     this.holds = Boolean(story.holds);
     this.waapis = [];
-    this.tweens = [];
+    this.morphs = []; // { duration, delay, onUpdate }
     this.cleanups = [];
-    this.state = "running"; // running | held | reversing | finished | cancelled
     this.doneCallbacks = [];
+    this.heldCallbacks = [];
+    this.timeListeners = [];
+
+    this.state = "idle"; // idle | running | paused | held | reversing | seeking | finished | cancelled
+    this.direction = 1;
+    this.currentTime = 0;
+    this._anchorTime = 0;
+    this._anchorTs = null;
+    this._rafId = null;
 
     // Clone the original SVG into the slot so rest restoration is a 100% exact swap back.
     this.stageSvg = originalSvg.cloneNode(true);
     this.stageSvg.dataset.fxActive = "true";
     this.slot.replaceChildren(this.stageSvg);
+    this._tick = this._tick.bind(this);
   }
 
   /** Animate an SVG element with sampled physics tracks `{ x, y, rotate, opacity }`. */
-  track(el, tracks, duration = this.story.duration) {
+  track(el, tracks, duration = this.story.duration, opts = {}) {
     if (!el) return null;
-    const keyframes = sampleKeyframes(tracks, duration, { holds: this.holds });
+    const keyframes = sampleKeyframes(tracks, duration, { holds: this.holds, end: opts.end ?? null });
     return this.waapi(el, keyframes, {
       duration,
+      delay: opts.delay ?? 0,
       easing: "linear",
-      fill: this.holds ? "forwards" : "none",
+      fill: "both",
     });
   }
 
-  /** Animate an SVG element with explicit WAAPI keyframes. */
+  /** Register a paused WAAPI effect driven strictly by the run's authoritative clock. */
   waapi(el, keyframes, opts = {}) {
     if (!el) return null;
+    const dur = opts.duration ?? this.story.duration;
+    const delay = opts.delay ?? 0;
+    if (delay + dur > this.duration) this.duration = delay + dur;
     const anim = el.animate(keyframes, {
-      duration: opts.duration ?? this.story.duration,
-      delay: opts.delay ?? 0,
+      duration: dur,
+      delay,
       easing: opts.easing ?? "linear",
-      fill: opts.fill ?? (this.holds ? "forwards" : "none"),
+      fill: opts.fill ?? "both",
     });
-    anim.playbackRate = this.baseRate;
+    anim.pause();
+    anim.currentTime = 0;
     this.waapis.push(anim);
     return anim;
   }
 
   /**
    * Draw an SVG stroked path smoothly using `getTotalLength()`.
-   * Retracts cleanly in 75ms (L-46: no 1-frame disappearance), then draws start-to-end.
-   * For `mode: "loop"` (L-20 continuous 360° loop), sweeps a traveling trace cleanly around the closed loop.
-   * For `mode: "appear"` (added marks that appear from 0 to full length), grows cleanly from start.
+   * - `retract-draw` (default): continuous unwrapped dash cycle `0 -> -L -> -(L+gap) -> -(2L+gap)`
+   *   so interpolation crosses the empty gap instead of flashing full stroke through offset 0 (P1.4).
+   * - `loop`: continuous 360° circuit preserving >= 78% of the silhouette at every frame.
+   * - `appear`: draws added marks cleanly from 0 to full length.
    */
   draw(el, { duration = this.story.duration, delay = 0, mode = "retract-draw", ease = "draw" } = {}) {
     if (!el || typeof el.getTotalLength !== "function") return null;
@@ -184,13 +117,11 @@ export class StoryRun {
         duration,
         delay,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: this.holds ? "forwards" : "both",
+        fill: "both",
       });
     }
 
     if (mode === "loop") {
-      // L-20 continuous 360° circuit with whole silhouette (>=75% visible at every frame)
-      const seg = L * 0.78;
       const gap = L * 0.22;
       const easeFn = EASES.soft;
       const steps = Math.max(24, Math.round(duration / 16));
@@ -198,9 +129,7 @@ export class StoryRun {
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
         const p = easeFn(u);
-        // Gap smoothly opens over first 14%, holds full loop, closes cleanly over last 14%
-        const gScale =
-          u < 0.14 ? u / 0.14 : u > 0.86 ? (1 - u) / 0.14 : 1;
+        const gScale = u < 0.14 ? u / 0.14 : u > 0.86 ? (1 - u) / 0.14 : 1;
         const curGap = Math.max(0.01, gap * gScale);
         const curSeg = Math.max(0.01, L - curGap);
         frames.push({
@@ -218,119 +147,201 @@ export class StoryRun {
         el.style.strokeDasharray = "";
         el.style.strokeDashoffset = "";
       });
-      return this.waapi(el, frames, { duration, delay, easing: "linear", fill: "none" });
+      return this.waapi(el, frames, { duration, delay, easing: "linear", fill: "both" });
     }
 
-    // Default: "retract-draw" — 75ms animated retract forward, 1ms jump while empty, smooth draw start -> end
-    const retractShare = Math.min(0.18, 75 / duration);
-    const drawStart = retractShare + 0.015;
+    // Continuous unwrapped "retract-draw": 0 -> -L (retract) -> -(L+gap) (empty handoff) -> -(2L+gap) (full)
+    const gap = Math.max(6, L * 0.25);
+    const period = 2 * L + gap;
+    const retractEnd = Math.min(0.18, 75 / Math.max(1, duration));
+    const drawStart = retractEnd + 0.02;
     const drawEnd = 0.92;
     const easeFn = EASES[ease] ?? EASES.draw;
     const steps = Math.max(24, Math.round(duration / 14));
-    const frames = [];
 
-    el.style.strokeDasharray = `${L} ${L + 6}`;
+    el.style.strokeDasharray = `${L.toFixed(2)} ${(L + gap).toFixed(2)}`;
     this.cleanups.push(() => {
       el.style.strokeDasharray = "";
       el.style.strokeDashoffset = "";
     });
 
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
+    const sampleOffsets = new Set([0, retractEnd, drawStart, drawEnd, 1]);
+    for (let i = 1; i < steps; i++) sampleOffsets.add(i / steps);
+    const sorted = [...sampleOffsets].sort((a, b) => a - b);
+
+    const frames = sorted.map((u) => {
       let off;
-      if (u <= retractShare) {
-        const k = u / retractShare;
+      if (u <= retractEnd) {
+        const k = retractEnd > 0 ? u / retractEnd : 1;
         off = -L * EASES.out(k);
       } else if (u < drawStart) {
-        off = L;
+        const k = (u - retractEnd) / (drawStart - retractEnd);
+        off = -L - gap * k;
       } else if (u <= drawEnd) {
         const k = (u - drawStart) / (drawEnd - drawStart);
-        off = L * (1 - easeFn(k));
+        off = -(L + gap) - L * easeFn(k);
       } else {
-        off = 0;
+        off = -period;
       }
-      frames.push({ offset: u, strokeDashoffset: `${off.toFixed(2)}` });
-    }
-    return this.waapi(el, frames, { duration, delay, easing: "linear", fill: "none" });
+      return { offset: u, strokeDashoffset: `${off.toFixed(2)}` };
+    });
+
+    return this.waapi(el, frames, { duration, delay, easing: "linear", fill: "both" });
   }
 
-  /** Register a reversible rAF morph/update tween. */
+  /** Register a deterministic clock-driven SVG morph callback. */
   morph({ duration = this.story.duration, delay = 0, onUpdate }) {
-    const t = new MorphTween({
-      duration,
-      delay,
-      holds: this.holds,
-      onUpdate,
-    });
-    t.setRate(this.baseRate);
-    this.tweens.push(t);
-    return t;
+    const dur = Math.max(1, duration || 1);
+    if (delay + dur > this.duration) this.duration = delay + dur;
+    const entry = { duration: dur, delay, onUpdate };
+    this.morphs.push(entry);
+    return entry;
   }
 
-  /** Starts watching completion for one-shot stories (or held arrival). */
-  start() {
-    if (this.holds) {
-      // Wait for arrival; stay held until release() is called
-      const all = [
-        ...this.waapis.map((a) => a.finished.catch(() => {})),
-      ];
-      Promise.all(all).then(() => {
-        if (this.state === "running") {
+  /** Synchronously render all WAAPI effects and SVG morphs at exact story time `ms`. */
+  renderAt(ms) {
+    const t = Math.max(0, Math.min(this.duration, ms));
+    this.currentTime = t;
+    for (const anim of this.waapis) {
+      try {
+        anim.currentTime = t;
+      } catch {}
+    }
+    for (const m of this.morphs) {
+      const local = Math.max(0, Math.min(m.duration, t - m.delay));
+      m.onUpdate(clamp01(local / m.duration), local);
+    }
+    for (const cb of this.timeListeners) cb(t, this.duration, this.state);
+  }
+
+  onTime(cb) {
+    this.timeListeners.push(cb);
+  }
+
+  onHeld(cb) {
+    this.heldCallbacks.push(cb);
+  }
+
+  _effectiveRate() {
+    return this.direction < 0 ? -this.baseRate * ICON_FX_LEAVE_RATE : this.baseRate;
+  }
+
+  _schedule() {
+    if (this._rafId !== null) return;
+    this._anchorTime = this.currentTime;
+    this._anchorTs = null;
+    this._rafId = requestAnimationFrame(this._tick);
+  }
+
+  _stopLoop() {
+    if (this._rafId !== null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+    this._anchorTs = null;
+  }
+
+  _tick(ts) {
+    this._rafId = null;
+    if (this.state !== "running" && this.state !== "reversing") return;
+    if (this._anchorTs === null) {
+      this._anchorTs = ts;
+      this._anchorTime = this.currentTime;
+    }
+    const nextT = this._anchorTime + (ts - this._anchorTs) * this._effectiveRate();
+
+    if (this.direction === 1) {
+      if (nextT >= this.duration) {
+        this.renderAt(this.duration);
+        if (this.holds) {
           this.state = "held";
+          for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
+          for (const cb of this.heldCallbacks) cb();
+          return;
         }
-      });
-      return;
+        this._restoreRest("finished");
+        return;
+      }
+      this.renderAt(nextT);
+    } else {
+      if (nextT <= 0) {
+        this.renderAt(0);
+        this._restoreRest("finished");
+        return;
+      }
+      this.renderAt(nextT);
     }
 
-    const all = [
-      ...this.waapis.map((a) => a.finished.catch(() => {})),
-      ...this.tweens.map((t) => t.finished.catch(() => {})),
-    ];
-    Promise.all(all).then(() => {
-      if (this.state === "running") {
-        this._restoreRest("finished");
-      }
-    });
+    this._rafId = requestAnimationFrame(this._tick);
   }
 
-  /** Reverses a held story at 1.4x speed back to exact rest. */
-  release() {
+  start() {
+    this.direction = 1;
+    this.state = "running";
+    this.renderAt(0);
+    this._schedule();
+  }
+
+  pause() {
+    if (this.state === "running" || this.state === "reversing") {
+      this._stopLoop();
+      this.state = "paused";
+      for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
+    }
+  }
+
+  resume() {
+    if (this.state === "paused" || this.state === "seeking") {
+      this.state = this.direction < 0 ? "reversing" : "running";
+      this._schedule();
+    }
+  }
+
+  /** Pause and seek every WAAPI track and SVG morph deterministically to `ms`. */
+  seek(ms) {
+    this._stopLoop();
+    this.state = "seeking";
+    this.renderAt(ms);
+  }
+
+  /** Smoothly resume forward from the current playhead on mid-reverse re-hover (fixes P1.1). */
+  resumeForward() {
+    if (!this.holds) return;
+    if (this.state === "reversing" || this.state === "paused" || this.state === "seeking") {
+      this._stopLoop();
+      this.direction = 1;
+      this.state = "running";
+      this._schedule();
+    }
+  }
+
+  /** Reverse a held story from its exact current time at `1.4x` speed back to exact rest. */
+  release({ force = false } = {}) {
     if (!this.holds || this.state === "reversing" || this.state === "finished" || this.state === "cancelled") {
       return;
     }
+    if (!force && (this.state === "seeking" || this.state === "paused")) {
+      return;
+    }
+    if (prefersReducedMotion()) {
+      this._restoreRest("finished");
+      return;
+    }
+    this._stopLoop();
+    this.direction = -1;
     this.state = "reversing";
-    const reverseRate = this.baseRate * ICON_FX_LEAVE_RATE;
-    const promises = [];
-
-    for (const anim of this.waapis) {
-      try {
-        anim.playbackRate = -reverseRate;
-        if (anim.playState === "finished") anim.play();
-        promises.push(anim.finished.catch(() => {}));
-      } catch {
-        // ignore
-      }
+    if (this.currentTime <= 0) {
+      this._restoreRest("finished");
+      return;
     }
-    for (const tw of this.tweens) {
-      tw.reverse(ICON_FX_LEAVE_RATE);
-      promises.push(tw.finished.catch(() => {}));
-    }
-
-    Promise.all(promises).then(() => {
-      if (this.state === "reversing") {
-        this._restoreRest("finished");
-      }
-    });
+    this._schedule();
   }
 
   setRate(rate) {
-    this.baseRate = rate;
-    for (const anim of this.waapis) {
-      const sign = anim.playbackRate < 0 ? -1 : 1;
-      anim.playbackRate = sign * rate * (sign < 0 ? ICON_FX_LEAVE_RATE : 1);
-    }
-    for (const tw of this.tweens) {
-      tw.setRate(rate);
+    this.baseRate = Math.max(0.05, rate);
+    if (this.state === "running" || this.state === "reversing") {
+      this._anchorTime = this.currentTime;
+      this._anchorTs = null;
     }
   }
 
@@ -344,15 +355,13 @@ export class StoryRun {
   }
 
   _restoreRest(finalState) {
+    this._stopLoop();
     this.state = finalState;
     for (const anim of this.waapis) {
       try {
         anim.cancel();
-      } catch {
-        // ignore
-      }
+      } catch {}
     }
-    for (const tw of this.tweens) tw.cancel();
     for (const fn of this.cleanups) fn();
     if (this.slot.contains(this.stageSvg)) {
       this.slot.replaceChildren(this.originalSvg);
@@ -363,100 +372,182 @@ export class StoryRun {
 
 /**
  * Manages icon playback on a container of tiles (`[data-fx-host]`).
- * Supports hover intent (50ms), click replay, Replay All, speed control, and auto-loop preview.
+ * Supports hover intent (50 ms), smooth mid-reverse re-entry, deterministic `seekSlot(slot, ms)`,
+ * live playback rate updates, binding disposal, and live reduced-motion updates.
  */
 export class IconMotionPlayer {
   constructor(storiesByName) {
     this.stories = storiesByName;
     this.playbackRate = 1;
-    this.activeRuns = new WeakMap(); // slot -> StoryRun
-    this.intentTimers = new WeakMap(); // host -> timeoutId
-    this.clickHoldTimers = new WeakMap(); // host -> timeoutId
+    this.activeRuns = new WeakMap();
+    this._activeSlotSet = new Set();
+    this.intentTimers = new WeakMap();
+    this.clickHoldTimers = new WeakMap();
+    this._hoveredHosts = new WeakSet();
+
+    if (typeof window !== "undefined" && window.matchMedia) {
+      this._rmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      this._onRmChange = (e) => {
+        if (e.matches) this.stopAll();
+      };
+      this._rmQuery.addEventListener?.("change", this._onRmChange);
+    }
   }
 
   setPlaybackRate(rate) {
-    this.playbackRate = rate;
+    this.playbackRate = Math.max(0.05, rate);
+    for (const slot of this._activeSlotSet) {
+      const run = this.activeRuns.get(slot);
+      if (run) run.setRate(this.playbackRate);
+    }
+  }
+
+  stopAll() {
+    for (const slot of [...this._activeSlotSet]) this.stopSlot(slot);
   }
 
   bindHost(host, slot, iconName) {
     const story = this.stories[iconName];
-    if (!story) return;
+    if (!story) return () => {};
 
-    // Preserve the pristine rest SVG on the slot
     const originalSvg = slot.querySelector("svg");
-    if (!originalSvg) return;
+    if (!originalSvg) return () => {};
     slot._oilOriginalSvg = originalSvg;
     slot._oilIconName = iconName;
 
-    host.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "touch") return; // Never hover-trigger on touch
-      if (prefersReducedMotion()) return;
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    host.addEventListener(
+      "pointerenter",
+      (e) => {
+        if (e.pointerType === "touch") return;
+        this._hoveredHosts.add(host);
+        if (prefersReducedMotion()) return;
+        window.clearTimeout(this.intentTimers.get(host));
+        window.clearTimeout(this.clickHoldTimers.get(host));
+        // Bypass fresh 50 ms delay and resume smoothly forward if already reversing (P1.1)
+        const existing = this.activeRuns.get(slot);
+        if (existing && existing.holds && existing.state === "reversing") {
+          existing.resumeForward();
+          return;
+        }
+        const tid = window.setTimeout(() => {
+          this.playSlot(slot, { restart: false });
+        }, ICON_FX_INTENT_MS);
+        this.intentTimers.set(host, tid);
+      },
+      { signal }
+    );
+
+    host.addEventListener(
+      "pointerleave",
+      () => {
+        this._hoveredHosts.delete(host);
+        window.clearTimeout(this.intentTimers.get(host));
+        const run = this.activeRuns.get(slot);
+        if (run && run.holds) run.release();
+      },
+      { signal }
+    );
+
+    return () => {
+      ac.abort();
+      this._hoveredHosts.delete(host);
       window.clearTimeout(this.intentTimers.get(host));
       window.clearTimeout(this.clickHoldTimers.get(host));
-      const tid = window.setTimeout(() => {
-        this.playSlot(slot, { restart: false });
-      }, ICON_FX_INTENT_MS);
-      this.intentTimers.set(host, tid);
-    });
-
-    host.addEventListener("pointerleave", () => {
-      window.clearTimeout(this.intentTimers.get(host));
-      const run = this.activeRuns.get(slot);
-      if (run && run.holds) {
-        run.release();
-      }
-    });
+      this.stopSlot(slot);
+    };
   }
 
-  playSlot(slot, { restart = true, releaseAfterHold = false } = {}) {
-    if (prefersReducedMotion()) return null;
+  playSlot(slot, { restart = true, releaseAfterHold = false, seekMs = null } = {}) {
+    if (seekMs === null && prefersReducedMotion()) return null;
     const iconName = slot._oilIconName;
     const originalSvg = slot._oilOriginalSvg;
     const story = this.stories[iconName];
     if (!story || !originalSvg) return null;
 
+    const host = slot.closest?.("[data-fx-host]") || slot;
+    window.clearTimeout(this.clickHoldTimers.get(host));
+
     const existing = this.activeRuns.get(slot);
     if (existing) {
-      if (!restart && (existing.state === "running" || existing.state === "held")) {
+      if (seekMs !== null) {
+        existing.seek(seekMs);
         return existing;
+      }
+      if (!restart) {
+        if (existing.holds && existing.state === "reversing") {
+          existing.resumeForward();
+          return existing;
+        }
+        if (existing.state === "running" || existing.state === "held") {
+          return existing;
+        }
       }
       existing.cancel();
     }
 
     const run = new StoryRun(slot, originalSvg, story, this.playbackRate);
     this.activeRuns.set(slot, run);
+    this._activeSlotSet.add(slot);
+    // Register cleanup BEFORE invoking story.animate() so failed init never leaks state (P2.6)
+    run.onDone(() => {
+      window.clearTimeout(this.clickHoldTimers.get(host));
+      if (this.activeRuns.get(slot) === run) {
+        this.activeRuns.delete(slot);
+        this._activeSlotSet.delete(slot);
+      }
+    });
+
+    if (seekMs === null && releaseAfterHold && run.holds) {
+      // Schedule release countdown strictly upon actual arrival in `held` (fixes P1.1 & P2.7)
+      run.onHeld(() => {
+        window.clearTimeout(this.clickHoldTimers.get(host));
+        const tid = window.setTimeout(() => {
+          if (
+            !this._hoveredHosts.has(host) &&
+            this.activeRuns.get(slot) === run &&
+            run.state === "held"
+          ) {
+            run.release();
+          }
+        }, CLICK_HOLD_AFTER_MS);
+        this.clickHoldTimers.set(host, tid);
+      });
+    }
+
     try {
       story.animate(run.stageSvg, run);
-      run.start();
+      if (seekMs !== null) {
+        run.seek(seekMs);
+      } else {
+        run.start();
+      }
     } catch (err) {
       console.error(`[icon-motion] Failed to play "${iconName}":`, err);
       run.cancel();
       return null;
     }
 
-    run.onDone(() => {
-      if (this.activeRuns.get(slot) === run) {
-        this.activeRuns.delete(slot);
-      }
-    });
-
-    if (releaseAfterHold && run.holds) {
-      const host = slot.closest("[data-fx-host]") || slot;
-      window.clearTimeout(this.clickHoldTimers.get(host));
-      const holdMs = Math.round(story.duration / this.playbackRate) + CLICK_HOLD_AFTER_MS;
-      const tid = window.setTimeout(() => {
-        if (!host.matches(":hover") && this.activeRuns.get(slot) === run) {
-          run.release();
-        }
-      }, holdMs);
-      this.clickHoldTimers.set(host, tid);
-    }
-
     return run;
   }
 
+  seekSlot(slot, ms) {
+    const host = slot.closest?.("[data-fx-host]") || slot;
+    window.clearTimeout(this.clickHoldTimers.get(host));
+    if (ms === null || ms === "rest") {
+      this.stopSlot(slot);
+      return null;
+    }
+    return this.playSlot(slot, { restart: false, seekMs: ms });
+  }
+
   stopSlot(slot) {
+    const host = slot.closest?.("[data-fx-host]") || slot;
+    window.clearTimeout(this.clickHoldTimers.get(host));
     const existing = this.activeRuns.get(slot);
     if (existing) existing.cancel();
+    this._activeSlotSet.delete(slot);
   }
 }

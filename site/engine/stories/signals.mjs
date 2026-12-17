@@ -765,13 +765,12 @@ export const STORIES = {
       });
       ctx.draw(filament, { duration: 210, delay: 0, mode: "appear" });
 
-      // Beat 2: Five flat rays bloom from crown outward at r=9.5 -> 11.4 around (12, 10)
+      // Beat 2: Four crisp rays framed around the actual r=7 bulb dome cleanly inside 24x24 painted ink bounds (P1.4)
       const rays = [
-        { d: "M12 0.5 L12 -1.3", delay: 110 },
-        { d: "M5.28 3.28 L3.94 1.94", delay: 155 },
-        { d: "M18.72 3.28 L20.06 1.94", delay: 155 },
-        { d: "M2.54 9.17 L0.64 9.01", delay: 200 },
-        { d: "M21.46 9.17 L23.36 9.01", delay: 200 },
+        { d: "M5.4 3.8 L4.0 2.4", delay: 110 },
+        { d: "M18.6 3.8 L20.0 2.4", delay: 110 },
+        { d: "M2.8 9.2 L1.2 9.0", delay: 175 },
+        { d: "M21.2 9.2 L22.8 9.0", delay: 175 },
       ];
       for (const r of rays) {
         const ray = addExtra(svg, "path", {
