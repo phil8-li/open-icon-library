@@ -265,7 +265,6 @@ function render() {
     if (group.subtitle) {
       const sub = document.createElement("span");
       sub.className = "group-subtitle";
-      sub.style.cssText = "font-size:12px;opacity:0.72;margin-left:6px;";
       sub.textContent = group.subtitle;
       headStart.append(sub);
     }
@@ -432,7 +431,7 @@ document.addEventListener("keydown", (e) => {
 
 async function main() {
   try {
-    const res = await fetch("/icons.json");
+    const res = await fetch("../icons.json");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.icons = await res.json();
     render();

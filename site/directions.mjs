@@ -7,6 +7,8 @@
 // the static server provides one (python3 -m http.server does), or from an
 // optional site/directions/<family>/index.json array of concept ids.
 
+import { initTheme } from "./catalog-meta.mjs"
+
 export const FAMILIES = [
   { id: "instagram", title: "Instagram-inspired", role: "primary" },
   { id: "threads", title: "Threads-inspired", role: "secondary" },
@@ -139,11 +141,13 @@ async function discover(family) {
   const manifest = await fetchText(`./directions/${family}/index.json`)
   if (manifest) {
     try {
-      for (const id of JSON.parse(manifest)) found.add(String(id))
+      const parsed = JSON.parse(manifest)
+      if (Array.isArray(parsed)) {
+        for (const id of parsed) found.add(String(id))
+        return found
+      }
     } catch {}
   }
-  const listing = await fetchText(`./directions/${family}/`)
-  if (listing && /<a\s/i.test(listing)) for (const id of parseListing(listing)) found.add(id)
   return found
 }
 
@@ -169,6 +173,7 @@ function strips(svgText, sizes) {
 }
 
 async function main() {
+  initTheme(document.querySelector("#theme-toggle"))
   const table = document.querySelector("#table")
   const status = document.querySelector("#status")
   const controls = {
@@ -184,8 +189,7 @@ async function main() {
   await Promise.all(FAMILIES.map(async (f) => (available[f.id] = await discover(f.id))))
   const candidateRows = buildRows(available)
 
-  // Fetch every candidate cell once; a listing may be unavailable, so probe the
-  // known ids directly as well.
+  // Only fetch SVGs explicitly listed in each family's index.json manifest (zero 404 probes).
   const cache = new Map()
   const load = (url) => {
     if (!cache.has(url)) cache.set(url, fetchText(url).then((t) => (t && /<svg[\s>]/.test(t) ? t : null)))
@@ -195,6 +199,10 @@ async function main() {
   await Promise.all(
     candidateRows.flatMap((row) => [
       ...FAMILIES.map(async (f) => {
+        if (!available[f.id]?.has(row.id)) {
+          cells[`${f.id}/${row.id}`] = null
+          return
+        }
         cells[`${f.id}/${row.id}`] = await load(`./directions/${f.id}/${encodeURIComponent(row.id)}.svg`)
       }),
       (async () => {
@@ -212,11 +220,13 @@ async function main() {
     const sizes = controls.sizes.value.split(",").map(Number)
     const mode = controls.rows.value
     const q = controls.filter.value.trim().toLowerCase()
-    table.className = ""
+    table.className = "dir-table"
     document.body.classList.toggle("theme-light", controls.theme.value === "light")
     document.body.classList.toggle("theme-dark", controls.theme.value === "dark")
     document.body.classList.toggle("keylines", controls.keylines.checked)
     table.innerHTML = ""
+    const cap = el("caption", { class: "visually-hidden" }, "Design direction comparison across four inspired icon families and the current library")
+    table.append(cap)
     const thead = el("thead")
     const hr = el("tr")
     const sizeNote = `${sizes.join(" · ")} px${controls.theme.value === "both" ? " · light | dark" : ""}`

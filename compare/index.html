@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Compare Open Icon Library With Peer SVG and React Icon Libraries</title>
+  <meta name="description" content="Compare Open Icon Library by Haoyang (Phil) Li with Lucide, Heroicons, Phosphor, Radix, Tabler, and Font Awesome on grid, delivery, animations, and licensing.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://phil8-li.github.io/open-icon-library/compare/">
+  <link rel="icon" type="image/svg+xml" href="../site/favicon.svg">
+  <link rel="alternate" type="text/markdown" href="index.md" title="Compare Open Icon Library (Markdown)">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Open Icon Library LLM index">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Icon Library">
+  <meta property="og:title" content="Compare Open Icon Library With Peer SVG and React Icon Libraries">
+  <meta property="og:description" content="Compare Open Icon Library by Haoyang (Phil) Li with Lucide, Heroicons, Phosphor, Radix, Tabler, and Font Awesome on grid, delivery, animations, and licensing.">
+  <meta property="og:url" content="https://phil8-li.github.io/open-icon-library/compare/">
+  <meta property="og:image" content="https://phil8-li.github.io/open-icon-library/site/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open Icon Library headline and interactive 24-unit drafting-grid glyph preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compare Open Icon Library With Peer SVG and React Icon Libraries">
+  <meta name="twitter:description" content="Compare Open Icon Library by Haoyang (Phil) Li with Lucide, Heroicons, Phosphor, Radix, Tabler, and Font Awesome on grid, delivery, animations, and licensing.">
+  <meta name="twitter:image" content="https://phil8-li.github.io/open-icon-library/site/assets/og.jpg">
+  <meta name="twitter:image:alt" content="Open Icon Library headline and interactive 24-unit drafting-grid glyph preview">
+  <link rel="preload" href="../site/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../site/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      var t = localStorage.getItem("oil-theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://phil8-li.github.io/open-icon-library/#author",
+      "name": "Haoyang (Phil) Li",
+      "alternateName": "phil8-li",
+      "url": "https://github.com/phil8-li",
+      "sameAs": [
+        "https://github.com/phil8-li"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://phil8-li.github.io/open-icon-library/#website",
+      "url": "https://phil8-li.github.io/open-icon-library/",
+      "name": "Open Icon Library",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://phil8-li.github.io/open-icon-library/#author"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://phil8-li.github.io/open-icon-library/#software",
+      "name": "Open Icon Library",
+      "alternateName": "@phil8-li/open-icon-library",
+      "description": "Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 200 React exports, and 175 animated stories. MIT licensed.",
+      "disambiguatingDescription": "Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 2 compact 16 px masters, a 175-symbol SVG sprite, 200 tree-shakable React 18+ exports (167 unique forwardRef components and 33 aliases), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub tarball rather than the public npm registry.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Icon library",
+      "operatingSystem": "Cross-platform",
+      "softwareRequirements": "Node.js 24 for local development and tests; React 18+ optional peer for @phil8-li/open-icon-library/react",
+      "softwareVersion": "0.1.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "url": "https://phil8-li.github.io/open-icon-library/",
+      "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f",
+      "codeRepository": "https://github.com/phil8-li/open-icon-library",
+      "featureList": [
+        "175 monochrome currentColor master SVG icons plus 2 compact 16 px masters (thumbs-up and thumbs-down) with zero hard-coded colors",
+        "170 of 175 glyphs on a 0 0 24 24 viewBox, 166 of 169 stroked glyphs at 2.0u effective stroke width, and 100% round caps and joins",
+        "Combined 175-symbol SVG sprite (sprite.svg) for inline HTML <use href=\"#icon-...\"> usage without JavaScript",
+        "200 tree-shakable React 18+ named exports (167 unique forwardRef components and 33 alias re-exports) with TypeScript declarations in react.d.mts",
+        "Automatic compact 16 px master swap in React when size <= 16, proportional child stroke scaling, absoluteStrokeWidth normalization, and automatic aria-hidden on decorative icons",
+        "Single SearchIcon minified ESM import measures 1,000 B versus 60,248 B for export * using esbuild 0.28.1 with React external (1.66% of full bundle)",
+        "Zero runtime dependencies and an 190-file packed archive (64.8 kB packed, 388.8 kB unpacked) via a strict 11-entry package.json#files allowlist",
+        "Repository-only 8,785-line dependency-free animation engine with 175 spring-physics stories (1:1 parity with icons.json), 3 story-ladder rungs, 8 motion classes, and prefers-reduced-motion support",
+        "Repository-only design-direction matrix with 137 original SVG specimens across 4 inspired families (47 Instagram-inspired, 32 ChatGPT-inspired, 31 Edits-inspired, 27 Threads-inspired) and 67 comparison rows",
+        "6 MIT-licensed agent skills (33 files) and 4 Node CLI scripts for syncing derived assets, auditing SVG geometry, and rendering headless Chrome review sheets and frame strips"
+      ],
+      "author": {
+        "@id": "https://phil8-li.github.io/open-icon-library/#author"
+      },
+      "publisher": {
+        "@id": "https://phil8-li.github.io/open-icon-library/#author"
+      },
+      "sameAs": [
+        "https://github.com/phil8-li/open-icon-library",
+        "https://phil8-li.github.io/open-icon-library/"
+      ],
+      "dateModified": "2026-12-21"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://phil8-li.github.io/open-icon-library/compare/#webpage",
+      "url": "https://phil8-li.github.io/open-icon-library/compare/",
+      "name": "Compare Open Icon Library With Peer SVG and React Icon Libraries",
+      "description": "Compare Open Icon Library by Haoyang (Phil) Li with Lucide, Heroicons, Phosphor, Radix, Tabler, and Font Awesome on grid, delivery, animations, and licensing.",
+      "isPartOf": {
+        "@id": "https://phil8-li.github.io/open-icon-library/#website"
+      },
+      "about": {
+        "@id": "https://phil8-li.github.io/open-icon-library/#software"
+      },
+      "inLanguage": "en",
+      "dateModified": "2026-12-21"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://phil8-li.github.io/open-icon-library/compare/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Open Icon Library",
+          "item": "https://phil8-li.github.io/open-icon-library/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Compare",
+          "item": "https://phil8-li.github.io/open-icon-library/compare/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://phil8-li.github.io/open-icon-library/compare/#faq",
+      "isPartOf": {
+        "@id": "https://phil8-li.github.io/open-icon-library/compare/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Open Icon Library?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 2 compact 16 px masters, a combined 175-symbol SVG sprite, a JSON catalog, and 200 tree-shakable React 18+ exports with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who maintains Open Icon Library and what is its license?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). Original glyphs, the animation engine, the 6 agent skills, and the static site are released under the MIT License (LICENSE). On main, 29 icons are derived from Lucide under the ISC License (including 7 originally from Feather Icons under the MIT License), documented in LICENSE-lucide.txt. Self-hosted Instrument Sans and Inter fonts use the SIL Open Font License 1.1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I install Open Icon Library if it is not on npm?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between the pinned tarball and the latest main commit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The pinned README tarball (81779ac, 2026-12-09) and commit 7725695 on main (2026-12-21) both contain 175 glyphs, 175 sprite symbols, and 200 React exports (167 components and 33 aliases). Commit 81779ac has 109 authored and 66 Lucide-derived glyphs, whereas commit 7725695 refines 90 glyphs (146 authored and 29 Lucide-derived) and adds the interactive site pages, animation engine, direction specimens, and 6 agent skills. See setup.md if you want the 7725695 tarball URL."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which frameworks and runtimes does Open Icon Library support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 8-test suite run on Node.js 24."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are all 175 icons exported from the React entry point?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The React entry point (@phil8-li/open-icon-library/react) exports 200 named symbols representing 167 unique forwardRef components plus 33 reference-equal alias re-exports. Eight source-* icons (source-app-artifact, source-app-doc, source-dashboard, source-diff, source-experiment, source-link, source-visualization, and source-wiki) are distributed as standalone SVG and sprite symbols only."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How small is a single React icon import after tree-shaking?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,000 B versus 60,248 B for export * from the React entry point (1.66% of the full bundle). Every createIcon call in react.mjs is marked with a /* @__PURE__ */ annotation so bundlers discard unused drawings, and test/tree-shaking.test.mjs verifies the ratio stays below 1/10."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do the 16 px compact icon masters work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Two dense glyphs, thumbs-up and thumbs-down, include simplified 16 px masters in svg/compact/. In React, components automatically swap to their compact master when size is 16 or smaller. When using standalone SVGs, import from svg/compact/ manually; sprite.svg contains the 175 primary masters only."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the 175 animated icon stories included in the npm package?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 188 files (64.3 kB packed, 387.4 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the four design-direction studies, and are they affiliated with those brands?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The repository includes 137 original SVG specimens across 67 comparison rows exploring four visual voices: Instagram-inspired (47 specimens, primary default at 2.0u), ChatGPT-inspired (32 specimens, 1.6u), Edits-inspired (31 specimens, 2.5u), and Threads-inspired (27 specimens, 2.0u). Every specimen is an original drawing studying geometric principles with no copied paths or third-party logos, and there is no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the six agent skills and how do I use them?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Under skills/, the repository ships 6 MIT-licensed skill directories (33 files total): open-icon-design, open-icon-animation, and four direction skills (instagram, threads, edits, chatgpt). Each contains a SKILL.md and reference Markdown guides covering the 24-unit keyline grid, squircle corners, flat-ink animation invariants, and review loops. Point a coding agent at the relevant SKILL.md when drawing or animating a glyph."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I contribute a new icon or verify the repository locally?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored <name> when replacing a Lucide glyph), and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (9 tests), node scripts/sync-assets.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../site/styles/tokens.css">
+  <style>
+    /* All color, font, radius, and spacing tokens come from ../site/styles/tokens.css. */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+      scroll-padding-block-start: 80px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    body {
+      margin: 0;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 1rem/1.625 var(--font);
+      font-feature-settings: "cv11", "ss01";
+      overflow-x: clip;
+    }
+    main { width: 100%; outline: none; }
+    svg { display: block; }
+    a {
+      color: var(--accent-text);
+      text-underline-offset: 0.22em;
+      text-decoration-thickness: 1px;
+      transition: color var(--dur-fast) var(--ease-hover);
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 120;
+      padding: 10px 16px;
+      border-radius: var(--radius-control);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-on);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transform: translateY(-180%);
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .skip-link:focus-visible { transform: translateY(0); }
+    .wrap {
+      width: 100%;
+      max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-frost);
+      -webkit-backdrop-filter: var(--frost);
+      backdrop-filter: var(--frost);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      min-height: 64px;
+      padding-block: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      text-decoration: none;
+      font: 600 0.9375rem/1 var(--display);
+      letter-spacing: -0.015em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .crumb-sep {
+      color: var(--text-3);
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+    }
+    .crumb-cur {
+      color: var(--text-2);
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px 10px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-tab);
+      text-decoration: none;
+      color: var(--text-2);
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: color var(--dur-fast) var(--ease-hover), background-color var(--dur-fast) var(--ease-hover);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:hover {
+        color: var(--text);
+        background: var(--state-hover);
+      }
+      .btn-primary:hover {
+        background: var(--btn-primary-hover);
+      }
+      .btn-secondary:hover,
+      .icon-btn:hover {
+        background: var(--state-hover);
+      }
+      .footer-links a:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+    }
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) var(--ease-hover);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      font: 500 0.9375rem/1 var(--font);
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) var(--ease-hover), border-color var(--dur-fast) var(--ease-hover);
+    }
+    .btn-sm { min-height: 36px; padding: 0 14px; font-size: 0.875rem; }
+    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-on); }
+    .btn-secondary { background: transparent; color: var(--text); border-color: var(--line-strong); }
+    .band {
+      width: 100%;
+      padding-block: clamp(40px, 5.5vw, 72px);
+      border-bottom: 1px solid var(--line);
+      overflow-x: clip;
+    }
+    .band-0 { background: var(--bg); }
+    .band-1 { background: var(--surface); }
+    .hero { padding-block: clamp(44px, 6vw, 80px) clamp(36px, 5vw, 60px); }
+    .eyebrow-crumb {
+      margin: 0 0 14px;
+      font-size: 0.875rem;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .eyebrow-crumb a { color: var(--text-2); text-decoration: none; }
+    h1 {
+      margin: 0 0 16px;
+      font: 500 clamp(2rem, 4.4vw, 3.25rem)/1.12 var(--display);
+      letter-spacing: -0.035em;
+      color: var(--text);
+      text-wrap: balance;
+      max-width: 24ch;
+    }
+    .lead {
+      margin: 0 0 24px;
+      font-size: clamp(1rem, 1.25vw, 1.125rem);
+      line-height: 1.62;
+      color: var(--text-2);
+      max-width: 72ch;
+      text-wrap: pretty;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.875rem;
+      color: var(--text-3);
+    }
+    .meta-strip a { color: var(--text-2); }
+    .section-head { margin-bottom: 24px; }
+    h2 {
+      margin: 0 0 10px;
+      font: 500 clamp(1.5rem, 2.8vw, 2.25rem)/1.16 var(--display);
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .section-summary {
+      margin: 0;
+      font-size: 0.96875rem;
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 72ch;
+      text-wrap: pretty;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font: 600 1.0625rem/1.35 var(--display);
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .scroll-hint {
+      display: none;
+      margin: 0 0 10px;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--text-3);
+    }
+    @media (max-width: 1120px) { .scroll-hint { display: block; } }
+    .scroll-hint--md { display: none; }
+    @media (max-width: 780px) { .scroll-hint--md { display: block; } }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-shot);
+      background: var(--bg);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .compare-table { min-width: 1040px; font-size: 0.84375rem; line-height: 1.48; }
+    .support-table { min-width: 720px; }
+    thead th {
+      padding: 13px 14px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--line-strong);
+      vertical-align: bottom;
+      background: var(--bg);
+    }
+    tbody th, tbody td {
+      padding: 12px 14px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    tbody th {
+      font-weight: 500;
+      color: var(--text);
+      width: 168px;
+    }
+    tbody td { color: var(--text-2); }
+    .compare-table thead th:first-child,
+    .compare-table tbody th,
+    .support-table thead th:first-child,
+    .support-table tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+    }
+    .compare-table .col-featured {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-left: 1px solid var(--line-strong);
+      border-right: 1px solid var(--line-strong);
+    }
+    .compare-table thead .col-featured {
+      box-shadow: inset 0 2px 0 0 var(--accent);
+    }
+    .featured-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent-text);
+    }
+    .featured-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      flex: none;
+    }
+    .table-note {
+      margin: 14px 0 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-3);
+      max-width: 84ch;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.875em;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .fit-cell {
+      padding: 24px;
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+    .fit-cell:nth-child(odd) { border-right: 1px solid var(--line); }
+    .fit-cell:nth-last-child(-n+2) { border-bottom: 0; }
+    .fit-cell.span-2 { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
+    .fit-cell p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-2);
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 760px) {
+      .fit-grid { grid-template-columns: minmax(0, 1fr); }
+      .fit-cell:nth-child(odd) { border-right: 0; }
+      .fit-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .fit-cell:last-child { border-bottom: 0; }
+      .fit-cell.span-2 { grid-column: auto; }
+    }
+    .alt-heading { margin-top: 40px; margin-bottom: 18px; }
+    .alt-list {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .alt-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+      gap: 8px 24px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .alt-row:last-child { border-bottom: 0; }
+    .alt-name {
+      margin: 0;
+      font: 600 0.96875rem/1.4 var(--display);
+      color: var(--text);
+    }
+    .alt-body {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-2);
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 680px) {
+      .alt-row { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
+    }
+    .sub-heading { margin: 32px 0 12px; }
+    .qa-list { border-top: 1px solid var(--line-strong); }
+    .qa-item { padding-block: 18px; border-bottom: 1px solid var(--line); }
+    .qa-item h3 { margin: 0 0 8px; font-size: 1.09375rem; font-weight: 500; }
+    .qa-a {
+      margin: 0;
+      font-size: 0.96875rem;
+      line-height: 1.65;
+      color: var(--text-2);
+      max-width: 78ch;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+    .site-footer {
+      background: var(--bg);
+      padding-block: clamp(36px, 5vw, 56px);
+    }
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 0.875rem;
+    }
+    .footer-links a {
+      color: var(--text-2);
+      text-decoration: none;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 18px;
+      font-size: 0.84375rem;
+      color: var(--text-3);
+    }
+    .footer-meta a { color: var(--text-2); }
+    @media (max-width: 640px) {
+      .nav-inner { gap: 8px 10px; }
+      .brand { font-size: 0.875rem; gap: 6px; }
+      .crumb-sep, .crumb-cur { display: none; }
+      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--line); gap: 2px 6px; }
+      .nav-links a { padding: 0 6px; font-size: 0.8125rem; }
+      .btn-sm { padding: 0 11px; font-size: 0.8125rem; }
+      .compare-table tbody th,
+      .support-table tbody th { width: 132px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <div class="brand-group">
+        <a class="brand" href="../index.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Open Icon Library</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-cur">Compare</span>
+      </div>
+      <nav class="nav-links" aria-label="Comparison sections">
+        <a href="#comparison">Libraries</a>
+        <a href="#formats">Formats</a>
+        <a href="#fit">Fit</a>
+        <a href="#runtimes">Runtimes</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="../index.html#browse">Browse icons</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="band band-0 hero" aria-labelledby="page-title">
+      <div class="wrap">
+        <nav class="eyebrow-crumb" aria-label="Breadcrumb">
+          <a href="../index.html">Open Icon Library</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Compare</span>
+        </nav>
+        <h1 id="page-title">Compare Open Icon Library with peer icon libraries</h1>
+        <p class="lead">Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 2 compact 16 px masters, a combined SVG sprite, and 200 tree-shakable React exports, alongside repository-only animated stories and authoring skills.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../index.html#browse">Browse 175 icons</a>
+          <a class="btn btn-secondary" href="../site/animated.html">Animated lab</a>
+          <a class="btn btn-secondary" href="../site/directions.html">Direction matrix</a>
+          <a class="btn btn-secondary" href="../setup.md">Setup guide</a>
+          <a class="btn btn-secondary" href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="meta-strip">
+          <span>Updated <time datetime="2026-12-21">December 21, 2026</time></span>
+          <span>MIT License · 1,000 B single React import · 0 runtime deps</span>
+          <a href="index.md">Read as Markdown</a>
+          <a href="../llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-1" id="comparison" aria-labelledby="h-comparison">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-comparison">How Open Icon Library compares with peer icon libraries</h2>
+          <p class="section-summary">Side-by-side overview of grid geometry, catalog scale, compact 16 px masters, package distribution, framework wrappers, animation support, and licensing.</p>
+        </div>
+        <p class="scroll-hint" aria-hidden="true">Scroll horizontally to view all columns →</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Icon libraries comparison table">
+          <table class="compare-table">
+            <caption>Comparison of Open Icon Library, Lucide, Heroicons, Phosphor Icons, Radix Icons, Tabler Icons, and Font Awesome</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col" class="col-featured"><span class="featured-tag"><span class="featured-dot" aria-hidden="true"></span>Open Icon Library</span></th>
+                <th scope="col">Lucide</th>
+                <th scope="col">Heroicons</th>
+                <th scope="col">Phosphor Icons</th>
+                <th scope="col">Radix Icons</th>
+                <th scope="col">Tabler Icons</th>
+                <th scope="col">Font Awesome</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Primary focus</th>
+                <td class="col-featured">Focused 175-glyph monochrome UI set plus motion engine and skills</td>
+                <td>Broad general-purpose open-source stroke icon set</td>
+                <td>Tailwind-aligned outline and solid UI icons</td>
+                <td>Flexible multi-weight family for UI and diagrams</td>
+                <td>Compact crisp icons for dense product interfaces</td>
+                <td>Large outline and filled set for web dashboards</td>
+                <td>Massive multi-style icon platform (Free and Pro)</td>
+              </tr>
+              <tr>
+                <th scope="row">Grid and weights</th>
+                <td class="col-featured">24×24 (170/175), 2.0u stroke, 100% round caps/joins</td>
+                <td>24×24, configurable 2 px stroke, round caps/joins</td>
+                <td>24×24 outline/solid, 20×20 mini, 16×16 micro</td>
+                <td>Single grid, 6 weights (thin to bold, fill, duotone)</td>
+                <td>15×15 grid, single optical weight</td>
+                <td>24×24 grid, outline and filled variants</td>
+                <td>16×16 / 24×24 base, multiple styles (solid, regular, light)</td>
+              </tr>
+              <tr>
+                <th scope="row">Catalog scale</th>
+                <td class="col-featured">175 exact glyphs (146 authored, 29 Lucide on main)</td>
+                <td>Large catalog (over 1,000 community icons)</td>
+                <td>Medium catalog (around 300 concepts across 4 styles)</td>
+                <td>Large catalog (over 1,000 concepts × 6 weights)</td>
+                <td>Compact catalog (around 300 UI glyphs)</td>
+                <td>Very large catalog (thousands of glyphs)</td>
+                <td>Very large catalog (Free subset + larger Pro)</td>
+              </tr>
+              <tr>
+                <th scope="row">Compact 16 px masters</th>
+                <td class="col-featured">2 icons (auto-swap in React at size &lt;= 16)</td>
+                <td>No separate compact masters</td>
+                <td>Yes (dedicated 20 px mini and 16 px micro sets)</td>
+                <td>No (uses 6 weights instead)</td>
+                <td>Native 15×15 design</td>
+                <td>No separate compact masters</td>
+                <td>No separate compact redraws</td>
+              </tr>
+              <tr>
+                <th scope="row">Package distribution</th>
+                <td class="col-featured">Pinned GitHub tarball (not on npm registry)</td>
+                <td>Public npm registry (lucide-react, lucide, etc.)</td>
+                <td>Public npm registry (@heroicons/react, /vue)</td>
+                <td>Public npm registry (@phosphor-icons/react, etc.)</td>
+                <td>Public npm registry (@radix-ui/react-icons)</td>
+                <td>Public npm registry (@tabler/icons-react, etc.)</td>
+                <td>Public npm registry (Free), private registry/CDN (Pro)</td>
+              </tr>
+              <tr>
+                <th scope="row">Framework wrappers</th>
+                <td class="col-featured">React 18+, raw SVG, inline sprite, JSON catalog</td>
+                <td>React, Vue, Svelte, Solid, Preact, Angular, SVG</td>
+                <td>React, Vue, raw SVG</td>
+                <td>React, Vue, Svelte, Elm, Flutter, Web, SVG</td>
+                <td>React, raw SVG</td>
+                <td>React, Vue, Svelte, Solid, Preact, Angular, SVG</td>
+                <td>React, Vue, Angular, Ember, SVG/JS, CSS webfont</td>
+              </tr>
+              <tr>
+                <th scope="row">Built-in icon animations</th>
+                <td class="col-featured">175 spring-physics stories in repo (not in tarball)</td>
+                <td>None built in (static glyphs)</td>
+                <td>None built in (static glyphs)</td>
+                <td>None built in (static glyphs)</td>
+                <td>None built in (static glyphs)</td>
+                <td>None built in (static glyphs)</td>
+                <td>CSS utility animations (spin, pulse, bounce, beat)</td>
+              </tr>
+              <tr>
+                <th scope="row">Authoring skills and audits</th>
+                <td class="col-featured">6 MIT agent skills, 4 direction studies, geometry audit CLI</td>
+                <td>Contribution docs and repo validators</td>
+                <td>None (fixed official catalog)</td>
+                <td>None (official release set)</td>
+                <td>None (fixed official catalog)</td>
+                <td>Contribution docs</td>
+                <td>Icon upload/kit tooling (Pro)</td>
+              </tr>
+              <tr>
+                <th scope="row">License and pricing</th>
+                <td class="col-featured">MIT original; ISC (Lucide) and MIT (Feather) notices; free</td>
+                <td>ISC (MIT portions from Feather); free</td>
+                <td>MIT; free</td>
+                <td>MIT; free</td>
+                <td>MIT; free</td>
+                <td>MIT for icons; free (separate paid templates)</td>
+                <td>Free: CC BY 4.0 icons, OFL fonts, MIT code; Pro: paid commercial plans</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Peer catalog sizes and traits summarize general architectural characteristics without quoting unverified commercial pricing. Check each project's official repository or site for exact current counts and Font Awesome Pro plan rates. Open Icon Library counts are verified directly against commit 7725695 on main; the pinned README tarball (81779ac) ships the same 175 glyphs and 200 React exports with 109 authored and 66 Lucide-derived icons.</p>
+      </div>
+    </section>
+
+    <section class="band band-0" id="formats" aria-labelledby="h-formats">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-formats">Which delivery format fits your project</h2>
+          <p class="section-summary">The packed archive keeps a strict 11-entry allowlist (190 files, 64.8 kB packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
+        </div>
+        <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Delivery formats comparison table">
+          <table class="support-table">
+            <caption>Delivery formats and repository surfaces in Open Icon Library</caption>
+            <thead>
+              <tr>
+                <th scope="col">Surface</th>
+                <th scope="col">Count</th>
+                <th scope="col">In tarball</th>
+                <th scope="col">16 px compact swap</th>
+                <th scope="col">Best for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Standalone SVGs (svg/)</th>
+                <td>175 + 2 compact</td>
+                <td>Yes</td>
+                <td>Manual via svg/compact/</td>
+                <td>Static sites, Figma imports, and non-React stacks</td>
+              </tr>
+              <tr>
+                <th scope="row">Combined sprite (sprite.svg)</th>
+                <td>175 symbols</td>
+                <td>Yes</td>
+                <td>No (master only)</td>
+                <td>Zero-JS HTML pages using inline &lt;use href&gt;</td>
+              </tr>
+              <tr>
+                <th scope="row">React entry (./react)</th>
+                <td>200 exports (167 icons)</td>
+                <td>Yes (1,000 B single ESM)</td>
+                <td>Automatic at size &lt;= 16</td>
+                <td>Tree-shaken React 18+ and TypeScript apps</td>
+              </tr>
+              <tr>
+                <th scope="row">JSON catalog (icons.json)</th>
+                <td>175 entries</td>
+                <td>Yes</td>
+                <td>Includes compactSvg field</td>
+                <td>Custom pickers, docs generators, and tooling</td>
+              </tr>
+              <tr>
+                <th scope="row">Animation engine (site/engine/)</th>
+                <td>175 stories</td>
+                <td>No (repo only)</td>
+                <td>Via specimen sheets</td>
+                <td>Inspecting or adopting spring-physics hover stories</td>
+              </tr>
+              <tr>
+                <th scope="row">Direction studies (site/directions/)</th>
+                <td>137 specimens (4 families)</td>
+                <td>No (repo only)</td>
+                <td>No (study reference)</td>
+                <td>Comparing stroke weight and corner voice</td>
+              </tr>
+              <tr>
+                <th scope="row">Agent skills (skills/)</th>
+                <td>6 skills (33 files)</td>
+                <td>No (repo only)</td>
+                <td>Documents 16 px rules</td>
+                <td>Authoring, auditing, and animating new glyphs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-1" id="fit" aria-labelledby="h-fit">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-fit">When Open Icon Library fits best</h2>
+          <p class="section-summary">Designed for teams and builders who want a focused monochrome glyph set, predictable React tree-shaking, and documented drawing rules.</p>
+        </div>
+        <div class="fit-grid">
+          <article class="fit-cell">
+            <h3>You want a compact, consistent 24-unit monochrome set</h3>
+            <p>175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).</p>
+          </article>
+          <article class="fit-cell">
+            <h3>You consume icons in React 18+ or plain HTML sprites</h3>
+            <p>Import one tree-shakable React component (1,000 B minified ESM for SearchIcon versus 60,248 B for all 200 exports) or inline sprite.svg once for zero-JavaScript HTML pages.</p>
+          </article>
+          <article class="fit-cell">
+            <h3>You want reusable glyph craft rules and agent skills</h3>
+            <p>The repository ships 6 MIT-licensed Markdown skills (33 files), a dependency-free SVG geometry auditor, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.</p>
+          </article>
+          <article class="fit-cell">
+            <h3>You want to study or adopt spring-physics icon motion</h3>
+            <p>All 175 icons have a matching story in the 8,785-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.</p>
+          </article>
+        </div>
+
+        <div class="section-head alt-heading">
+          <h2 id="h-alternatives">When another icon library fits better</h2>
+          <p class="section-summary">Pick one of these libraries when catalog breadth, public npm installation, or multi-weight coverage matters more than a focused set.</p>
+        </div>
+        <div class="alt-list">
+          <div class="alt-row">
+            <h3 class="alt-name">Lucide</h3>
+            <p class="alt-body">Choose Lucide when you need over 1,000 general-purpose icons, a public npm install (lucide-react), or official packages for Vue, Svelte, Solid, Preact, or Angular. Open Icon Library already retains 29 Lucide-derived glyphs on main with upstream attribution.</p>
+          </div>
+          <div class="alt-row">
+            <h3 class="alt-name">Heroicons</h3>
+            <p class="alt-body">Choose Heroicons when you want dedicated 20 px mini and 16 px micro optical redraws across the entire catalog, plus matching solid variants and Tailwind CSS conventions on npm.</p>
+          </div>
+          <div class="alt-row">
+            <h3 class="alt-name">Phosphor Icons</h3>
+            <p class="alt-body">Choose Phosphor Icons when your interface needs 6 coordinated stroke weights (thin, light, regular, bold, fill, and duotone) across a broad library.</p>
+          </div>
+          <div class="alt-row">
+            <h3 class="alt-name">Radix Icons</h3>
+            <p class="alt-body">Choose Radix Icons when your UI renders mostly at 15×15 px in dense toolbars, inspectors, or Radix Primitives layouts and you prefer a public npm package.</p>
+          </div>
+          <div class="alt-row">
+            <h3 class="alt-name">Tabler Icons</h3>
+            <p class="alt-body">Choose Tabler Icons when you need thousands of MIT-licensed outline and filled dashboard glyphs installed straight from npm.</p>
+          </div>
+          <div class="alt-row">
+            <h3 class="alt-name">Font Awesome</h3>
+            <p class="alt-body">Choose Font Awesome when you require brand logos, webfont kits, CSS animation utilities out of the box, or a very large commercial catalog with Pro licensing. Open Icon Library explicitly excludes third-party service logos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-0" id="runtimes" aria-labelledby="h-runtimes">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-runtimes">Supported runtimes, frameworks, and coding agents</h2>
+          <p class="section-summary">Consume React components directly, use raw SVGs or the inline sprite in any framework, or follow the Markdown runbooks with a coding agent.</p>
+        </div>
+        <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Supported runtimes and frameworks table">
+          <table class="support-table">
+            <caption>Runtimes, frameworks, and coding agents supported by Open Icon Library</caption>
+            <thead>
+              <tr>
+                <th scope="col">Environment</th>
+                <th scope="col">Entry point</th>
+                <th scope="col">Requirements</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">React 18+ (Next.js, Vite, Remix)</th>
+                <td><code>@phil8-li/open-icon-library/react</code></td>
+                <td>Optional peer react &gt;= 18</td>
+                <td>200 tree-shakable named exports (167 unique forwardRef components + 33 aliases), TypeScript types in react.d.mts, auto-swaps compact 16 px masters when size &lt;= 16. Excludes 8 source-* icons.</td>
+              </tr>
+              <tr>
+                <th scope="row">Plain HTML and static sites</th>
+                <td><code>sprite.svg or svg/*.svg</code></td>
+                <td>Zero JS, zero runtime deps</td>
+                <td>Inline sprite.svg once and reference &lt;svg aria-hidden=&quot;true&quot;&gt;&lt;use href=&quot;#icon-search&quot;&gt;&lt;/use&gt;&lt;/svg&gt;, or embed individual SVGs from svg/ and svg/compact/.</td>
+              </tr>
+              <tr>
+                <th scope="row">Vue, Svelte, Solid, Angular</th>
+                <td><code>svg/*.svg or sprite.svg</code></td>
+                <td>Zero runtime deps</td>
+                <td>No official framework-specific wrapper packages yet. Consume raw SVG files, the combined sprite, or icons.json through your bundler.</td>
+              </tr>
+              <tr>
+                <th scope="row">Node.js 24 (local dev and CLI)</th>
+                <td><code>npm run dev, npm test, scripts/*.mjs</code></td>
+                <td>Node.js 24; devDeps esbuild 0.28.1 and react 19.2.4 for full tests</td>
+                <td>Local server runs on http://localhost:4190/. scripts/sync-assets.mjs and scripts/audit-icons.mjs need zero extra packages; render-sheet.mjs and render-frames.mjs require headless Chrome.</td>
+              </tr>
+              <tr>
+                <th scope="row">AI coding agents</th>
+                <td><code>setup.md, llms.txt, skills/*/SKILL.md</code></td>
+                <td>Any agent able to read Markdown and run shell commands</td>
+                <td>Use setup.md for deterministic installation and verification, and follow skills/open-icon-design/ or skills/open-icon-animation/ when authoring or animating glyphs.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-1" id="faq" aria-labelledby="h-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-faq">Frequently asked questions about Open Icon Library</h2>
+          <p class="section-summary">Direct answers covering installation, tarball pinning, React exports, tree-shaking, compact masters, animations, direction studies, skills, and licensing.</p>
+        </div>
+        <div class="qa-list">
+          <article class="qa-item">
+            <h3>What is Open Icon Library?</h3>
+            <p class="qa-a">Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 2 compact 16 px masters, a combined 175-symbol SVG sprite, a JSON catalog, and 200 tree-shakable React 18+ exports with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills.</p>
+          </article>
+          <article class="qa-item">
+            <h3>Who maintains Open Icon Library and what is its license?</h3>
+            <p class="qa-a">Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). Original glyphs, the animation engine, the 6 agent skills, and the static site are released under the MIT License (LICENSE). On main, 29 icons are derived from Lucide under the ISC License (including 7 originally from Feather Icons under the MIT License), documented in LICENSE-lucide.txt. Self-hosted Instrument Sans and Inter fonts use the SIL Open Font License 1.1.</p>
+          </article>
+          <article class="qa-item">
+            <h3>How do I install Open Icon Library if it is not on npm?</h3>
+            <p class="qa-a">Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies.</p>
+          </article>
+          <article class="qa-item">
+            <h3>What is the difference between the pinned tarball and the latest main commit?</h3>
+            <p class="qa-a">The pinned README tarball (81779ac, 2026-12-09) and commit 7725695 on main (2026-12-21) both contain 175 glyphs, 175 sprite symbols, and 200 React exports (167 components and 33 aliases). Commit 81779ac has 109 authored and 66 Lucide-derived glyphs, whereas commit 7725695 refines 90 glyphs (146 authored and 29 Lucide-derived) and adds the interactive site pages, animation engine, direction specimens, and 6 agent skills. See setup.md if you want the 7725695 tarball URL.</p>
+          </article>
+          <article class="qa-item">
+            <h3>Which frameworks and runtimes does Open Icon Library support?</h3>
+            <p class="qa-a">The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 8-test suite run on Node.js 24.</p>
+          </article>
+          <article class="qa-item">
+            <h3>Are all 175 icons exported from the React entry point?</h3>
+            <p class="qa-a">No. The React entry point (@phil8-li/open-icon-library/react) exports 200 named symbols representing 167 unique forwardRef components plus 33 reference-equal alias re-exports. Eight source-* icons (source-app-artifact, source-app-doc, source-dashboard, source-diff, source-experiment, source-link, source-visualization, and source-wiki) are distributed as standalone SVG and sprite symbols only.</p>
+          </article>
+          <article class="qa-item">
+            <h3>How small is a single React icon import after tree-shaking?</h3>
+            <p class="qa-a">Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,000 B versus 60,248 B for export * from the React entry point (1.66% of the full bundle). Every createIcon call in react.mjs is marked with a /* @__PURE__ */ annotation so bundlers discard unused drawings, and test/tree-shaking.test.mjs verifies the ratio stays below 1/10.</p>
+          </article>
+          <article class="qa-item">
+            <h3>How do the 16 px compact icon masters work?</h3>
+            <p class="qa-a">Two dense glyphs, thumbs-up and thumbs-down, include simplified 16 px masters in svg/compact/. In React, components automatically swap to their compact master when size is 16 or smaller. When using standalone SVGs, import from svg/compact/ manually; sprite.svg contains the 175 primary masters only.</p>
+          </article>
+          <article class="qa-item">
+            <h3>Are the 175 animated icon stories included in the npm package?</h3>
+            <p class="qa-a">No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 188 files (64.3 kB packed, 387.4 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab.</p>
+          </article>
+          <article class="qa-item">
+            <h3>What are the four design-direction studies, and are they affiliated with those brands?</h3>
+            <p class="qa-a">The repository includes 137 original SVG specimens across 67 comparison rows exploring four visual voices: Instagram-inspired (47 specimens, primary default at 2.0u), ChatGPT-inspired (32 specimens, 1.6u), Edits-inspired (31 specimens, 2.5u), and Threads-inspired (27 specimens, 2.0u). Every specimen is an original drawing studying geometric principles with no copied paths or third-party logos, and there is no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.</p>
+          </article>
+          <article class="qa-item">
+            <h3>What are the six agent skills and how do I use them?</h3>
+            <p class="qa-a">Under skills/, the repository ships 6 MIT-licensed skill directories (33 files total): open-icon-design, open-icon-animation, and four direction skills (instagram, threads, edits, chatgpt). Each contains a SKILL.md and reference Markdown guides covering the 24-unit keyline grid, squircle corners, flat-ink animation invariants, and review loops. Point a coding agent at the relevant SKILL.md when drawing or animating a glyph.</p>
+          </article>
+          <article class="qa-item">
+            <h3>How do I contribute a new icon or verify the repository locally?</h3>
+            <p class="qa-a">Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored &lt;name&gt; when replacing a Lucide glyph), and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (9 tests), node scripts/sync-assets.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="../index.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Open Icon Library</span>
+        </a>
+        <ul class="footer-links">
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../site/animated.html">Animated lab</a></li>
+          <li><a href="../site/directions.html">Direction matrix</a></li>
+          <li><a href="../setup.md">Setup guide</a></li>
+          <li><a href="../index.md">Markdown index</a></li>
+          <li><a href="index.md">Compare as Markdown</a></li>
+          <li><a href="../llms.txt">llms.txt</a></li>
+          <li><a href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+      <div class="footer-meta">
+        <span>Open Icon Library by Haoyang (Phil) Li · <a href="https://github.com/phil8-li/open-icon-library/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Lucide (ISC) and Feather (MIT) notices in <a href="https://github.com/phil8-li/open-icon-library/blob/main/LICENSE-lucide.txt" target="_blank" rel="noopener">LICENSE-lucide.txt</a></span>
+        <span>Updated <time datetime="2026-12-21">December 21, 2026</time></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initTheme } from "../site/catalog-meta.mjs";
+    initTheme(document.getElementById("theme-toggle"));
+  </script>
+</body>
+</html>

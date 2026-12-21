@@ -181,7 +181,9 @@ function render() {
       btn.type = "button";
       btn.className = "icon-tile";
       btn.dataset.icon = icon.name;
-      btn.dataset.selected = state.selected?.name === icon.name ? "true" : "false";
+      const isSelected = state.selected?.name === icon.name;
+      btn.dataset.selected = isSelected ? "true" : "false";
+      btn.setAttribute("aria-pressed", String(isSelected));
       btn.title = icon.aliases?.length
         ? `${icon.name} (${icon.aliases.join(", ")})`
         : icon.name;
@@ -203,8 +205,12 @@ function render() {
         state.selected = icon;
         els.groupsRoot
           .querySelectorAll('.icon-tile[data-selected="true"]')
-          .forEach((el) => (el.dataset.selected = "false"));
+          .forEach((el) => {
+            el.dataset.selected = "false";
+            el.setAttribute("aria-pressed", "false");
+          });
         btn.dataset.selected = "true";
+        btn.setAttribute("aria-pressed", "true");
         updateInspector();
       });
 
@@ -270,11 +276,18 @@ els.copySvgBtn.addEventListener("click", () => {
 });
 
 els.inspCloseBtn.addEventListener("click", () => {
+  const prevName = state.selected?.name;
   state.selected = null;
   els.groupsRoot
     .querySelectorAll('.icon-tile[data-selected="true"]')
-    .forEach((el) => (el.dataset.selected = "false"));
+    .forEach((el) => {
+      el.dataset.selected = "false";
+      el.setAttribute("aria-pressed", "false");
+    });
   updateInspector();
+  if (prevName) {
+    els.groupsRoot.querySelector(`.icon-tile[data-icon="${CSS.escape(prevName)}"]`)?.focus?.();
+  }
 });
 
 document.addEventListener("keydown", (e) => {
@@ -284,9 +297,15 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function main() {
-  const res = await fetch("/icons.json");
-  state.icons = await res.json();
-  render();
+  try {
+    const res = await fetch("../icons.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.icons = await res.json();
+    render();
+  } catch (err) {
+    els.visibleCount.textContent = "Catalog unavailable";
+    els.groupsRoot.textContent = `Could not load icon catalog: ${err.message}`;
+  }
 }
 
 main();
