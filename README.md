@@ -46,3 +46,9 @@ The [direction router](skills/open-icon-design/references/direction-router.md) e
 The [icon animation skill](skills/open-icon-animation/SKILL.md) defines the visual clarity invariants (16–32 px legibility, flat `currentColor` ink, constant stroke weight, geometric `<mask>` occlusion), storytelling framework, and organic real-life physics rules for all 175 animated glyphs under `site/engine/`. Render frame strips and run motion metrics with `node scripts/render-frames.mjs --analyze-only --all` or `node scripts/render-frames.mjs --out-dir /tmp/strips <names>`.
 
 Run `python3 -m http.server 8094 --bind 127.0.0.1` from the repository root and open the [icon specimen sheet](http://localhost:8094/) or the [animated icon laboratory](http://localhost:8094/site/animated.html).
+
+## Maintainer handoff
+
+The /stroke entry computes a stroke for the actual view box without React. The React renderer shares that computation. Non-numeric CSS sizes keep their original stroke.
+
+Read the [handoff](docs/HANDOFF.md), [requirements](docs/REQUIREMENTS.md) and [test guide](docs/TESTING.md).
