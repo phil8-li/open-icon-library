@@ -6,6 +6,7 @@
 
 import {
   EASES,
+  MOTION,
   addClipPath,
   addExtra,
   addMask,
@@ -14,31 +15,11 @@ import {
   keys,
   lerp,
   shapeContainer,
+  solidFillStory,
   swing,
   wrapPart,
   wrapWhole,
 } from "../story-builders.mjs";
-
-/**
- * Generates a concentric pure-flat inner heart path around (12, 12.4) at radius factor `s`
- * purely by coordinate interpolation — zero CSS/SVG scaling transforms (L-33).
- */
-function concentricHeartD(s) {
-  const f = (n) => n.toFixed(3);
-  const cx = 12;
-  const cy = 12.4;
-  return (
-    `M${f(cx - 10 * s)} ${f(cy - 2.9 * s)}` +
-    `a${f(5.5 * s)} ${f(5.5 * s)} 0 0 1 ${f(9.591 * s)} ${f(-3.676 * s)}` +
-    `a${f(0.56 * s)} ${f(0.56 * s)} 0 0 0 ${f(0.818 * s)} 0` +
-    `A${f(5.49 * s)} ${f(5.49 * s)} 0 0 1 ${f(cx + 10 * s)} ${f(cy - 2.9 * s)}` +
-    `c0 ${f(2.29 * s)} ${f(-1.5 * s)} ${f(4 * s)} ${f(-3 * s)} ${f(5.5 * s)}` +
-    `l${f(-5.492 * s)} ${f(5.313 * s)}` +
-    `a${f(2 * s)} ${f(2 * s)} 0 0 1 ${f(-3 * s)} ${f(0.019 * s)}` +
-    `L${f(cx - 7 * s)} ${f(cy + 2.6 * s)}` +
-    `c${f(-1.5 * s)} ${f(-1.5 * s)} ${f(-3 * s)} ${f(-3.2 * s)} ${f(-3 * s)} ${f(-5.5 * s)}Z`
-  );
-}
 
 export const STORIES = {
   // 13. bot (antenna catches a ping -> eyes glance toward it with calm Ma hold + subtle smile response)
@@ -204,12 +185,12 @@ export const STORIES = {
           rotate: keys(
             [
               [0, 0],
-              [160, 15],
-              [210, 15],
-              [400, -14],
-              [450, -14],
-              [630, 11],
-              [670, 11],
+              [160, 12],
+              [210, 12],
+              [400, -11],
+              [450, -11],
+              [630, 8],
+              [670, 8],
               [840, 0],
               [880, 0],
             ],
@@ -245,66 +226,19 @@ export const STORIES = {
     },
   },
 
-  // 64. heart (authentic pure-flat concentric inner lub-dub heartbeat — zero scaling!)
-  heart: {
-    rung: 2,
+  // 64. heart (Instagram-voice like: outline → solid bloom from the heart's core, held while hovered)
+  heart: solidFillStory({
     motionClass: "gestures",
-    means: "a heart: it beats with a warm lub-dub pulse",
-    says: "The outer heart outline holds rock-steady at constant stroke weight while a concentric flat inner core pulses radially outward in a two-beat heartbeat.",
-    whyRung: "Scaling a stroked heart distorts stroke weight (L-33); a coordinate-morphed concentric inner heart core conveys a real lub-dub pulse in pure flat ink (L-59, L-61).",
-    holds: false,
-    duration: 820,
-    animate(svg, ctx) {
-      const path = svg.querySelector("path");
-      if (!path) return;
-      const clipId = addClipPath(svg, path.getAttribute("d"));
-      const fillHeart = addExtra(svg, "path", {
-        d: concentricHeartD(0.05),
-        fill: "currentColor",
-        "fill-opacity": "0",
-        stroke: "none",
-        "clip-path": `url(#${clipId})`,
-      });
-      // Keep the constant-weight 2px outer ink stroke crisply on top of the inner pulse
-      svg.insertBefore(fillHeart, path);
-
-      ctx.morph({
-        duration: 820,
-        onUpdate(_u, ms) {
-          // Authentic two-beat cardiac rhythm: Lub (0..160) -> dip (160..260) -> Dub (260..420) -> warm Ma hold (420..540) -> release (540..790)
-          let s = 0;
-          let op = 0;
-          if (ms < 160) {
-            const k = EASES.out(ms / 160);
-            s = lerp(0, 0.74, k);
-            op = lerp(0, 0.36, k);
-          } else if (ms < 260) {
-            const k = EASES.inOut((ms - 160) / 100);
-            s = lerp(0.74, 0.4, k);
-            op = lerp(0.36, 0.2, k);
-          } else if (ms < 420) {
-            const k = EASES.out((ms - 260) / 160);
-            s = lerp(0.4, 0.94, k);
-            op = lerp(0.2, 0.46, k);
-          } else if (ms < 540) {
-            s = 0.94;
-            op = 0.46;
-          } else if (ms < 790) {
-            const k = EASES.inOut((ms - 540) / 250);
-            s = lerp(0.94, 0, k);
-            op = lerp(0.46, 0, k);
-          }
-
-          if (s <= 0.02) {
-            fillHeart.setAttribute("fill-opacity", "0");
-          } else {
-            fillHeart.setAttribute("d", concentricHeartD(s));
-            fillHeart.setAttribute("fill-opacity", op.toFixed(3));
-          }
-        },
-      });
-    },
-  },
+    means: "a heart: you like it",
+    says: "The outline holds at constant weight while solid ink blooms outward from the heart's core until the heart is full, and stays liked while hovered.",
+    whyRung: "Liking is a state change: a full-ink solid copy of the heart's own path blooms behind the untouched outline (flat ink, zero scaling, no grey pulse).",
+    reveal: "bloom",
+    origin: [12, 12.8],
+    reach: 11.6,
+    duration: 340,
+    arrive: 300,
+    spring: MOTION.paper,
+  }),
 
   // 91. music-2 (beamed eighth notes play an articulated 1-2 syncopated beat, beam tilting live!)
   "music-2": {
@@ -464,14 +398,16 @@ export const STORIES = {
       // backUser's own translation (fixes P2.5 coordinate-space bug).
       const { id: maskId, mask } = addMask(svg, { baseFill: "white" });
       const maskFrontG = addExtra(mask, "g", {});
-      addExtra(maskFrontG, "circle", { cx: "9", cy: "7", r: "5.3", fill: "black", stroke: "none" });
-      addExtra(maskFrontG, "path", {
-        d: "M16 22V19a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V22Z",
-        fill: "black",
-        stroke: "black",
-        "stroke-width": "2.4",
-        "stroke-linejoin": "round",
-      });
+      // The occluder is the front person's OWN silhouette, filled and widened by a 5u stroke, so the back
+      // person always keeps 1.5u of white around the front person (no hard-coded old shapes, no halos).
+      for (const el of [kids[0], kids[3]]) {
+        const copy = el.cloneNode(false);
+        copy.setAttribute("fill", "black");
+        copy.setAttribute("stroke", "black");
+        copy.setAttribute("stroke-width", "5");
+        copy.setAttribute("stroke-linejoin", "round");
+        maskFrontG.appendChild(copy);
+      }
       const backMaskHost = document.createElementNS("http://www.w3.org/2000/svg", "g");
       backMaskHost.dataset.fxPart = "true";
       backMaskHost.setAttribute("mask", `url(#${maskId})`);

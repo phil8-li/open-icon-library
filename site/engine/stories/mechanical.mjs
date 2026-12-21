@@ -26,19 +26,41 @@ const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
 /** Shared helper for `file-code-2` and `source-diff`: page holds while < and > brackets open cleanly. */
 function animateFileCodeBrackets(svg, ctx) {
   const c = shapeContainer(svg);
-  const leftB = wrapPart(c.children[2], [3.5, 19]);
-  const rightB = wrapPart(c.children[3], [10.5, 19]);
-  ctx.track(leftB, { x: lunge(-2.0, { anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }) }, 740);
-  ctx.track(rightB, { x: lunge(2.0, { anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }) }, 740);
+  // [page, fold, left chevron, right chevron]; 1.5u keeps the left chevron's ink >= 0.5u inside the
+  // viewBox and the right one clear of the page's bottom edge.
+  const leftB = wrapPart(c.children[2], [4.5, 18.5]);
+  const rightB = wrapPart(c.children[3], [11.5, 18.5]);
+  ctx.track(leftB, { x: lunge(-1.5, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, 740);
+  ctx.track(rightB, { x: lunge(1.5, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, 740);
 }
 
 /** Shared helper for `link-2` and `source-link`: chain loops clasp inward onto the held center bar (L-43, L-47). */
 function animateLinkCoupling(svg, ctx) {
   const c = shapeContainer(svg);
-  const leftLoop = wrapPart(c.children[0], [6, 12]);
-  const rightLoop = wrapPart(c.children[1], [18, 12]);
-  ctx.track(leftLoop, { x: lunge(1.8, { anticipate: 0, out: 170, hold: 160, ease: "out", spring: SPRINGS.home }) }, 740);
-  ctx.track(rightLoop, { x: lunge(-1.8, { anticipate: 0, out: 170, hold: 160, ease: "out", spring: SPRINGS.home }) }, 740);
+  const [loopA, loopB] = [...c.children];
+  if (!loopB) return;
+  // Each loop travels toward the other along the axis joining their centres (read from the glyph,
+  // so a horizontal pair and a 45-degree pair both clasp inward, never outward). Travel: 1.8u on a
+  // horizontal pair; 1.2u (0.85, 0.85) on the diagonal pair, which keeps the 1.75u bridge gap and
+  // ~1.9u between the opposing hook ends.
+  const centre = (el) => {
+    const b = el.getBBox();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  const a = centre(loopA);
+  const b = centre(loopB);
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const diagonal = Math.abs(dy) > 0.3 * Math.abs(dx);
+  const travel = diagonal ? 1.2 : 1.8;
+  const ux = (dx / len) * travel;
+  const uy = (dy / len) * travel;
+  const gA = wrapPart(loopA, a);
+  const gB = wrapPart(loopB, b);
+  const clasp = (to) => (Math.abs(to) < 1e-3 ? undefined : lunge(to, { anticipate: 0, out: 170, hold: 160, ease: "out", spring: SPRINGS.home }));
+  ctx.track(gA, { x: clasp(ux), y: clasp(uy) }, 740);
+  ctx.track(gB, { x: clasp(-ux), y: clasp(-uy) }, 740);
 }
 
 /**
@@ -176,8 +198,9 @@ export const STORIES = {
       const rightBracket = wrapPart(c.children[0], [19, 12]);
       const leftBracket = wrapPart(c.children[1], [5, 12]);
       const slash = wrapPart(c.children[2], [12, 12]);
-      ctx.track(rightBracket, { x: lunge(2.0, { anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }) }, 740);
-      ctx.track(leftBracket, { x: lunge(-2.0, { anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }) }, 740);
+      // Brackets span x2..22 (ink 1..23): 0.9u outward keeps them inside the viewBox
+      ctx.track(rightBracket, { x: lunge(0.9, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, 740);
+      ctx.track(leftBracket, { x: lunge(-0.9, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, 740);
       ctx.track(slash, { rotate: breathe(-8, { at: 35, out: 170, hold: 130, back: 250 }) }, 740);
     },
   },
@@ -224,7 +247,7 @@ export const STORIES = {
     rung: 1,
     motionClass: "mechanical",
     means: "chain links: two loops clasp onto the coupling bar",
-    says: "The center bar holds steady while the left and right loops draw inward to latch tight, breathe briefly, and settle back.",
+    says: "The center bar holds steady while the two loops draw inward along their shared axis to latch tight, breathe briefly, and settle back.",
     whyRung: "Drawing loops inward acts out linking rather than separating, opposite to unplug (L-43, L-47, L-61).",
     holds: false,
     duration: 740,
@@ -246,10 +269,11 @@ export const STORIES = {
       const rects = [...svg.querySelectorAll("rect")];
       // Staggered arrival (0, 40, 80, 120ms) with matched hold durations so all 4 share a 100ms unison apex beat
       const specs = [
-        [-1.6, -1.6, [6, 6], 0, 220],
-        [1.6, -1.6, [18, 6], 40, 180],
-        [-1.6, 1.6, [6, 18], 80, 140],
-        [1.6, 1.6, [18, 18], 120, 100],
+        // tiles sit 1u from the edges (ink at 1..23): fan out 0.9u so ink stays inside the viewBox
+        [-0.9, -0.9, [6, 6], 0, 220],
+        [0.9, -0.9, [18, 6], 40, 180],
+        [-0.9, 0.9, [6, 18], 80, 140],
+        [0.9, 0.9, [18, 18], 120, 100],
       ];
       rects.forEach((r, idx) => {
         const [dx, dy, orig, at, hold] = specs[idx];
@@ -304,7 +328,8 @@ export const STORIES = {
     animate(svg, ctx) {
       const paths = [...svg.querySelectorAll("path")];
       const pinBody = wrapPart([paths[0], paths[1]], [12, 12]);
-      ctx.track(pinBody, { x: lunge(2.6, { anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }) }, 740);
+      // the tack's head reaches x21.5 (ink 22.5): a 1.4u pull keeps it inside the viewBox
+      ctx.track(pinBody, { x: lunge(1.4, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, 740);
     },
   },
 
@@ -465,33 +490,49 @@ export const STORIES = {
     rung: 1,
     motionClass: "mechanical",
     means: "a typographic scale: two letters step cleanly between display and body size on a shared baseline",
-    says: "Both letter A's stay planted on the baseline as the large A steps compact and the small A rises to display scale, breathing before returning.",
-    whyRung: "Morphing the actual straight-line letter vertices on y=20 shows true typographic scaling at constant stroke weight (L-33, L-59, L-61, L-62).",
+    says: "Both letter A's stay planted on the baseline as the large A steps down to body size and the small A rises to display size, breathing before returning.",
+    whyRung: "Morphing the actual straight-line letter vertices on the shared baseline shows true typographic scaling at constant stroke weight (L-33, L-59, L-61, L-62).",
     holds: false,
-    duration: 760,
+    duration: 720,
     animate(svg, ctx) {
       const [bigLegs, bigBar, smallLegs, smallBar] = [...svg.querySelectorAll("path")];
-      const curve = breathe(1, { out: 230, hold: 180, back: 280, outEase: "out", backEase: "inOut" });
+      if (!smallBar) return;
+      // Read every rest vertex from the glyph itself (apex, feet, crossbar) so t=0 and the end
+      // are the static drawing exactly, whatever the current geometry is.
+      const letter = (legs, bar) => {
+        const L = legs.getBBox();
+        const B = bar.getBBox();
+        const cx = L.x + L.width / 2;
+        const base = L.y + L.height;
+        const h = L.height;
+        const ratio = L.width / 2 / h;
+        const barK = (B.y - L.y) / h;
+        // crossbar ends sit just inside the legs; keep that inset so rest is exact
+        return { cx, base, h, ratio, barK, inset: B.width / 2 / (ratio * h * barK) };
+      };
+      const big = letter(bigLegs, bigBar);
+      const small = letter(smallLegs, smallBar);
+      // Peak: the big A drops to ~68% height with the small A's proportions; the small A rises to
+      // ~94% of display height with the big A's proportions (the two letters swap voices).
+      const bigPeakH = big.h - 0.325 * big.h;
+      const smallPeakH = small.h + 0.58 * small.h;
+      const curve = breathe(1, { out: 200, hold: 160, back: 280, outEase: "out", backEase: "inOut" });
+      const f = (n) => n.toFixed(3);
+      const draw = (legs, bar, L, h, ratio, barK) => {
+        const hw = ratio * h;
+        const top = L.base - h;
+        const by = top + barK * h;
+        const bhw = hw * barK * L.inset;
+        legs.setAttribute("d", `M${f(L.cx - hw)} ${f(L.base)}L${f(L.cx)} ${f(top)}L${f(L.cx + hw)} ${f(L.base)}`);
+        bar.setAttribute("d", `M${f(L.cx - bhw)} ${f(by)}H${f(L.cx + bhw)}`);
+      };
 
       ctx.morph({
-        duration: 760,
+        duration: 720,
         onUpdate(_, ms) {
           const t = curve(ms);
-          // Big A centered at x=7.5, baseline y=20 (rest: hw=5.0, topY=4.0, barY=14.8, barHw=3.2)
-          const bHw = lerp(5.0, 3.4, t);
-          const bTop = lerp(4.0, 9.2, t);
-          const bBarY = lerp(14.8, 16.22, t);
-          const bBarHw = lerp(3.2, 2.14, t);
-          bigLegs.setAttribute("d", `M${(7.5 - bHw).toFixed(2)} 20L7.5 ${bTop.toFixed(2)}L${(7.5 + bHw).toFixed(2)} 20`);
-          bigBar.setAttribute("d", `M${(7.5 - bBarHw).toFixed(2)} ${bBarY.toFixed(2)}H${(7.5 + bBarHw).toFixed(2)}`);
-
-          // Small A centered at x=18.0, baseline y=20 (rest: hw=3.0, topY=10.5, barY=16.5, barHw=1.9)
-          const sHw = lerp(3.0, 4.3, t);
-          const sTop = lerp(10.5, 5.0, t);
-          const sBarY = lerp(16.5, 14.9, t);
-          const sBarHw = lerp(1.9, 2.75, t);
-          smallLegs.setAttribute("d", `M${(18.0 - sHw).toFixed(2)} 20L18 ${sTop.toFixed(2)}L${(18.0 + sHw).toFixed(2)} 20`);
-          smallBar.setAttribute("d", `M${(18.0 - sBarHw).toFixed(2)} ${sBarY.toFixed(2)}H${(18.0 + sBarHw).toFixed(2)}`);
+          draw(bigLegs, bigBar, big, lerp(big.h, bigPeakH, t), lerp(big.ratio, small.ratio, t), lerp(big.barK, small.barK, t));
+          draw(smallLegs, smallBar, small, lerp(small.h, smallPeakH, t), lerp(small.ratio, big.ratio, t), lerp(small.barK, big.barK, t));
         },
       });
     },
@@ -619,7 +660,7 @@ export const STORIES = {
     rung: 1,
     motionClass: "mechanical",
     means: "a linked source: two chain loops clasp onto the coupling bar",
-    says: "The center bar holds steady while left and right loops draw inward to latch tight, breathe briefly, and settle back.",
+    says: "The center bar holds steady while the two loops draw inward along their shared axis to latch tight, breathe briefly, and settle back.",
     whyRung: "Matches link-2 sibling class directly with inward coupling motion (L-43, L-47, L-61).",
     holds: false,
     duration: 740,

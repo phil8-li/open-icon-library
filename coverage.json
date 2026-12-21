@@ -6,7 +6,7 @@
   },
   {
     "concept": "Archive",
-    "source": "lucide",
+    "source": "authored",
     "asset": "archive"
   },
   {
@@ -41,7 +41,7 @@
   },
   {
     "concept": "Bell",
-    "source": "lucide",
+    "source": "authored",
     "asset": "bell"
   },
   {
@@ -51,7 +51,7 @@
   },
   {
     "concept": "Bookmark",
-    "source": "lucide",
+    "source": "authored",
     "asset": "bookmark"
   },
   {
@@ -106,7 +106,7 @@
   },
   {
     "concept": "ChevronsUpDown",
-    "source": "lucide",
+    "source": "authored",
     "asset": "chevrons-up-down"
   },
   {
@@ -131,7 +131,7 @@
   },
   {
     "concept": "CircleStop",
-    "source": "lucide",
+    "source": "authored",
     "asset": "circle-stop"
   },
   {
@@ -171,12 +171,12 @@
   },
   {
     "concept": "ContactRound",
-    "source": "lucide",
+    "source": "authored",
     "asset": "contact-round"
   },
   {
     "concept": "Copy",
-    "source": "lucide",
+    "source": "authored",
     "asset": "copy"
   },
   {
@@ -186,7 +186,7 @@
   },
   {
     "concept": "CornerUpLeft",
-    "source": "lucide",
+    "source": "authored",
     "asset": "corner-up-left"
   },
   {
@@ -196,7 +196,7 @@
   },
   {
     "concept": "ExternalLink",
-    "source": "lucide",
+    "source": "authored",
     "asset": "external-link"
   },
   {
@@ -211,7 +211,7 @@
   },
   {
     "concept": "FileCode2",
-    "source": "lucide",
+    "source": "authored",
     "asset": "file-code-2"
   },
   {
@@ -226,7 +226,7 @@
   },
   {
     "concept": "FileX2",
-    "source": "lucide",
+    "source": "authored",
     "asset": "file-x-2"
   },
   {
@@ -256,7 +256,7 @@
   },
   {
     "concept": "GitBranch",
-    "source": "lucide",
+    "source": "authored",
     "asset": "git-branch"
   },
   {
@@ -266,7 +266,7 @@
   },
   {
     "concept": "GitPullRequest",
-    "source": "lucide",
+    "source": "authored",
     "asset": "git-pull-request"
   },
   {
@@ -291,12 +291,12 @@
   },
   {
     "concept": "Heart",
-    "source": "lucide",
+    "source": "authored",
     "asset": "heart"
   },
   {
     "concept": "History",
-    "source": "lucide",
+    "source": "authored",
     "asset": "history"
   },
   {
@@ -306,7 +306,7 @@
   },
   {
     "concept": "Image",
-    "source": "lucide",
+    "source": "authored",
     "asset": "image"
   },
   {
@@ -336,7 +336,7 @@
   },
   {
     "concept": "Link2",
-    "source": "lucide",
+    "source": "authored",
     "asset": "link-2"
   },
   {
@@ -346,12 +346,12 @@
   },
   {
     "concept": "ListCollapse",
-    "source": "lucide",
+    "source": "authored",
     "asset": "list-collapse"
   },
   {
     "concept": "LoaderCircle",
-    "source": "lucide",
+    "source": "authored",
     "asset": "loader-circle"
   },
   {
@@ -361,17 +361,17 @@
   },
   {
     "concept": "Mail",
-    "source": "lucide",
+    "source": "authored",
     "asset": "mail"
   },
   {
     "concept": "Map",
-    "source": "lucide",
+    "source": "authored",
     "asset": "map"
   },
   {
     "concept": "MapPin",
-    "source": "lucide",
+    "source": "authored",
     "asset": "map-pin"
   },
   {
@@ -386,7 +386,7 @@
   },
   {
     "concept": "Minus",
-    "source": "lucide",
+    "source": "authored",
     "asset": "minus"
   },
   {
@@ -396,7 +396,7 @@
   },
   {
     "concept": "Moon",
-    "source": "lucide",
+    "source": "authored",
     "asset": "moon"
   },
   {
@@ -426,7 +426,7 @@
   },
   {
     "concept": "PanelTopOpen",
-    "source": "lucide",
+    "source": "authored",
     "asset": "panel-top-open"
   },
   {
@@ -436,12 +436,12 @@
   },
   {
     "concept": "Pencil",
-    "source": "lucide",
+    "source": "authored",
     "asset": "pencil"
   },
   {
     "concept": "PenTool",
-    "source": "lucide",
+    "source": "authored",
     "asset": "pen-tool"
   },
   {
@@ -461,17 +461,17 @@
   },
   {
     "concept": "Play",
-    "source": "lucide",
+    "source": "authored",
     "asset": "play"
   },
   {
     "concept": "PlayCircle",
-    "source": "lucide",
+    "source": "authored",
     "asset": "play-circle"
   },
   {
     "concept": "Plus",
-    "source": "lucide",
+    "source": "authored",
     "asset": "plus"
   },
   {
@@ -491,12 +491,12 @@
   },
   {
     "concept": "RefreshCw",
-    "source": "lucide",
+    "source": "authored",
     "asset": "refresh-cw"
   },
   {
     "concept": "RotateCcw",
-    "source": "lucide",
+    "source": "authored",
     "asset": "rotate-ccw"
   },
   {
@@ -516,7 +516,7 @@
   },
   {
     "concept": "Search",
-    "source": "lucide",
+    "source": "authored",
     "asset": "search"
   },
   {
@@ -526,7 +526,7 @@
   },
   {
     "concept": "Share",
-    "source": "lucide",
+    "source": "authored",
     "asset": "share"
   },
   {
@@ -591,7 +591,7 @@
   },
   {
     "concept": "Table2",
-    "source": "lucide",
+    "source": "authored",
     "asset": "table-2"
   },
   {
@@ -611,7 +611,7 @@
   },
   {
     "concept": "Trash2",
-    "source": "lucide",
+    "source": "authored",
     "asset": "trash-2"
   },
   {
@@ -631,7 +631,7 @@
   },
   {
     "concept": "Users",
-    "source": "lucide",
+    "source": "authored",
     "asset": "users"
   },
   {

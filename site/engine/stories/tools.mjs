@@ -8,10 +8,12 @@
 import {
   EASES,
   SPRINGS,
+  addClipPath,
   addClipRect,
   addExtra,
   addMask,
   breathe,
+  clamp01,
   explodePath,
   keys,
   lerp,
@@ -35,14 +37,77 @@ function traceCurveD(pointAt, endS, samples = 14) {
   return pts.join(" ");
 }
 
-/** Build a circular arc SVG `d` string centered at `(cx, cy)` with radius `r` from `a0` to `a1` radians. */
-function arcD(cx, cy, r, a0, a1) {
-  const x0 = cx + r * Math.cos(a0);
-  const y0 = cy + r * Math.sin(a0);
-  const x1 = cx + r * Math.cos(a1);
-  const y1 = cy + r * Math.sin(a1);
-  const large = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r.toFixed(2)} ${r.toFixed(2)} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * Point on `el`'s outline (sampled along its length, mapped through every ancestor `transform`
+ * up to the <svg>, i.e. into viewBox units) that maximises `score(x, y)`. Lets a story read a tip,
+ * nib or grip from the glyph instead of hard-coding it, so it survives redraws.
+ */
+function extremePoint(el, score, samples = 240) {
+  if (!el || typeof el.getTotalLength !== "function") return null;
+  let m = new DOMMatrix();
+  for (let n = el; n && n.tagName && n.tagName.toLowerCase() !== "svg"; n = n.parentNode) {
+    const t = n.transform && n.transform.baseVal && n.transform.baseVal.consolidate();
+    if (t) m = DOMMatrix.fromMatrix(t.matrix).multiply(m);
+  }
+  const L = el.getTotalLength();
+  let best = null;
+  let bestS = -Infinity;
+  for (let i = 0; i <= samples; i++) {
+    const q = el.getPointAtLength((L * i) / samples);
+    const p = new DOMPoint(q.x, q.y).matrixTransform(m);
+    const sc = score(p.x, p.y);
+    if (sc > bestS) {
+      bestS = sc;
+      best = [p.x, p.y];
+    }
+  }
+  return best;
+}
+
+/**
+ * Shared by `play` and `play-circle`: the triangle nudges forward while a flat fill copy of its own
+ * path sweeps in from the back edge (clip read from the triangle's bbox), holds full, then runs out
+ * ahead as the triangle springs home. Smooth in/out eases keep every 10 ms step small (no pop).
+ */
+function animatePlayFill(svg, ctx, { select, travel, duration }) {
+  const c = shapeContainer(svg);
+  const tri = select(c);
+  if (!tri) return;
+  const b = tri.getBBox();
+  const x0 = b.x - 1.2;
+  const x1 = b.x + b.width + 1.2;
+  const clipId = addClipRect(svg, x0, b.y - 1.2, 0, b.height + 2.4);
+  const clipRect = svg.querySelector(`#${clipId} rect`);
+  const fillClone = addExtra(c, "path", {
+    d: tri.getAttribute("d") || "",
+    fill: "currentColor",
+    stroke: "none",
+    "clip-path": `url(#${clipId})`,
+  });
+  c.insertBefore(fillClone, tri);
+
+  const group = wrapPart([fillClone, tri], [12, 12]);
+  ctx.track(group, { x: lunge(travel, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, duration);
+
+  ctx.morph({
+    duration,
+    onUpdate(_, ms) {
+      let x = x0;
+      let w = 0;
+      if (ms < 200) {
+        w = (x1 - x0) * EASES.inOut(ms / 200);
+      } else if (ms < 340) {
+        w = x1 - x0;
+      } else if (ms < 560) {
+        x = lerp(x0, x1, EASES.inOut((ms - 340) / 220));
+        w = x1 - x;
+      }
+      clipRect.setAttribute("x", x.toFixed(3));
+      clipRect.setAttribute("width", Math.max(0, w).toFixed(3));
+    },
+  });
 }
 
 export const STORIES = {
@@ -51,35 +116,32 @@ export const STORIES = {
     rung: 2,
     motionClass: "tools",
     means: "a camera: its six-blade iris shutter closes and opens",
-    says: "Six flat shutter blades swirl closed inside the lens to a crisp pinhole, pause calmly, and open back to rest.",
-    whyRung: "A circular lens cannot show capture by rotating alone; a masked flat 6-blade iris inside the ring acts out the real shutter.",
+    says: "The camera dips as its shutter is pressed while six flat blades swirl closed inside the lens to a pinhole, pause, and open back to rest.",
+    whyRung: "A round lens cannot show capture by rotating; a masked flat six-blade iris inside the lens ring acts out the real shutter, and the press dips the body.",
     holds: false,
-    duration: 780,
+    duration: 700,
     animate(svg, ctx) {
       const lens = svg.querySelector("circle");
       if (!lens) return;
-      const cx = 12;
-      const cy = 13;
+      const cx = Number(lens.getAttribute("cx")) || 12;
+      const cy = Number(lens.getAttribute("cy")) || 12;
+      const r = Number(lens.getAttribute("r")) || 4;
 
-      const { id: maskId, mask } = addMask(svg, { x: 6, y: 7, width: 12, height: 12, baseFill: "white" });
-      const hole = addExtra(mask, "polygon", {
-        points: "",
-        fill: "black",
-        stroke: "none",
-      });
+      const { id: maskId, mask } = addMask(svg, { x: cx - r - 2, y: cy - r - 2, width: 2 * r + 4, height: 2 * r + 4, baseFill: "white" });
+      const hole = addExtra(mask, "polygon", { points: "", fill: "black", stroke: "none" });
       const seams = addExtra(mask, "path", {
         d: "",
         fill: "none",
         stroke: "black",
-        "stroke-width": "0.68",
+        "stroke-width": "1",
         "stroke-linecap": "butt",
       });
 
-      // Pure-flat currentColor iris disc mounted behind the lens stroke so the ring never thins (L-33)
+      // Flat currentColor iris disc behind the lens stroke (its rim hides under the ring's ink)
       const irisDisc = addExtra(svg, "circle", {
         cx: String(cx),
         cy: String(cy),
-        r: "3.6",
+        r: String(r),
         fill: "currentColor",
         stroke: "none",
         mask: `url(#${maskId})`,
@@ -87,22 +149,29 @@ export const STORIES = {
       });
       svg.insertBefore(irisDisc, lens);
 
-      ctx.morph({
-        duration: 780,
-        onUpdate(u) {
-          let p = 0;
-          if (u < 0.30) p = EASES.out(u / 0.30);
-          else if (u < 0.56) p = 1; // Calm Ma hold at the iconic closed iris silhouette (L-61)
-          else if (u < 0.94) p = 1 - EASES.inOut((u - 0.56) / 0.38);
-          else p = 0;
+      // Shutter press: the whole camera dips 0.6u and comes back up
+      const body = wrapWhole(svg, [12, 12]);
+      ctx.track(body, { y: keys([[0, 0], [130, 0.6], [300, 0]], "inOut") }, 700);
 
+      const close = (ms) => {
+        if (ms <= 0) return 0;
+        if (ms < 150) return EASES.out(ms / 150);
+        if (ms < 320) return 1;
+        if (ms < 620) return 1 - EASES.inOut((ms - 320) / 300);
+        return 0;
+      };
+
+      ctx.morph({
+        duration: 700,
+        onUpdate(_, ms) {
+          const p = close(ms);
           if (p < 0.01) {
             irisDisc.setAttribute("opacity", "0");
             return;
           }
           irisDisc.setAttribute("opacity", "1");
-
-          const rHole = lerp(3.75, 0.9, p);
+          // hole starts just outside the lens radius (fully open, invisible) and closes to a pinhole
+          const rHole = lerp(r + 0.3, 0.9, p);
           const theta = lerp(0, 0.74, p);
           const pts = [];
           const segs = [];
@@ -111,10 +180,9 @@ export const STORIES = {
             const vx = cx + rHole * Math.cos(ang);
             const vy = cy + rHole * Math.sin(ang);
             pts.push(`${vx.toFixed(2)},${vy.toFixed(2)}`);
-            // Tangent chord ray along edge (k -> k+1) extending past the outer lens rim
             const edgeAng = ang + (2 * Math.PI) / 3;
-            const ex = vx + 4.6 * Math.cos(edgeAng);
-            const ey = vy + 4.6 * Math.sin(edgeAng);
+            const ex = vx + (r + 1) * Math.cos(edgeAng);
+            const ey = vy + (r + 1) * Math.sin(edgeAng);
             segs.push(`M${vx.toFixed(2)} ${vy.toFixed(2)}L${ex.toFixed(2)} ${ey.toFixed(2)}`);
           }
           hole.setAttribute("points", pts.join(" "));
@@ -139,13 +207,15 @@ export const STORIES = {
       if (!rect || !path) return;
       const parts = explodePath(path);
       const handle = parts[0];
-      const whole = wrapPart([rect, ...parts], [12, 3]);
+      const whole = wrapPart([rect, ...parts], [12, 2]);
 
       ctx.track(
         whole,
         {
-          y: breathe(-0.85, { out: 170, hold: 150, back: 360 }),
-          rotate: swing({ peak: 12.5, period: 350, decay: 0.44, cycles: 2, at: 30 }),
+          // the case spans the full width (ink 1..23): lift 0.5u (+0.45u handle) and swing only +-3 deg about the
+          // grip so the bottom corners stay inside the viewBox
+          y: breathe(-0.5, { out: 170, hold: 150, back: 300 }),
+          rotate: swing({ peak: 3, period: 360, decay: 0.44, cycles: 2, at: 30 }),
         },
         800
       );
@@ -158,7 +228,7 @@ export const STORIES = {
           if (u < 0.22) lift = EASES.out(u / 0.22);
           else if (u < 0.44) lift = 1;
           else if (u < 0.88) lift = 1 - EASES.inOut((u - 0.44) / 0.44);
-          const h = 0.85 * lift;
+          const h = 0.45 * lift;
           handle.setAttribute(
             "d",
             `M8 6.5V${(5 - h).toFixed(2)}c0-2 1-3 3-3h2c2 0 3 1 3 3V6.5`
@@ -168,15 +238,15 @@ export const STORIES = {
     },
   },
 
-  // 30. clapperboard (real hinged top clap snapping down with coupled bottom-slate impact recoil — L-52)
+  // 30. clapperboard (hinged arm lifts 10° as the board dips in phase, claps shut with one small rebound)
   clapperboard: {
     rung: 1,
     motionClass: "tools",
-    means: "a clapperboard: the hinged striped arm opens wide and claps shut",
-    says: "The striped clapper arm opens 26 degrees on its left hinge, pauses, snaps shut with a crisp rebound, and jolts the slate.",
-    whyRung: "Exact vector separation avoids clip-edge stroke slicing (L-33) and lets the slate answer the clap on its own spring (L-52).",
+    means: "a clapperboard: the hinged striped arm opens and claps shut",
+    says: "The striped clapper arm lifts 10 degrees on its left hinge as the board dips, pauses, claps shut with one small rebound.",
+    whyRung: "Exact vector separation avoids clip-edge stroke slicing (L-33); the whole board dips in phase with the opening so the raised arm stays inside the frame.",
     holds: false,
-    duration: 780,
+    duration: 680,
     animate(svg, ctx) {
       const origChildren = [...svg.children].filter((el) => el.tagName.toLowerCase() !== "defs");
       for (const ch of origChildren) ch.style.opacity = "0";
@@ -208,54 +278,32 @@ export const STORIES = {
         stroke: "currentColor",
       });
 
-      // Driver: top arm lifts to -26°, holds Ma beat, snaps swiftly onto impact at 450ms, rebounds cleanly
-      ctx.track(
-        clapperGroup,
-        {
-          rotate: keys(
-            [
-              [0, 0],
-              [200, -26],
-              [340, -26],
-              [450, 0],
-              [525, -5.5],
-              [605, 0],
-              [665, -1.4],
-              [740, 0],
-            ],
-            "out"
-          ),
-        },
-        780
-      );
-
-      // Driven: bottom slate absorbs the clap impact at 450ms on a crisp coupled recoil spring (L-52)
-      ctx.track(
-        slateGroup,
-        {
-          y: keys(
-            [
-              [0, 0],
-              [445, 0],
-              [490, 1.15],
-              [580, -0.25],
-              [680, 0],
-            ],
-            "out"
-          ),
-          rotate: keys(
-            [
-              [0, 0],
-              [445, 0],
-              [490, 2.4],
-              [585, -0.6],
-              [690, 0],
-            ],
-            "out"
-          ),
-        },
-        780
-      );
+      // Open: arm lifts to -10° by 190 ms while both parts dip 1.4u in phase (keeps the raised
+      // corner inside the frame). Hold to 310 ms. Clap: the arm accelerates shut by 455 ms as the
+      // dip is undone, then one small -2° rebound settles by 580 ms.
+      const OPEN_END = 190;
+      const HOLD_END = 310;
+      const CLAP = 455;
+      const angle = (ms) => {
+        if (ms <= 0) return 0;
+        if (ms < OPEN_END) return -10 * EASES.out(ms / OPEN_END);
+        if (ms < HOLD_END) return -10;
+        if (ms < CLAP) {
+          const u = (ms - HOLD_END) / (CLAP - HOLD_END);
+          return -10 * (1 - u * u * (0.4 + 0.6 * u));
+        }
+        if (ms < 580) return -2 * Math.sin((Math.PI * (ms - CLAP)) / 125);
+        return 0;
+      };
+      const dip = (ms) => {
+        if (ms <= 0) return 0;
+        if (ms < OPEN_END) return 1.4 * EASES.out(ms / OPEN_END);
+        if (ms < HOLD_END) return 1.4;
+        if (ms < CLAP) return 1.4 * (1 - EASES.inOut((ms - HOLD_END) / (CLAP - HOLD_END)));
+        return 0;
+      };
+      ctx.track(clapperGroup, { rotate: angle, y: dip }, 680);
+      ctx.track(slateGroup, { y: dip }, 680);
     },
   },
 
@@ -298,7 +346,7 @@ export const STORIES = {
     rung: 2,
     motionClass: "tools",
     means: "a document with a pen: the pen writes a line on the page",
-    says: "The page holds steady while the pen writes a crisp ink line beneath its tip and returns; the line stays while hovered.",
+    says: "The page holds steady while the pen steps onto it, writes a short ink line from its nib, and glides home; the line stays while hovered.",
     whyRung: "The nib travels as ink draws directly under it (L-34), and the written line stays on hover while the pen returns (L-45).",
     holds: true,
     duration: 660,
@@ -320,39 +368,38 @@ export const STORIES = {
       // Mount ink beneath the pen so the nib always reads clearly on top
       svg.insertBefore(ink, penGroup);
 
-      // Exact nib tip at rest is (12.3, 20.8); written line runs inside the page body (6.8..12.6, y=15.6)
-      const tipRest = [12.3, 20.8];
-      const linePoint = (s) => [
-        lerp(6.8, 12.6, s),
-        15.6 - 0.5 * Math.sin(2 * Math.PI * s) * Math.sin(Math.PI * s),
-      ];
+      // Nib = the pen outline's furthest point toward bottom-left (read from the glyph). The pen
+      // steps up-left onto the page body, writes a short line there (inside the page, clear of its
+      // bottom edge), leaning back (+5..7 deg about the nib) so its cap stays off the fold, and
+      // glides home; the line stays while hovered.
+      const tipRest = extremePoint(penPath, (x, y) => y - x) || [13, 21.5];
+      const linePoint = (s) => [lerp(6.4, 9.9, s), 17.9 - 0.15 * Math.sin(2 * Math.PI * s)];
 
       ctx.morph({
         duration: 660,
-        onUpdate(u) {
+        onUpdate(_, ms) {
           let tx = tipRest[0];
           let ty = tipRest[1];
           let rot = 0;
           let drawS = 0;
 
-          if (u < 0.22) {
-            const k = EASES.out(u / 0.22);
+          if (ms < 160) {
+            const k = EASES.inOut(ms / 160);
             const [sx, sy] = linePoint(0);
             tx = lerp(tipRest[0], sx, k);
-            ty = lerp(tipRest[1], sy, k) - 1.1 * Math.sin(Math.PI * k);
-            rot = lerp(0, -8, k);
-            drawS = 0;
-          } else if (u < 0.72) {
-            const s = EASES.inOut((u - 0.22) / 0.50);
+            ty = lerp(tipRest[1], sy, k) - 0.8 * Math.sin(Math.PI * k);
+            rot = lerp(0, 5, k);
+          } else if (ms < 430) {
+            const s = EASES.inOut((ms - 160) / 270);
             [tx, ty] = linePoint(s);
-            rot = lerp(-8, 4, s) - 2.5 * Math.sin(2 * Math.PI * s);
+            rot = lerp(5, 7, s);
             drawS = s;
           } else {
-            const k = EASES.inOut((u - 0.72) / 0.28);
+            const k = EASES.inOut(Math.min(1, (ms - 430) / 220));
             const [ex, ey] = linePoint(1);
             tx = lerp(ex, tipRest[0], k);
-            ty = lerp(ey, tipRest[1], k) - 1.0 * Math.sin(Math.PI * k);
-            rot = lerp(4, 0, k);
+            ty = lerp(ey, tipRest[1], k) - 0.8 * Math.sin(Math.PI * k);
+            rot = lerp(7, 0, k);
             drawS = 1;
           }
 
@@ -376,45 +423,38 @@ export const STORIES = {
     },
   },
 
-  // 62. hammer (pivots from exact handle base [4.6, 20.7] into a crisp weighted strike and damped return)
+  // 62. hammer (pivots from the handle's end (read from the glyph), accelerates into a 12° strike, holds, eases home)
   hammer: {
     rung: 1,
     motionClass: "tools",
     means: "a hammer: it swings forward from its grip to strike",
-    says: "The hammer drives decisively forward from its handle base into a crisp strike, pauses on impact, and rebounds home.",
-    whyRung: "Moves immediately in the strike direction with zero wrong-way wind-up (L-43) and exact handle-base pivot.",
+    says: "The hammer swings forward from its grip, accelerating into a crisp strike, holds on impact, and eases home.",
+    whyRung: "Moves immediately in the strike direction with zero wrong-way wind-up (L-43) about the exact grip pivot; a short sideways draw keeps the head inside the frame.",
     holds: false,
-    duration: 760,
+    duration: 660,
     animate(svg, ctx) {
-      const whole = wrapWhole(svg, [4.6, 20.7]);
-      ctx.track(
-        whole,
-        {
-          rotate: keys(
-            [
-              [0, 0],
-              [190, 26],
-              [250, 22.5],
-              [315, 25.5],
-              [440, -4.5],
-              [575, 1.5],
-              [720, 0],
-            ],
-            "out"
-          ),
-          y: keys(
-            [
-              [0, 0],
-              [190, 0.7],
-              [315, 0.5],
-              [460, -0.35],
-              [640, 0],
-            ],
-            "out"
-          ),
-        },
-        760
-      );
+      // Grip pivot = the furthest ink toward bottom-left (the handle's end), read from the glyph so
+      // the rig survives redraws (it was (4.6, 20.7) on the rotated-group drawing).
+      const shapes = [...svg.querySelectorAll("path,rect,circle,line,polyline")];
+      let grip = null;
+      for (const el of shapes) {
+        const q = extremePoint(el, (x, y) => y - x);
+        if (q && (!grip || q[1] - q[0] > grip[1] - grip[0])) grip = q;
+      }
+      const whole = wrapWhole(svg, grip || [4.6, 20.7]);
+      // Strike: accelerate into impact at 210 ms (a swung head speeds up until it hits), hold the
+      // contact pose to 300 ms, then ease back over 275 ms with no upward kick.
+      const strike = (peak) => (ms) => {
+        if (ms <= 0) return 0;
+        if (ms < 210) {
+          const u = ms / 210;
+          return peak * (0.55 * u * u + 0.45 * EASES.inOut(u));
+        }
+        if (ms < 300) return peak;
+        if (ms < 575) return peak * (1 - EASES.inOut((ms - 300) / 275));
+        return 0;
+      };
+      ctx.track(whole, { rotate: strike(12), x: strike(-1.4) }, 660);
     },
   },
 
@@ -423,42 +463,92 @@ export const STORIES = {
     rung: 1,
     motionClass: "tools",
     means: "a landscape photo: the sun rises over the mountain ridge",
-    says: "The frame holds steady while the sun arcs into the sky and the mountain ridge glides in calm parallax.",
-    whyRung: "Morphing the 45-degree ridge keeps both endpoints welded to the frame walls with full stroke weight (L-33).",
+    says: "The frame holds steady while the sun climbs into the sky and the mountain ridge glides the other way in calm parallax, its ends staying on the frame.",
+    whyRung: "The photo's own parts act: the solid sun translates, and the ridge's peaks shift while its 45-degree slopes are re-solved against the frame so both ends stay welded to it at full stroke weight (L-33).",
     holds: false,
-    duration: 820,
+    duration: 720,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const sun = c.children[1];
-      const ridge = c.children[2];
-      if (!sun || !ridge) return;
+      const [frame, sun, ridge] = [...c.children];
+      if (!frame || !sun || !ridge) return;
+
+      // One-shot rhythm: rise by 200 ms, breathe to 360 ms, settle home by 640 ms.
+      const p = (ms) => {
+        if (ms <= 0) return 0;
+        if (ms < 200) return EASES.out(ms / 200);
+        if (ms < 360) return 1;
+        if (ms < 640) return 1 - EASES.inOut((ms - 360) / 280);
+        return 0;
+      };
+
+      // Sun: the solid disc climbs up and a little right into open sky (stays >= 1.2u off the frame).
+      const sunG = wrapPart(sun, [0, 0]);
+      ctx.track(sunG, { x: (ms) => 1.2 * p(ms), y: (ms) => -1.6 * p(ms) }, 720);
+
+      // Ridge: read its vertices; shift the interior peaks/valleys by dx and re-solve the two end
+      // slopes against the frame (left wall, and the rounded corner the right slope lands on).
+      const nums = (ridge.getAttribute("d") || "").match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+      const pts = [];
+      let cmd = "";
+      let cx = 0, cy = 0;
+      for (let i = 0; i < nums.length; ) {
+        if (/[a-zA-Z]/.test(nums[i])) { cmd = nums[i++]; continue; }
+        const x = Number(nums[i++]);
+        const y = Number(nums[i++]);
+        if (cmd === "M" || cmd === "L") { cx = x; cy = y; if (cmd === "M") cmd = "L"; }
+        else if (cmd === "m" || cmd === "l") { cx += x; cy += y; if (cmd === "m") cmd = "l"; }
+        else { pts.length = 0; break; }
+        pts.push([cx, cy]);
+      }
+      if (pts.length < 3) return;
+      const fb = frame.getBBox();
+      const rx = Number(frame.getAttribute("rx")) || 0;
+      const first = pts[0];
+      const last = pts[pts.length - 1];
+      const inner = pts.slice(1, -1);
+      const restD = ridge.getAttribute("d");
+      // Ray from point q along direction (ux, uy) meets the frame outline: straight wall or corner arc.
+      const meetFrame = (q, ux, uy) => {
+        const right = fb.x + fb.width, bottom = fb.y + fb.height, left = fb.x;
+        if (ux < 0) {
+          const t = (q[0] - left) / -ux;
+          return [left, q[1] + uy * t];
+        }
+        const ccx = right - rx, ccy = bottom - rx;
+        const ox = q[0] - ccx, oy = q[1] - ccy;
+        const B = ox * ux + oy * uy;
+        const C = ox * ox + oy * oy - rx * rx;
+        const disc = B * B - C;
+        const t = -B + Math.sqrt(Math.max(0, disc));
+        const hit = [q[0] + ux * t, q[1] + uy * t];
+        if (hit[0] <= ccx || hit[1] <= ccy) {
+          // lands on a straight wall instead of the arc
+          const tw = Math.min((right - q[0]) / ux, (bottom - q[1]) / uy);
+          return [q[0] + ux * tw, q[1] + uy * tw];
+        }
+        return hit;
+      };
+      const dirOf = (from, to) => {
+        const L = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+        return [(to[0] - from[0]) / L, (to[1] - from[1]) / L];
+      };
+      const leftDir = dirOf(inner[0], first);
+      const rightDir = dirOf(inner[inner.length - 1], last);
+      const f = (n) => n.toFixed(3);
 
       ctx.morph({
-        duration: 820,
-        onUpdate(u) {
-          let p = 0;
-          if (u < 0.30) p = EASES.out(u / 0.30);
-          else if (u < 0.54) p = 1; // Calm Ma hold at sunlit zenith (L-61)
-          else if (u < 0.94) p = 1 - EASES.inOut((u - 0.54) / 0.40);
-
-          // Sun rises along a gentle sky arc inside the frame
-          const sx = 9 - 0.8 * p;
-          const sy = 9 - 2.0 * p;
-          sun.setAttribute("cx", sx.toFixed(2));
-          sun.setAttribute("cy", sy.toFixed(2));
-
-          // Mountain peak glides right in opposite parallax while 45° slopes stay welded to straight frame walls
-          const dx = 1.35 * p;
-          const dy = -0.45 * p;
-          const pxR = 17.914 + dx;
-          const pxL = 15.086 + dx;
-          const py = 11.914 + dy;
-          const yRight = py + (21 - pxR);
-          const xBot = pxL - (21 - py);
-          ridge.setAttribute(
-            "d",
-            `M21 ${yRight.toFixed(2)}L${pxR.toFixed(2)} ${py.toFixed(2)}a2 2 0 0 0-2.828 0L${xBot.toFixed(2)} 21`
-          );
+        duration: 720,
+        onUpdate(_, ms) {
+          const k = p(ms);
+          if (k <= 0) {
+            ridge.setAttribute("d", restD);
+            return;
+          }
+          const dx = -1.0 * k; // ridge glides left, against the sun (parallax)
+          const moved = inner.map(([x, y]) => [x + dx, y]);
+          const a = meetFrame(moved[0], leftDir[0], leftDir[1]);
+          const z = meetFrame(moved[moved.length - 1], rightDir[0], rightDir[1]);
+          ridge.setAttribute("d", `M${f(a[0])} ${f(a[1])}` + moved.map(([x, y]) => `L${f(x)} ${f(y)}`).join("") + `L${f(z[0])} ${f(z[1])}`);
         },
       });
     },
@@ -498,13 +588,13 @@ export const STORIES = {
     },
   },
 
-  // 101. pen-tool (vector nib sweeps a Bézier curve directly behind its tip; curve holds while nib returns — L-34, L-45)
+  // 101. pen-tool (upright nib draws a curve from its own tip (12, 21.5); curve holds while nib returns — L-34, L-45)
   "pen-tool": {
     rung: 2,
     motionClass: "tools",
     means: "a vector pen nib: it drafts a smooth curve from its tip",
-    says: "The pen nib sweeps a graceful vector arc as ink flows directly from its tip, then returns while the curve stays.",
-    whyRung: "A drafting tool moves as it draws (L-34); the drafted curve stays while hovered and only the nib returns (L-45).",
+    says: "The nib steps left, touches down, and draws a smooth curve left-to-right straight from its tip, then lifts back home while the curve stays.",
+    whyRung: "A drafting tool moves as it draws (L-34): ink leaves the nib's own tip only while it is in contact, and the drafted curve stays while hovered (L-45).",
     holds: true,
     duration: 640,
     animate(svg, ctx) {
@@ -516,58 +606,58 @@ export const STORIES = {
         d: "",
         fill: "none",
         stroke: "currentColor",
-        "stroke-width": "1.96",
+        "stroke-width": "2",
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
         opacity: "0",
       });
       c.insertBefore(curve, nibGroup);
 
-      // Exact tip at rest in c's local space is (2.3, 2.3); wrist pivot at [15, 15]
-      const ox = 15;
-      const oy = 15;
-      const tx0 = 2.3;
-      const ty0 = 2.3;
-
-      const poseAt = (s) => {
-        const deg = 24 * s;
-        const dx = 1.6 * s;
-        const dy = 3.8 * s * s;
-        return { deg, dx, dy };
-      };
-      const tipAt = (s) => {
-        const { deg, dx, dy } = poseAt(s);
-        const rad = (deg * Math.PI) / 180;
-        const rx = ox + (tx0 - ox) * Math.cos(rad) - (ty0 - oy) * Math.sin(rad);
-        const ry = oy + (tx0 - ox) * Math.sin(rad) + (ty0 - oy) * Math.cos(rad);
-        return [rx + dx, ry + dy];
-      };
+      // The upright nib's tip at rest is (12, 21.5) (the V of the nib path and the end of the slit).
+      const TIP = [12, 21.5];
+      // Drawn curve: a 7u bowl under the tip whose raised ends show beside the nib at rest; only
+      // the tip itself touches it, and the ink stays inside the viewBox (y <= 23.4, x 7.5..16.5).
+      const curvePoint = (s) => [8.5 + 7 * s, 21.3 + 1.1 * Math.sin(Math.PI * s)];
+      const START = curvePoint(0);
+      const END = curvePoint(1);
 
       ctx.morph({
         duration: 640,
-        onUpdate(u) {
-          let penS = 0;
+        onUpdate(_, ms) {
+          let tx = TIP[0];
+          let ty = TIP[1];
+          let rot = 0;
           let drawS = 0;
-          if (u < 0.62) {
-            const s = EASES.inOut(u / 0.62);
-            penS = s;
+          if (ms < 140) {
+            // approach: nib lifts slightly and steps left to the start of the stroke (no ink)
+            const k = EASES.inOut(ms / 140);
+            tx = lerp(TIP[0], START[0], k);
+            ty = lerp(TIP[1], START[1], k) - 0.6 * Math.sin(Math.PI * k);
+            rot = -3 * Math.sin(Math.PI * k);
+          } else if (ms < 430) {
+            // contact: the tip draws the curve; ink grows exactly to the tip
+            const s = EASES.inOut((ms - 140) / 290);
+            [tx, ty] = curvePoint(s);
+            rot = 4 * Math.sin(Math.PI * s);
             drawS = s;
-          } else if (u < 0.72) {
-            penS = 1; // Brief calm apex beat at end of vector stroke (L-61)
+          } else if (ms < 465) {
+            [tx, ty] = END;
             drawS = 1;
           } else {
-            const k = EASES.inOut((u - 0.72) / 0.28);
-            penS = 1 - k;
+            // lift off and glide home; the curve stays
+            const k = EASES.inOut(Math.min(1, (ms - 465) / 165));
+            tx = lerp(END[0], TIP[0], k);
+            ty = lerp(END[1], TIP[1], k) - 0.8 * Math.sin(Math.PI * k);
+            rot = -3 * Math.sin(Math.PI * k);
             drawS = 1;
           }
 
-          const { deg, dx, dy } = poseAt(penS);
           nibGroup.setAttribute(
             "transform",
-            `translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${deg.toFixed(2)} ${ox} ${oy})`
+            `translate(${(tx - TIP[0]).toFixed(3)} ${(ty - TIP[1]).toFixed(3)}) rotate(${rot.toFixed(3)} ${TIP[0]} ${TIP[1]})`
           );
 
-          const d = traceCurveD(tipAt, drawS, 16);
+          const d = traceCurveD(curvePoint, drawS, 16);
           if (d) {
             curve.setAttribute("d", d);
             curve.setAttribute("opacity", "1");
@@ -580,18 +670,71 @@ export const STORIES = {
     },
   },
 
-  // 102. pencil (nib writes a cursive ink wave locked 1:1 beneath its tip; line holds while pencil returns — L-34, L-45)
+  // 102. pencil (tip writes a baseline stroke while the barrel telescopes along its own axis, so the
+  // whole pencil stays inside the frame — L-34, L-45)
   pencil: {
     rung: 2,
     motionClass: "tools",
-    means: "a pencil: its tip writes a crisp line across the baseline",
-    says: "The pencil glides across as a cursive ink line flows directly under its tip, then returns while the line holds.",
-    whyRung: "Tip and ink are locked 1:1 in one morph so the tool truly writes (L-34), leaving the mark on hover (L-45).",
+    means: "a pencil: its tip writes a crisp line along the baseline",
+    says: "The tip slides right along the baseline drawing an ink line behind it while the barrel leans in and shortens along its own axis; pencil and line hold while hovered.",
+    whyRung: "Ink leaves the pencil's own tip 1:1 as it moves (L-34) and stays on hover (L-45). The pencil spans the whole diagonal, so instead of sliding out of frame its barrel telescopes along its axis (foreshortening as it tips toward the page) at constant stroke weight.",
     holds: true,
-    duration: 620,
+    duration: 420,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const pencilGroup = wrapPart([...c.children], [0, 0]);
+      const kids = [...c.children].filter((el) => el.matches("path,line,polyline,rect,circle"));
+      const body = kids[0];
+      if (!body || typeof body.getTotalLength !== "function") return;
+
+      // Geometry from the glyph itself: tip = furthest point toward bottom-left, cap = toward
+      // top-right; the axis runs tip -> cap. Works for any 45-degree pencil drawing.
+      const L = body.getTotalLength();
+      let tip = null, cap = null, tipK = -Infinity, capK = Infinity;
+      for (let i = 0; i <= 240; i++) {
+        const p = body.getPointAtLength((L * i) / 240);
+        const k = p.y - p.x;
+        if (k > tipK) { tipK = k; tip = [p.x, p.y]; }
+        if (k < capK) { capK = k; cap = [p.x, p.y]; }
+      }
+      const len = Math.hypot(cap[0] - tip[0], cap[1] - tip[1]);
+      const ux = (cap[0] - tip[0]) / len, uy = (cap[1] - tip[1]) / len;
+      const nx = -uy, ny = ux;
+      const mid = [(tip[0] + cap[0]) / 2, (tip[1] + cap[1]) / 2];
+      // Two half-planes across the barrel's middle (pure parallel barrel edges there), overlapping
+      // by 2u so the seam never shows; each half carries its own clip as it moves.
+      // half(o, +1): the tip side of the line at mid + o*u; half(o, -1): the cap side.
+      const half = (o, side) => {
+        const a = [mid[0] + ux * o, mid[1] + uy * o];
+        const far = 40 * side;
+        const pts = [
+          [a[0] + nx * 40, a[1] + ny * 40],
+          [a[0] - nx * 40, a[1] - ny * 40],
+          [a[0] - nx * 40 - ux * far, a[1] - ny * 40 - uy * far],
+          [a[0] + nx * 40 - ux * far, a[1] + ny * 40 - uy * far],
+        ];
+        return `M${pts.map((q) => q.map((v) => v.toFixed(3)).join(" ")).join("L")}Z`;
+      };
+      const tipClip = addClipPath(svg, half(1, 1));
+      const capClip = addClipPath(svg, half(-1, -1));
+      const tipClipPath = svg.querySelector(`#${tipClip} path`);
+      const capClipPath = svg.querySelector(`#${capClip} path`);
+
+      const makeHalf = (clipId, nodes) => {
+        const mover = document.createElementNS(SVG_NS, "g");
+        mover.dataset.fxPart = "true";
+        const clipped = document.createElementNS(SVG_NS, "g");
+        clipped.setAttribute("clip-path", `url(#${clipId})`);
+        mover.appendChild(clipped);
+        for (const n of nodes) clipped.appendChild(n);
+        return mover;
+      };
+      const tipCopy = body.cloneNode(false);
+      tipCopy.dataset.fxExtra = "true";
+      const capHalf = makeHalf(capClip, []);
+      c.insertBefore(capHalf, kids[0]);
+      for (const k of kids) capHalf.firstChild.appendChild(k);
+      const tipHalf = makeHalf(tipClip, [tipCopy]);
+      c.appendChild(tipHalf);
 
       const line = addExtra(c, "path", {
         d: "",
@@ -602,51 +745,30 @@ export const STORIES = {
         "stroke-linejoin": "round",
         opacity: "0",
       });
-      c.insertBefore(line, pencilGroup);
+      c.insertBefore(line, capHalf);
 
-      // Exact pencil tip at rest is (2.3, 21.7); gentle tilt keeps eraser tidy while writing a bold baseline
-      const tip0 = [2.3, 21.7];
-      const linePoint = (s) => [
-        tip0[0] + 11.2 * s,
-        tip0[1] - 0.65 * Math.sin(2.5 * Math.PI * s) * Math.sin(Math.PI * s),
-      ];
+      // Tip half slides +A along x (stays on the baseline); cap half drops +A along y. Their
+      // difference (A, -A) lies exactly on the 45-degree axis, so the barrel edges slide along
+      // themselves: the pencil shortens by A*sqrt(2) without breaking or changing weight.
+      // As the halves telescope by D = A*sqrt(2) along the axis, each clip edge recedes into its own
+      // barrel (tip side 55%, cap side 45%) so neither half's barrel end ever pokes past the other's
+      // cone or ferrule, and the two keep a constant 2u overlap in world space.
+      const A = 5;
+      const drive = (ms) => EASES.inOut(clamp01((ms - 20) / 330));
 
       ctx.morph({
-        duration: 620,
-        onUpdate(u) {
-          let tx = tip0[0];
-          let ty = tip0[1];
-          let rot = 0;
-          let drawS = 0;
-
-          if (u < 0.62) {
-            const s = EASES.inOut(u / 0.62);
-            [tx, ty] = linePoint(s);
-            rot = -10 * Math.sin(Math.PI * 0.65 * s) - 2.5 * Math.sin(2.5 * Math.PI * s);
-            drawS = s;
-          } else if (u < 0.72) {
-            [tx, ty] = linePoint(1);
-            rot = -8.9; // Brief calm beat at end of stroke (L-61)
-            drawS = 1;
-          } else {
-            const k = EASES.inOut((u - 0.72) / 0.28);
-            const [ex, ey] = linePoint(1);
-            tx = lerp(ex, tip0[0], k);
-            ty = lerp(ey, tip0[1], k) - 1.2 * Math.sin(Math.PI * k);
-            rot = lerp(-8.9, 0, k);
-            drawS = 1;
-          }
-
-          const dx = tx - tip0[0];
-          const dy = ty - tip0[1];
-          pencilGroup.setAttribute(
-            "transform",
-            `translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${rot.toFixed(2)} ${tip0[0]} ${tip0[1]})`
-          );
-
-          const d = traceCurveD(linePoint, drawS, 16);
-          if (d) {
-            line.setAttribute("d", d);
+        duration: 420,
+        onUpdate(_, ms) {
+          const s = drive(ms);
+          const d = A * s;
+          const D = d * Math.hypot(1, uy / ux);
+          tipClipPath.setAttribute("d", half(1 - 0.55 * D, 1));
+          capClipPath.setAttribute("d", half(-1 + 0.45 * D, -1));
+          // (d, 0) - (0, dy) must be parallel to the axis (ux, uy): dy = -d * uy / ux (= d at 45 deg)
+          tipHalf.setAttribute("transform", `translate(${d.toFixed(3)} 0)`);
+          capHalf.setAttribute("transform", `translate(0 ${(-d * uy / ux).toFixed(3)})`);
+          if (d > 0.02) {
+            line.setAttribute("d", `M${tip[0].toFixed(3)} ${tip[1].toFixed(3)}H${(tip[0] + d).toFixed(3)}`);
             line.setAttribute("opacity", "1");
           } else {
             line.setAttribute("d", "");
@@ -662,49 +784,12 @@ export const STORIES = {
     rung: 1,
     motionClass: "tools",
     means: "a play button: playback engages and advances forward",
-    says: "The play triangle nudges forward as flat ink sweeps cleanly across it, pauses at peak, and springs home.",
-    whyRung: "Immediate forward launch (L-43) paired with a pure-flat interior fill sweep tells playback engagement at a glance (L-59).",
+    says: "The play triangle nudges forward as flat ink fills it from the back edge, pauses full at the peak, and springs home as the fill runs out ahead.",
+    whyRung: "An immediate forward nudge (L-43) paired with a flat interior fill sweep tells playback engagement at a glance (L-59).",
     holds: false,
-    duration: 740,
+    duration: 720,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      const tri = c.querySelector("path");
-      if (!tri) return;
-
-      const clipId = addClipRect(svg, 4, 2, 0, 20);
-      const clipRect = svg.querySelector(`#${clipId} rect`);
-      const fillClone = addExtra(c, "path", {
-        d: tri.getAttribute("d") || "",
-        fill: "currentColor",
-        stroke: "none",
-        "clip-path": `url(#${clipId})`,
-      });
-      c.insertBefore(fillClone, tri);
-
-      const group = wrapPart([fillClone, tri], [12, 12]);
-      ctx.track(
-        group,
-        { x: lunge(2.4, { anticipate: 0, out: 170, hold: 150, ease: "out", spring: SPRINGS.home }) },
-        740
-      );
-
-      ctx.morph({
-        duration: 740,
-        onUpdate(u) {
-          let x = 4;
-          let w = 0;
-          if (u < 0.28) {
-            w = lerp(0, 18, EASES.out(u / 0.28));
-          } else if (u < 0.50) {
-            w = 18; // Calm Ma hold solidly filled at forward apex (L-61)
-          } else if (u < 0.78) {
-            x = lerp(4, 22, EASES.inOut((u - 0.50) / 0.28));
-            w = Math.max(0, 22 - x);
-          }
-          clipRect.setAttribute("x", x.toFixed(2));
-          clipRect.setAttribute("width", w.toFixed(2));
-        },
-      });
+      animatePlayFill(svg, ctx, { select: (c) => c.querySelector("path"), travel: 1.6, duration: 720 });
     },
   },
 
@@ -713,141 +798,69 @@ export const STORIES = {
     rung: 1,
     motionClass: "tools",
     means: "a framed play button: playback engages inside the ring",
-    says: "The outer ring holds steady while the inner play triangle nudges right with a crisp flat ink sweep and springs home.",
+    says: "The outer ring holds steady while the inner play triangle nudges right, fills with flat ink from its back edge, and springs home as the fill runs out ahead.",
     whyRung: "Matches play sibling exactly (L-47) with zero wrong-way wind-up (L-43) while holding the frame steady (L-30).",
     holds: false,
-    duration: 740,
+    duration: 720,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      const tri = c.children[0];
-      if (!tri) return;
-
-      const clipId = addClipRect(svg, 8, 7, 0, 10);
-      const clipRect = svg.querySelector(`#${clipId} rect`);
-      const fillClone = addExtra(c, "path", {
-        d: tri.getAttribute("d") || "",
-        fill: "currentColor",
-        stroke: "none",
-        "clip-path": `url(#${clipId})`,
-      });
-      c.insertBefore(fillClone, tri);
-
-      const group = wrapPart([fillClone, tri], [12, 12]);
-      ctx.track(
-        group,
-        { x: lunge(2.0, { anticipate: 0, out: 170, hold: 150, ease: "out", spring: SPRINGS.home }) },
-        740
-      );
-
-      ctx.morph({
-        duration: 740,
-        onUpdate(u) {
-          let x = 8;
-          let w = 0;
-          if (u < 0.28) {
-            w = lerp(0, 9, EASES.out(u / 0.28));
-          } else if (u < 0.50) {
-            w = 9; // Calm Ma hold solidly filled at forward apex (L-61)
-          } else if (u < 0.78) {
-            x = lerp(8, 17, EASES.inOut((u - 0.50) / 0.28));
-            w = Math.max(0, 17 - x);
-          }
-          clipRect.setAttribute("x", x.toFixed(2));
-          clipRect.setAttribute("width", w.toFixed(2));
-        },
-      });
+      animatePlayFill(svg, ctx, { select: (c) => c.children[0], travel: 1.6, duration: 720 });
     },
   },
 
-  // 119. search (roaming magnifying glass that pauses to tighten pure-flat inner focus arcs on its target)
+  // 119. search (lens scans across a line of content, pivoting from the hand that holds the handle)
   search: {
-    rung: 2,
+    rung: 1,
     motionClass: "tools",
-    means: "a magnifying glass: it roams to scan and locks focus",
-    says: "The magnifying glass sweeps across to scan, pauses as two crisp focus arcs tighten inside the lens, and returns to rest.",
-    whyRung: "Pairs the roaming search arc with pure-flat contracting lens focus marks (zero scale) and a calm Ma lock-on beat (L-61).",
+    means: "a magnifying glass: it scans to look closer",
+    says: "Held by its handle, the lens sweeps left across the content, pauses, glides back past rest to the right, and settles: a scanning look.",
+    whyRung: "A magnifier is moved by the hand on its handle; pivoting the whole glass about the handle's end keeps the hand still and the lens doing the looking (no added marks, no roaming out of frame).",
     holds: false,
-    duration: 840,
+    duration: 760,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const glassGroup = wrapPart([...c.children], [0, 0]);
-
-      const focusArcs = addExtra(glassGroup, "path", {
-        d: "",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.55",
-        "stroke-linecap": "round",
-        opacity: "0",
-      });
-
-      const cx = 11;
-      const cy = 11;
-
+      const kids = [...c.children].filter((el) => el.tagName.toLowerCase() !== "defs");
+      const lens = kids.find((el) => el.tagName.toLowerCase() === "circle");
+      const handle = kids.find((el) => el.tagName.toLowerCase() === "path");
+      if (!lens || !handle) return;
+      // Pivot = the handle end farthest from the lens centre, read from the glyph's own geometry.
+      const lx = Number(lens.getAttribute("cx"));
+      const ly = Number(lens.getAttribute("cy"));
+      const L = handle.getTotalLength();
+      const p0 = handle.getPointAtLength(0);
+      const p1 = handle.getPointAtLength(L);
+      const far = Math.hypot(p0.x - lx, p0.y - ly) > Math.hypot(p1.x - lx, p1.y - ly) ? p0 : p1;
+      const glass = document.createElementNS(SVG_NS, "g");
+      glass.dataset.fxPart = "true";
+      c.insertBefore(glass, kids[0]);
+      for (const k of kids) glass.appendChild(k);
+      const scan = keys(
+        [
+          [0, 0],
+          [170, -5],
+          [290, -5],
+          [470, 3.5],
+          [540, 3.5],
+          [720, 0],
+          [760, 0],
+        ],
+        "inOut"
+      );
       ctx.morph({
-        duration: 840,
-        onUpdate(u) {
-          // Roaming path: sweeps up-left -> pauses at upper-right target -> sweeps lower arc home
-          let gx = 0;
-          let gy = 0;
-          let rot = 0;
-          let rFocus = 5.4;
-          let fOp = 0;
-
-          if (u < 0.34) {
-            const k = EASES.out(u / 0.34);
-            const ang = lerp(-Math.PI, -Math.PI * 0.22, k);
-            gx = 1.75 * (Math.cos(ang) + 1) - 0.45 * Math.sin(Math.PI * k);
-            gy = 1.55 * Math.sin(ang);
-            rot = lerp(0, -7, k);
-            // Focus arcs appear near scan apex and begin tightening
-            const fk = Math.max(0, (k - 0.45) / 0.55);
-            fOp = fk;
-            rFocus = lerp(5.5, 4.3, fk);
-          } else if (u < 0.58) {
-            // Calm Ma pause on target while focus arcs lock cleanly inward (r: 4.3 -> 3.3)
-            const fk = EASES.out(Math.min(1, (u - 0.34) / 0.14));
-            gx = 1.75 * (Math.cos(-Math.PI * 0.22) + 1);
-            gy = 1.55 * Math.sin(-Math.PI * 0.22);
-            rot = -7;
-            fOp = 1;
-            rFocus = lerp(4.3, 3.3, fk);
-          } else if (u < 0.96) {
-            const k = EASES.inOut((u - 0.58) / 0.38);
-            const ang = lerp(-Math.PI * 0.22, Math.PI, k);
-            gx = 1.75 * (Math.cos(ang) + 1);
-            gy = 1.55 * Math.sin(ang);
-            rot = lerp(-7, 0, k);
-            const release = Math.min(1, k / 0.42);
-            fOp = 1 - release;
-            rFocus = lerp(3.3, 5.4, release);
-          }
-
-          glassGroup.setAttribute(
-            "transform",
-            `translate(${gx.toFixed(2)} ${gy.toFixed(2)}) rotate(${rot.toFixed(2)} ${cx} ${cy})`
-          );
-
-          if (fOp > 0.02) {
-            const d1 = arcD(cx, cy, rFocus, Math.PI * 1.08, Math.PI * 1.44);
-            const d2 = arcD(cx, cy, rFocus, Math.PI * 0.08, Math.PI * 0.44);
-            focusArcs.setAttribute("d", `${d1} ${d2}`);
-            focusArcs.setAttribute("opacity", fOp.toFixed(2));
-          } else {
-            focusArcs.setAttribute("d", "");
-            focusArcs.setAttribute("opacity", "0");
-          }
+        duration: 760,
+        onUpdate(_u, ms) {
+          const r = scan(ms);
+          glass.setAttribute("transform", Math.abs(r) < 1e-3 ? "" : `rotate(${r.toFixed(2)} ${far.x.toFixed(2)} ${far.y.toFixed(2)})`);
         },
       });
     },
   },
 
-  // 134. square-pen (frame holds steady while pencil writes a held ink line directly beneath its nib — L-34, L-45)
+  // 134. square-pen (pad holds; the pen dips and writes a short held line inside the box — L-34, L-45)
   "square-pen": {
     rung: 2,
     motionClass: "tools",
     means: "a compose pad: the pencil writes a line inside the box",
-    says: "The box holds steady while the pencil writes a crisp ink line beneath its tip and returns; the line stays while hovered.",
+    says: "The box holds steady while the pen dips, writes a short ink line from its tip inside the box, and glides home; the line stays while hovered.",
     whyRung: "Nib and ink move 1:1 in one morph inside the held frame (L-34) and the written mark holds on hover (L-45).",
     holds: true,
     duration: 640,
@@ -868,39 +881,37 @@ export const STORIES = {
       });
       svg.insertBefore(ink, pencilGroup);
 
-      // Exact pencil nib tip at rest is (8.0, 16.0); glides slightly down-left to write a crisp clear line inside the box
+      // Exact pen nib tip at rest is (8.0, 16.0). The pad never moves; the nib dips to the start
+      // of a short underline inside the box, writes it left-to-right with a light tilt (the shaft
+      // stays clear of the frame), and glides home; the line stays while hovered.
       const tip0 = [8.0, 16.0];
-      const linePoint = (s) => [
-        lerp(6.5, 16.0, s),
-        17.5 - 0.5 * Math.sin(2 * Math.PI * s) * Math.sin(Math.PI * s),
-      ];
+      const linePoint = (s) => [lerp(6.6, 9.75, s), 17.2 - 0.15 * Math.sin(2 * Math.PI * s)];
 
       ctx.morph({
         duration: 640,
-        onUpdate(u) {
+        onUpdate(_, ms) {
           let tx = tip0[0];
           let ty = tip0[1];
           let rot = 0;
           let drawS = 0;
 
-          if (u < 0.16) {
-            const k = EASES.out(u / 0.16);
+          if (ms < 110) {
+            const k = EASES.inOut(ms / 110);
             const [sx, sy] = linePoint(0);
             tx = lerp(tip0[0], sx, k);
-            ty = lerp(tip0[1], sy, k) - 0.6 * Math.sin(Math.PI * k);
-            rot = lerp(0, -6, k);
-            drawS = 0;
-          } else if (u < 0.70) {
-            const s = EASES.inOut((u - 0.16) / 0.54);
+            ty = lerp(tip0[1], sy, k) - 0.5 * Math.sin(Math.PI * k);
+            rot = lerp(0, -1, k);
+          } else if (ms < 400) {
+            const s = EASES.inOut((ms - 110) / 290);
             [tx, ty] = linePoint(s);
-            rot = lerp(-6, -11, s) - 2.4 * Math.sin(2 * Math.PI * s);
+            rot = lerp(-1, -7, s);
             drawS = s;
           } else {
-            const k = EASES.inOut((u - 0.70) / 0.30);
+            const k = EASES.inOut(Math.min(1, (ms - 400) / 240));
             const [ex, ey] = linePoint(1);
             tx = lerp(ex, tip0[0], k);
-            ty = lerp(ey, tip0[1], k) - 1.1 * Math.sin(Math.PI * k);
-            rot = lerp(-11, 0, k);
+            ty = lerp(ey, tip0[1], k) - 0.6 * Math.sin(Math.PI * k);
+            rot = lerp(-7, 0, k);
             drawS = 1;
           }
 
@@ -924,70 +935,73 @@ export const STORIES = {
     },
   },
 
-  // 151. wand-2 (wand flicks from handle; 3 sparkles burst slightly outward and spin-twinkle in cascade — L-52)
+  // 151. wand-2 (wand flicks from handle; 3 sparkles push outward and turn 90° onto rest in cascade — L-52)
   "wand-2": {
     rung: 1,
     motionClass: "tools",
     means: "a magic wand: it flicks and casts three sparkles",
-    says: "The wand flicks from its handle while the three sparkles radiate outward and twinkle a crisp quarter turn in cascade.",
-    whyRung: "Wand drives first; each exploded sparkle answers on its own staggered spring and outward breath (L-52).",
+    says: "The wand flicks from its handle while the three sparkles push outward and twinkle a crisp quarter turn in cascade.",
+    whyRung: "Wand drives first; each exploded sparkle answers on its own staggered spring and outward breath (L-52), in full ink throughout.",
     holds: false,
-    duration: 840,
+    duration: 780,
     animate(svg, ctx) {
       const path = svg.querySelector("path");
       if (!path) return;
+      // Snapshot the exploded subpaths before wrapping: [0] wand body, [1] separator band,
+      // [2,3] sparkle (5,4.5), [4,5] sparkle (20,4), [6,7] sparkle (20,19).
       const parts = explodePath(path);
+      if (parts.length < 8) return;
+      const centerOf = (a, b) => {
+        const A = a.getBBox();
+        const B = b.getBBox();
+        const x0 = Math.min(A.x, B.x), y0 = Math.min(A.y, B.y);
+        const x1 = Math.max(A.x + A.width, B.x + B.width), y1 = Math.max(A.y + A.height, B.y + B.height);
+        return [(x0 + x1) / 2, (y0 + y1) / 2];
+      };
       const wand = wrapPart([parts[0], parts[1]], [4.5, 20.5]);
-      const sp1 = wrapPart([parts[2], parts[3]], [5, 4.5]);
-      const sp2 = wrapPart([parts[4], parts[5]], [18, 4]);
-      const sp3 = wrapPart([parts[6], parts[7]], [20, 19]);
+      const sparks = [
+        [parts[2], parts[3]],
+        [parts[4], parts[5]],
+        [parts[6], parts[7]],
+      ].map((pair) => wrapPart(pair, centerOf(...pair)));
 
-      // Driver: crisp cast flick from handle with brief apex breath and smooth settle
+      // Driver: crisp cast flick from the handle, brief apex breath, small forward follow-through
       ctx.track(
         wand,
         {
           rotate: keys(
             [
               [0, 0],
-              [170, -16],
-              [240, -15],
-              [420, 7],
-              [620, -2.5],
-              [800, 0],
+              [165, -14],
+              [235, -13],
+              [400, 4],
+              [560, -1],
+              [700, 0],
             ],
             "out"
           ),
         },
-        840
+        780
       );
 
-      // Driven: sparkles radiate outward from the wand tip and spin 90° onto exact 4-fold symmetry rest
+      // Driven: each sparkle pushes a little outward and turns 90° onto its exact 4-fold rest,
+      // fully landed (within) before the clock ends so the last frame is the static glyph.
       const bursts = [
-        { el: sp1, dx: -1.1, dy: -1.1, at: 95 },
-        { el: sp2, dx: 0.9, dy: -1.15, at: 185 },
-        { el: sp3, dx: 1.15, dy: 1.0, at: 275 },
+        { dx: -0.7, dy: -0.65, at: 95 },
+        { dx: 0.55, dy: -0.65, at: 185 },
+        { dx: 0.6, dy: 0.65, at: 275 },
       ];
-      for (const { el, dx, dy, at } of bursts) {
+      bursts.forEach(({ dx, dy, at }, i) => {
         ctx.track(
-          el,
+          sparks[i],
           {
-            x: breathe(dx, { at, out: 140, hold: 110, back: 250 }),
-            y: breathe(dy, { at, out: 140, hold: 110, back: 250 }),
-            rotate: settle(90, { from: 0, at, spring: SPRINGS.brisk }),
-            opacity: keys(
-              [
-                [0, 1],
-                [at, 1],
-                [at + 75, 0.25],
-                [at + 210, 1],
-                [840, 1],
-              ],
-              "soft"
-            ),
+            x: breathe(dx, { at, out: 140, hold: 100, back: 220 }),
+            y: breathe(dy, { at, out: 140, hold: 100, back: 220 }),
+            rotate: settle(90, { from: 0, at, spring: SPRINGS.brisk, within: 780 - 40 - at }),
           },
-          840
+          780
         );
-      }
+      });
     },
   },
 };

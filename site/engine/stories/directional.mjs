@@ -14,6 +14,7 @@ import {
   addClipRect,
   addExtra,
   explodePath,
+  keys,
   lunge,
   shapeContainer,
   wrapPart,
@@ -54,7 +55,8 @@ function cardinalArrowStory({ means, says, duration = 740 }) {
       const orig = svg.querySelector("path");
       if (!orig) return;
       const [shaft, head] = explodePath(orig);
-      const { tip, tail } = followPair(-2.9, { out: 165, hold: 155, lag: 28 });
+      // -1.75u keeps the apex cap inside the viewBox (-2.9 put ink at x=-0.9)
+      const { tip, tail } = followPair(-1.75, { out: 165, hold: 155, lag: 28 });
 
       ctx.morph({
         duration,
@@ -101,7 +103,7 @@ function chevronStory({ means, says, duration = 720 }) {
  * The current plane banks smoothly out along its nose through a clean 24x24 clip while a fresh copy
  * glides in from the opposite edge and levels onto exact rest — never springing home and never leaving a blank frame.
  */
-function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, means, says, whyRung, duration = 920 }) {
+function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, enterFrom = [24.5, -2], means, says, whyRung, duration = 700 }) {
   return {
     rung: 1,
     motionClass: "directional",
@@ -130,12 +132,17 @@ function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, means, says, 
         planeOut.appendChild(k);
       }
 
+      // The fresh plane slides in from just outside the LEFT edge, nearly level. Arriving along the exit
+      // diagonal kept its lower half clipped by the bottom edge for ~250 ms (shards at 16 px).
+      const [ex, ey] = enterFrom;
       planeIn.style.opacity = "0";
-      planeIn.style.transform = `translate(${f2(-dx)}px, ${f2(-dy)}px) rotate(${f2(enterDeg)}deg)`;
+      planeIn.style.transform = `translate(${f2(-ex)}px, ${f2(-ey)}px) rotate(${f2(enterDeg)}deg)`;
 
-      const exitEnd = 410;
-      const enterStart = 290;
-      const enterDur = 580; // lands at 870ms, holds exact identity to 920ms
+      // Thrown, not drifted: the plane is gone by 290 ms while a fresh one enters from 85 ms and lands at
+      // 515 ms (the old 410/290 ms timing left only clipped shards on screen for 250–450 ms).
+      const exitEnd = 290;
+      const enterStart = 85;
+      const enterDur = 430;
 
       ctx.morph({
         duration,
@@ -143,7 +150,7 @@ function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, means, says, 
           // Departing plane: starts immediately forward along a subtle curved flight arc coupled to bank angle
           if (ms <= exitEnd) {
             const uOut = clamp01(ms / exitEnd);
-            const kOut = 0.25 * uOut + 0.75 * uOut ** 2.4;
+            const kOut = 0.45 * uOut + 0.55 * uOut ** 2.2;
             const liftBow = -1.6 * Math.sin(Math.PI * uOut);
             const rotOut = bankDeg * EASES.out(uOut);
             planeOut.style.opacity = "1";
@@ -161,7 +168,7 @@ function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, means, says, 
             const approachBow = 1.1 * Math.sin(Math.PI * uIn) * (1 - uIn);
             const rotIn = enterDeg * (1 - kIn);
             planeIn.style.opacity = "1";
-            planeIn.style.transform = `translate(${f2(-dx * (1 - kIn))}px, ${f2(-dy * (1 - kIn) + approachBow)}px) rotate(${f2(rotIn)}deg)`;
+            planeIn.style.transform = `translate(${f2(-ex * (1 - kIn))}px, ${f2(-ey * (1 - kIn) + approachBow)}px) rotate(${f2(rotIn)}deg)`;
           } else {
             planeIn.style.opacity = "1";
             planeIn.style.transform = "translate(0px, 0px) rotate(0deg)";
@@ -258,28 +265,23 @@ export const STORIES = {
   "chevrons-up-down": {
     rung: 1,
     motionClass: "directional",
-    means: "opposing sort arrows: one points down, the other up",
-    says: "The left arrow drives down while the right arrow drives up, both hold a calm opposing breath, then spring home.",
-    whyRung: "Opposing arrowheads lead simultaneously in opposite directions with zero wind-up and a serene apex breath (L-41, L-43, L-47, L-61).",
+    means: "an up-down selector: the chevrons point both ways",
+    says: "The up chevron leads upward while the down chevron leads downward, both hold a calm opposing breath, then spring home.",
+    whyRung: "Opposing chevrons lead simultaneously in their own directions with zero wind-up and a short apex breath.",
     holds: false,
-    duration: 740,
+    duration: 720,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const [leftHead, leftShaft, rightHead, rightShaft] = [...c.children];
-      // Inside scale(1.1111): 2.2 local units = 2.44 viewBox units (10.2% of 24px)
-      const { tip, tail } = followPair(2.2, { out: 165, hold: 155, lag: 26 });
-
+      const [up, down] = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
+      if (!up || !down) return;
+      // Apexes at y4.5 / y19.5 (ink 3.5 / 20.5): 1.6u keeps 1.9u of margin.
+      const drive = lunge(1.6, { anticipate: 0, out: 165, hold: 150, ease: "out", spring: SPRINGS.home });
       ctx.morph({
-        duration: 740,
+        duration: 720,
         onUpdate(_u, ms) {
-          const dTip = tip(ms);
-          const dTail = tail(ms);
-          // Left arrow drives downward (+y)
-          leftHead.setAttribute("d", `M3 ${f2(16 + dTip)} l4 4 l4 -4`);
-          leftShaft.setAttribute("d", `M7 ${f2(20 + dTip)} V${f2(4 + dTail)}`);
-          // Right arrow drives upward (-y)
-          rightHead.setAttribute("d", `M21 ${f2(8 - dTip)} l-4 -4 l-4 4`);
-          rightShaft.setAttribute("d", `M17 ${f2(4 - dTip)} V${f2(20 - dTail)}`);
+          const d = drive(ms);
+          up.style.transform = Math.abs(d) < 1e-3 ? "" : `translate(0px, ${f2(-d)}px)`;
+          down.style.transform = Math.abs(d) < 1e-3 ? "" : `translate(0px, ${f2(d)}px)`;
         },
       });
     },
@@ -310,30 +312,27 @@ export const STORIES = {
     },
   },
 
-  // 41. corner-up-left (undo U-turn arrow: top arm drives left while bottom tail feeds into the U-turn arc)
+  // 41. corner-up-left (undo: vertical rise anchors while the top arm and arrowhead step back left)
   "corner-up-left": {
     rung: 1,
     motionClass: "directional",
-    means: "an undo arrow: it steps back around a U-turn",
-    says: "The arrowhead pulls left along the top arm as the lower tail feeds around the U-turn bend, pauses calmly, and springs back.",
-    whyRung: "Pulling the ribbon around the anchored semicircle conveys stepping back in pure constant-weight geometry (L-43, L-59, L-61).",
+    means: "an undo arrow: it steps back to the left",
+    says: "The vertical stem holds anchored while the top arm and arrowhead drive left, breathe calmly, and spring back: the mirror of corner-down-left.",
+    whyRung: "Anchoring the stem and bend separates the rise from the active return stroke; the exact vertical mirror of corner-down-left.",
     holds: false,
     duration: 720,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const [head, track] = [...c.children];
-      // Inside scale(1.25): -2.3 local units = -2.875 viewBox units (12.0% of 24px)
-      const drive = lunge(-2.3, { anticipate: 0, out: 165, hold: 150, ease: "out", spring: SPRINGS.home });
-
+      const [head, track] = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
+      if (!head || !track) return;
+      // Tip at x4 (ink x3): -2.2u leaves 0.8u of margin.
+      const drive = lunge(-2.2, { anticipate: 0, out: 165, hold: 150, ease: "out", spring: SPRINGS.home });
       ctx.morph({
         duration: 720,
         onUpdate(_u, ms) {
           const dx = drive(ms);
-          head.setAttribute("d", `M${f2(9 + dx)} 14 L${f2(4 + dx)} 9 l5 -5`);
-          track.setAttribute(
-            "d",
-            `M${f2(4 + dx)} 9 H14.5 a5.5 5.5 0 0 1 5.5 5.5 a5.5 5.5 0 0 1 -5.5 5.5 H${f2(11 - dx * 0.55)}`
-          );
+          track.setAttribute("d", `M20 20v-7a4 4 0 0 0-4-4H${f2(4 + dx)}`);
+          head.style.transform = Math.abs(dx) < 1e-3 ? "" : `translate(${f2(dx)}px, 0px)`;
         },
       });
     },
@@ -344,71 +343,59 @@ export const STORIES = {
     rung: 1,
     motionClass: "directional",
     means: "an external link: the arrow exits the window frame",
-    says: "The window frame holds steady while the arrow reaches diagonally out up-right, holds a serene breath, and springs home.",
-    whyRung: "Frame holds completely still while the arrow leads out along its diagonal with zero wind-up (L-30, L-41, L-43, L-52, L-61).",
+    says: "The window frame holds steady while the arrow reaches diagonally out up-right, holds a short breath, and springs home.",
+    whyRung: "Frame holds completely still while the arrow leads out along its diagonal with the shaft trailing and zero wind-up.",
     holds: false,
     duration: 740,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const [head, shaft] = [...c.children];
-      // Inside scale(1.1111): 2.15 local units = 2.39 viewBox per axis (3.38 diagonal = 14.1% of 24px)
-      const { tip, tail } = followPair(2.15, { out: 165, hold: 155, lag: 28 });
-
+      const [head, shaft] = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
+      if (!head || !shaft) return;
+      const L = shaft.getTotalLength();
+      const p0 = shaft.getPointAtLength(0);
+      const p1 = shaft.getPointAtLength(L);
+      const [outer, inner] = p0.y < p1.y ? [p0, p1] : [p1, p0];
+      // Head corner at (20.5,3.5) (ink to 21.5 / 2.5): 1.3u per axis keeps it inside the viewBox.
+      const { tip, tail } = followPair(1.3, { out: 165, hold: 155, lag: 28 });
       ctx.morph({
         duration: 740,
         onUpdate(_u, ms) {
           const dTip = tip(ms);
           const dTail = tail(ms);
-          head.setAttribute("d", `M${f2(15 + dTip)} ${f2(3 - dTip)} h6 v6`);
-          shaft.setAttribute(
-            "d",
-            `M${f2(10 + dTail)} ${f2(14 - dTail)} L${f2(21 + dTip)} ${f2(3 - dTip)}`
-          );
+          head.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(${f2(dTip)}px, ${f2(-dTip)}px)`;
+          shaft.setAttribute("d", `M${f2(outer.x + dTip)} ${f2(outer.y - dTip)} L${f2(inner.x + dTail)} ${f2(inner.y - dTail)}`);
         },
       });
     },
   },
 
-  // 77. list-collapse (4 inward corner arrows gather cleanly toward center along diagonals)
+  // 77. list-collapse (four inward corner marks gather toward the centre)
   "list-collapse": {
     rung: 1,
     motionClass: "directional",
-    means: "collapse corners: four arrows gather inward",
-    says: "All four corner arrows gather smoothly inward toward center with trailing shafts, breathe calmly, and spring back.",
-    whyRung: "Each arrowhead drives immediately inward along its diagonal with clean central clearance and zero wind-up (L-41, L-43, L-61).",
+    means: "collapse corners: four corners gather inward",
+    says: "All four corner marks step diagonally inward toward the centre together, breathe calmly, and spring back.",
+    whyRung: "Each corner moves along its own diagonal toward the centre with zero wind-up; the inner corners keep 2u of white between them.",
     holds: false,
-    duration: 740,
+    duration: 720,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const [br, bl, tr, tl] = [...c.children];
-      // Inside scale(1.1111): 1.75 local units = 1.94 viewBox per axis (2.75 diagonal), keeps crisp center gap
-      const { tip, tail } = followPair(1.75, { out: 165, hold: 155, lag: 26 });
-
+      const marks = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
+      if (marks.length < 4) return;
+      // Direction of each mark = from its corner toward the centre (read from its bounding box).
+      const dirs = marks.map((m) => {
+        const b = m.getBBox();
+        return [Math.sign(12 - (b.x + b.width / 2)), Math.sign(12 - (b.y + b.height / 2))];
+      });
+      // 1.0u: the inner corners keep 2u of white (1.5u fused them into a "+" at 16 px).
+      const drive = lunge(1.0, { anticipate: 0, out: 165, hold: 150, ease: "out", spring: SPRINGS.home });
       ctx.morph({
-        duration: 740,
+        duration: 720,
         onUpdate(_u, ms) {
-          const dTip = tip(ms);
-          const dTail = tail(ms);
-          // [0] bottom-right -> up-left (-, -)
-          br.setAttribute(
-            "d",
-            `M${f2(15 - dTip)} ${f2(15 - dTip)} L${f2(21 - dTail)} ${f2(21 - dTail)} M${f2(15 - dTip)} ${f2(15 - dTip)} v4.8 M${f2(15 - dTip)} ${f2(15 - dTip)} h4.8`
-          );
-          // [1] bottom-left -> up-right (+, -)
-          bl.setAttribute(
-            "d",
-            `M${f2(9 + dTip)} ${f2(19.8 - dTip)} V${f2(15 - dTip)} H${f2(4.2 + dTip)} M${f2(9 + dTip)} ${f2(15 - dTip)} L${f2(3 + dTail)} ${f2(21 - dTail)}`
-          );
-          // [2] top-right -> down-left (-, +)
-          tr.setAttribute(
-            "d",
-            `M${f2(15 - dTip)} ${f2(4.2 + dTip)} V${f2(9 + dTip)} h4.8 M${f2(15 - dTip)} ${f2(9 + dTip)} L${f2(21 - dTail)} ${f2(3 + dTail)}`
-          );
-          // [3] top-left -> down-right (+, +)
-          tl.setAttribute(
-            "d",
-            `M${f2(9 + dTip)} ${f2(4.2 + dTip)} V${f2(9 + dTip)} H${f2(4.2 + dTip)} M${f2(9 + dTip)} ${f2(9 + dTip)} L${f2(3 + dTail)} ${f2(3 + dTail)}`
-          );
+          const d = drive(ms);
+          marks.forEach((m, i) => {
+            m.style.transform = Math.abs(d) < 1e-3 ? "" : `translate(${f2(dirs[i][0] * d)}px, ${f2(dirs[i][1] * d)}px)`;
+          });
         },
       });
     },
@@ -419,25 +406,32 @@ export const STORIES = {
     rung: 1,
     motionClass: "directional",
     means: "a download tray: the arrow drops into the tray",
-    says: "The bottom tray holds steady while the arrow drops cleanly down to meet it, pauses calmly, and springs back.",
-    whyRung: "Tray holds steady while the arrow drops along its exact vertical clearance with zero wind-up (L-30, L-43, L-47, L-61).",
+    says: "The bottom tray holds steady while the arrow drops down toward it, pauses calmly, and springs back.",
+    whyRung: "Tray holds steady while the arrow drops along its vertical clearance with zero wind-up; endpoints read from the glyph.",
     holds: false,
     duration: 740,
     animate(svg, ctx) {
       const path = svg.querySelector("path");
       if (!path) return;
-      // Tip at y=11.5, tray at y=15.5, stroke=1.75 -> +2.25 drops tip to y=13.75 (clean kiss, zero overlap)
-      const { tip, tail } = followPair(2.25, { out: 165, hold: 155, lag: 26 });
-
+      const parts = explodePath(path);
+      if (parts.length < 3) return;
+      const boxes = parts.map((p) => p.getBBox());
+      // tray = widest horizontal part, shaft = tallest, head = the rest
+      const tray = parts[boxes.reduce((m, b, i) => (b.width > boxes[m].width && b.height < 0.5 ? i : m), 0)];
+      const shaft = parts[boxes.reduce((m, b, i) => (b.height > boxes[m].height && b.width < 0.5 ? i : m), 0)];
+      const heads = parts.filter((p) => p !== tray && p !== shaft);
+      const sb = shaft.getBBox();
+      const tb = tray.getBBox();
+      // Drop until 1.25u of white remains between the arrow tip's cap and the tray's stroke.
+      const dist = Math.max(0.5, tb.y - (sb.y + sb.height) - 2 - 1.25);
+      const { tip, tail } = followPair(dist, { out: 165, hold: 155, lag: 26 });
       ctx.morph({
         duration: 740,
         onUpdate(_u, ms) {
           const dTip = tip(ms);
           const dTail = tail(ms);
-          path.setAttribute(
-            "d",
-            `M10 ${f2(2.5 + dTail)} V${f2(11.5 + dTip)} M10 ${f2(11.5 + dTip)} l3.25 -3.25 M10 ${f2(11.5 + dTip)} L6.75 ${f2(8.25 + dTip)} M4 15.5 h12`
-          );
+          shaft.setAttribute("d", `M${f2(sb.x)} ${f2(sb.y + dTail)}V${f2(sb.y + sb.height + dTip)}`);
+          for (const h of heads) h.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(0px, ${f2(dTip)}px)`;
         },
       });
     },
@@ -448,23 +442,22 @@ export const STORIES = {
     rung: 1,
     motionClass: "directional",
     means: "a map pin: it plants onto a location",
-    says: "The pin plants firmly downward while its inner pinpoint settles with subtle weight, holds calmly, and springs home.",
-    whyRung: "First move goes strictly downward in the pinning direction, with coupled inner-dot inertia and apex breath (L-43, L-52, L-61).",
+    says: "The pin lifts off the map, drops onto the spot with a small landing overshoot, and settles exactly in place.",
+    whyRung: "A pin drop is the gesture of marking a place: lift (preparation, orthogonal to nothing), fall, land, settle — the whole pin moves as one object.",
     holds: false,
     duration: 720,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const pinBody = wrapPart(c.children[0], [12, 22]);
-      const dot = c.children[1];
-      const { body, circle } = pinPlantTracks(2.4, 0.34);
-
-      ctx.morph({
-        duration: 720,
-        onUpdate(_u, ms) {
-          pinBody.style.transform = `translate(0px, ${f2(body(ms))}px)`;
-          dot.setAttribute("cy", f2(10 + circle(ms)));
-        },
-      });
+      const kids = [...c.children].filter((el) => el.tagName.toLowerCase() !== "defs");
+      const pin = kids.find((el) => el.tagName.toLowerCase() === "path");
+      const dot = kids.find((el) => el.tagName.toLowerCase() === "circle");
+      if (!pin) return;
+      const pb = pin.getBBox();
+      const body = wrapPart(dot ? [pin, dot] : [pin], [12, pb.y + pb.height]);
+      // Pin drop: it lifts 0.9u off the map (the crown cap stays inside the viewBox), drops onto the spot
+      // with a small landing overshoot (+0.9u keeps the tip cap inside) and settles exactly in place.
+      const drop = keys([[0, 0], [130, -0.9], [240, 0.9], [320, -0.2], [410, 0], [720, 0]], "inOut");
+      ctx.track(body, { y: drop }, 720);
     },
   },
 
@@ -500,12 +493,12 @@ export const STORIES = {
   // 99. paper-plane (banks smoothly out through clip while a fresh copy glides in from lower-left — L-50)
   "paper-plane": departingPlaneStory({
     // Nose crease (8.5,12.9) -> (15.7,8.4) = unit (+0.848, -0.530); distance 30 clears 24x24 clip completely
-    dx: 25.44,
-    dy: -15.9,
+    dx: 24.5,
+    dy: -24.5,
     bankDeg: -9,
     enterDeg: 6,
     means: "a paper plane: it banks out along its nose as a fresh plane glides in",
-    says: "The plane banks smoothly out top-right through the frame while a fresh copy glides in from lower-left and levels to rest.",
+    says: "The plane banks smoothly out top-right through the frame while a fresh copy slides in from the left edge and levels to rest.",
     whyRung: "Departing objects never bounce home: it banks out cleanly through a clip as a fresh copy glides in with no blank gap (L-43, L-46, L-50).",
   }),
 
@@ -540,23 +533,32 @@ export const STORIES = {
     rung: 1,
     motionClass: "directional",
     means: "a share tray: the arrow lifts out to share",
-    says: "The open tray holds steady while the upward arrow lifts smoothly out of it, breathes calmly at peak, and springs back.",
+    says: "The open tray holds steady while the upward arrow lifts and its shaft draws up out of the tray, breathes at the top, and springs back.",
     whyRung: "Tray holds steady while arrow lifts out along its vector — exact opposite of mac-app-download (L-43, L-47, L-52, L-61).",
     holds: false,
     duration: 740,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const [shaft, head] = [...c.children];
-      // Painted stroke radius = 1.0u -> -0.9u lift keeps arrow tip ink strictly inside y >= 0.1 (P1.4)
-      const { tip, tail } = followPair(-0.9, { out: 165, hold: 155, lag: 28 });
+      const [shaft, head] = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
+      if (!shaft || !head) return;
+      // Read the shaft from the glyph: tip (top end) and tail (bottom end, inside the tray).
+      const L = shaft.getTotalLength();
+      const a = shaft.getPointAtLength(0);
+      const b = shaft.getPointAtLength(L);
+      const [top, bottom] = a.y < b.y ? [a, b] : [b, a];
+      // The tip can only rise ~1u (its cap sits 1u below the top edge), so the lift is told by the
+      // shaft: its tail retracts 3u up out of the tray 28 ms behind the tip.
+      const rise = -Math.max(0, Math.min(1, top.y - 2));
+      const { tip } = followPair(rise, { out: 165, hold: 155, lag: 28 });
+      const { tail } = followPair(-3, { out: 165, hold: 155, lag: 28 });
 
       ctx.morph({
         duration: 740,
         onUpdate(_u, ms) {
           const dTip = tip(ms);
           const dTail = tail(ms);
-          shaft.setAttribute("d", `M12 ${f2(2 + dTip)} V${f2(15 + dTail)}`);
-          head.setAttribute("d", `M16 ${f2(6 + dTip)} l-4 -4 l-4 4`);
+          shaft.setAttribute("d", `M${f2(top.x)} ${f2(top.y + dTip)} V${f2(bottom.y + dTail)}`);
+          head.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(0px, ${f2(dTip)}px)`;
         },
       });
     },
@@ -594,23 +596,28 @@ export const STORIES = {
     motionClass: "directional",
     means: "cloud upload: the arrow rises into the cloud",
     says: "The cloud holds steady while the upward arrow rises smoothly into its canopy, breathes calmly, and springs home.",
-    whyRung: "Cloud holds steady while the arrow rises cleanly into the canopy with shaft follow-through and zero wind-up (L-30, L-41, L-43, L-52, L-61).",
+    whyRung: "Cloud holds steady while the arrow rises cleanly into the canopy with shaft follow-through and zero wind-up.",
     holds: false,
     duration: 740,
     animate(svg, ctx) {
       const orig = svg.querySelector("path");
       if (!orig) return;
       const [, shaft, head] = explodePath(orig);
-      // Tip at y=12, cloud crown at y=3 -> -3.0 rises to y=9 centered cleanly inside the cloud
+      if (!shaft || !head) return;
+      // Read the shaft from the glyph itself: bottom end and arrow tip (top end).
+      const L = shaft.getTotalLength();
+      const a = shaft.getPointAtLength(0);
+      const b = shaft.getPointAtLength(L);
+      const [bottom, top] = a.y > b.y ? [a, b] : [b, a];
+      // Tip rises 3u into the canopy (crown ink at y=2), shaft tail follows 28 ms behind.
       const { tip, tail } = followPair(-3.0, { out: 165, hold: 155, lag: 28 });
-
       ctx.morph({
         duration: 740,
         onUpdate(_u, ms) {
           const dTip = tip(ms);
           const dTail = tail(ms);
-          shaft.setAttribute("d", `M12 ${f2(22 + dTail)} V${f2(12 + dTip)}`);
-          head.setAttribute("d", `M8 ${f2(16 + dTip)} l4 -4 l4 4`);
+          shaft.setAttribute("d", `M${f2(bottom.x)} ${f2(bottom.y + dTail)} V${f2(top.y + dTip)}`);
+          head.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(0px, ${f2(dTip)}px)`;
         },
       });
     },
@@ -622,17 +629,14 @@ export const STORIES = {
     motionClass: "directional",
     means: "a collapse-chat toggle: opposing arrows pull inward",
     says: "Both diagonal arrows pull cleanly inward toward center, hold a tight calm breath without colliding, and spring back.",
-    whyRung: "Arrowheads pull inward along their exact diagonal clearance with zero wind-up — exact opposite of chat-expand (L-41, L-43, L-47, L-61).",
+    whyRung: "Arrowheads pull inward along their exact diagonal with shafts following and zero wind-up — exact opposite of chat-expand.",
     holds: false,
     duration: 740,
     animate(svg, ctx) {
-      const [shafts, rawBL, rawTR] = [...svg.querySelectorAll("path")];
-      // Wrap rotated arrowheads so their SVG rotate(180 ...) attributes stay intact
-      const headBL = wrapPart(rawBL, [7.5, 16.5]);
-      const headTR = wrapPart(rawTR, [16.5, 7.5]);
-      // Rotated head tips at (10,14)/(14,10) -> 0.8u per axis keeps ~3.39u centerline (~1.1 CSS px ink gap at 16px, P1.4)
+      const [shafts, headBL, headTR] = [...svg.querySelectorAll("path")];
+      if (!shafts || !headBL || !headTR) return;
+      // Head corners (10,14)/(14,10): 0.8u per axis leaves a 3.39u centreline gap (1.4u of white).
       const { tip, tail } = followPair(0.8, { out: 165, hold: 155, lag: 24 });
-
       ctx.morph({
         duration: 740,
         onUpdate(_u, ms) {
@@ -640,10 +644,10 @@ export const STORIES = {
           const dTail = tail(ms);
           shafts.setAttribute(
             "d",
-            `M${f2(9 + dTip)} ${f2(15 - dTip)} L${f2(5 + dTail)} ${f2(19 - dTail)} M${f2(15 - dTip)} ${f2(9 + dTip)} L${f2(19 - dTail)} ${f2(5 + dTail)}`
+            `M${f2(10 + dTip)} ${f2(14 - dTip)} L${f2(4 + dTail)} ${f2(20 - dTail)} M${f2(14 - dTip)} ${f2(10 + dTip)} L${f2(20 - dTail)} ${f2(4 + dTail)}`
           );
-          headBL.style.transform = `translate(${f2(dTip)}px, ${f2(-dTip)}px)`;
-          headTR.style.transform = `translate(${f2(-dTip)}px, ${f2(dTip)}px)`;
+          headBL.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(${f2(dTip)}px, ${f2(-dTip)}px)`;
+          headTR.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(${f2(-dTip)}px, ${f2(dTip)}px)`;
         },
       });
     },
@@ -655,13 +659,14 @@ export const STORIES = {
     motionClass: "directional",
     means: "an expand-chat toggle: opposing arrows push outward",
     says: "Both diagonal arrows push cleanly outward from center with trailing shafts, breathe calmly at full span, and spring back.",
-    whyRung: "Arrowheads push outward along their diagonal with shaft follow-through and zero wind-up — exact opposite of chat-collapse (L-41, L-43, L-47, L-61).",
+    whyRung: "Arrowheads push outward along their diagonal with shaft follow-through and zero wind-up — exact opposite of chat-collapse.",
     holds: false,
     duration: 740,
     animate(svg, ctx) {
       const [shafts, headBL, headTR] = [...svg.querySelectorAll("path")];
-      const { tip, tail } = followPair(2.0, { out: 165, hold: 155, lag: 26 });
-
+      if (!shafts || !headBL || !headTR) return;
+      // Head corners sit at (4,20)/(20,4); 1.5u per axis keeps the corner ink 1.5u inside the viewBox.
+      const { tip, tail } = followPair(1.5, { out: 165, hold: 155, lag: 26 });
       ctx.morph({
         duration: 740,
         onUpdate(_u, ms) {
@@ -669,10 +674,10 @@ export const STORIES = {
           const dTail = tail(ms);
           shafts.setAttribute(
             "d",
-            `M${f2(9 - dTail)} ${f2(15 + dTail)} L${f2(5 - dTip)} ${f2(19 + dTip)} M${f2(15 + dTail)} ${f2(9 - dTail)} L${f2(19 + dTip)} ${f2(5 - dTip)}`
+            `M${f2(10 - dTail)} ${f2(14 + dTail)} L${f2(4 - dTip)} ${f2(20 + dTip)} M${f2(14 + dTail)} ${f2(10 - dTail)} L${f2(20 + dTip)} ${f2(4 - dTip)}`
           );
-          headBL.setAttribute("d", `M${f2(5 - dTip)} ${f2(14 + dTip)} v5 h5`);
-          headTR.setAttribute("d", `M${f2(14 + dTip)} ${f2(5 - dTip)} h5 v5`);
+          headBL.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(${f2(-dTip)}px, ${f2(dTip)}px)`;
+          headTR.style.transform = Math.abs(dTip) < 1e-3 ? "" : `translate(${f2(dTip)}px, ${f2(-dTip)}px)`;
         },
       });
     },
@@ -712,7 +717,7 @@ export const STORIES = {
     bankDeg: -9,
     enterDeg: 6,
     means: "a filled paper plane: it banks out along its 45-degree nose as a fresh plane glides in",
-    says: "The filled plane banks smoothly out top-right through the frame while a fresh copy glides in from lower-left and levels to rest.",
+    says: "The filled plane banks smoothly out top-right through the frame while a fresh copy slides in from the left edge and levels to rest.",
     whyRung: "Exact sibling of paper-plane: banks out cleanly through a clip while a fresh copy glides in with no blank gap (L-43, L-46, L-47, L-50).",
   }),
 };

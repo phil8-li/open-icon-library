@@ -23,64 +23,101 @@ import {
   lunge,
   settle,
   shapeContainer,
+  solidFillStory,
   swing,
   wrapPart,
   wrapWhole,
 } from "../story-builders.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const f2 = (n) => n.toFixed(2);
 
-/** Shared pure-flat `<mask>`-occluded page flip for `book-open` and `source-wiki` (L-56, L-59, L-61). */
+/**
+ * Shared page flip for `book-open` and `source-wiki`.
+ * The turning leaf is the glyph's OWN right page: its outline is sampled from the book path (every
+ * point right of the spine) and its text lines are the glyph's right-page lines. Each frame maps
+ * x → spine + (x − spine)·cos(πp) (foreshortening) and lifts the outer edge up to 1.8u, so at p = 0
+ * the leaf coincides with the right page and at p = 1 with the mirrored left page (text included).
+ * A flat mask hides the book under the leaf, so nothing snaps or fades.
+ */
 function animateBookPageFlip(svg, ctx) {
   const sw = svg.getAttribute("stroke-width") || "2";
-  const kids = [...svg.children].filter((el) => el.tagName.toLowerCase() !== "defs");
+  const c = shapeContainer(svg);
+  let kids = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
   if (!kids.length) return;
+  const area = (el) => {
+    const b = el.getBBox();
+    return b.width * b.height;
+  };
+  const outline = kids.reduce((m, el) => (area(el) > area(m) ? el : m), kids[0]);
+  const ob = outline.getBBox();
+  const spine = ob.x + ob.width / 2;
+  // Text lines: small paths entirely right of the spine (compound text paths are split first).
+  for (const el of kids) {
+    if (el === outline || (el.getAttribute("d") || "").split(/[Mm]/).length <= 2) continue;
+    explodePath(el);
+  }
+  kids = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
+  const lines = kids
+    .filter((el) => el !== outline)
+    .map((el) => ({ el, b: el.getBBox() }))
+    .filter(({ b }) => b.x > spine + 0.5 && b.height < 0.5)
+    .map(({ el }) => {
+      const L = el.getTotalLength();
+      return [el.getPointAtLength(0), el.getPointAtLength(L)];
+    });
 
-  // Mask underlying pages behind the turning leaf cleanly in pure flat ink (transparent on any theme surface)
+  // Sample the outline and keep the contiguous run of points on the right of the spine.
+  const L = outline.getTotalLength();
+  const N = 160;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const q = outline.getPointAtLength((L * i) / N);
+    pts.push([q.x, q.y]);
+  }
+  const right = pts.map(([x]) => x >= spine - 0.01);
+  let start = right.findIndex((r, i) => r && !right[(i - 1 + N) % N]);
+  if (start < 0) start = 0;
+  const chain = [];
+  for (let k = 0; k < N && right[(start + k) % N]; k++) chain.push(pts[(start + k) % N]);
+  if (chain.length < 4) return;
+
   const { id: maskId, mask } = addMask(svg, { x: -4, y: -6, width: 32, height: 32 });
   const baseGroup = document.createElementNS(SVG_NS, "g");
   baseGroup.dataset.fxPart = "true";
   baseGroup.setAttribute("mask", `url(#${maskId})`);
-  svg.insertBefore(baseGroup, kids[0]);
-  for (const el of kids) baseGroup.appendChild(el);
-
-  const occluder = addExtra(mask, "path", {
-    d: "M12 7 Q17.5 3.2 22 3 V18 Q17.5 18.2 12 21 Z",
-    fill: "black",
-    stroke: "black",
-    "stroke-width": "1",
-    opacity: "0",
-  });
-
-  const page = addExtra(svg, "path", {
-    d: "M12 7 Q17.5 3.2 22 3 V18 Q17.5 18.2 12 21 Z",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": sw,
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
-    opacity: "0",
-  });
+  const all = [...c.children].filter((el) => el.tagName.toLowerCase() !== "defs");
+  c.insertBefore(baseGroup, all[0]);
+  for (const el of all) baseGroup.appendChild(el);
+  const occluder = addExtra(mask, "path", { d: "", fill: "black", stroke: "black", "stroke-width": "1.2" });
+  const leaf = addExtra(c, "g", { fill: "none", stroke: "currentColor", "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const edge = addExtra(leaf, "path", { d: "" });
+  const text = lines.map(() => addExtra(leaf, "path", { d: "" }));
+  const half = Math.max(1, ob.x + ob.width - spine);
 
   ctx.morph({
     duration: 800,
     onUpdate(u) {
+      if (u <= 0 || u >= 1) {
+        edge.setAttribute("d", "");
+        occluder.setAttribute("d", "");
+        text.forEach((t) => t.setAttribute("d", ""));
+        return;
+      }
       // Gentle Ma pause near the upright page crest (p = 0.5) before settling flush onto the left page
       const base = EASES.inOut(u);
       const p = base + 0.07 * Math.sin(2 * Math.PI * base);
-      const cos = Math.cos(Math.PI * p); // +1 on right -> 0 upright -> -1 on left
-      const sin = Math.sin(Math.PI * p); // 0 -> 1 -> 0
-      const outerX = 12 + 10 * cos;
-      const ctrlX = 12 + 5.5 * cos;
-      const lift = -2.6 * sin;
-      const topY = 3 + lift;
-      const botY = 18 + lift * 0.6;
-      const d = `M12 7 Q${ctrlX.toFixed(2)} ${(3.2 + lift * 0.9).toFixed(2)} ${outerX.toFixed(2)} ${topY.toFixed(2)} V${botY.toFixed(2)} Q${ctrlX.toFixed(2)} ${(18.2 + lift * 0.55).toFixed(2)} 12 21 Z`;
-      page.setAttribute("d", d);
-      occluder.setAttribute("d", d);
-      const vis = u < 0.08 ? u / 0.08 : u > 0.9 ? Math.max(0, (1 - u) / 0.1) : 1;
-      page.style.opacity = vis.toFixed(3);
-      occluder.style.opacity = vis.toFixed(3);
+      const cos = Math.cos(Math.PI * p);
+      const lift = -1.8 * Math.sin(Math.PI * p);
+      const map = ([x, y]) => [spine + (x - spine) * cos, y + (lift * (x - spine)) / half];
+      const m = chain.map(map);
+      const d = `M${m.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`;
+      edge.setAttribute("d", d);
+      occluder.setAttribute("d", `${d}L${spine} ${m[m.length - 1][1].toFixed(2)}L${spine} ${m[0][1].toFixed(2)}Z`);
+      text.forEach((t, i) => {
+        const [a, b] = lines[i].map((q) => map([q.x, q.y]));
+        t.setAttribute("d", `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`);
+      });
     },
   });
 }
@@ -154,18 +191,33 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "an archive box: its lid hinges open",
-    says: "The box body holds steady while the lid lifts and hinges open 17 degrees on its left rim, staying open while hovered.",
+    says: "The box body holds steady while the lid hinges open 6 degrees on its left rim, staying open while hovered.",
     whyRung: "A container opens clearly using its own lid part on a real hinge (L-37, L-39).",
     holds: true,
     duration: 380,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
+      const box = c.children[1];
+      const boxD = box ? box.getAttribute("d") || "" : "";
+      const wallEnd = boxD.match(/V\s*([\d.]+)\s*$/);
+      if (wallEnd) {
+        // The right wall's top drops 1.9u as the lid opens, so the open lip shows a clear gap.
+        const y0 = Number(wallEnd[1]);
+        const open = hinge(1, { dur: 320, spring: MOTION.lid });
+        ctx.morph({
+          duration: 360,
+          onUpdate(_u, ms) {
+            const k = Math.max(0, open(ms));
+            box.setAttribute("d", k > 0 ? boxD.replace(/V\s*[\d.]+\s*$/, `V${(y0 + 1.9 * k).toFixed(2)}`) : boxD);
+          },
+        });
+      }
       const lid = wrapPart(c.children[0], [4, 8]);
-      // Anchored strictly on left rim hinge; -10° keeps painted lid ink cleanly inside 0..24 bounds (P1.5)
+      // Anchored on the left rim hinge; -6° keeps the lid's far corner inside the viewBox (-10° crossed it)
       ctx.track(
         lid,
         {
-          rotate: hinge(-10, { dur: 320, spring: MOTION.lid }),
+          rotate: hinge(-6, { dur: 320, spring: MOTION.lid }),
         },
         360
       );
@@ -184,39 +236,17 @@ export const STORIES = {
     animate: animateBookPageFlip,
   },
 
-  // 12. bookmark (silk ribbon unfurls downward from the page spine with subtle sway)
-  bookmark: {
-    rung: 1,
+  // 12. bookmark (Instagram-voice save: outline → solid, ink drops in from the top edge, held while hovered)
+  bookmark: solidFillStory({
     motionClass: "containers",
-    means: "a bookmark: a ribbon unfurls downward into the page",
-    says: "The ribbon extends smoothly downward from its top edge with a gentle silk sway, breathes tucked in, and springs home.",
-    whyRung: "Morphing the ribbon's own length along its axis keeps stroke weight exact while acting like real cloth (L-33, L-59).",
-    holds: false,
-    duration: 780,
-    animate(svg, ctx) {
-      const path = svg.querySelector("path");
-      if (!path) return;
-      const g = wrapPart(path, [12, 3.5]);
-      const dropTrack = lunge(2.5, { anticipate: 0, out: 200, hold: 160, ease: "out", spring: SPRINGS.home });
-      ctx.morph({
-        duration: 780,
-        onUpdate(_, ms) {
-          const dy = dropTrack(ms);
-          const topDy = dy * 0.2;
-          const leg = 15 + dy - topDy;
-          path.setAttribute(
-            "d",
-            `M17 ${(3 + topDy).toFixed(2)}a2 2 0 0 1 2 2v${leg.toFixed(2)}a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 ${(20 + dy).toFixed(2)}V${(5 + topDy).toFixed(2)}a2 2 0 0 1 2-2z`
-          );
-        },
-      });
-      ctx.track(
-        g,
-        { rotate: swing({ peak: 3.5, period: 300, decay: 0.42, cycles: 2, at: 70 }) },
-        780
-      );
-    },
-  },
+    means: "a bookmark: you save it",
+    says: "The ribbon outline holds at constant weight while solid ink drops in from its top edge down to the notch, and stays saved while hovered.",
+    whyRung: "Saving is a state change: a full-ink copy of the ribbon's own path is revealed top-down behind the untouched outline, like a ribbon pulled down into the page.",
+    reveal: "drop",
+    duration: 340,
+    arrive: 300,
+    spring: MOTION.paper,
+  }),
 
   // 34. columns-2 (column divider slides cleanly to resize panes, welded to horizontal split)
   "columns-2": {
@@ -246,21 +276,27 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "copy sheets: a duplicate peels off the stack",
-    says: "The original back sheet holds steady while the front sheet peels up-right with a crisp paper tilt, pauses apart, and settles back.",
+    says: "The original back sheet holds steady while the front copy slides down-right off it with a slight paper tilt, pauses apart, and settles back.",
     whyRung: "Peeling the front sheet off the anchored back sheet unmistakably reads as duplication (L-59, L-61).",
     holds: false,
     duration: 780,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const front = wrapPart([c.children[0], c.children[1]], [14, 11]);
-      // Curved peel arc with slight lagged angular settle so the duplicate sheet genuinely lifts like paper
-      const peel = arcLunge([2.1, -2.1], { bend: 0.55, out: 190, hold: 165, ease: "out", spring: MOTION.paper });
+      const kids = [...c.children].filter((el) => el.tagName.toLowerCase() !== "defs");
+      // The front sheet is the closed shape (rect, or the first path when the sheet is drawn as paths).
+      const front = kids.find((el) => el.tagName.toLowerCase() === "rect") || kids[0];
+      if (!front) return;
+      const fb = front.getBBox();
+      const sheet = wrapPart(front, [fb.x + fb.width / 2, fb.y + fb.height / 2]);
+      // The duplicate slides down-right off the original (away from the back sheet's open corner),
+      // with a slight paper tilt: 1.25u per axis keeps its corner ink inside the viewBox.
+      const peel = arcLunge([1.25, 1.25], { bend: 0.4, out: 190, hold: 165, ease: "out", spring: MOTION.paper });
       ctx.track(
-        front,
+        sheet,
         {
           x: peel.x,
           y: peel.y,
-          rotate: lunge(5.2, { at: 35, anticipate: 0, out: 195, hold: 155, ease: "out", spring: MOTION.paper }),
+          rotate: lunge(3, { at: 35, anticipate: 0, out: 195, hold: 155, ease: "out", spring: MOTION.paper }),
         },
         780
       );
@@ -326,130 +362,81 @@ export const STORIES = {
     animate: animateFolderOpen,
   },
 
-  // 55. folder-open (bottom-anchored pocket tilts wider while a flat document peeks out between back tab & pocket)
+  // 55. folder-open (the file inside lifts up out of the open pocket, in front of the back panel)
   "folder-open": {
     rung: 2,
     motionClass: "containers",
-    means: "an open folder: its pocket widens to reveal a file inside",
-    says: "Anchored at the bottom hinge, the front pocket tilts wider while a flat document sheet rises cleanly between the back tab and pocket.",
-    whyRung: "Layered flat mask occlusion reveals contents inside the open pocket without detaching corners (L-39, L-59).",
+    means: "an open folder: the file inside lifts out",
+    says: "The open folder holds still while a sheet rises out from behind the front pocket, in front of the back panel, and stays lifted while hovered.",
+    whyRung: "An open folder shows its contents: one added sheet in the glyph's own 2u ink emerges from behind the pocket, occluded by flat masks (no tint, no moving pocket).",
     holds: true,
-    duration: 380,
+    duration: 360,
     animate(svg, ctx) {
       const paths = [...svg.querySelectorAll("path")];
-      const backTab = paths[1];
-      const frontPocket = paths[2];
+      const backTab = paths[0];
+      const frontPocket = paths[1];
       if (!backTab || !frontPocket) return;
+      const pb = frontPocket.getBBox();
+      // Sheet stands under the back panel's flat top edge, clear of the tab bump on the left; its
+      // sides start below the pocket's top edge so it emerges from inside the folder.
+      const x0 = pb.x + pb.width * 0.47;
+      const x1 = pb.x + pb.width * 0.84;
+      const base = pb.y + 4;
+      const restTop = pb.y + 2.5;
+      const liftTop = Math.max(4.6, pb.y - 6);
 
-      // Mask back tab behind the rising document card
+      // The back panel is cut away where the sheet stands in front of it.
       const { id: backMaskId, mask: backMask } = addMask(svg, { x: -2, y: -2, width: 28, height: 28 });
       const backWrap = document.createElementNS(SVG_NS, "g");
       backWrap.dataset.fxPart = "true";
       backWrap.setAttribute("mask", `url(#${backMaskId})`);
       svg.insertBefore(backWrap, backTab);
       backWrap.appendChild(backTab);
+      // The back panel disappears exactly behind the sheet's own filled silhouette (+ its stroke).
+      const backCut = addExtra(backMask, "path", { d: "", fill: "black", stroke: "black", "stroke-width": "2", "stroke-linejoin": "round" });
 
-      const backCutout = addExtra(backMask, "rect", {
-        x: "6.4",
-        y: "10.6",
-        width: "11.2",
-        height: "6",
-        rx: "1.2",
-        fill: "black",
-        opacity: "0",
-      });
-
-      // Mask rising document card behind the front pocket interior
+      // The sheet is hidden wherever the front pocket covers it.
       const { id: docMaskId, mask: docMask } = addMask(svg, { x: -2, y: -2, width: 28, height: 28 });
+      addExtra(docMask, "path", { d: frontPocket.getAttribute("d") || "", fill: "black", stroke: "black", "stroke-width": "2" });
       const docWrap = document.createElementNS(SVG_NS, "g");
       docWrap.dataset.fxPart = "true";
       docWrap.setAttribute("mask", `url(#${docMaskId})`);
       svg.insertBefore(docWrap, frontPocket);
+      const sheet = addExtra(docWrap, "path", { d: "", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" });
 
-      const pocketCutout = addExtra(docMask, "path", {
-        d: frontPocket.getAttribute("d") || "",
-        fill: "black",
-        stroke: "black",
-        "stroke-width": "1.6",
-      });
-
-      const docCard = addExtra(docWrap, "path", {
-        d: "M7.2 14 V10.6 a1.2 1.2 0 0 1 1.2-1.2 h7.2 a1.2 1.2 0 0 1 1.2 1.2 V14",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "2",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        opacity: "0",
-      });
-
-      const easeOpen = settle(1, { from: 0, spring: SPRINGS.firm, within: 360 });
-
+      const lift = settle(1, { from: 0, spring: MOTION.paper, within: 340 });
       ctx.morph({
         duration: 360,
-        onUpdate(u, ms) {
-          const k = Math.max(0, easeOpen(ms));
-          const pD = `M${lerp(6, 5.7, k).toFixed(2)} ${lerp(13.889, 14.8, k).toFixed(2)} L${lerp(7.5, 7.1, k).toFixed(2)} ${lerp(10.989, 12.3, k).toFixed(2)} A2 2 0 0 1 ${lerp(9.29, 8.95, k).toFixed(2)} ${lerp(9.889, 11.2, k).toFixed(2)} L20 ${lerp(9.889, 11.2, k).toFixed(2)} A2 2 0 0 1 21.94 ${lerp(12.389, 13.7, k).toFixed(2)} L20.4 18.389 A2 2 0 0 1 18.46 19.889 H4 A2 2 0 0 1 2 17.889 Z`;
-          frontPocket.setAttribute("d", pD);
-          pocketCutout.setAttribute("d", pD);
-
-          const topY = lerp(10.2, 5.4, k);
-          docCard.setAttribute(
-            "d",
-            `M7.2 14 V${(topY + 1.2).toFixed(2)} a1.2 1.2 0 0 1 1.2-1.2 h7.2 a1.2 1.2 0 0 1 1.2 1.2 V14`
-          );
-          backCutout.setAttribute("y", (topY - 0.5).toFixed(2));
-          backCutout.setAttribute("height", (14 - topY).toFixed(2));
-
-          const vis = u < 0.1 ? u / 0.1 : 1;
-          docCard.style.opacity = vis.toFixed(3);
-          backCutout.style.opacity = vis.toFixed(3);
+        onUpdate(_u, ms) {
+          const k = Math.max(0, lift(ms));
+          const top = lerp(restTop, liftTop, k);
+          const d = `M${f2(x0)} ${f2(base)}V${f2(top + 1.5)}a1.5 1.5 0 0 1 1.5-1.5h${f2(x1 - x0 - 3)}a1.5 1.5 0 0 1 1.5 1.5V${f2(base)}`;
+          sheet.setAttribute("d", d);
+          backCut.setAttribute("d", k > 0.001 ? `${d}Z` : "");
         },
       });
     },
   },
 
-  // 66. home (door leaf swings welcomingly inward on its left jamb and holds open while hovered)
-  home: {
-    rung: 1,
+  // 66. home (Instagram-voice active tab: outline → solid house rising from the floor, door stays an open counter)
+  home: solidFillStory({
     motionClass: "containers",
-    means: "a house: its front door swings open",
-    says: "The roof and walls hold steady while the door leaf swings inward on its left jamb and stays open while hovered.",
-    whyRung: "Opening the door on its hinge is the iconic home container state (L-13, L-39).",
-    holds: true,
-    duration: 380,
-    animate(svg, ctx) {
-      const leaf = addExtra(svg, "path", {
-        d: "M9 21V12.2H15V21Z",
-        fill: "currentColor",
-        "fill-opacity": "0",
-        stroke: "currentColor",
-        "stroke-width": "1.75",
-        "stroke-linejoin": "round",
-        opacity: "0",
-      });
-      const easeOpen = settle(1, { from: 0, spring: SPRINGS.firm, within: 380 });
-      ctx.morph({
-        duration: 380,
-        onUpdate(u, ms) {
-          const open = Math.max(0, easeOpen(ms));
-          const rx = lerp(15, 11.5, open);
-          const topR = lerp(12.2, 13.6, open);
-          const botR = lerp(21, 19.6, open);
-          leaf.setAttribute("d", `M9 21V12.2L${rx.toFixed(2)} ${topR.toFixed(2)}V${botR.toFixed(2)}Z`);
-          leaf.setAttribute("fill-opacity", (0.22 * open).toFixed(3));
-          leaf.style.opacity = u < 0.08 ? (u / 0.08).toFixed(3) : "1";
-        },
-      });
-    },
-  },
+    means: "a house: you arrive home",
+    says: "The house outline holds while solid ink rises from the floor to the roof peak, leaving the doorway open, and stays active while hovered.",
+    whyRung: "The home tab's active state is the story: a full-ink evenodd copy of the glyph's own path rises behind the untouched outline, so the door subpath stays a clean counter.",
+    reveal: "rise",
+    fillRule: "evenodd",
+    duration: 360,
+    arrive: 320,
+    spring: MOTION.lid,
+  }),
 
   // 71. layers (coupled 2-body diagonal separation along the mirrored z-stack axis)
   layers: {
     rung: 1,
     motionClass: "containers",
     means: "overlapping layers: front and back sheets separate in depth",
-    says: "The front sheet glides down-right while the back layer counter-glides up-left on a coupled spring, pausing apart before closing.",
+    says: "The front sheet glides down-left while the back layer counter-glides up-right 40 ms later, pausing apart before closing.",
     whyRung: "Two-body coupled separation reads immediately as depth between overlapping layers (L-52, L-61).",
     holds: false,
     duration: 780,
@@ -460,16 +447,17 @@ export const STORIES = {
       ctx.track(
         front,
         {
-          x: lunge(2.0, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
-          y: lunge(2.0, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
+          // Local axes are mirrored (translate(24 0) scale(-1 1)): +x local = left on screen.
+          x: lunge(0.85, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
+          y: lunge(0.85, { anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }),
         },
         780
       );
       ctx.track(
         back,
         {
-          x: lunge(-1.1, { at: 40, anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }),
-          y: lunge(-1.1, { at: 40, anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }),
+          x: lunge(-0.8, { at: 40, anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }),
+          y: lunge(-0.8, { at: 40, anticipate: 0, out: 180, hold: 150, ease: "out", spring: SPRINGS.home }),
         },
         780
       );
@@ -489,12 +477,13 @@ export const STORIES = {
       const [top, mid] = explodePath(svg.querySelector("path"));
       ctx.track(
         wrapPart(mid, [12, 16]),
-        { y: lunge(-1.5, { at: 0, anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }) },
+        { y: lunge(-0.75, { at: 0, anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }) },
         820
       );
       ctx.track(
         wrapPart(top, [12, 9]),
-        { y: lunge(-3.0, { at: 50, anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }) },
+        // -1.5 keeps the top apex ink inside the viewBox on the centred b10 glyph (apex ink at y1.7)
+        { y: lunge(-1.5, { at: 50, anticipate: 0, out: 190, hold: 170, ease: "out", spring: SPRINGS.home }) },
         820
       );
     },
@@ -533,17 +522,15 @@ export const STORIES = {
       const shacklePath = svg.querySelector("path");
       if (!shacklePath) return;
 
-      // Extend right leg into the body and hide the submerged segment with a static body mask
-      shacklePath.setAttribute("d", "M7 10V7a5 5 0 0 1 10 0v6");
+      // Extend the right leg 3u down into the body (from the glyph's own shackle) and hide the
+      // submerged part with a mask cut along the body's top edge.
+      const body = svg.querySelector("rect");
+      const bb = body ? body.getBBox() : { x: 4, y: 10, width: 16, height: 11 };
+      const L = shacklePath.getTotalLength();
+      const foot = shacklePath.getPointAtLength(L);
+      shacklePath.setAttribute("d", `${shacklePath.getAttribute("d")}v3`);
       const { id: maskId, mask } = addMask(svg, { x: -4, y: -8, width: 32, height: 32 });
-      addExtra(mask, "rect", {
-        x: "3",
-        y: "10.4",
-        width: "18",
-        height: "11.6",
-        rx: "1.5",
-        fill: "black",
-      });
+      addExtra(mask, "rect", { x: bb.x - 1, y: bb.y + 0.4, width: bb.width + 2, height: bb.height + 1.6, fill: "black" });
 
       const maskHost = document.createElementNS(SVG_NS, "g");
       maskHost.dataset.fxPart = "true";
@@ -551,14 +538,16 @@ export const STORIES = {
       shacklePath.parentNode.insertBefore(maskHost, shacklePath);
       maskHost.appendChild(shacklePath);
 
-      const shackle = wrapPart(shacklePath, [17, 10]);
+      const shackle = wrapPart(shacklePath, [foot.x, foot.y]);
       // Authentic padlock mechanics: axial vertical unlock release leads first (0ms),
       // then the shackle swings open clockwise 10° on its right socket 65ms later (painted ink stays inside 0..24, P1.5)
       ctx.track(
         shackle,
         {
-          y: go(-1.0, { at: 0, dur: 220, ease: "spring", spring: MOTION.detent }),
-          rotate: go(10, { at: 65, dur: 315, ease: "spring", spring: MOTION.lid }),
+          // -0.3u lift then a 16° swing: the free leg clears the body while the crown cap stays inside
+          // the viewBox (crown ink starts at y1.5; -0.6u put it 0.22u outside)
+          y: go(-0.3, { at: 0, dur: 220, ease: "spring", spring: MOTION.detent }),
+          rotate: go(16, { at: 65, dur: 315, ease: "spring", spring: MOTION.lid }),
         },
         380
       );
@@ -604,15 +593,18 @@ export const STORIES = {
         duration: 360,
         onUpdate(_, ms) {
           const k = Math.max(0, easeOpen(ms));
-          const vy = lerp(12.73, 1.35, k);
-          const apexY = vy + (1 - 2 * k) * 0.62;
+          // Flap = the glyph's own V (2.5,7.5)→(10.8,13)→curve→(13.2,13)→(21.5,7.5), flipped up about
+          // its hinge line; its little curve flips with it. Rest geometry is exact at k = 0.
+          const vy = lerp(13, 1.6, k);
+          const bend = 0.7 * (1 - 2 * k);
           flap.setAttribute(
             "d",
-            `M2 7 L11.0 ${vy.toFixed(2)} Q12 ${apexY.toFixed(2)} 13.0 ${vy.toFixed(2)} L22 7`
+            `M2.5 7.5 L10.8 ${vy.toFixed(2)} c1 ${bend.toFixed(2)} 1.4 ${bend.toFixed(2)} 2.4 0 L21.5 7.5`
           );
-          const capOpacity = k < 0.44 ? 1 : k > 0.68 ? 0 : 1 - (k - 0.44) / 0.24;
-          topCap.style.opacity = capOpacity.toFixed(3);
-          pocketLip.style.opacity = (1 - capOpacity).toFixed(3);
+          // Opaque swap (no grey cross-fade): the rounded top edge becomes the open mouth's lip.
+          const open = k > 0.56;
+          topCap.style.opacity = open ? "0" : "1";
+          pocketLip.style.opacity = open ? "1" : "0";
         },
       });
     },
@@ -639,6 +631,8 @@ export const STORIES = {
         duration: 800,
         onUpdate(_, ms) {
           const f = foldTrack(ms);
+          // Panels fold toward the middle: creases step inward, outer edges tuck in, and the
+          // creases shear in alternating directions (mountain / valley), welded to the outline.
           const cL = 9 + 0.7 * f;
           const cR = 15 - 0.7 * f;
           const xL = 3 + 2.1 * f;
@@ -647,10 +641,10 @@ export const STORIES = {
           const n = (v) => v.toFixed(2);
           outline.setAttribute(
             "d",
-            `M${n(cR - 0.894)} ${n(5.553 + dy)}A2 2 0 0 0 ${n(cR + 0.894)} ${n(5.553 + dy)}L${n(xR - 1.447)} ${n(3.723 - dy)}A1 1 0 0 1 ${n(xR)} ${n(4.619 - dy)}V${n(17.383 - dy)}A1 1 0 0 1 ${n(xR - 0.553)} ${n(18.277 - dy)}L${n(cR + 0.894)} ${n(20.554 + dy)}A2 2 0 0 1 ${n(cR - 0.894)} ${n(20.554 + dy)}L${n(cL + 0.894)} ${n(18.448 - dy)}A2 2 0 0 0 ${n(cL - 0.894)} ${n(18.448 - dy)}L${n(xL + 1.447)} ${n(20.278 + dy)}A1 1 0 0 1 ${n(xL)} ${n(19.381 + dy)}V${n(6.618 + dy)}A1 1 0 0 1 ${n(xL + 0.553)} ${n(5.724 + dy)}L${n(cL - 0.894)} ${n(3.447 - dy)}A2 2 0 0 1 ${n(cL + 0.894)} ${n(3.447 - dy)}Z`
+            `M${n(cL)} ${n(4 - dy)}L${n(xL + 0.6)} ${n(6.2 + dy)}c-.4.2-.6.5-.6.9V${n(19.4 + dy)}c0 .7.7 1.2 1.4.9L${n(cL)} ${n(18.5 - dy)}L${n(cR)} ${n(21 + dy)}L${n(xR - 0.6)} ${n(18.8 - dy)}c.4-.2.6-.5.6-.9V${n(5.6 - dy)}c0-.7-.7-1.2-1.4-.9L${n(cR)} ${n(6.5 + dy)}Z`
           );
-          creaseR.setAttribute("d", `M${n(cR)} ${n(5.764 + dy)}v15`);
-          creaseL.setAttribute("d", `M${n(cL)} ${n(3.236 - dy)}v15`);
+          creaseR.setAttribute("d", `M${n(cR)} ${n(6.5 + dy)}V${n(21 + dy)}`);
+          creaseL.setAttribute("d", `M${n(cL)} ${n(4 - dy)}V${n(18.5 - dy)}`);
         },
       });
     },
@@ -687,42 +681,39 @@ export const STORIES = {
     },
   },
 
-  // 94. panel-left (divider slides open while a flat clipped left-pane shade sweeps in — holds on hover)
+  // 94. panel-left (previews its own open state: the left pane fills solid to the divider — holds on hover)
   "panel-left": {
     rung: 2,
     motionClass: "containers",
-    means: "a left side panel: its pane slides open",
-    says: "The outer window holds while the left divider glides right and a flat tonal pane sweeps open behind it on hover.",
-    whyRung: "Previewing the flat open pane directly links panel-left to its panel-left-open state (L-39, L-60).",
+    means: "a left side panel: its pane opens",
+    says: "The window and divider hold while the left pane fills solid from the outer edge to the divider — the panel-left-open state — and stays open while hovered.",
+    whyRung: "The hover previews the panel's own open state (the solid pane of panel-left-open) in full flat ink, instead of a grey tonal sweep.",
     holds: true,
     duration: 340,
     animate(svg, ctx) {
       const frame = svg.querySelector("rect");
       const divider = svg.querySelector("path");
       if (!frame || !divider) return;
-
-      const clipId = addClipRect(svg, 3, 3, 18, 18, 2);
+      const fb = frame.getBBox();
+      const dx = divider.getBBox().x;
+      const clipId = addClipRect(svg, fb.x, fb.y, fb.width, fb.height, Number(frame.getAttribute("rx")) || 2);
       const pane = addExtra(svg, "rect", {
-        x: "3",
-        y: "3",
-        width: "6",
-        height: "18",
+        x: fb.x,
+        y: fb.y,
+        width: 0,
+        height: fb.height,
         fill: "currentColor",
-        "fill-opacity": "0",
         stroke: "none",
         "clip-path": `url(#${clipId})`,
       });
       svg.insertBefore(pane, frame);
-
-      const easeOpen = settle(1, { from: 0, spring: SPRINGS.firm, within: 340 });
+      const full = dx - fb.x;
+      const k = settle(1, { from: 0, spring: SPRINGS.firm, within: 320 });
       ctx.morph({
         duration: 340,
         onUpdate(_, ms) {
-          const k = Math.max(0, easeOpen(ms));
-          const x = lerp(9, 12.2, k);
-          divider.setAttribute("d", `M${x.toFixed(2)} 3v18`);
-          pane.setAttribute("width", (x - 3).toFixed(2));
-          pane.setAttribute("fill-opacity", (0.28 * k).toFixed(3));
+          const w = full * Math.max(0, Math.min(1, k(ms)));
+          pane.setAttribute("width", w.toFixed(2));
         },
       });
     },
@@ -759,39 +750,36 @@ export const STORIES = {
   "panel-right": {
     rung: 2,
     motionClass: "containers",
-    means: "a right side panel: its pane slides open",
-    says: "The outer window holds while the right divider glides left and a flat tonal pane sweeps open behind it on hover.",
-    whyRung: "Mirror twin of panel-left linked to panel-right-open (L-47, L-60).",
+    means: "a right side panel: its pane opens",
+    says: "The window and divider hold while the right pane fills solid from the outer edge to the divider — the panel-right-open state — and stays open while hovered.",
+    whyRung: "Mirror of panel-left: the hover previews the panel's own open state in full flat ink, instead of a grey tonal sweep.",
     holds: true,
     duration: 340,
     animate(svg, ctx) {
       const frame = svg.querySelector("rect");
       const divider = svg.querySelector("path");
       if (!frame || !divider) return;
-
-      const clipId = addClipRect(svg, 3, 3, 18, 18, 2);
+      const fb = frame.getBBox();
+      const dx = divider.getBBox().x;
+      const clipId = addClipRect(svg, fb.x, fb.y, fb.width, fb.height, Number(frame.getAttribute("rx")) || 2);
       const pane = addExtra(svg, "rect", {
-        x: "15",
-        y: "3",
-        width: "6",
-        height: "18",
+        x: fb.x + fb.width,
+        y: fb.y,
+        width: 0,
+        height: fb.height,
         fill: "currentColor",
-        "fill-opacity": "0",
         stroke: "none",
         "clip-path": `url(#${clipId})`,
       });
       svg.insertBefore(pane, frame);
-
-      const easeOpen = settle(1, { from: 0, spring: SPRINGS.firm, within: 340 });
+      const full = fb.x + fb.width - dx;
+      const k = settle(1, { from: 0, spring: SPRINGS.firm, within: 320 });
       ctx.morph({
         duration: 340,
         onUpdate(_, ms) {
-          const k = Math.max(0, easeOpen(ms));
-          const x = lerp(15, 11.8, k);
-          divider.setAttribute("d", `M${x.toFixed(2)} 3v18`);
-          pane.setAttribute("x", x.toFixed(2));
-          pane.setAttribute("width", (21 - x).toFixed(2));
-          pane.setAttribute("fill-opacity", (0.28 * k).toFixed(3));
+          const w = full * Math.max(0, Math.min(1, k(ms)));
+          pane.setAttribute("width", w.toFixed(2));
+          pane.setAttribute("x", (fb.x + fb.width - w).toFixed(2));
         },
       });
     },
@@ -825,12 +813,12 @@ export const STORIES = {
     },
   },
 
-  // 98. panel-top-open (top drawer actually pulls open downward with flat clipped shade + coupled chevron!)
+  // 98. panel-top-open (chevron leads, divider pulls the header open — holds)
   "panel-top-open": {
     rung: 2,
     motionClass: "containers",
     means: "a top drawer panel: its header pulls open downward",
-    says: "The top divider and flat drawer shade pull smoothly downward while the chevron leads below it, staying open while hovered.",
+    says: "The chevron leads downward and the top divider follows 30 ms later, pulling the header open; it stays open while hovered.",
     whyRung: "Both the panel divider and its guiding chevron act together to open the top drawer (L-39, L-47, L-52).",
     holds: true,
     duration: 380,
@@ -841,31 +829,17 @@ export const STORIES = {
       const chev = c.children[2];
       if (!frame || !divider || !chev) return;
 
-      const clipId = addClipRect(svg, 3, 3, 18, 18, 3);
-      const pane = addExtra(c, "rect", {
-        x: "3",
-        y: "3",
-        width: "18",
-        height: "6",
-        fill: "currentColor",
-        "fill-opacity": "0",
-        stroke: "none",
-        "clip-path": `url(#${clipId})`,
-      });
-      c.insertBefore(pane, frame);
-
+      // The divider carries the pull (no grey drawer shade): chevron leads 0.8u, divider follows 30 ms
+      // later by 1.8u, leaving 1.5u of white between divider and chevron.
       const chevWrap = wrapPart(chev, [12, 15.5]);
-      ctx.track(chevWrap, { y: go(1.8, { dur: 280, ease: "spring", spring: SPRINGS.firm }) }, 360);
-
+      ctx.track(chevWrap, { y: go(0.8, { dur: 280, ease: "spring", spring: SPRINGS.firm }) }, 360);
+      const y0 = divider.getBBox().y;
       const easeBar = settle(1, { from: 0, at: 30, spring: SPRINGS.firm, within: 320 });
       ctx.morph({
         duration: 360,
         onUpdate(_, ms) {
           const k = Math.max(0, easeBar(ms));
-          const y = lerp(9, 12.2, k);
-          divider.setAttribute("d", `M3 ${y.toFixed(2)}h18`);
-          pane.setAttribute("height", (y - 3).toFixed(2));
-          pane.setAttribute("fill-opacity", (0.24 * k).toFixed(3));
+          divider.setAttribute("d", `M3 ${lerp(y0, y0 + 1.8, k).toFixed(2)}h18`);
         },
       });
     },
@@ -900,30 +874,25 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "a spacing token: two surfaces separate as the gap stretches",
-    says: "Both bars and arrowheads push outward while the center shaft stretches seamlessly between them, pausing open before springing back.",
-    whyRung: "Stretching the shaft in sync with the arrowheads and bars keeps the gauge 100% intact (L-33, L-59, L-61).",
+    says: "Both rails and arrowheads push outward while the centre shaft stretches between them, pause open, and spring back.",
+    whyRung: "Stretching the shaft in sync with the arrowheads and rails keeps the gauge intact at constant stroke weight.",
     holds: false,
     duration: 800,
     animate(svg, ctx) {
-      const rects = [...svg.querySelectorAll("rect")];
-      const paths = [...svg.querySelectorAll("path")];
-      const topBar = rects[0];
-      const botBar = rects[1];
-      const shaft = paths[0];
-      const topHead = paths[1];
-      const botHead = paths[2];
-      if (!topBar || !botBar || !shaft || !topHead || !botHead) return;
-
-      const gapTrack = lunge(1.8, { anticipate: 0, out: 190, hold: 180, ease: "out", spring: SPRINGS.home });
+      const [shaft, topHead, botHead, rails] = [...svg.querySelectorAll("path")];
+      if (!shaft || !topHead || !botHead || !rails) return;
+      // Rails at y4/y20 (ink 3..21): 1.6u keeps them 1.4u inside the viewBox.
+      const gap = lunge(1.6, { anticipate: 0, out: 190, hold: 180, ease: "out", spring: SPRINGS.home });
       ctx.morph({
         duration: 800,
         onUpdate(_, ms) {
-          const d = gapTrack(ms);
-          topBar.setAttribute("y", (3 - d).toFixed(2));
-          botBar.setAttribute("y", (18.4 + d).toFixed(2));
-          shaft.setAttribute("d", `M12 ${(7 - d).toFixed(2)}V${(17 + d).toFixed(2)}`);
-          topHead.setAttribute("d", `M9.9 ${(9.1 - d).toFixed(2)} 12 ${(7 - d).toFixed(2)} 14.1 ${(9.1 - d).toFixed(2)}`);
-          botHead.setAttribute("d", `M9.9 ${(14.9 + d).toFixed(2)} 12 ${(17 + d).toFixed(2)} 14.1 ${(14.9 + d).toFixed(2)}`);
+          const d = gap(ms);
+          shaft.setAttribute("d", `M12 ${f2(8 - d)}v${f2(8 + 2 * d)}`);
+          const up = Math.abs(d) < 1e-3 ? "" : `translate(0px, ${f2(-d)}px)`;
+          const down = Math.abs(d) < 1e-3 ? "" : `translate(0px, ${f2(d)}px)`;
+          topHead.style.transform = up;
+          botHead.style.transform = down;
+          rails.setAttribute("d", `M3 ${f2(4 - d)}h18M3 ${f2(20 + d)}h18`);
         },
       });
     },
@@ -934,21 +903,40 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "a trash bin: its lid hinges open",
-    says: "The bin body holds steady while the lid swings open 24 degrees on its left rim hinge, staying open while hovered.",
+    says: "The bin dips as if its pedal were pressed and the lid swings open 11 degrees on its left hinge 40 ms later, staying open while hovered.",
     whyRung: "Pivoting directly on the left rim keeps the lid physically hinged to the body (L-39).",
     holds: true,
     duration: 340,
     animate(svg, ctx) {
       const lidParts = [...svg.querySelectorAll('[data-trash-part="lid"]')];
-      const lid = wrapPart(lidParts, [5, 6]);
-      // Pure rotation strictly pinned to the left bin rim hinge [5, 6]; -10° keeps painted handle inside 0..24 (P1.5)
-      ctx.track(
-        lid,
-        {
-          rotate: hinge(-10, { dur: 320, spring: MOTION.lid }),
-        },
-        340
-      );
+      const all = [...svg.querySelectorAll("[data-trash-part]")];
+      if (!lidParts.length) return;
+      // Hinge = left end of the lid line, read from the glyph.
+      const lb = lidParts[0].getBBox();
+      const hx = lb.x + 2;
+      const hy = lb.y + lb.height / 2;
+      // Two beats: the bin dips 1u (a pedal press) and the lid swings open on its left hinge 40 ms later.
+      // The dip buys the handle the room it needs: at -11° its cap stays inside the viewBox.
+      const can = wrapPart(all, [12, 12]);
+      const lid = wrapPart(lidParts, [hx, hy]);
+      ctx.track(can, { y: go(1, { dur: 200, ease: "spring", spring: MOTION.detent }) }, 340);
+      ctx.track(lid, { rotate: hinge(-11, { at: 40, dur: 290, spring: MOTION.lid }) }, 340);
+      // The body's right wall top drops 0.9u along the wall as the lid swings, so the open lip keeps
+      // ~1.5u of white at 16 px (like archive).
+      const bodyEl = svg.querySelector('[data-trash-part="body"]');
+      const bodyD = bodyEl ? bodyEl.getAttribute("d") || "" : "";
+      const end = bodyD.match(/L\s*([\d.]+)[\s,]+([\d.]+)\s*$/);
+      if (end) {
+        const [ex, ey] = [Number(end[1]), Number(end[2])];
+        const open = hinge(1, { at: 40, dur: 290, spring: MOTION.lid });
+        ctx.morph({
+          duration: 340,
+          onUpdate(_u, ms) {
+            const k = Math.max(0, open(ms));
+            bodyEl.setAttribute("d", k > 0 ? bodyD.replace(/L\s*[\d.]+[\s,]+[\d.]+\s*$/, `L${(ex - 0.08 * k).toFixed(2)} ${(ey + 0.9 * k).toFixed(2)}`) : bodyD);
+          },
+        });
+      }
     },
   },
 
@@ -1015,16 +1003,16 @@ export const STORIES = {
       ctx.track(
         lPart,
         {
-          x: go(-76, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
-          rotate: go(-3.5, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
+          x: go(-40, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
+          rotate: go(-1.5, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
         },
         360
       );
       ctx.track(
         rPart,
         {
-          x: go(76, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
-          rotate: go(3.5, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
+          x: go(40, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
+          rotate: go(1.5, { dur: 300, ease: "spring", spring: SPRINGS.soft }),
         },
         360
       );
