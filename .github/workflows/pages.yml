@@ -1,0 +1,79 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Run library tests
+        run: npm test
+
+      - name: Check derived icon assets
+        run: node scripts/sync-assets.mjs --check
+
+      - name: Run static site checks
+        run: node check.mjs --only static
+
+      - name: Check generated AEO files
+        run: node tools/aeo-gen.mjs --check
+
+      - name: Run AEO and SEO audit
+        run: node tools/aeo-audit.mjs
+
+      - name: Stage static site
+        run: |
+          STAGE="$RUNNER_TEMP/site"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          cp index.html icons.json sprite.svg coverage.json excluded.json \
+             index.md setup.md llms.txt robots.txt sitemap.xml \
+             LICENSE LICENSE-lucide.txt "$STAGE/"
+          cp -R site svg compare "$STAGE/"
+          touch "$STAGE/.nojekyll"
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,10 +1,49 @@
 # Open Icon Library
 
-The reusable interface glyphs extracted from Command Space. Browse the [SVG files](svg/), use the [sprite](sprite.svg), or look up a legacy component name in the [catalog](icons.json).
+Open-source monochrome SVG, combined sprite, and React interface icon library: 175 glyphs on a 24-unit grid, 200 tree-shakable React exports, 175 animated stories, and 6 agent skills. Zero runtime dependencies, MIT licensed. Maintained by Haoyang (Phil) Li (`phil8-li`), extracted from Command Space.
+
+- **Website & live icon browser:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
+- **Coding-agent setup guide:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md)
+- **LLM index:** [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
+- **Compare icon libraries & FAQ:** [compare/](https://phil8-li.github.io/open-icon-library/compare/)
+- **Source assets:** [SVG files](svg/) · [sprite.svg](sprite.svg) · [icons.json](icons.json)
+
+## What it includes
+
+The package (`@phil8-li/open-icon-library`, v0.1.0) ships 188 files (`64.3 kB` packed, `387.4 kB` unpacked) through a strict 9-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
+
+| Surface | Count | In tarball | Notes |
+| --- | --- | --- | --- |
+| Master SVGs (`svg/`) | 175 | Yes | `currentColor`, 0 hard-coded colors, 100% round caps and joins |
+| Compact 16 px masters (`svg/compact/`) | 2 | Yes | `thumbs-up` and `thumbs-down` (auto-swap in React at `size <= 16`) |
+| Combined SVG sprite (`sprite.svg`) | 175 symbols | Yes | `#icon-<name>` IDs; primary masters only |
+| React entry (`./react`) | 200 exports | Yes | 167 unique `forwardRef` components + 33 aliases (`react.d.mts` included) |
+| JSON catalog (`icons.json`) | 175 entries | Yes | Name, set, aliases, source, inline SVG, optional `upstream` / `compactSvg` |
+| Animation engine (`site/engine/`) | 175 stories | No (repo only) | 8,785-line dependency-free spring-physics engine (1:1 parity with `icons.json`) |
+| Direction studies (`site/directions/`) | 137 specimens | No (repo only) | 4 inspired families across 67 comparison rows (no brand affiliation) |
+| Agent skills (`skills/`) | 6 skills (33 files) | No (repo only) | MIT-licensed `SKILL.md` guides, references, and helper scripts |
+
+On `main` (`7725695`, 2026-12-21), the 175 glyphs span 4 sets (`core`: 112, `product`: 28, `lucide`: 26, `foundation`: 9) with 146 authored and 29 Lucide-derived icons (27 pinned to Lucide 1.22.0, 2 missing `upstream`, 7 Feather-derived). Of the 175 glyphs, 170 use a `0 0 24 24` viewBox, and 166 of 169 stroked glyphs normalize to a `2.0u` stroke width.
+
+Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,000 B** versus **60,248 B** for `export *` (1.66% of the full bundle). Eight `source-*` icons (`source-app-artifact`, `source-app-doc`, `source-dashboard`, `source-diff`, `source-experiment`, `source-link`, `source-visualization`, `source-wiki`) ship as standalone SVG and sprite symbols only and do not have React exports.
+
+## Who it is for
+
+- **Frontend and React engineers** who want a compact, monochrome, tree-shakable icon set via React 18+ exports, standalone SVGs, or an inline SVG sprite without runtime dependencies.
+- **Product and icon designers** who want to inspect glyphs at 16–32 px on light and dark grounds, test `1.5` vs `2.0` stroke weights, or compare four independent stroke-and-corner direction studies.
+- **Contributors and AI coding agents** authoring, auditing, or animating new glyphs using deterministic sync scripts and MIT-licensed Markdown skills.
+
+## Install and quick start
+
+`@phil8-li/open-icon-library` is not published on the public npm registry (`npm install @phil8-li/open-icon-library` returns HTTP 404). Install it from the pinned GitHub tarball:
 
 ```sh
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
 ```
+
+> **Pin note:** Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored and 66 Lucide-derived). If you want the 90 refined glyphs added on `main` (`7725695`, 2026-12-21; 146 authored and 29 Lucide-derived), use the `7725695` tarball URL documented in [setup.md](https://phil8-li.github.io/open-icon-library/setup.md).
+
+### React
 
 ```tsx
 import { SearchIcon } from "@phil8-li/open-icon-library/react"
@@ -12,37 +51,75 @@ import { SearchIcon } from "@phil8-li/open-icon-library/react"
 <button aria-label="Search"><SearchIcon size={16} /></button>
 ```
 
-With plain HTML, inline the sprite once and use a symbol by name.
+React components forward refs, default to `size = 24`, scale child `strokeWidth` proportionally (or normalize via `absoluteStrokeWidth`), swap `thumbs-up` and `thumbs-down` to their compact 16 px masters when `size <= 16`, and set `aria-hidden="true"` automatically when no accessible name prop is supplied.
+
+### Plain HTML sprite
+
+With plain HTML, inline `sprite.svg` once and reference a symbol by name:
 
 ```html
 <svg width="16" height="16" aria-hidden="true"><use href="#icon-search"></use></svg>
 ```
 
-Action glyphs use a 24-unit grid, typically shown at 16 px. The file viewBox, paint and related states are recorded in the assets. Keep decorative icons hidden from assistive technology and give icon-only actions an accessible name. Open Design System owns interface icon sizing, layout and motion.
+Action glyphs use a 24-unit grid, typically shown at 16 px. The file viewBox, paint, and related states are recorded in the assets. Keep decorative icons hidden from assistive technology and give icon-only actions an accessible name. [Open Design System](https://github.com/phil8-li/open-design-system) owns the Command Space brand mark plus interface icon sizing, layout, and motion. Artwork lives in [Open Illustration](https://github.com/phil8-li/open-illustration).
 
-## Contributing
+## Interactive site and local development
 
-Add a reviewed SVG under `svg/`, run `node scripts/sync-assets.mjs` (pass `--authored <name>` when replacing a Lucide glyph with an original drawing) to regenerate `icons.json`, `sprite.svg` and `drawings.mjs`, and check with `node scripts/sync-assets.mjs --check`. Compare the glyph alongside its peers at 16 px. Run `npm test` to check coverage, sync and parity.
+Browse the hosted pages or run them locally with Node.js 24:
 
-The [coverage map](coverage.json) accounts for each registered facade and product concept plus the authored marks used outside the registry. Grip and the filled paper plane have licensed alternatives. The [excluded inventory](excluded.json) records the original versions with unresolved provenance and eight third-party service identities. The Command Space brand mark lives in [Open Design System](https://github.com/phil8-li/open-design-system). Artwork lives in [Open Illustration](https://github.com/phil8-li/open-illustration).
+- [Landing page and 175-icon browser](https://phil8-li.github.io/open-icon-library/)
+- [Animated icon laboratory](https://phil8-li.github.io/open-icon-library/site/animated.html) (all 175 stories, 3 rungs, 8 motion classes, timeline scrubber)
+- [Design directions matrix](https://phil8-li.github.io/open-icon-library/site/directions.html) (137 specimens across 4 inspired families)
+- [Comparison and FAQ](https://phil8-li.github.io/open-icon-library/compare/)
 
-[MIT license](LICENSE) for original work. Lucide and Feather drawings retain their [ISC and MIT notices](LICENSE-lucide.txt).
+```sh
+git clone https://github.com/phil8-li/open-icon-library.git
+cd open-icon-library && npm ci
+npm run dev
+```
+
+`npm run dev` starts the zero-dependency local server (`site/server.mjs`) at `http://localhost:4190/` (serving `/`, `/site/animated.html`, `/site/directions.html`, and `/compare/`).
 
 ## Design skills
 
-The [icon design skill](skills/open-icon-design/SKILL.md) is the starting point for drawing or refining a glyph. It covers the glyph brief, the 24-unit grid and keylines, the 2-unit stroke, signature squircle corners, terminals, 16 px pixel fitting, and the render → critique → fix → re-verify review loop. It is grounded in a measured [audit of this library](skills/open-icon-design/references/library-audit.md). Regenerate the audit with `node scripts/audit-icons.mjs --md audit.md --json audit.json`. Render review sheets with `node scripts/render-sheet.mjs --out sheet.png --grid svg/<name>.svg …`.
+The [icon design skill](skills/open-icon-design/SKILL.md) is the starting point for drawing or refining a glyph. It covers the glyph brief, the 24-unit grid and keylines, the 2-unit stroke, squircle corners, terminals, 16 px pixel fitting, and the render, critique, fix, and re-verify review loop. It references the [library audit](skills/open-icon-design/references/library-audit.md). Regenerate the live audit with `node scripts/audit-icons.mjs --md audit.md --json audit.json`, and render review sheets (requires headless Chrome) with `node scripts/render-sheet.mjs --out sheet.png --grid svg/<name>.svg`.
 
-Four design-direction skills give the library distinct, original voices, each learned from a reference family's principles and never copied from its paths or logos:
+Four design-direction skills define distinct, original voices, each learned from a reference family's geometric principles and never copied from its paths or logos (with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple):
 
-- [Instagram-inspired](skills/icon-direction-instagram/SKILL.md): **primary**, the library's default voice
-- [Threads-inspired](skills/icon-direction-threads/SKILL.md)
-- [Edits-inspired](skills/icon-direction-edits/SKILL.md)
-- [ChatGPT-inspired](skills/icon-direction-chatgpt/SKILL.md)
+- [Instagram-inspired](skills/icon-direction-instagram/SKILL.md): **primary**, default voice (`2.0u`, 47 specimens)
+- [ChatGPT-inspired](skills/icon-direction-chatgpt/SKILL.md): light assistant voice (`1.6u`, 32 specimens)
+- [Edits-inspired](skills/icon-direction-edits/SKILL.md): heavy creator-tool voice (`2.5u`, 31 specimens)
+- [Threads-inspired](skills/icon-direction-threads/SKILL.md): conversation voice (`2.0u`, 27 specimens)
 
-The [direction router](skills/open-icon-design/references/direction-router.md) explains which direction to use and how to keep the families apart. The [design directions page](http://localhost:8094/site/directions.html) compares every family's specimens (`site/directions/<family>/`) with the current library glyph at 16, 24 and 32 px on light and dark.
+The [direction router](skills/open-icon-design/references/direction-router.md) explains which direction to use and how to keep the families apart.
 
-## Animation skill & specimen sheets
+## Animation skill and engine
 
-The [icon animation skill](skills/open-icon-animation/SKILL.md) defines the visual clarity invariants (16–32 px legibility, flat `currentColor` ink, constant stroke weight, geometric `<mask>` occlusion), storytelling framework, and organic real-life physics rules for all 175 animated glyphs under `site/engine/`. Render frame strips and run motion metrics with `node scripts/render-frames.mjs --analyze-only --all` or `node scripts/render-frames.mjs --out-dir /tmp/strips <names>`.
+The [icon animation skill](skills/open-icon-animation/SKILL.md) defines the visual clarity invariants (16–32 px legibility, flat `currentColor` ink, constant stroke weight, geometric `<mask>` occlusion), 3-rung storytelling framework (116 Rung 1, 38 Rung 2, 21 Rung 3; 280–1,060 ms, median 720 ms), and spring-physics rules for all 175 animated glyphs under `site/engine/`. The engine is excluded from the npm tarball.
 
-Run `python3 -m http.server 8094 --bind 127.0.0.1` from the repository root and open the [icon specimen sheet](http://localhost:8094/) or the [animated icon laboratory](http://localhost:8094/site/animated.html).
+Render frame strips (requires headless Chrome) or analyze motion metrics with:
+
+```sh
+node scripts/render-frames.mjs --analyze-only --all
+node scripts/render-frames.mjs --out-dir /tmp/strips <names>
+```
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Add or edit a reviewed SVG under `svg/`, run `node scripts/sync-assets.mjs` (pass `--authored <name>` when replacing a Lucide glyph with an original drawing) to regenerate `icons.json`, `coverage.json`, `sprite.svg`, and `drawings.mjs`, and verify with:
+
+```sh
+npm test
+node scripts/sync-assets.mjs --check
+node check.mjs --only static
+node tools/aeo-gen.mjs --check
+node tools/aeo-audit.mjs
+```
+
+The [coverage map](coverage.json) accounts for 172 registered facade and product concepts plus authored marks used outside the registry (162 assets, 2 licensed replacements for Grip and filled paper plane, and 8 service exclusions). The [excluded inventory](excluded.json) records the 2 original versions with unresolved provenance and 8 third-party service identities.
+
+## License and attributions
+
+- [MIT License](LICENSE) for original glyphs, animation engine, skills, and site.
+- Lucide (ISC) and Feather (MIT) drawings retain their upstream notices in [LICENSE-lucide.txt](LICENSE-lucide.txt).
+- Self-hosted `Instrument Sans` and `Inter` fonts under `site/fonts/` are licensed under the SIL Open Font License 1.1.

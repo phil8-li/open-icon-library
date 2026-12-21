@@ -215,34 +215,87 @@ export function categoryOf(icon) {
   return CATEGORY_BY_NAME[icon.name] || "tools";
 }
 
-export function initTheme(toggleBtn) {
-  const saved = localStorage.getItem("oil-theme");
-  const initial =
-    saved === "dark" || saved === "light"
-      ? saved
-      : window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+const SUN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const MOON_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>`;
 
-  const apply = (theme) => {
-    document.documentElement.dataset.theme = theme;
+function readSavedTheme() {
+  try {
+    const saved = localStorage.getItem("oil-theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // Ignore restricted storage.
+  }
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function writeSavedTheme(theme) {
+  try {
     localStorage.setItem("oil-theme", theme);
-    if (toggleBtn) {
-      const next = theme === "dark" ? "light" : "dark";
-      toggleBtn.setAttribute("aria-label", `Switch to ${next} theme`);
-      toggleBtn.setAttribute("title", `Switch to ${next} theme`);
-      toggleBtn.innerHTML =
-        theme === "dark"
-          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
-          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>`;
+  } catch {
+    // Ignore restricted storage.
+  }
+}
+
+export function initTheme(toggleOrList) {
+  const buttons = (
+    Array.isArray(toggleOrList) || (toggleOrList && typeof toggleOrList[Symbol.iterator] === "function")
+      ? [...toggleOrList]
+      : [toggleOrList]
+  ).filter(Boolean);
+
+  const syncButtons = (theme) => {
+    const next = theme === "dark" ? "light" : "dark";
+    const label = `Switch to ${next} theme`;
+    const markup = theme === "dark" ? SUN_SVG : MOON_SVG;
+    for (const btn of buttons) {
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("aria-pressed", String(theme === "dark"));
+      btn.removeAttribute("title");
+      const iconSlot = btn.querySelector("[data-theme-icon]");
+      if (iconSlot) iconSlot.innerHTML = markup;
+      else btn.innerHTML = markup;
     }
   };
 
-  apply(initial);
-  toggleBtn?.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    apply(next);
-  });
+  const apply = (theme, { persist = false, animateSuppress = false } = {}) => {
+    const root = document.documentElement;
+    if (animateSuppress) {
+      root.classList.add("theme-switching");
+      void root.offsetHeight;
+    }
+    root.dataset.theme = theme;
+    if (persist) writeSavedTheme(theme);
+    const meta = document.querySelector('meta[name="theme-color"]:not([media])');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#0f0f0f" : "#ffffff");
+    syncButtons(theme);
+    if (animateSuppress) {
+      requestAnimationFrame(() => root.classList.remove("theme-switching"));
+    }
+    window.dispatchEvent(new CustomEvent("oil-theme-change", { detail: { theme } }));
+  };
+
+  apply(readSavedTheme(), { persist: false, animateSuppress: false });
+
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      apply(next, { persist: true, animateSuppress: true });
+    });
+  }
+
+  return {
+    get: () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
+    set: (theme) => apply(theme === "dark" ? "dark" : "light", { persist: true, animateSuppress: true }),
+  };
+}
+
+export function getSvgMeta(svgMarkup) {
+  const src = String(svgMarkup || "");
+  const viewBox = src.match(/viewBox="([^"]+)"/)?.[1] || "0 0 24 24";
+  const hasStroke = /stroke="currentColor"/.test(src);
+  const hasFill = /fill="currentColor"/.test(src);
+  const paint = hasStroke && hasFill ? "mixed" : hasFill ? "fill" : "stroke";
+  return { viewBox, paint };
 }
 
 let uidCounter = 0;
