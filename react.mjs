@@ -1,4 +1,5 @@
 import { createElement, forwardRef } from "react"
+import { resolveIconStroke } from "./stroke.mjs"
 import * as drawings from "./drawings.mjs"
 
 function renderNode([tag, attributes, children], key, scale) {
@@ -15,9 +16,7 @@ function createIcon(name, [master, compact]) {
     const nativeStroke = Number(attributes.strokeWidth ?? 2)
     const requestedStroke = strokeWidth ?? nativeStroke
     const viewBoxWidth = Number(attributes.viewBox?.split(/\s+/)[2] ?? 24)
-    const effectiveStroke = absoluteStrokeWidth && Number(size) > 0
-      ? Number(requestedStroke) * viewBoxWidth / Number(size)
-      : requestedStroke
+    const effectiveStroke = resolveIconStroke(size, requestedStroke, absoluteStrokeWidth, viewBoxWidth)
     const aria = children == null && !Object.keys(props).some(key => key.startsWith("aria-") || key === "role" || key === "title")
       ? { "aria-hidden": true } : {}
     return createElement("svg", {
