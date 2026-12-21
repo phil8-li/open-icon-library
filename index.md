@@ -1,0 +1,120 @@
+# Open Icon Library
+
+> Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 200 React exports, and 175 animated stories. MIT licensed.
+
+Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 2 compact 16 px masters, a 175-symbol SVG sprite, 200 tree-shakable React 18+ exports (167 unique forwardRef components and 33 aliases), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub tarball rather than the public npm registry.
+
+- **Canonical website:** https://phil8-li.github.io/open-icon-library/
+- **Source repository (MIT):** https://github.com/phil8-li/open-icon-library
+- **Package name:** `@phil8-li/open-icon-library` (v0.1.0, not published on the public npm registry)
+- **Compare tools & FAQ:** [https://phil8-li.github.io/open-icon-library/compare/](https://phil8-li.github.io/open-icon-library/compare/) ([Markdown](https://phil8-li.github.io/open-icon-library/compare/index.md))
+- **Coding-agent setup guide:** [https://phil8-li.github.io/open-icon-library/setup.md](https://phil8-li.github.io/open-icon-library/setup.md)
+- **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
+- **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
+- **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
+- **Last updated:** 2026-12-21
+
+## Verified library facts
+
+- **Master SVGs:** 175 standalone monochrome (`currentColor`) glyphs in `svg/`, plus 2 compact 16 px masters (`thumbs-up` and `thumbs-down`) in `svg/compact/` (177 SVG files total).
+- **Geometry:** 170 of 175 glyphs on a `0 0 24 24` viewBox; 166 of 169 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
+- **Sets and provenance (on main, `7725695`):** 112 core, 28 product, 26 lucide, 9 foundation (146 authored, 29 Lucide-derived, including 7 Feather-derived).
+- **Combined SVG sprite:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (primary masters only).
+- **React entry point:** 200 named exports (167 unique `forwardRef` components and 33 alias re-exports) plus `react.d.mts`. 8 `source-*` icons are SVG and sprite only.
+- **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,000 B versus 60,248 B for `export *` (1.66%, measured with esbuild 0.28.1, `react` external).
+- **Package archive:** 190 files (64.8 kB packed, 388.8 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Tests:** 9 tests across 4 files (`npm test`).
+
+## Motion stories, directions, and agent skills (repository-only)
+
+The following assets live in the GitHub repository and are excluded from the strict 11-entry `package.json#files` allowlist:
+
+- **Animated icon laboratory (`site/engine/`):** 8,785-line dependency-free engine with 175 spring-physics stories (1:1 parity with `icons.json`), 116 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 1060 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 137 play once). Supports `prefers-reduced-motion: reduce`.
+- **Design-direction studies (`site/directions/`):** 137 original SVG specimens across 67 comparison rows and 4 families: Instagram-inspired (47, 2.0u (3.0u active for line-only)), ChatGPT-inspired (32, 1.6u light), Edits-inspired (31, 2.5u heavy), Threads-inspired (27, 2.0u (2.5u heavy nav option)). Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
+- **Agent skills (`skills/`):** 6 MIT-licensed skills (33 files) covering glyph design, animation, and the four direction voices.
+
+## Install with React, SVG, or locally
+
+`@phil8-li/open-icon-library` is not published on the public npm registry. Install it from the pinned GitHub tarball:
+
+```sh
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
+```
+
+Note: Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored / 66 Lucide). Commit `7725695` (2026-12-21, `main`) includes 90 refined glyphs (146 authored / 29 Lucide), the interactive site, and the agent skills. See [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) for the `7725695` URL.
+
+### React
+
+```tsx
+import { SearchIcon } from "@phil8-li/open-icon-library/react"
+
+<button aria-label="Search"><SearchIcon size={16} /></button>
+```
+
+### Plain HTML sprite
+
+```html
+<svg width="16" height="16" aria-hidden="true">
+  <use href="#icon-search"></use>
+</svg>
+```
+
+### Clone and run locally
+
+```sh
+git clone https://github.com/phil8-li/open-icon-library.git
+cd open-icon-library && npm ci
+npm run dev
+```
+
+Local routes on `http://localhost:4190/`: `/` (landing page and 175-icon browser), `/site/animated.html` (Animated Lab), `/site/directions.html` (Direction Matrix), and `/compare/` (comparison and FAQ).
+
+## Complete 175-icon catalog
+
+### Core (112)
+
+`aperture`, `archive`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-up-right`, `at-sign`, `bar-chart-3`, `bell`, `blocks`, `bookmark`, `bot`, `briefcase`, `bug`, `building-2`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevrons-up-down`, `circle-alert`, `circle-check`, `circle-stop`, `circle-x`, `clapperboard`, `clipboard-check`, `clock`, `columns-2`, `contact-round`, `copy`, `corner-up-left`, `ellipsis`, `external-link`, `eye`, `file`, `file-code-2`, `file-pen`, `file-text`, `file-x-2`, `flag`, `folder`, `folder-plus`, `git-branch`, `git-fork`, `git-pull-request`, `globe`, `hammer`, `hand`, `heart`, `history`, `home`, `image`, `invite-person`, `layers-3`, `layout-template`, `lightbulb`, `link-2`, `list-checks`, `list-collapse`, `loader-circle`, `lock`, `mail`, `map`, `map-pin`, `menu`, `message-circle`, `microphone`, `minus`, `moon`, `music-2`, `overview-grid`, `panel-left`, `panel-right`, `panel-top-open`, `paper-plane`, `pen-tool`, `pencil`, `phone`, `pin`, `pin-off`, `play`, `play-circle`, `plus`, `power`, `presentation`, `qr-code`, `refresh-cw`, `rotate-ccw`, `rows-3`, `save`, `search`, `settings`, `share`, `shield-alert`, `sign-in-door`, `sliders`, `sliders-horizontal`, `smartphone`, `smile`, `smile-plus`, `sparkles`, `square`, `square-pen`, `star`, `table-2`, `trash-2`, `triangle-alert`, `upload-cloud`, `users`, `wand-2`, `x`
+
+### Product (28)
+
+`assistant-monogram-cc`, `assistant-monogram-g`, `assistant-monogram-m`, `chat-collapse`, `chat-expand`, `disclosure-caret`, `download-chevron`, `download-shield`, `folder-open`, `mac-app-download`, `panel-left-open`, `panel-right-open`, `pin-filled`, `project-command`, `shared-space`, `source-app-artifact`, `source-app-doc`, `source-dashboard`, `source-diff`, `source-experiment`, `source-link`, `source-visualization`, `source-wiki`, `star-filled`, `system-appearance`, `task-inline-check`, `task-selection-check`, `workspace-folder`
+
+### Lucide (26)
+
+`book-open`, `brain-circuit`, `circle-dot`, `circle-help`, `code-2`, `compass`, `corner-down-left`, `flask-conical`, `gauge`, `grip`, `info`, `layers`, `minus-circle`, `move`, `palette`, `paper-plane-filled`, `paperclip`, `route`, `shield-check`, `square-plus`, `sun`, `target`, `thumbs-down`, `thumbs-up`, `unplug`, `wifi-off`
+
+### Foundation (9)
+
+`content-quote`, `corner-radius`, `easing-curve`, `icon-keyline`, `spacing-gap`, `theme-contrast`, `type-scale`, `ui-text-scale`, `viewport-resize`
+
+SVG- and sprite-only icons (no React export): `source-app-artifact`, `source-app-doc`, `source-dashboard`, `source-diff`, `source-experiment`, `source-link`, `source-visualization`, `source-wiki`.
+
+## Package exports
+
+| Subpath | Target | Purpose |
+| --- | --- | --- |
+| `./react` | `./react.mjs (+ ./react.d.mts)` | 200 tree-shakable React 18+ exports (167 components, 33 aliases) and TypeScript types. |
+| `./sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>). |
+| `./svg/*` | `./svg/*` | 175 standalone master SVGs plus 2 compact 16 px masters under svg/compact/. |
+| `./icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, source, inline SVG, and optional upstream or compactSvg. |
+| `./coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
+| `./stroke` | `./stroke.mjs (+ ./stroke.d.mts)` | Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke. |
+| `./package.json` | `./package.json` | Package manifest. |
+
+## License and attributions
+
+- Original glyphs, animation engine, skills, and site: [MIT License](https://github.com/phil8-li/open-icon-library/blob/main/LICENSE) (Copyright 2026 Haoyang Li).
+- 29 icons on `main` are derived from Lucide (ISC License), including 7 derived from Feather Icons (MIT License). See [LICENSE-lucide.txt](https://github.com/phil8-li/open-icon-library/blob/main/LICENSE-lucide.txt).
+- Self-hosted Instrument Sans and Inter fonts are licensed under the SIL Open Font License 1.1.
+
+## Links
+
+- [Homepage](https://phil8-li.github.io/open-icon-library/)
+- [Compare icon libraries and FAQ](https://phil8-li.github.io/open-icon-library/compare/) ([Markdown](https://phil8-li.github.io/open-icon-library/compare/index.md))
+- [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-icon-library/setup.md)
+- [LLM index (llms.txt)](https://phil8-li.github.io/open-icon-library/llms.txt)
+- [GitHub repository](https://github.com/phil8-li/open-icon-library)
+- [Contributing guide](https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md)
+- [Issue tracker](https://github.com/phil8-li/open-icon-library/issues)
+- [Open Design System](https://github.com/phil8-li/open-design-system)
+- [Open Illustration](https://github.com/phil8-li/open-illustration)

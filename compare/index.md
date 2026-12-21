@@ -1,0 +1,114 @@
+# Compare Open Icon Library with peer icon libraries
+
+> Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 2 compact 16 px masters, a combined SVG sprite, and 200 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
+
+- **Canonical comparison page:** https://phil8-li.github.io/open-icon-library/compare/
+- **Homepage:** https://phil8-li.github.io/open-icon-library/
+- **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
+- **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
+- **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
+- **Last updated:** 2026-12-21
+
+## How Open Icon Library compares with peer icon libraries
+
+| Dimension | Open Icon Library | Lucide | Heroicons | Phosphor Icons | Radix Icons | Tabler Icons | Font Awesome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Primary focus | Focused 175-glyph monochrome UI set plus motion engine and skills | Broad general-purpose open-source stroke icon set | Tailwind-aligned outline and solid UI icons | Flexible multi-weight family for UI and diagrams | Compact crisp icons for dense product interfaces | Large outline and filled set for web dashboards | Massive multi-style icon platform (Free and Pro) |
+| Grid and weights | 24×24 (170/175), 2.0u stroke, 100% round caps/joins | 24×24, configurable 2 px stroke, round caps/joins | 24×24 outline/solid, 20×20 mini, 16×16 micro | Single grid, 6 weights (thin to bold, fill, duotone) | 15×15 grid, single optical weight | 24×24 grid, outline and filled variants | 16×16 / 24×24 base, multiple styles (solid, regular, light) |
+| Catalog scale | 175 exact glyphs (146 authored, 29 Lucide on main) | Large catalog (over 1,000 community icons) | Medium catalog (around 300 concepts across 4 styles) | Large catalog (over 1,000 concepts × 6 weights) | Compact catalog (around 300 UI glyphs) | Very large catalog (thousands of glyphs) | Very large catalog (Free subset + larger Pro) |
+| Compact 16 px masters | 2 icons (auto-swap in React at size <= 16) | No separate compact masters | Yes (dedicated 20 px mini and 16 px micro sets) | No (uses 6 weights instead) | Native 15×15 design | No separate compact masters | No separate compact redraws |
+| Package distribution | Pinned GitHub tarball (not on npm registry) | Public npm registry (lucide-react, lucide, etc.) | Public npm registry (@heroicons/react, /vue) | Public npm registry (@phosphor-icons/react, etc.) | Public npm registry (@radix-ui/react-icons) | Public npm registry (@tabler/icons-react, etc.) | Public npm registry (Free), private registry/CDN (Pro) |
+| Framework wrappers | React 18+, raw SVG, inline sprite, JSON catalog | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, raw SVG | React, Vue, Svelte, Elm, Flutter, Web, SVG | React, raw SVG | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, Angular, Ember, SVG/JS, CSS webfont |
+| Built-in icon animations | 175 spring-physics stories in repo (not in tarball) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | CSS utility animations (spin, pulse, bounce, beat) |
+| Authoring skills and audits | 6 MIT agent skills, 4 direction studies, geometry audit CLI | Contribution docs and repo validators | None (fixed official catalog) | None (official release set) | None (fixed official catalog) | Contribution docs | Icon upload/kit tooling (Pro) |
+| License and pricing | MIT original; ISC (Lucide) and MIT (Feather) notices; free | ISC (MIT portions from Feather); free | MIT; free | MIT; free | MIT; free | MIT for icons; free (separate paid templates) | Free: CC BY 4.0 icons, OFL fonts, MIT code; Pro: paid commercial plans |
+
+*Note:* Peer catalog sizes and traits summarize general architectural characteristics without quoting unverified commercial pricing. Check each project's official repository or site for exact current counts and Font Awesome Pro plan rates. Open Icon Library counts are verified directly against commit 7725695 on main; the pinned README tarball (81779ac) ships the same 175 glyphs and 200 React exports with 109 authored and 66 Lucide-derived icons.
+
+## Which delivery format fits your project
+
+| Surface | Count | In tarball | 16 px compact swap | Best for |
+| --- | --- | --- | --- | --- |
+| Standalone SVGs (svg/) | 175 + 2 compact | Yes | Manual via svg/compact/ | Static sites, Figma imports, and non-React stacks |
+| Combined sprite (sprite.svg) | 175 symbols | Yes | No (master only) | Zero-JS HTML pages using inline <use href> |
+| React entry (./react) | 200 exports (167 icons) | Yes (1,000 B single ESM) | Automatic at size <= 16 | Tree-shaken React 18+ and TypeScript apps |
+| JSON catalog (icons.json) | 175 entries | Yes | Includes compactSvg field | Custom pickers, docs generators, and tooling |
+| Animation engine (site/engine/) | 175 stories | No (repo only) | Via specimen sheets | Inspecting or adopting spring-physics hover stories |
+| Direction studies (site/directions/) | 137 specimens (4 families) | No (repo only) | No (study reference) | Comparing stroke weight and corner voice |
+| Agent skills (skills/) | 6 skills (33 files) | No (repo only) | Documents 16 px rules | Authoring, auditing, and animating new glyphs |
+
+## When Open Icon Library fits best
+
+- **You want a compact, consistent 24-unit monochrome set:** 175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).
+- **You consume icons in React 18+ or plain HTML sprites:** Import one tree-shakable React component (1,000 B minified ESM for SearchIcon versus 60,248 B for all 200 exports) or inline sprite.svg once for zero-JavaScript HTML pages.
+- **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (33 files), a dependency-free SVG geometry auditor, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
+- **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 8,785-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
+
+## When another icon library fits better
+
+- **Lucide:** Choose Lucide when you need over 1,000 general-purpose icons, a public npm install (lucide-react), or official packages for Vue, Svelte, Solid, Preact, or Angular. Open Icon Library already retains 29 Lucide-derived glyphs on main with upstream attribution.
+- **Heroicons:** Choose Heroicons when you want dedicated 20 px mini and 16 px micro optical redraws across the entire catalog, plus matching solid variants and Tailwind CSS conventions on npm.
+- **Phosphor Icons:** Choose Phosphor Icons when your interface needs 6 coordinated stroke weights (thin, light, regular, bold, fill, and duotone) across a broad library.
+- **Radix Icons:** Choose Radix Icons when your UI renders mostly at 15×15 px in dense toolbars, inspectors, or Radix Primitives layouts and you prefer a public npm package.
+- **Tabler Icons:** Choose Tabler Icons when you need thousands of MIT-licensed outline and filled dashboard glyphs installed straight from npm.
+- **Font Awesome:** Choose Font Awesome when you require brand logos, webfont kits, CSS animation utilities out of the box, or a very large commercial catalog with Pro licensing. Open Icon Library explicitly excludes third-party service logos.
+
+## Supported runtimes, frameworks, and coding agents
+
+| Environment | Entry point | Requirements | Notes |
+| --- | --- | --- | --- |
+| React 18+ (Next.js, Vite, Remix) | `@phil8-li/open-icon-library/react` | Optional peer react >= 18 | 200 tree-shakable named exports (167 unique forwardRef components + 33 aliases), TypeScript types in react.d.mts, auto-swaps compact 16 px masters when size <= 16. Excludes 8 source-* icons. |
+| Plain HTML and static sites | `sprite.svg or svg/*.svg` | Zero JS, zero runtime deps | Inline sprite.svg once and reference <svg aria-hidden="true"><use href="#icon-search"></use></svg>, or embed individual SVGs from svg/ and svg/compact/. |
+| Vue, Svelte, Solid, Angular | `svg/*.svg or sprite.svg` | Zero runtime deps | No official framework-specific wrapper packages yet. Consume raw SVG files, the combined sprite, or icons.json through your bundler. |
+| Node.js 24 (local dev and CLI) | `npm run dev, npm test, scripts/*.mjs` | Node.js 24; devDeps esbuild 0.28.1 and react 19.2.4 for full tests | Local server runs on http://localhost:4190/. scripts/sync-assets.mjs and scripts/audit-icons.mjs need zero extra packages; render-sheet.mjs and render-frames.mjs require headless Chrome. |
+| AI coding agents | `setup.md, llms.txt, skills/*/SKILL.md` | Any agent able to read Markdown and run shell commands | Use setup.md for deterministic installation and verification, and follow skills/open-icon-design/ or skills/open-icon-animation/ when authoring or animating glyphs. |
+
+## Frequently asked questions about Open Icon Library
+
+### What is Open Icon Library?
+
+Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 2 compact 16 px masters, a combined 175-symbol SVG sprite, a JSON catalog, and 200 tree-shakable React 18+ exports with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills.
+
+### Who maintains Open Icon Library and what is its license?
+
+Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). Original glyphs, the animation engine, the 6 agent skills, and the static site are released under the MIT License (LICENSE). On main, 29 icons are derived from Lucide under the ISC License (including 7 originally from Feather Icons under the MIT License), documented in LICENSE-lucide.txt. Self-hosted Instrument Sans and Inter fonts use the SIL Open Font License 1.1.
+
+### How do I install Open Icon Library if it is not on npm?
+
+Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies.
+
+### What is the difference between the pinned tarball and the latest main commit?
+
+The pinned README tarball (81779ac, 2026-12-09) and commit 7725695 on main (2026-12-21) both contain 175 glyphs, 175 sprite symbols, and 200 React exports (167 components and 33 aliases). Commit 81779ac has 109 authored and 66 Lucide-derived glyphs, whereas commit 7725695 refines 90 glyphs (146 authored and 29 Lucide-derived) and adds the interactive site pages, animation engine, direction specimens, and 6 agent skills. See setup.md if you want the 7725695 tarball URL.
+
+### Which frameworks and runtimes does Open Icon Library support?
+
+The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 8-test suite run on Node.js 24.
+
+### Are all 175 icons exported from the React entry point?
+
+No. The React entry point (@phil8-li/open-icon-library/react) exports 200 named symbols representing 167 unique forwardRef components plus 33 reference-equal alias re-exports. Eight source-* icons (source-app-artifact, source-app-doc, source-dashboard, source-diff, source-experiment, source-link, source-visualization, and source-wiki) are distributed as standalone SVG and sprite symbols only.
+
+### How small is a single React icon import after tree-shaking?
+
+Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,000 B versus 60,248 B for export * from the React entry point (1.66% of the full bundle). Every createIcon call in react.mjs is marked with a /* @__PURE__ */ annotation so bundlers discard unused drawings, and test/tree-shaking.test.mjs verifies the ratio stays below 1/10.
+
+### How do the 16 px compact icon masters work?
+
+Two dense glyphs, thumbs-up and thumbs-down, include simplified 16 px masters in svg/compact/. In React, components automatically swap to their compact master when size is 16 or smaller. When using standalone SVGs, import from svg/compact/ manually; sprite.svg contains the 175 primary masters only.
+
+### Are the 175 animated icon stories included in the npm package?
+
+No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 188 files (64.3 kB packed, 387.4 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab.
+
+### What are the four design-direction studies, and are they affiliated with those brands?
+
+The repository includes 137 original SVG specimens across 67 comparison rows exploring four visual voices: Instagram-inspired (47 specimens, primary default at 2.0u), ChatGPT-inspired (32 specimens, 1.6u), Edits-inspired (31 specimens, 2.5u), and Threads-inspired (27 specimens, 2.0u). Every specimen is an original drawing studying geometric principles with no copied paths or third-party logos, and there is no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
+
+### What are the six agent skills and how do I use them?
+
+Under skills/, the repository ships 6 MIT-licensed skill directories (33 files total): open-icon-design, open-icon-animation, and four direction skills (instagram, threads, edits, chatgpt). Each contains a SKILL.md and reference Markdown guides covering the 24-unit keyline grid, squircle corners, flat-ink animation invariants, and review loops. Point a coding agent at the relevant SKILL.md when drawing or animating a glyph.
+
+### How do I contribute a new icon or verify the repository locally?
+
+Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored <name> when replacing a Lucide glyph), and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (9 tests), node scripts/sync-assets.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs.

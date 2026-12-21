@@ -1,0 +1,43 @@
+# Open Icon Library
+
+> Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 200 React exports, and 175 animated stories. MIT licensed.
+
+Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 2 compact 16 px masters, a 175-symbol SVG sprite, 200 tree-shakable React 18+ exports (167 unique forwardRef components and 33 aliases), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub tarball rather than the public npm registry.
+
+## Start here
+
+- [Setup guide (setup.md)](https://phil8-li.github.io/open-icon-library/setup.md): Step-by-step installation via pinned GitHub tarball, React 18+ and HTML sprite examples, verification command, and local dev runbook.
+- [Homepage (Markdown)](https://phil8-li.github.io/open-icon-library/index.md): Complete landing-page facts, package exports, and the full 175-icon catalog grouped by set.
+- [Compare icon libraries and FAQ (Markdown)](https://phil8-li.github.io/open-icon-library/compare/index.md): Side-by-side matrix against Lucide, Heroicons, Phosphor Icons, Radix Icons, Tabler Icons, and Font Awesome, delivery formats, runtime support, and 12 FAQs.
+
+## Core technical facts
+
+- **Owner & repository:** Haoyang (Phil) Li (`phil8-li`) — https://github.com/phil8-li/open-icon-library
+- **Package:** `@phil8-li/open-icon-library` v0.1.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f`).
+- **Static assets:** 175 master SVGs + 2 compact 16 px masters (`thumbs-up`, `thumbs-down`), 175 sprite symbols, 170/175 on `0 0 24 24` viewBox, 166/169 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
+- **React exports:** 200 named exports (167 unique `forwardRef` components + 33 aliases) with `react.d.mts`. 8 `source-*` icons are SVG/sprite-only.
+- **Bundle & archive:** `SearchIcon` minified ESM = 1,000 B vs 60,248 B full (1.66%, esbuild 0.28.1, `react` external). Packed tarball = 190 files (64.8 kB packed, 388.8 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Provenance (main `7725695`):** 146 authored, 29 Lucide-derived (7 Feather-derived). Pinned tarball `81779ac` has 109 authored / 66 Lucide.
+- **Repository-only extras:** 175 spring-physics animated stories (`site/engine/`, 8,785 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (33 files under `skills/`).
+- **Licenses:** MIT (`LICENSE`) for original work; ISC (Lucide) and MIT (Feather) in `LICENSE-lucide.txt`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.
+
+## Interactive web surfaces
+
+- [Landing page and icon browser](https://phil8-li.github.io/open-icon-library/)
+- [Animated icon laboratory](https://phil8-li.github.io/open-icon-library/site/animated.html)
+- [Design directions matrix](https://phil8-li.github.io/open-icon-library/site/directions.html)
+- [Comparison and FAQ (HTML)](https://phil8-li.github.io/open-icon-library/compare/)
+
+## Repository documentation and skills
+
+- [README.md](https://github.com/phil8-li/open-icon-library/blob/main/README.md)
+- [CONTRIBUTING.md](https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md)
+- [DESIGN.md](https://github.com/phil8-li/open-icon-library/blob/main/DESIGN.md)
+- [LICENSE](https://github.com/phil8-li/open-icon-library/blob/main/LICENSE)
+- [LICENSE-lucide.txt](https://github.com/phil8-li/open-icon-library/blob/main/LICENSE-lucide.txt)
+- [open-icon-design skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-design/SKILL.md): Core craft, 24-unit grid, squircle corners, audit workflow, and visual review loop (5 references).
+- [open-icon-animation skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-animation/SKILL.md): Flat-ink invariants, 3-rung storytelling, spring physics, and 12-point motion rubric (4 references).
+- [icon-direction-instagram skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-instagram/SKILL.md): Primary default voice, 2.0u stroke, independent inspired study (4 references).
+- [icon-direction-threads skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-threads/SKILL.md): Conversation voice, 2.0u stroke, independent inspired study (4 references and 1 script).
+- [icon-direction-edits skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-edits/SKILL.md): Heavy creator-tool voice, 2.5u stroke, independent inspired study (4 references and 1 script).
+- [icon-direction-chatgpt skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-chatgpt/SKILL.md): Light assistant voice, 1.6u stroke, independent inspired study (4 references).

@@ -1,74 +1,134 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Open Icon Library · Design directions</title>
-  <style>
-    :root { color-scheme:light dark; --page:light-dark(#fafafa,#141516); --card:light-dark(#fff,#1d1f21); --line:light-dark(#e3e5e7,#383b40); --muted:light-dark(#555d68,#adb5bf); --accent:light-dark(#153ca8,#acc4ff); --ink-light:#15171a; --ink-dark:#f2f4f6; font: 15px/1.5 system-ui,sans-serif; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--page); color:light-dark(#15171a,#f2f4f6); }
-    main { max-width:1760px; margin:auto; padding:clamp(20px,4vw,56px) max(16px,3vw); }
-    header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; column-gap:24px; }
-    h1 { font-size:clamp(30px,5vw,52px); line-height:1.04; letter-spacing:-.05em; margin:0; }
-    p { color:var(--muted); max-width:80ch; }
-    a { color:var(--accent); }
-    code { font:13px ui-monospace,monospace; }
-    .controls { display:flex; flex-wrap:wrap; gap:16px; align-items:end; margin:24px 0 16px; }
-    .controls label { display:grid; gap:5px; font-weight:600; }
-    .controls .check { display:flex; gap:8px; align-items:center; font-weight:600; min-height:44px; }
-    select, input[type=search] { font:inherit; min-height:40px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; color:inherit; }
-    output { align-self:center; color:var(--muted); font-variant-numeric:tabular-nums; }
-    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
-    table { border-collapse:collapse; width:100%; min-width:1100px; }
-    th, td { border-bottom:1px solid var(--line); padding:8px 10px; vertical-align:middle; }
-    thead th { position:sticky; top:0; background:var(--card); z-index:1; text-align:left; font-size:13px; }
-    thead th small { display:block; font-weight:400; color:var(--muted); }
-    thead th.primary { color:var(--accent); }
-    th[scope=row] { font:12px/1.3 ui-monospace,monospace; text-align:left; white-space:nowrap; }
-    th[scope=row] small { display:block; color:var(--muted); font-family:system-ui,sans-serif; }
-    tr.variant th[scope=row] { padding-left:22px; }
-    tr.extra th[scope=row]::after { content:" · extra"; color:var(--muted); font-family:system-ui,sans-serif; }
-    .cell { display:flex; gap:6px; }
-    .strip { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; min-height:48px; }
-    .strip.light { background:#fff; color:var(--ink-light); box-shadow:inset 0 0 0 1px #e3e5e7; }
-    .strip.dark { background:#141516; color:var(--ink-dark); }
-    .strip svg { display:block; flex:none; }
-    .strip .g { position:relative; display:block; flex:none; }
-    .strip .g .kl { position:absolute; inset:0; display:none; pointer-events:none; }
-    .keylines .strip .g .kl { display:block; }
-    .missing { display:flex; align-items:center; justify-content:center; min-height:48px; min-width:120px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); font-size:12px; }
-    .approx { font-size:11px; color:var(--muted); display:block; margin-top:2px; font-family:ui-monospace,monospace; }
-    .theme-light .strip.dark, .theme-dark .strip.light { display:none; }
-    footer { margin-top:28px; color:var(--muted); font-size:13px; }
-    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    [hidden] { display:none !important; }
-  </style>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+  <title>Design Directions — Open Icon Library</title>
+  <meta name="description" content="Compare 137 original icon direction specimens across 4 inspired families and 67 rows at 16, 24, and 32 px on light and dark backgrounds.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preload" href="./fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      var t = localStorage.getItem("oil-theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/sheet.css">
 </head>
 <body>
-<main>
-  <header><h1>Design directions</h1><a href="../index.html">Icon catalog</a></header>
-  <p>
-    Every shared concept drawn in each design family next to the current library glyph, at 16, 24 and 32 px on light and dark.
-    Instagram-inspired is the <strong>primary</strong> direction. The families are originals that apply each reference family's principles, never its paths or logos.
-    Specimens live in <code>site/directions/&lt;family&gt;/&lt;concept&gt;.svg</code>, and each family's design rules are in <code>skills/icon-direction-&lt;family&gt;/</code>.
-    Empty cells mean the specimen hasn't been drawn yet.
-  </p>
-  <div class="controls">
-    <label>Theme <select id="theme"><option value="both">Light + dark</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-    <label>Sizes <select id="sizes"><option value="16,24,32">16 · 24 · 32</option><option value="16">16 only (legibility check)</option><option value="16,24,32,48">16 · 24 · 32 · 48</option></select></label>
-    <label>Rows <select id="rows"><option value="all">All concepts</option><option value="shared">Shared only</option><option value="instagram">Instagram extras</option><option value="filled">Filled variants</option><option value="extra">Family extras</option></select></label>
-    <label>Filter <input id="filter" type="search" placeholder="concept id" autocomplete="off"></label>
-    <span class="check"><input id="keylines" type="checkbox"><label for="keylines">Keylines (live area 2–22, r10)</label></span>
-    <span class="check"><input id="complete" type="checkbox"><label for="complete">Hide families under 25 % drawn</label></span>
-    <output id="status" aria-live="polite">Loading specimens…</output>
-  </div>
-  <div class="table-wrap"><table id="table" aria-label="Design direction comparison"></table></div>
-  <footer>
-    Generated client-side from the files on disk; reload after adding specimens. Review protocol: <code>skills/open-icon-design/references/visual-review-loop.md</code>.
-  </footer>
-</main>
-<script type="module" src="./directions.mjs"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="sheet-page sheet-page--wide" tabindex="-1">
+    <nav class="sheet-topbar" aria-label="Primary">
+      <div class="sheet-topbar-start">
+        <a class="sheet-brand" href="../index.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="sheet-brand-name">Open Icon Library</span>
+        </a>
+        <div class="sheet-nav">
+          <a class="sheet-nav-link" href="../index.html">Icons</a>
+          <a class="sheet-nav-link" href="./animated.html">Animated</a>
+          <a class="sheet-nav-link" href="./directions.html" aria-current="page">Directions</a>
+        </div>
+      </div>
+      <div class="sheet-topbar-end">
+        <a class="sheet-gh-link" href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+          </svg>
+          <span class="sheet-gh-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" type="button" class="ctrl-icon-btn" aria-label="Switch to dark theme"></button>
+      </div>
+    </nav>
+
+    <header class="sheet-header">
+      <div class="sheet-title-row">
+        <h1 class="sheet-title">Design directions</h1>
+        <output id="status" class="sheet-count" aria-live="polite">Loading specimens…</output>
+      </div>
+      <p class="sheet-lede">
+        Every shared concept drawn across four original inspired design families beside the current library glyph, at 16, 24, and 32 px on light and dark. Instagram-inspired is the <strong>primary</strong> direction. Each family is an independent original exercise applying geometric principles—never copied paths or logos, with no affiliation or endorsement.
+      </p>
+    </header>
+
+    <section class="directions-controls" aria-label="Comparison controls">
+      <label class="ctrl-field-stack">
+        <span>Strip theme</span>
+        <span class="ctrl-select-wrap">
+          <select id="theme" class="ctrl-select">
+            <option value="both">Light + dark</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+          <svg class="ctrl-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </span>
+      </label>
+
+      <label class="ctrl-field-stack">
+        <span>Sizes</span>
+        <span class="ctrl-select-wrap">
+          <select id="sizes" class="ctrl-select">
+            <option value="16,24,32">16 · 24 · 32</option>
+            <option value="16">16 only (legibility check)</option>
+            <option value="16,24,32,48">16 · 24 · 32 · 48</option>
+          </select>
+          <svg class="ctrl-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </span>
+      </label>
+
+      <label class="ctrl-field-stack">
+        <span>Rows</span>
+        <span class="ctrl-select-wrap">
+          <select id="rows" class="ctrl-select">
+            <option value="all">All concepts</option>
+            <option value="shared">Shared only</option>
+            <option value="instagram">Instagram-inspired extras</option>
+            <option value="filled">Filled variants</option>
+            <option value="extra">Family extras</option>
+          </select>
+          <svg class="ctrl-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </span>
+      </label>
+
+      <label class="ctrl-field-stack">
+        <span>Filter concept</span>
+        <input id="filter" type="search" class="ctrl-search" placeholder="concept id" autocomplete="off" autocapitalize="none" autocorrect="off">
+      </label>
+
+      <label class="ctrl-check">
+        <input id="keylines" type="checkbox">
+        <span>Keylines (live area 2–22, r10)</span>
+      </label>
+
+      <label class="ctrl-check">
+        <input id="complete" type="checkbox">
+        <span>Hide families under 25% drawn</span>
+      </label>
+    </section>
+
+    <div class="table-wrap" role="region" aria-label="Design direction comparison matrix" tabindex="0">
+      <table id="table" class="dir-table"></table>
+    </div>
+
+    <footer class="sheet-footer">
+      <p>Specimens live in <code>site/directions/&lt;family&gt;/</code> and load strictly from each family's <code>index.json</code> manifest.</p>
+      <div class="sheet-footer-links">
+        <a href="../index.html#browse">Browse icons</a>
+        <a href="./animated.html">Animated lab</a>
+        <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-design/references/direction-router.md" target="_blank" rel="noopener">Direction router</a>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./directions.mjs"></script>
 </body>
 </html>
