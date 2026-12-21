@@ -18,71 +18,131 @@ import {
   lunge,
   settle,
   shapeContainer,
+  wrapPart,
 } from "../story-builders.mjs";
 
+/** Piecewise timeline `[[ms, value, ease?], ...]`; each segment eases with its own curve (default inOut). */
+function timeline(points) {
+  return (ms) => {
+    if (ms <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      const [t, v, ease = "inOut"] = points[i];
+      if (ms <= t) {
+        const [t0, v0] = points[i - 1];
+        const e = EASES[ease] ?? EASES.inOut;
+        return v0 + (v - v0) * e((ms - t0) / (t - t0 || 1));
+      }
+    }
+    return points[points.length - 1][1];
+  };
+}
+
 /**
- * Calligraphic two-beat checkmark tick (L-46, L-61):
- * Retracts cleanly in ~75ms, strikes swiftly down to the corner vertex, pauses 28ms to pivot the nib,
- * sweeps confidently up the long arm, and breathes briefly at exact rest.
+ * Show only the `[a, b]` fraction of a stroked path (0 = path start, 1 = path end) on the story clock.
+ * `span(ms)` returns `[a, b]`; `[0, 1]` clears the dash so frame 0 and the end are the untouched glyph.
+ * A stroke can retract toward the end that stays (root, corner, left edge) and redraw from it without
+ * ever blanking, and a diagonal can grow outward from a retained centre span.
+ */
+function strokeSpan(el, ctx, span, { duration, delay = 0 } = {}) {
+  if (!el || typeof el.getTotalLength !== "function") return;
+  const L = el.getTotalLength();
+  if (!L || !Number.isFinite(L)) return;
+  const clear = () => {
+    el.style.strokeDasharray = "";
+    el.style.strokeDashoffset = "";
+  };
+  ctx.cleanups.push(clear);
+  ctx.morph({
+    duration,
+    delay,
+    onUpdate(_u, ms) {
+      const [a, b] = span(ms);
+      if (a <= 1e-3 && b >= 1 - 1e-3) return clear();
+      const len = Math.max(0.01, (b - a) * L);
+      el.style.strokeDasharray = `${len.toFixed(3)} ${(L + 4).toFixed(3)}`;
+      el.style.strokeDashoffset = `${(-a * L).toFixed(3)}`;
+    },
+  });
+}
+
+/** True when the path's start point is nearer `[x, y]` than its end point. */
+function startsNear(el, [x, y]) {
+  const L = el.getTotalLength();
+  const p0 = el.getPointAtLength(0);
+  const p1 = el.getPointAtLength(L);
+  return Math.hypot(p0.x - x, p0.y - y) <= Math.hypot(p1.x - x, p1.y - y);
+}
+
+/** Number of `M`/`m` subpaths in a path's `d`. */
+function splitPathCount(el) {
+  return ((el.getAttribute("d") || "").match(/[Mm]/g) || []).length;
+}
+
+/**
+ * Cancel X drawn outward from its centre (x, circle-x, file-x-2): both diagonals contract to a retained
+ * centred span (`keepU` grid units) so a small X stays on screen, then each grows back out to its ends,
+ * the second 110 ms after the first.
+ */
+function crossFromCentre(s1, s2, ctx, { keepU = 4, duration = 600 } = {}) {
+  [s1, s2].forEach((s, i) => {
+    if (!s || typeof s.getTotalLength !== "function") return;
+    const a0 = 0.5 - Math.min(0.9, keepU / s.getTotalLength()) / 2;
+    const start = i === 0 ? 125 : 235;
+    const a = timeline([[0, 0], [110, a0, "out"], [start, a0], [start + 200, 0, "out"]]);
+    strokeSpan(s, ctx, (ms) => [a(ms), 1 - a(ms)], { duration });
+  });
+}
+
+/** Pure-flat commit fill: the node's own counter fills solid (outline → solid node), holds, and empties. */
+function fillNode(parent, node, ctx, { at, duration }) {
+  const cx = Number(node.getAttribute("cx"));
+  const cy = Number(node.getAttribute("cy"));
+  const r = Number(node.getAttribute("r"));
+  const sw = parseFloat(getComputedStyle(node).strokeWidth) || 2;
+  const full = r - sw / 2 + 0.1;
+  const dot = addExtra(parent, "circle", { cx, cy, r: 0, fill: "currentColor", stroke: "none" });
+  const k = timeline([[at, 0], [at + 90, 1, "out"], [at + 170, 1], [at + 300, 0]]);
+  ctx.morph({
+    duration,
+    onUpdate(_u, ms) {
+      const v = k(ms);
+      dot.setAttribute("r", v <= 0.01 ? "0" : (full * v).toFixed(3));
+    },
+  });
+}
+
+/**
+ * Re-strike a checkmark without ever blanking it (L-33, L-61):
+ * the downstroke, the turn and the start of the rise (at least 56% of the path) stay on screen; the
+ * rest of the upstroke retracts toward the corner, the nib pauses 25 ms, then strikes up again to the tip. Driven by the
+ * visible dash length (offset stays 0), so the tick is a tick in every frame and frame 0 is rest.
  */
 function tickCheckStroke(pathEl, ctx, { duration = 640, delay = 0, cornerRatio = 0.315 } = {}) {
   if (!pathEl || typeof pathEl.getTotalLength !== "function") return null;
   const L = pathEl.getTotalLength();
   if (!L || !Number.isFinite(L)) return null;
-
-  const gap = Math.max(6, L * 0.25);
-  const period = 2 * L + gap;
-  pathEl.style.strokeDasharray = `${L.toFixed(2)} ${(L + gap).toFixed(2)}`;
+  // Keep at least 56% so the rounded turn and the start of the rise stay: an elbow, never a bare slash.
+  const keep = L * Math.max(cornerRatio, 0.56);
+  const tail = L + 4;
   ctx.cleanups.push(() => {
     pathEl.style.strokeDasharray = "";
     pathEl.style.strokeDashoffset = "";
   });
-
-  const retractEnd = Math.min(0.16, 75 / duration);
-  const drawStart = retractEnd + 0.02;
-  const downEnd = drawStart + 0.19;
-  const pivotEnd = downEnd + 0.045;
-  const upEnd = 0.84;
-  // Unwrapped monotonic offsets: 0 -> -L -> -(L+gap) -> -(L+gap+L*cornerRatio) -> -(2L+gap)
-  const drawOrigin = -(L + gap);
-  const cornerOff = drawOrigin - L * cornerRatio;
+  const retractEnd = Math.min(0.2, 110 / duration);
+  const pivotEnd = retractEnd + Math.min(0.06, 25 / duration);
+  const upEnd = Math.min(0.8, pivotEnd + 300 / duration);
   const steps = Math.max(28, Math.round(duration / 12));
-  const offsets = new Set([0, retractEnd, drawStart, downEnd, pivotEnd, upEnd, 1]);
+  const offsets = new Set([0, retractEnd, pivotEnd, upEnd, 1]);
   for (let i = 1; i < steps; i++) offsets.add(i / steps);
-  const sorted = [...offsets].sort((a, b) => a - b);
-
-  const frames = sorted.map((u) => {
-    let off;
-    if (u <= retractEnd) {
-      off = -L * EASES.out(u / retractEnd);
-    } else if (u < drawStart) {
-      const k = (u - retractEnd) / (drawStart - retractEnd);
-      off = -L - gap * k;
-    } else if (u <= downEnd) {
-      const k = (u - drawStart) / (downEnd - drawStart);
-      off = lerp(drawOrigin, cornerOff, EASES.inOut(k));
-    } else if (u <= pivotEnd) {
-      off = cornerOff;
-    } else if (u <= upEnd) {
-      const k = (u - pivotEnd) / (upEnd - pivotEnd);
-      off = lerp(cornerOff, -period, EASES.out(k));
-    } else {
-      off = -period;
-    }
-    return { offset: u, strokeDashoffset: `${off.toFixed(2)}` };
+  const frames = [...offsets].sort((x, y) => x - y).map((u) => {
+    let vis;
+    if (u <= retractEnd) vis = lerp(L, keep, EASES.inOut(u / retractEnd));
+    else if (u <= pivotEnd) vis = keep;
+    else if (u <= upEnd) vis = lerp(keep, L, EASES.out((u - pivotEnd) / (upEnd - pivotEnd)));
+    else vis = L;
+    return { offset: u, strokeDasharray: `${vis.toFixed(2)} ${tail.toFixed(2)}`, strokeDashoffset: "0" };
   });
   return ctx.waapi(pathEl, frames, { duration, delay, easing: "linear", fill: "both" });
-}
-
-/**
- * Decisive sequential X cross without rotation (L-33, L-46, L-61):
- * First diagonal slashes down-right, then second diagonal crosses down-left while first is visible,
- * finishing with a calm Ma beat at exact rest.
- */
-function drawCrossX(s1, s2, ctx, duration = 680) {
-  if (!s1 || !s2) return;
-  ctx.draw(s1, { duration: 380, delay: 0, mode: "retract-draw", ease: "draw" });
-  ctx.draw(s2, { duration: 380, delay: 155, mode: "retract-draw", ease: "draw" });
 }
 
 /**
@@ -103,10 +163,12 @@ function animateBarChart3(svg, ctx) {
   const clipId = addClipRect(svg, -2, -2, 28, 23);
   const stage = addExtra(svg, "g", { "clip-path": `url(#${clipId})` });
 
+  // The chart re-measures from its CURRENT values (frame 0 = rest; the old rise-from-zero blanked
+  // 78% of the glyph on hover): each bar dips toward the baseline and climbs back, left to right.
   const bars = [
-    { d: "M3 21V12c0-.7.3-1 1-1h5v10", fromY: 11.2, at: 0, within: 420 },
-    { d: "M9 21V4c0-.7.3-1 1-1h4c.7 0 1 .3 1 1v17", fromY: 19.2, at: 110, within: 460 },
-    { d: "M15 21V7h5c.7 0 1 .3 1 1v13", fromY: 15.2, at: 220, within: 460 },
+    { d: "M3 21V12c0-.7.3-1 1-1h5v10", dip: 4.5, at: 0 },
+    { d: "M9 21V4c0-.7.3-1 1-1h4c.7 0 1 .3 1 1v17", dip: 8, at: 70 },
+    { d: "M15 21V7h5c.7 0 1 .3 1 1v13", dip: 6, at: 140 },
   ];
 
   for (const b of bars) {
@@ -116,7 +178,7 @@ function animateBarChart3(svg, ctx) {
     addExtra(g, "path", { d: b.d, fill: "none", stroke: "currentColor" });
     ctx.track(
       g,
-      { y: settle(0, { from: b.fromY, at: b.at, spring: SPRINGS.firm, within: b.within }) },
+      { y: lunge(b.dip, { at: b.at, anticipate: 0, out: 130, hold: 40, ease: "inOut", spring: SPRINGS.firm, backWithin: 420 }) },
       840
     );
   }
@@ -150,14 +212,16 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "an at-sign: a continuous address loop wrapping the core",
-    says: "The inner rounded core holds rock steady while the outer tail sweeps a full continuous circuit around it.",
-    whyRung: "A typographic loop with no mechanical joints traces one unbroken 360-degree circuit keeping >=78% ink visible (L-20).",
+    says: "The inner rounded core holds rock steady while the outer stroke draws back from its tail round the loop toward the stem, pauses, and writes itself out again to the tail.",
+    whyRung: "A typographic loop with no joints is told by its own pen path: the stem and 70% of the loop always stay (no blank, no lone dot), and the loop is rewritten in writing order from stem to tail.",
     holds: false,
-    duration: 840,
+    duration: 640,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const outerLoop = c.querySelector("path");
-      ctx.draw(outerLoop, { duration: 820, mode: "loop" });
+      const loop = c.querySelector("path");
+      if (!loop) return;
+      const b = timeline([[0, 1], [150, 0.7, "out"], [190, 0.7], [470, 1, "inOut"]]);
+      strokeSpan(loop, ctx, (ms) => [0, b(ms)], { duration: 640 });
     },
   },
 
@@ -165,8 +229,8 @@ export const STORIES = {
   "bar-chart-3": {
     rung: 1,
     motionClass: "drawing",
-    means: "a bar chart: columns rise sequentially from the baseline",
-    says: "The baseline holds steady while the three bars rise one by one from bottom to top and settle calmly.",
+    means: "a bar chart: its values update",
+    says: "The baseline holds steady while each bar dips toward it and climbs back to its value, left to right, settling calmly.",
     whyRung: "Each bar rises whole from behind a static clip along the baseline at constant stroke weight (L-19, L-33, L-36).",
     holds: false,
     duration: 840,
@@ -340,12 +404,12 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a checkmark: a hand-drawn confirmation tick",
-    says: "The checkmark strikes cleanly down to the corner, pivots, sweeps up to the tip, and rests calmly.",
-    whyRung: "Ticking a check is a drawing action; the two-beat nib cadence gives crisp calligraphic weight without scaling or bouncing (L-33, L-61).",
+    says: "The downstroke, the turn and most of the rise stay while the tip draws back a little, the nib pauses, and it strikes up again to the tip.",
+    whyRung: "Ticking is a drawing act; re-striking only the upstroke keeps the tick legible in every frame (no blank frame) while showing the confident second beat.",
     holds: false,
     duration: 640,
     animate(svg, ctx) {
-      tickCheckStroke(svg.querySelector("path"), ctx, { duration: 620, cornerRatio: 0.32 });
+      tickCheckStroke(svg.querySelector("path"), ctx, { duration: 620, cornerRatio: 0.78 });
     },
   },
 
@@ -354,13 +418,13 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a cancel circle: an X crossed inside a ring",
-    says: "The outer ring holds whole while the two X strokes cross sequentially without rotating.",
-    whyRung: "Crossing an X is a decisive two-stroke drawing act played at a calm, readable pace (L-56, L-61).",
+    says: "The outer ring holds whole while both X strokes pull in to a small centred X, then strike back out to the ring one after the other.",
+    whyRung: "Crossing an X is a decisive two-stroke drawing act; growing each diagonal outward from a retained 5u centre keeps a readable X in every frame (no detached flecks, no blank).",
     holds: false,
-    duration: 680,
+    duration: 600,
     animate(svg, ctx) {
-      const [s1, s2] = explodePath(svg.querySelector("path"));
-      drawCrossX(s1, s2, ctx, 680);
+      const [s1, s2] = explodePath(shapeContainer(svg).querySelector("path"));
+      crossFromCentre(s1, s2, ctx, { keepU: 5, duration: 600 });
     },
   },
 
@@ -369,50 +433,47 @@ export const STORIES = {
     rung: 1,
     motionClass: "drawing",
     means: "a contact badge: a person inside a circular portrait frame",
-    says: "The circular badge holds steady while the portrait leans slightly forward with a warm, calm head tilt inside the frame.",
-    whyRung: "Exploits the badge's true circular occlusion geometry (shoulders on r=6 centered at (12,21) clipped cleanly inside the r=10 ring) so the contact greets warmly without detaching from the rim (L-59, L-61).",
+    says: "The ring holds still while the person greets: the head lifts slightly and tilts about the neck as the shoulders rise a little, pause, and settle back.",
+    whyRung: "The portrait's own head and shoulders act (shoulder ends stay welded to the ring, head keeps >=1u clear of the ring), so no frame motion or added marks are needed.",
     holds: false,
-    duration: 820,
+    duration: 680,
     animate(svg, ctx) {
-      const origShoulders = svg.querySelector("path");
-      const circles = [...svg.querySelectorAll("circle")];
-      const origHead = circles[0];
-      const outerRing = circles[1];
-      if (!origShoulders || !origHead || !outerRing) return;
-
-      origShoulders.style.opacity = "0";
-      origHead.style.opacity = "0";
-
-      // Clip interior cleanly at r=10 centerline so extended shoulders stay seamlessly bound inside the outer ring
-      const clipId = addClipPath(svg, "M22 12A10 10 0 1 0 2 12A10 10 0 1 0 22 12Z");
-      const stage = addExtra(svg, "g", { "clip-path": `url(#${clipId})` });
-      svg.insertBefore(stage, outerRing);
-
-      // Shoulders circle (cx=12, cy=21, r=6) matches M17.925 20.056a6 6 0 0 0-11.851.001 to 3 decimals
-      const shouldersG = addExtra(stage, "g");
-      shouldersG.style.transformBox = "view-box";
-      shouldersG.style.transformOrigin = "12px 21px";
-      addExtra(shouldersG, "circle", { cx: "12", cy: "21", r: "6", fill: "none", stroke: "currentColor" });
-
-      // Head pivots around neck tangent point (12, 15) and lifts slightly ahead of shoulders so they never overlap
-      const headG = addExtra(stage, "g");
-      headG.style.transformBox = "view-box";
-      headG.style.transformOrigin = "12px 15px";
-      addExtra(headG, "circle", { cx: "12", cy: "11", r: "4", fill: "none", stroke: "currentColor" });
-
-      ctx.track(
-        shouldersG,
-        { y: breathe(-1.0, { at: 0, out: 200, hold: 190, back: 300 }) },
-        820
-      );
-      ctx.track(
-        headG,
-        {
-          y: breathe(-1.1, { at: 0, out: 200, hold: 190, back: 300 }),
-          rotate: breathe(13, { at: 15, out: 210, hold: 190, back: 295 }),
+      const c = shapeContainer(svg);
+      const kids = [...c.children];
+      const shoulders = kids.find((el) => el.tagName.toLowerCase() === "path");
+      const circles = kids.filter((el) => el.tagName.toLowerCase() === "circle");
+      if (!shoulders || circles.length < 2) return;
+      const r = (el) => Number(el.getAttribute("r"));
+      const head = r(circles[0]) < r(circles[1]) ? circles[0] : circles[1];
+      const hx = Number(head.getAttribute("cx"));
+      const hy = Number(head.getAttribute("cy"));
+      const hr = r(head);
+      const k = timeline([[0, 0], [180, 1, "out"], [340, 1], [600, 0, "inOut"]]);
+      // Head pivots about its neck point (just below the chin).
+      const headG = wrapPart(head, [hx, hy + hr + 0.5]);
+      ctx.track(headG, { y: (ms) => -0.5 * k(ms), rotate: (ms) => 12 * k(ms) }, 680);
+      // Shrug: the shoulder curve's middle rises while its ends stay on the ring.
+      const L = shoulders.getTotalLength();
+      const p0 = shoulders.getPointAtLength(0);
+      const p1 = shoulders.getPointAtLength(L);
+      const top = shoulders.getPointAtLength(L / 2);
+      const restD = shoulders.getAttribute("d");
+      const mx = (p0.x + p1.x) / 2;
+      const half = (p1.x - p0.x) / 2;
+      ctx.morph({
+        duration: 680,
+        onUpdate(_u, ms) {
+          const v = k(ms);
+          if (v <= 1e-3) {
+            shoulders.setAttribute("d", restD);
+            return;
+          }
+          const ty = top.y - 0.8 * v;
+          const cy = lerp(p0.y, ty, 0.68);
+          const d = `M${p0.x} ${p0.y}C${(mx - half * 0.74).toFixed(3)} ${cy.toFixed(3)} ${(mx - half * 0.41).toFixed(3)} ${ty.toFixed(3)} ${mx} ${ty.toFixed(3)}S${(mx + half * 0.74).toFixed(3)} ${cy.toFixed(3)} ${p1.x} ${p1.y}`;
+          shoulders.setAttribute("d", d);
         },
-        820
-      );
+      });
     },
   },
 
@@ -610,13 +671,14 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a rejected file: an X crossed in the bottom corner",
-    says: "The document page holds whole while the two corner X strokes cross sequentially without rotating.",
-    whyRung: "Matches circle-x and x sibling class (L-47, L-56).",
+    says: "The document page holds whole while the corner X pulls in to a small centred X, then each stroke strikes back out to its ends in turn.",
+    whyRung: "Matches circle-x: each diagonal grows outward from a retained 4u centre, so the corner always reads as an X, never a pen or a detached slash.",
     holds: false,
-    duration: 680,
+    duration: 600,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      drawCrossX(c.children[2], c.children[3], ctx, 680);
+      const kids = [...c.children];
+      crossFromCentre(kids[2], kids[3], ctx, { keepU: 4, duration: 600 });
     },
   },
 
@@ -625,27 +687,28 @@ export const STORIES = {
     rung: 2,
     motionClass: "drawing",
     means: "a git branch: a new branch splits upward from the main trunk",
-    says: "The main trunk and nodes hold whole while the branch curve draws upward from the trunk and lights the head commit.",
-    whyRung: "Splits the compound path so the trunk holds solid and the branch curves in true root-to-head direction (L-09, L-36), ending with a flat commit pulse and Ma hold (L-59, L-61).",
+    says: "The trunk and both nodes hold whole while the branch pulls back toward the trunk, grows out again to the head commit, and the head node fills solid for a beat.",
+    whyRung: "Branching is drawn from the glyph's own branch stroke in root-to-head order (a stub always stays at the root, no blank); the head node's own counter fills solid as the commit lands, then empties.",
     holds: false,
-    duration: 840,
+    duration: 700,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const origPath = c.children[0];
-      if (!origPath) return;
-      origPath.style.opacity = "0";
-
-      // Held vertical main trunk (6,15) -> (6,3)
-      addExtra(c, "path", { d: "M6 15V3", fill: "none", stroke: "currentColor" });
-      // Reversed outward branch curve: (6,15) -> (15,6), pixel-identical to M15 6a9 9 0 0 0-9 9
-      const branchCurve = addExtra(c, "path", {
-        d: "M6 15A9 9 0 0 1 15 6",
-        fill: "none",
-        stroke: "currentColor",
-      });
-
-      ctx.draw(branchCurve, { duration: 480, delay: 0, mode: "retract-draw", ease: "draw" });
-      pulseNodeDot(c, 18, 6, 1.35, ctx, { at: 380, out: 110, hold: 170, back: 170, duration: 840 });
+      const kids = [...c.children];
+      const paths = kids.filter((el) => el.tagName.toLowerCase() === "path");
+      const nodes = kids.filter((el) => el.tagName.toLowerCase() === "circle");
+      if (paths.length < 2 || nodes.length < 2) return;
+      const [branch, trunk] = paths;
+      const centre = (n) => [Number(n.getAttribute("cx")), Number(n.getAttribute("cy"))];
+      // Root node = the one the trunk runs into; head node = the other one.
+      const tL = trunk.getTotalLength();
+      const tEnds = [trunk.getPointAtLength(0), trunk.getPointAtLength(tL)];
+      const nearTrunk = (n) => Math.min(...tEnds.map((p) => Math.hypot(p.x - centre(n)[0], p.y - centre(n)[1])));
+      const head = nearTrunk(nodes[0]) > nearTrunk(nodes[1]) ? nodes[0] : nodes[1];
+      const headAtStart = startsNear(branch, centre(head));
+      // Head end retracts toward the root (78%), pauses, and regrows to the head.
+      const cut = timeline([[0, 0], [110, 0.78, "out"], [150, 0.78], [380, 0, "out"]]);
+      strokeSpan(branch, ctx, (ms) => (headAtStart ? [cut(ms), 1] : [0, 1 - cut(ms)]), { duration: 700 });
+      fillNode(c, head, ctx, { at: 340, duration: 700 });
     },
   },
 
@@ -689,25 +752,55 @@ export const STORIES = {
     rung: 2,
     motionClass: "drawing",
     means: "a pull request: an incoming branch routes upward and left into the target branch",
-    says: "The main branch holds steady while the pull request path routes upward from the feature node toward the target and lights it.",
-    whyRung: "Reverses the PR stroke to travel from the feature commit toward the target node (L-09, L-36), matching git-branch and git-fork siblings (L-47, L-61).",
+    says: "The nodes and main branch hold steady while the request route pulls back toward the feature node, then runs up and round the corner with its arrowhead riding the tip, and the target node fills solid for a beat.",
+    whyRung: "The glyph's own route and arrowhead act out the request travelling from the feature commit into the target (the head turns the corner with the stroke, never blanks); the target node's counter fills solid as it arrives.",
     holds: false,
-    duration: 840,
+    duration: 700,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const origPr = c.children[2];
-      if (!origPr) return;
-      origPr.style.opacity = "0";
+      const kids = [...c.children];
+      const nodes = kids.filter((el) => el.tagName.toLowerCase() === "circle");
+      const prEl = kids.filter((el) => el.tagName.toLowerCase() === "path").find((p) => splitPathCount(p) > 1);
+      if (!prEl || nodes.length < 2) return;
+      const subs = explodePath(prEl);
+      const lens = subs.map((s) => s.getTotalLength());
+      const route = subs[lens.indexOf(Math.max(...lens))];
+      const arrow = subs.find((s) => s !== route);
+      const L = route.getTotalLength();
+      const at = (s) => route.getPointAtLength(Math.max(0, Math.min(L, s)));
+      const tip = at(L);
+      const angleAt = (s) => {
+        // Trailing chord: 3u at rest (the straight end), up to 4.5u in the bend, so the wings ride clear of the curve.
+        const a = at(s - Math.min(4.5, 3 + 0.9 * (L - s)));
+        const b = at(s);
+        return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      };
+      const restAngle = angleAt(L);
+      // Target = node nearest the route tip.
+      const centre = (n) => [Number(n.getAttribute("cx")), Number(n.getAttribute("cy"))];
+      const dist = (n) => Math.hypot(centre(n)[0] - tip.x, centre(n)[1] - tip.y);
+      const target = dist(nodes[0]) < dist(nodes[1]) ? nodes[0] : nodes[1];
 
-      // Reversed PR curve: from (18,15) up and left toward target (6,6), pixel-identical to M13 6h3a2 2 0 0 1 2 2v7
-      const prPath = addExtra(c, "path", {
-        d: "M18 15V8A2 2 0 0 0 16 6H13",
-        fill: "none",
-        stroke: "currentColor",
-      });
-
-      ctx.draw(prPath, { duration: 480, delay: 0, mode: "retract-draw", ease: "draw" });
-      pulseNodeDot(c, 6, 6, 1.35, ctx, { at: 380, out: 110, hold: 170, back: 170, duration: 840 });
+      const reach = timeline([[0, 1], [130, 0.5, "out"], [170, 0.5], [400, 1, "inOut"]]);
+      strokeSpan(route, ctx, (ms) => [0, reach(ms)], { duration: 700 });
+      const head = arrow ? wrapPart(arrow, [tip.x, tip.y]) : null;
+      if (head) {
+        ctx.morph({
+          duration: 700,
+          onUpdate(_u, ms) {
+            const b = reach(ms);
+            if (b >= 1 - 1e-4) {
+              head.style.transform = "";
+              return;
+            }
+            const p = at(b * L);
+            let rot = angleAt(b * L) - restAngle;
+            rot = ((rot + 540) % 360) - 180;
+            head.style.transform = `translate(${(p.x - tip.x).toFixed(3)}px, ${(p.y - tip.y).toFixed(3)}px) rotate(${rot.toFixed(2)}deg)`;
+          },
+        });
+      }
+      fillNode(c, target, ctx, { at: 370, duration: 700 });
     },
   },
 
@@ -751,13 +844,18 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a minus dash: a clean subtraction stroke",
-    says: "The horizontal dash sweeps cleanly from left to right and settles calmly at rest.",
-    whyRung: "A single horizontal bar has no sub-parts; drawing the stroke cleanly left to right tells the subtraction mark without scaling (L-33).",
+    says: "The left end holds while the right half of the dash is taken away, pauses, and is drawn back out to its full length.",
+    whyRung: "A single bar has no sub-parts; subtracting half of its own stroke (left end pinned, y and weight constant) tells the minus without scaling or a blank frame.",
     holds: false,
-    duration: 620,
+    duration: 600,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      ctx.draw(c.querySelector("path"), { duration: 540, mode: "retract-draw", ease: "draw" });
+      const bar = shapeContainer(svg).querySelector("path");
+      if (!bar) return;
+      // Keep the left end: whichever end of the stroke has the smaller x.
+      const box = bar.getBBox();
+      const leftAtStart = startsNear(bar, [box.x, box.y + box.height / 2]);
+      const b = timeline([[0, 1], [155, 0.5, "out"], [235, 0.5], [480, 1, "inOut"]]);
+      strokeSpan(bar, ctx, (ms) => (leftAtStart ? [0, b(ms)] : [1 - b(ms), 1]), { duration: 600 });
     },
   },
 
@@ -867,33 +965,31 @@ export const STORIES = {
 
   // 138. table-2 (frame holds; header rule then column rule draw, and flat monochrome header band briefly tints & breathes)
   "table-2": {
-    rung: 2,
+    rung: 3,
     motionClass: "drawing",
     means: "a data table: header and column dividers structure the grid",
-    says: "The outer frame holds whole while the header and column dividers draw sequentially and the header row briefly highlights.",
-    whyRung: "Combines crisp sequential gridlines with a subtle flat monochrome header band tint (L-22) and calm Ma hold so the header-and-columns structure reads immediately (L-59, L-61).",
+    says: "The frame and the header corner cell hold while the header rule redraws rightward from the column junction, then the column rule redraws downward from it.",
+    whyRung: "Ruling a table is a drawing act; both rules keep their 6u stubs to the (9,9) junction, so the grid always reads, and they redraw in ruling order (rightward, then downward).",
     holds: false,
-    duration: 800,
+    duration: 620,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const parts = explodePath(c.querySelector("path"));
-      // Pure-flat header band matching top rounded corners (rx=2) and square y=9 divider, placed behind strokes
-      const headerBand = addExtra(c, "path", {
-        d: "M5 3H19A2 2 0 0 1 21 5V9H3V5A2 2 0 0 1 5 3Z",
-        fill: "currentColor",
-        stroke: "none",
-        opacity: "0",
-      });
-      c.insertBefore(headerBand, c.firstChild);
-
-      // parts[5] = horizontal header rule (M3 9 h18), parts[2] = vertical column divider (M9 3 v18)
-      ctx.draw(parts[5], { duration: 380, delay: 0, mode: "retract-draw", ease: "draw" });
-      ctx.draw(parts[2], { duration: 380, delay: 160, mode: "retract-draw", ease: "draw" });
-      ctx.track(
-        headerBand,
-        { opacity: breathe(0.18, { at: 250, out: 140, hold: 190, back: 200 }) },
-        800
-      );
+      const path = c.querySelector("path");
+      if (!path) return;
+      const parts = explodePath(path);
+      const horiz = parts.find((p) => p.getBBox().height < 0.01);
+      const vert = parts.find((p) => p.getBBox().width < 0.01);
+      if (!horiz || !vert) return;
+      const hb = horiz.getBBox();
+      const vb = vert.getBBox();
+      // Junction = where the rules cross; each keeps its stub from the frame to that junction.
+      const rule = (el, keep, redrawAt) => {
+        const fromStart = startsNear(el, el === horiz ? [hb.x, hb.y] : [vb.x, vb.y]);
+        const b = timeline([[0, 1], [100, keep, "out"], [redrawAt, keep], [redrawAt + 220, 1, "inOut"]]);
+        strokeSpan(el, ctx, (ms) => (fromStart ? [0, b(ms)] : [1 - b(ms), 1]), { duration: 620 });
+      };
+      rule(horiz, (vb.x - hb.x) / hb.width, 110);
+      rule(vert, (hb.y - vb.y) / vb.height, 235);
     },
   },
 
@@ -933,13 +1029,13 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a close cross: two strokes cross cleanly",
-    says: "The first diagonal draws down-right, followed by the second diagonal crossing down-left without rotating.",
-    whyRung: "Crossing an X is a two-stroke drawing act played cleanly in sequence (L-56, L-61).",
+    says: "Both strokes pull in to a small centred X, then strike back out to their ends, the second just after the first, without rotating.",
+    whyRung: "Crossing an X is a two-stroke drawing act; growing each diagonal outward from a retained 11u centre (half size) keeps an X in every frame (no blank, no lone slash).",
     holds: false,
-    duration: 680,
+    duration: 600,
     animate(svg, ctx) {
-      const [s1, s2] = explodePath(svg.querySelector("path"));
-      drawCrossX(s1, s2, ctx, 680);
+      const [s1, s2] = explodePath(shapeContainer(svg).querySelector("path"));
+      crossFromCentre(s1, s2, ctx, { keepU: 11, duration: 600 });
     },
   },
 
@@ -949,20 +1045,49 @@ export const STORIES = {
   "source-dashboard": {
     rung: 1,
     motionClass: "drawing",
-    means: "a dashboard chart source: columns rise sequentially from the baseline",
-    says: "The baseline holds steady while all three bars rise sequentially from bottom to top and settle calmly.",
-    whyRung: "Matches bar-chart-3 sibling with identical bar geometry (L-19, L-36, L-47).",
+    means: "a dashboard source: its tiles re-lay out",
+    says: "The rounded panel holds while the tile dividers slide: the column divider moves right with its cross rule, the cross rule drops, they pause, and glide back to the original layout.",
+    whyRung: "The panel's own dividers are the dashboard's layout, so resizing the tiles by moving those strokes (constant weight, frame fixed) is the act itself; no added marks are needed.",
     holds: false,
-    duration: 840,
-    animate: animateBarChart3,
+    duration: 680,
+    animate(svg, ctx) {
+      const c = shapeContainer(svg);
+      const path = c.querySelector("path");
+      if (!path) return;
+      const parts = explodePath(path);
+      const vert = parts.find((p) => p.getBBox().width < 0.01);
+      const horiz = parts.find((p) => p.getBBox().height < 0.01);
+      if (!vert || !horiz) return;
+      const vb = vert.getBBox();
+      const hb = horiz.getBBox();
+      const restV = vert.getAttribute("d");
+      const restH = horiz.getAttribute("d");
+      const right = hb.x + hb.width; // the cross rule stays welded to the panel's right wall
+      const dx = timeline([[0, 0], [180, 2, "out"], [370, 2], [620, 0, "inOut"]]);
+      const dy = timeline([[0, 0], [70, 0], [250, 1.5, "out"], [370, 1.5], [620, 0, "inOut"]]);
+      ctx.morph({
+        duration: 680,
+        onUpdate(_u, ms) {
+          const x = dx(ms);
+          const y = dy(ms);
+          if (Math.abs(x) < 1e-3 && Math.abs(y) < 1e-3) {
+            vert.setAttribute("d", restV);
+            horiz.setAttribute("d", restH);
+            return;
+          }
+          vert.setAttribute("d", `M${(vb.x + x).toFixed(3)} ${vb.y}V${vb.y + vb.height}`);
+          horiz.setAttribute("d", `M${(vb.x + x).toFixed(3)} ${(hb.y + y).toFixed(3)}H${right}`);
+        },
+      });
+    },
   },
 
   // 170. source-visualization (bar chart sibling, direct local helper — no circular import)
   "source-visualization": {
     rung: 1,
     motionClass: "drawing",
-    means: "a visualization source: columns rise sequentially from the baseline",
-    says: "The baseline holds steady while all three bars rise sequentially from bottom to top and settle calmly.",
+    means: "a visualization source: its values update",
+    says: "The baseline holds steady while each bar dips toward it and climbs back to its value, left to right, settling calmly.",
     whyRung: "Matches bar-chart-3 and source-dashboard siblings with identical bar geometry (L-19, L-36, L-47).",
     holds: false,
     duration: 840,
@@ -974,12 +1099,12 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "an inline task check: a crisp confirmation tick",
-    says: "The inline checkmark strikes down to the corner, pivots, sweeps up to the tip, and rests calmly.",
-    whyRung: "Matches check sibling class with calligraphic two-beat cadence (L-47, L-61).",
+    says: "The inline checkmark's long stroke draws back toward the corner while the downstroke and part of the rise stay, pauses, and strikes up again to the tip.",
+    whyRung: "Matches check sibling class; on the native 12-unit grid the tick keeps 78% of the path (the rise stays clearly taller than the downstroke) so it reads as a tick, not a chevron, in every frame.",
     holds: false,
     duration: 600,
     animate(svg, ctx) {
-      tickCheckStroke(svg.querySelector("path"), ctx, { duration: 580, cornerRatio: 0.314 });
+      tickCheckStroke(svg.querySelector("path"), ctx, { duration: 580, cornerRatio: 0.78 });
     },
   },
 
@@ -988,16 +1113,25 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a selection checkmark: a crisp left-to-right confirmation tick",
-    says: "The checkmark ticks cleanly down to the corner, pivots, sweeps up to the tip, and lands on exact rest.",
-    whyRung: "Matches check and task-inline-check siblings; reversed path order normalized left-to-right during draw (L-47, L-61).",
+    says: "The checkmark's long stroke draws back toward the corner while the short downstroke and part of the rise stay, pauses, and strikes up again to the tip.",
+    whyRung: "Matches check and task-inline-check; the stroke is redrawn in writing order (left to right) and keeps 78% of its length (rise taller than the downstroke), so it is a tick, never a chevron, in every frame.",
     holds: false,
     duration: 640,
     animate(svg, ctx) {
       const p = svg.querySelector("path");
       if (!p) return;
       // Original path draws right-to-left (m20 6-11 11-5-5); draw left-to-right on stage, rest restores exact original SVG
+      const rest = p.getAttribute("d");
       p.setAttribute("d", "M4 12l5 5L20 6");
-      tickCheckStroke(p, ctx, { duration: 620, cornerRatio: 0.312 });
+      ctx.cleanups.push(() => p.setAttribute("d", rest));
+      tickCheckStroke(p, ctx, { duration: 620, cornerRatio: 0.78 });
+      // Frame 0 and the settled tail show the original path itself (same length, so the dash still fits).
+      ctx.morph({
+        duration: 640,
+        onUpdate(_u, ms) {
+          p.setAttribute("d", ms <= 0 || ms >= 600 ? rest : "M4 12l5 5L20 6");
+        },
+      });
     },
   },
 };

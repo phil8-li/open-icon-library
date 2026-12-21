@@ -23,11 +23,12 @@ import {
   wrapWhole,
 } from "../story-builders.mjs";
 
+const f2 = (n) => n.toFixed(2);
 const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
 
 /** Shared helper for circular arrows (refresh-cw / rotate-ccw) with smooth 360° spring lock and subtle tail chase. */
 function circularArrowSweep({ dir, means, says, whyRung }) {
-  const duration = 880;
+  const duration = 820;
   return {
     rung: 1,
     motionClass: "rotational",
@@ -37,42 +38,26 @@ function circularArrowSweep({ dir, means, says, whyRung }) {
     holds: false,
     duration,
     animate(svg, ctx) {
+      // One calm revolution in the arrowhead's direction: cruise then decelerate onto exact rest
+      // (≈6°/10 ms peak; the old spring spin hit 14°/10 ms and its chasing-tail gap read as a break).
       const c = shapeContainer(svg);
-      const arc = c.children[0];
+      const head = [...c.children].filter((el) => el.tagName.toLowerCase() === "path")[1];
       const whole = wrapWhole(svg, [12, 12]);
-
-      ctx.track(
-        whole,
-        {
-          rotate: settle(dir * 360, {
-            from: 0,
-            spring: { freq: 1.5, zeta: 0.8 },
-            within: 840,
-          }),
-        },
-        duration
-      );
-
-      const L = arc && typeof arc.getTotalLength === "function" ? arc.getTotalLength() : 0;
-      if (L > 0) {
-        const tuckCurve = breathe(0.16 * L, {
-          at: 0,
-          out: 240,
-          hold: 160,
-          back: 380,
-          outEase: "out",
-          backEase: "inOut",
-        });
-        arc.style.strokeDasharray = `${L.toFixed(2)} ${(L + 4).toFixed(2)}`;
+      const turn = calmTurn(dir * 360, 780, 0);
+      ctx.track(whole, { rotate: turn }, duration);
+      // The head's long wing tip sits 11.7u from the centre, so a full turn sweeps its cap past the
+      // viewBox corners. Retract that wing tip 1.5u toward its corner during the first ~30° and
+      // restore it over the last ~20° (no scaling, rest geometry untouched at both ends).
+      const m = head && (head.getAttribute("d") || "").match(/^M\s*([\d.]+)[\s,]+([\d.]+)(.*)$/);
+      if (m) {
+        const [x0, y0, rest] = [Number(m[1]), Number(m[2]), m[3]];
         ctx.morph({
           duration,
-          onUpdate(u, ms) {
-            const tuck = u >= 0.96 ? 0 : tuckCurve(ms);
-            arc.style.strokeDashoffset = tuck > 0.01 ? `${(-tuck).toFixed(2)}` : "0";
-            if (u >= 1) {
-              arc.style.strokeDasharray = "";
-              arc.style.strokeDashoffset = "";
-            }
+          onUpdate(_u, ms) {
+            const deg = Math.abs(turn(ms));
+            const k = deg <= 0 ? 0 : deg < 30 ? deg / 30 : deg > 340 ? Math.max(0, (360 - deg) / 20) : 1;
+            const inward = 1.5 * EASES.inOut(k);
+            head.setAttribute("d", k > 0 ? `M${x0} ${(y0 + inward).toFixed(2)}${rest.replace(/^\s*v\s*([\d.]+)/, (_s, v) => `v${(Number(v) - inward).toFixed(2)}`)}` : m[0]);
           },
         });
       }
@@ -82,27 +67,20 @@ function circularArrowSweep({ dir, means, says, whyRung }) {
 
 /** Shared helper for symmetric '+' arms that turn 90° on a brisk spring with pure-flat radial arm breath (zero scale). */
 function animatePlusArms(ctx, { hBar, vBar, cx, cy, baseHalf, peakDelta, duration = 680 }) {
-  const plusGroup = wrapPart([hBar, vBar], [cx, cy]);
-  ctx.track(
-    plusGroup,
-    { rotate: settle(90, { from: 0, spring: SPRINGS.brisk, within: duration - 40 }) },
-    duration
-  );
-
-  const armBreath = breathe(peakDelta, {
-    at: 0,
-    out: 170,
-    hold: 120,
-    back: 310,
-    outEase: "out",
-    backEase: "inOut",
-  });
+  // "Add" = the cross grows: the horizontal arm reaches out first, the vertical answers 45 ms later,
+  // both breathe at the larger cross and settle home. The silhouette is a plus in EVERY frame
+  // (a 90° turn passes through a × at 45°, which reads as "close").
+  const reach = (at) =>
+    lunge(peakDelta, { at, anticipate: 0, out: 150, hold: 110, ease: "out", spring: SPRINGS.firm, backWithin: 300 });
+  const hTrack = reach(0);
+  const vTrack = reach(45);
   ctx.morph({
-    duration: duration - 20,
-    onUpdate(u, ms) {
-      const half = baseHalf + (u >= 0.98 ? 0 : armBreath(ms));
-      hBar.setAttribute("d", `M${(cx - half).toFixed(2)} ${cy}H${(cx + half).toFixed(2)}`);
-      vBar.setAttribute("d", `M${cx} ${(cy - half).toFixed(2)}V${(cy + half).toFixed(2)}`);
+    duration,
+    onUpdate(_u, ms) {
+      const h = baseHalf + hTrack(ms);
+      const v = baseHalf + vTrack(ms);
+      hBar.setAttribute("d", `M${(cx - h).toFixed(2)} ${cy}H${(cx + h).toFixed(2)}`);
+      vBar.setAttribute("d", `M${cx} ${(cy - v).toFixed(2)}V${(cy + v).toFixed(2)}`);
     },
   });
 }
@@ -196,13 +174,13 @@ export const STORIES = {
     },
   },
 
-  // 56. folder-plus (folder holds whole; inner '+' turns 90° with pure-flat radial arm breath)
+  // 56. folder-plus (folder holds whole; inner '+' grows arm by arm)
   "folder-plus": {
     rung: 1,
     motionClass: "rotational",
-    means: "a new-folder icon: its plus turns cleanly to add a folder",
-    says: "The folder holds steady while the inner plus turns 90 degrees on a brisk spring with a subtle flat arm breath.",
-    whyRung: "Container holds whole (L-52) while the 4-fold symmetric plus turns and breathes at constant stroke weight.",
+    means: "a new-folder icon: its plus grows to add a folder",
+    says: "The folder holds steady while the inner plus reaches outward, horizontal arm first and vertical 45 ms later, then settles.",
+    whyRung: "Container holds whole while the plus grows by moving its own endpoints (constant stroke, a plus in every frame).",
     holds: false,
     duration: 680,
     animate(svg, ctx) {
@@ -210,7 +188,7 @@ export const STORIES = {
       if (!paths[1]) return;
       const [vBar, hBar] = explodePath(paths[1]);
       if (!vBar || !hBar) return;
-      animatePlusArms(ctx, { hBar, vBar, cx: 12, cy: 13.5, baseHalf: 3.5, peakDelta: 0.65, duration: 680 });
+      animatePlusArms(ctx, { hBar, vBar, cx: 12, cy: 13.5, baseHalf: 3.5, peakDelta: 1.2, duration: 680 });
     },
   },
 
@@ -266,52 +244,43 @@ export const STORIES = {
     },
   },
 
-  // 65. history (outer CCW arrow lunges counter-clockwise; independent minute & hour hands rewind 2:1)
+  // 65. history (the arrow steps back counter-clockwise while the minute hand rewinds a full turn)
   history: {
     rung: 1,
     motionClass: "rotational",
     means: "a history clock: time rewinds counter-clockwise",
-    says: "The circular arrow nudges counter-clockwise with a calm apex breath while independent minute and hour hands rewind at a coupled 2:1 ratio.",
-    whyRung: "Rewinds both clock hands independently counter-clockwise as the exact mirror of clock (L-47).",
+    says: "The circular arrow steps back counter-clockwise with a calm breath while the minute hand rewinds one full turn and the hour hand eases back an hour.",
+    whyRung: "Rewinding the clock hands is the meaning; the arrow's short counter-clockwise step names the direction without spinning the whole glyph.",
     holds: false,
-    duration: 1060,
+    duration: 900,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const [arc, head, handsPath] = [...c.children];
+      const [arc, head, handsPath] = [...c.children].filter((el) => el.tagName.toLowerCase() === "path");
       if (!arc || !head || !handsPath) return;
       const outer = wrapPart([arc, head], [12, 12]);
+      // Split the hands at the clock centre, reading both tips from the glyph's own path.
+      const L = handsPath.getTotalLength();
+      const a = handsPath.getPointAtLength(0);
+      const b = handsPath.getPointAtLength(L);
+      const [minTip, hourTip] = Math.hypot(a.x - 12, a.y - 12) >= Math.hypot(b.x - 12, b.y - 12) ? [a, b] : [b, a];
       handsPath.style.opacity = "0";
-
-      // Append inside c so split hands inherit its scale(1.1111) and stroke-width="1.8"
-      const hourEl = addExtra(c, "path", { d: "M12 12l4 2", fill: "none", stroke: "currentColor" });
-      const minuteEl = addExtra(c, "path", { d: "M12 12V7", fill: "none", stroke: "currentColor" });
-      const hour = wrapPart(hourEl, [12, 12]);
+      const minuteEl = addExtra(c, "path", { d: `M12 12L${f2(minTip.x)} ${f2(minTip.y)}`, fill: "none", stroke: "currentColor" });
+      const hourEl = addExtra(c, "path", { d: `M12 12L${f2(hourTip.x)} ${f2(hourTip.y)}`, fill: "none", stroke: "currentColor" });
       const minute = wrapPart(minuteEl, [12, 12]);
-
-      ctx.track(minute, { rotate: calmTurn(-720, 1020, 0) }, 1060);
-      ctx.track(hour, { rotate: calmTurn(-360, 1020, 0) }, 1060);
-      ctx.track(
-        outer,
-        {
-          rotate: lunge(-32, {
-            anticipate: 0,
-            out: 220,
-            hold: 180,
-            ease: "out",
-            spring: SPRINGS.soft,
-          }),
-        },
-        1060
-      );
+      const hour = wrapPart(hourEl, [12, 12]);
+      ctx.track(minute, { rotate: calmTurn(-360, 820, 0) }, 900);
+      ctx.track(hour, { rotate: breathe(-30, { out: 300, hold: 120, back: 380, outEase: "out", backEase: "inOut" }) }, 900);
+      // -24° keeps the arrowhead's corner cap inside the viewBox (it sits 11.7u from the centre).
+      ctx.track(outer, { rotate: lunge(-24, { anticipate: 0, out: 200, hold: 160, ease: "out", spring: SPRINGS.soft, backWithin: 420 }) }, 900);
     },
   },
 
-  // 70. invite-person (plus turns 90° with arm breath; person leans warmly toward the invitation)
+  // 70. invite-person (plus grows arm by arm; person leans warmly toward the invitation)
   "invite-person": {
     rung: 1,
     motionClass: "rotational",
-    means: "an invite-person action: the plus turns and the person welcomes a new member",
-    says: "The plus badge snaps 90 degrees with a crisp flat breath while the person leans warmly toward it and settles back.",
+    means: "an invite-person action: the plus grows and the person welcomes a new member",
+    says: "The plus badge reaches outward arm by arm while the person leans warmly toward it and settles back.",
     whyRung: "Coupled 2-body action (L-52): the plus initiates the invite and the person answers with a gentle welcoming tilt.",
     holds: false,
     duration: 720,
@@ -499,20 +468,22 @@ export const STORIES = {
     },
   },
 
-  // 109. plus (90° brisk quarter turn with pure-flat radial arm breath)
+  // 109. plus (grow-to-add: arms reach outward in sequence; a plus in every frame)
   plus: {
     rung: 1,
     motionClass: "rotational",
-    means: "a plus cross: it snaps a quarter turn to add",
-    says: "The cross turns 90 degrees clockwise on a brisk spring while its arms breathe smoothly outward and lock onto exact rest.",
-    whyRung: "4-fold symmetry turns cleanly onto rest while pure-flat endpoint breathing adds tactile life with constant stroke weight.",
+    means: "a plus: something is added",
+    says: "The horizontal arm reaches outward, the vertical answers 45 ms later, both breathe at the larger cross and settle onto exact rest.",
+    whyRung: "Adding is growth: the cross grows by moving its own endpoints, staying a plus in every frame (a quarter turn would pass through a ×).",
     holds: false,
     duration: 680,
     animate(svg, ctx) {
       const paths = [...svg.querySelectorAll("path")];
       if (!paths[0] || !paths[1]) return;
       // paths[0]: M5 12h14 (horizontal), paths[1]: M12 5v14 (vertical)
-      animatePlusArms(ctx, { hBar: paths[0], vBar: paths[1], cx: 12, cy: 12, baseHalf: 7, peakDelta: 1.2, duration: 680 });
+      // Half-length read from the glyph (8u on the Instagram-direction plus, 7u before).
+      const half = paths[0].getTotalLength() / 2;
+      animatePlusArms(ctx, { hBar: paths[0], vBar: paths[1], cx: 12, cy: 12, baseHalf: half, peakDelta: half > 7.5 ? 1.2 : 1.5, duration: 680 });
     },
   },
 
@@ -520,15 +491,15 @@ export const STORIES = {
   "refresh-cw": circularArrowSweep({
     dir: 1,
     means: "a refresh arrow: it spins clockwise to reload",
-    says: "The circular arrow sweeps 360 degrees clockwise with a subtle chasing tail and locks onto exact rest.",
-    whyRung: "Rotation follows the arrowhead clockwise with a gentle spring lock-in (L-40, L-47).",
+    says: "The circular arrow makes one calm clockwise revolution, cruising then decelerating onto exact rest.",
+    whyRung: "Rotation follows the arrowhead clockwise; one revolution lands on the glyph's own rest pose.",
   }),
 
   "rotate-ccw": circularArrowSweep({
     dir: -1,
     means: "a counter-clockwise arrow: it turns back to reset",
-    says: "The circular arrow sweeps 360 degrees counter-clockwise with a subtle chasing tail—the exact mirror of refresh.",
-    whyRung: "Exact counter-clockwise mirror of refresh-cw so opposites read as opposites (L-40, L-47).",
+    says: "The circular arrow makes one calm counter-clockwise revolution onto exact rest — the exact mirror of refresh.",
+    whyRung: "Exact counter-clockwise mirror of refresh-cw so opposites read as opposites.",
   }),
 
   // 120. settings (axle holds steady; 6-tooth gear turns 180° calmly at ~4.0°/frame — L-16!)
@@ -536,8 +507,8 @@ export const STORIES = {
     rung: 1,
     motionClass: "rotational",
     means: "a gear: its toothed wheel turns smoothly around the axle",
-    says: "The center axle holds steady while the six-tooth gear turns half a turn clockwise at calm speed onto exact rest.",
-    whyRung: "Half a turn at ~4.0°/frame obeys L-16 (tuned down from 8.5°/frame) while keeping the axle stationary.",
+    says: "The center axle holds steady while the toothed gear turns half a turn clockwise at calm speed onto exact rest.",
+    whyRung: "Half a turn lands on the gear's own symmetry (6 or 8 teeth) at a calm ~4°/frame while the axle stays still.",
     holds: false,
     duration: 1040,
     animate(svg, ctx) {
@@ -547,12 +518,12 @@ export const STORIES = {
     },
   },
 
-  // 129. smile-plus (top-right '+' turns 90° with arm breath; smile deepens & eyes lift warmly)
+  // 129. smile-plus (top-right '+' grows arm by arm; smile deepens & eyes lift warmly)
   "smile-plus": {
     rung: 1,
     motionClass: "rotational",
     means: "an add-reaction face: its plus turns and the face brightens into a bigger smile",
-    says: "The outer ring holds while the top-right plus turns 90 degrees and the smile and eyes lift warmly in answer.",
+    says: "The outer ring holds while the top-right plus reaches outward and the smile and eyes lift warmly in answer.",
     whyRung: "Coupled 2-body reaction (L-52): the plus triggers the reaction and the face responds joyfully at constant stroke weight.",
     holds: false,
     duration: 720,
@@ -597,20 +568,20 @@ export const STORIES = {
     },
   },
 
-  // 135. square-plus (frame holds; inner '+' turns 90° with pure-flat radial arm breath)
+  // 135. square-plus (frame holds; inner '+' grows arm by arm)
   "square-plus": {
     rung: 1,
     motionClass: "rotational",
-    means: "a framed add button: the inner plus turns cleanly inside its square",
-    says: "The outer square holds steady while the inner plus turns 90 degrees with a crisp flat arm breath onto exact rest.",
-    whyRung: "Frame holds whole (L-52) while the 4-fold plus shares the crisp quarter-turn and constant-stroke breath of its class.",
+    means: "a framed add button: the inner plus grows inside its square",
+    says: "The outer square holds steady while the inner plus reaches outward arm by arm and settles onto exact rest.",
+    whyRung: "Frame holds whole while the plus shares the class's grow-to-add move at constant stroke weight.",
     holds: false,
     duration: 680,
     animate(svg, ctx) {
       const paths = [...svg.querySelectorAll("path")];
       if (!paths[0] || !paths[1]) return;
       // paths[0]: M8 12h8 (horizontal), paths[1]: M12 8v8 (vertical)
-      animatePlusArms(ctx, { hBar: paths[0], vBar: paths[1], cx: 12, cy: 12, baseHalf: 4, peakDelta: 0.8, duration: 680 });
+      animatePlusArms(ctx, { hBar: paths[0], vBar: paths[1], cx: 12, cy: 12, baseHalf: 4, peakDelta: 1.4, duration: 680 });
     },
   },
 

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import { readFile, readdir } from "node:fs/promises"
+import { fileURLToPath } from "node:url"
 import test from "node:test"
 
 const read = (name) => readFile(new URL(`../${name}`, import.meta.url), "utf8")
@@ -42,6 +44,18 @@ test("every registered Command Space icon has an asset, licensed alternative, or
     const icon = icons.get(row.asset ?? row.replacement)
     assert.ok(icon, row.concept)
     if (row.replacement) assert.equal(icon.source, "lucide", row.concept)
+  }
+})
+
+test("sprite, catalog and React geometry are regenerated from svg/ sources", () => {
+  const script = fileURLToPath(new URL("../scripts/sync-assets.mjs", import.meta.url))
+  execFileSync(process.execPath, [script, "--check"], { stdio: "pipe" })
+})
+
+test("only Lucide drawings carry upstream provenance", async () => {
+  for (const { name, source, set, upstream } of JSON.parse(await read("icons.json"))) {
+    if (source !== "lucide") assert.equal(upstream, undefined, `${name}: authored glyph with an upstream record`)
+    if (set === "lucide") assert.equal(source, "lucide", `${name}: lucide set holds only Lucide drawings`)
   }
 })
 

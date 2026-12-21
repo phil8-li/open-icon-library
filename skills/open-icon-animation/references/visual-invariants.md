@@ -10,3 +10,7 @@
 | **Mask coordinate space** | Attach moving masks to an untransformed wrapper around the masked group | Putting `mask="url(#...)"` directly on a translated `<g>` (`users`) |
 | **Retract-draw continuity** | Unwrapped dash cycle `0 → -L → -(L+gap) → -(2L+gap)` | Jumping `-L → +L` and flashing full stroke through offset `0` |
 | **Static rest fidelity** | Exact unmodified static SVG mounted at rest and restored on finish | Stale inline `stroke-dasharray` or residual non-zero transform |
+| **No blank frames** | Some recognisable part of the glyph is on screen in every frame (`render-frames` minInk ≥ 50% unless the story is a deliberate re-strike) | Retract-draw tick vanishing at 80 ms; bars growing from 0 at hover start |
+| **Full-ink states** | Fills are full `currentColor` (outline → solid state), never `fill-opacity` tints | Grey 0.2–0.46 translucent heart pulse or door leaf |
+| **Meaning in every frame** | The peak pose alone still names the icon | `plus` rotating through 45° reads as × (close) |
+| **Geometry-derived rigs** | Pivots, endpoints and boxes read from the glyph (`getBBox`, `getPointAtLength`) | Hard-coded old coordinates jumping at t=0 after a redraw |

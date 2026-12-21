@@ -28,82 +28,113 @@ import {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+/** Piecewise timeline `[[ms, value, ease?], ...]`; each segment eases with its own curve (default inOut). */
+function timeline(points) {
+  return (ms) => {
+    if (ms <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      const [t, v, ease = "inOut"] = points[i];
+      if (ms <= t) {
+        const [t0, v0] = points[i - 1];
+        const e = EASES[ease] ?? EASES.inOut;
+        return v0 + (v - v0) * e((ms - t0) / (t - t0 || 1));
+      }
+    }
+    return points[points.length - 1][1];
+  };
+}
+
+/** Number of `M`/`m` subpaths in a path's `d`. */
+function subpathCount(el) {
+  return ((el.getAttribute("d") || "").match(/[Mm]/g) || []).length;
+}
+
+/**
+ * Re-strike a checkmark without blanking it (shared check family voice, see drawing.mjs tickCheckStroke):
+ * the downstroke, the turn and the start of the rise (>= 56% of the path by default; framed checks whose
+ * ring or shield already reads may keep less) stay; the rest of the rise retracts toward the corner,
+ * pauses 25 ms, and strikes up again to the tip. Frame 0 and the end are rest.
+ */
+function tickRestrike(pathEl, ctx, { duration = 620, delay = 0, keepRatio = 0.56, minKeep = 0.56 } = {}) {
+  if (!pathEl || typeof pathEl.getTotalLength !== "function") return null;
+  const L = pathEl.getTotalLength();
+  if (!L || !Number.isFinite(L)) return null;
+  const keep = L * Math.max(keepRatio, minKeep);
+  const tail = L + 4;
+  ctx.cleanups.push(() => {
+    pathEl.style.strokeDasharray = "";
+    pathEl.style.strokeDashoffset = "";
+  });
+  const retractEnd = Math.min(0.2, 110 / duration);
+  const pivotEnd = retractEnd + Math.min(0.06, 25 / duration);
+  const upEnd = Math.min(0.8, pivotEnd + 300 / duration);
+  const steps = Math.max(28, Math.round(duration / 12));
+  const offsets = new Set([0, retractEnd, pivotEnd, upEnd, 1]);
+  for (let i = 1; i < steps; i++) offsets.add(i / steps);
+  const frames = [...offsets].sort((x, y) => x - y).map((u) => {
+    let vis;
+    if (u <= retractEnd) vis = lerp(L, keep, EASES.inOut(u / retractEnd));
+    else if (u <= pivotEnd) vis = keep;
+    else if (u <= upEnd) vis = lerp(keep, L, EASES.out((u - pivotEnd) / (upEnd - pivotEnd)));
+    else vis = L;
+    return { offset: u, strokeDasharray: `${vis.toFixed(2)} ${tail.toFixed(2)}`, strokeDashoffset: "0" };
+  });
+  return ctx.waapi(pathEl, frames, { duration, delay, easing: "linear", fill: "both" });
+}
+
 /**
  * Shared class helper for exclamation alert badges (circle-alert, shield-alert, triangle-alert, download-shield).
- * Outer badge holds rock-steady while the exclamation stem rises, strikes down, and the dot recoils on its own spring (L-47, L-52).
+ * The badge holds still; the exclamation acts along its own axis: the stem draws up short from below
+ * (its top lifts a little) and the dot rises after it, they hold, then the stem strikes back down past
+ * its rest length and knocks the dot down past rest before both settle.
+ * Stem ends and dot are read from the glyph, so a redrawn badge keeps working.
  */
-function exclamationStrike({
-  stemLift = -1.7,
-  dotRecoil = 1.0,
-  stemOrigin = [12, 10],
-  dotOrigin = [12, 17],
-  compound = false,
-  means,
-  says,
-}) {
+function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, means, says }) {
   return {
     rung: 1,
     motionClass: "signals",
     means,
     says,
-    whyRung: "Outer badge holds firm while stem and dot act as two coupled pieces: stem strikes down and dot recoils on its own spring (L-47, L-52).",
+    whyRung: "The badge holds still while the exclamation itself acts on its own axis: stem and dot gather upward, the stem strikes down past rest and knocks the dot down (no tilt, no badge motion, constant stroke weight).",
     holds: false,
-    duration: 760,
+    duration: 600,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const kids = [...c.children];
-      let stemEl;
-      let dotEl;
-      if (compound && kids[1]) {
-        const parts = explodePath(kids[1]);
-        stemEl = parts[0];
-        dotEl = parts[1];
-      } else {
-        stemEl = kids[1];
-        dotEl = kids[2];
+      const markPath = kids.slice(1).find((el) => el.tagName.toLowerCase() === "path");
+      if (!markPath) return;
+      let stemEl = markPath;
+      let dotEl = kids.slice(1).find((el) => el.tagName.toLowerCase() === "circle");
+      if (subpathCount(markPath) > 1) {
+        const parts = explodePath(markPath);
+        const lens = parts.map((p) => p.getTotalLength());
+        stemEl = parts[lens.indexOf(Math.max(...lens))];
+        dotEl = parts.find((p) => p !== stemEl);
       }
-      if (!stemEl || !dotEl) return;
-
-      const stem = wrapPart(stemEl, stemOrigin);
-      const dot = wrapPart(dotEl, dotOrigin);
-
-      // Stem lifts cleanly with a crisp damped chime tilt, strikes slightly past rest, and settles
-      ctx.track(
-        stem,
-        {
-          y: keys(
-            [
-              [0, 0],
-              [140, stemLift],
-              [210, stemLift],
-              [310, 0.55],
-              [430, -0.22],
-              [560, 0.08],
-              [700, 0],
-              [760, 0],
-            ],
-            "soft"
-          ),
-          rotate: swing({ peak: 10, period: 205, decay: 0.44, cycles: 2.0, at: 20 }),
+      if (!stemEl) return;
+      const restD = stemEl.getAttribute("d");
+      const b = stemEl.getBBox();
+      const x = b.x + b.width / 2;
+      const top = timeline([[0, 0], [120, topLift, "out"], [165, topLift], [245, 0, "inOut"]]);
+      const bottom = timeline([[0, 0], [120, pull, "out"], [165, pull], [245, strike, "linear"], [400, 0, "inOut"]]);
+      ctx.morph({
+        duration: 600,
+        onUpdate(_u, ms) {
+          const dt = top(ms);
+          const db = bottom(ms);
+          if (Math.abs(dt) < 1e-3 && Math.abs(db) < 1e-3) {
+            stemEl.setAttribute("d", restD);
+            return;
+          }
+          stemEl.setAttribute("d", `M${x.toFixed(3)} ${(b.y + dt).toFixed(3)}V${(b.y + b.height + db).toFixed(3)}`);
         },
-        760
-      );
-
-      // Dot recoils downward on impact and springs back briskly
-      ctx.track(
-        dot,
-        {
-          y: lunge(dotRecoil, {
-            at: 265,
-            anticipate: 0,
-            out: 95,
-            hold: 45,
-            ease: "out",
-            spring: SPRINGS.brisk,
-          }),
-        },
-        760
-      );
+      });
+      if (dotEl) {
+        const db = dotEl.getBBox();
+        const dot = wrapPart(dotEl, [db.x + db.width / 2, db.y + db.height / 2]);
+        // The dot is drawn up after the stem (gathering), then knocked down past rest by the strike.
+        ctx.track(dot, { y: timeline([[0, 0], [20, 0], [130, dotLift, "out"], [165, dotLift], [245, dotRecoil, "linear"], [290, dotRecoil], [480, 0, "inOut"]]) }, 600);
+      }
     },
   };
 }
@@ -172,10 +203,10 @@ function flaskBubbleStory({ means, says, whyRung }) {
 }
 
 /**
- * Shared class helper for source app documents (source-app-doc & source-app-artifact, L-47).
- * Document sheet holds steady while its inner 4-point white star turns 90° with a crisp twinkle and the line sweeps across.
+ * Source app artifact (page, fold, sparkle): the page holds while its own sparkle lifts and turns a
+ * little, then settles back onto its exact rest pose.
  */
-function sourceAppDocStory({ means, says, whyRung }) {
+function sourceArtifactStory({ means, says, whyRung }) {
   return {
     rung: 1,
     motionClass: "signals",
@@ -183,43 +214,91 @@ function sourceAppDocStory({ means, says, whyRung }) {
     says,
     whyRung,
     holds: false,
-    duration: 780,
+    duration: 620,
     animate(svg, ctx) {
-      const paths = [...svg.querySelectorAll("path")];
-      const star = wrapPart(paths[2], [11.8, 12.5]);
+      const paths = [...shapeContainer(svg).querySelectorAll("path")];
+      const sparkleEl = paths[2];
+      if (!sparkleEl) return;
+      const b = sparkleEl.getBBox();
+      const sparkle = wrapPart(sparkleEl, [b.x + b.width / 2, b.y + b.height / 2]);
       ctx.track(
-        star,
+        sparkle,
         {
-          rotate: settle(90, { from: 0, spring: SPRINGS.brisk }),
-          opacity: keys([[0, 1], [120, 0.42], [280, 1], [780, 1]], "soft"),
+          // Up and away from the fold (>=1.5u clear of fold and left wall at the 30-degree pose).
+          x: timeline([[0, 0], [150, -1.4, "out"], [210, -1.4], [460, 0, "inOut"]]),
+          y: timeline([[0, 0], [150, -0.9, "out"], [210, -0.9], [460, 0, "inOut"]]),
+          rotate: timeline([[0, 0], [150, 30, "out"], [210, 30], [460, 0, "inOut"]]),
         },
-        780
+        620
       );
-      if (paths[3]) {
-        ctx.draw(paths[3], { duration: 540, delay: 130, mode: "retract-draw", ease: "draw" });
-      }
     },
   };
 }
 
 /**
- * Shared class helper for 5-point stars (star & star-filled, L-47, L-56, L-61).
- * Turns smoothly 72° onto its 5-fold resting symmetry while 5 radial valley glints pop outward;
- * outlined star adds a crisp inner 4-point twinkle, filled star adds a pure-flat diagonal mask glint sweep.
+ * Source app document (page, fold, text lines): the page holds while its text lines are rewritten,
+ * each keeping its left end (no blank line), in reading order.
+ */
+function sourceDocStory({ means, says, whyRung }) {
+  return {
+    rung: 3,
+    motionClass: "signals",
+    means,
+    says,
+    whyRung,
+    holds: false,
+    duration: 620,
+    animate(svg, ctx) {
+      const paths = [...shapeContainer(svg).querySelectorAll("path")];
+      if (!paths[2]) return;
+      const lines = explodePath(paths[2]);
+      const plan = [
+        { keep: 0.25, redraw: 140 },
+        { keep: 0.2, redraw: 230 },
+      ];
+      lines.slice(0, 2).forEach((line, i) => {
+        const L = line.getTotalLength();
+        if (!L) return;
+        const { keep, redraw } = plan[i];
+        const vis = timeline([[0, 1], [140, keep, "out"], [redraw, keep], [redraw + 240, 1, "inOut"]]);
+        ctx.cleanups.push(() => {
+          line.style.strokeDasharray = "";
+        });
+        ctx.morph({
+          duration: 620,
+          onUpdate(_u, ms) {
+            const v = vis(ms);
+            line.style.strokeDasharray = v >= 1 - 1e-4 ? "" : `${(v * L).toFixed(3)} ${(L + 4).toFixed(3)}`;
+          },
+        });
+      });
+    },
+  };
+}
+
+/** Filled four-point spark `d` centred at (cx, cy), tip radius r, turned by `deg`. */
+function sparkD(cx, cy, r, deg) {
+  const k = r * 0.26;
+  const a = (deg * Math.PI) / 180;
+  const pt = (rad, ang) => `${(cx + rad * Math.cos(ang)).toFixed(3)} ${(cy + rad * Math.sin(ang)).toFixed(3)}`;
+  let d = `M${pt(r, a - Math.PI / 2)}`;
+  for (let i = 0; i < 4; i++) {
+    const tip = a - Math.PI / 2 + ((i + 1) * Math.PI) / 2;
+    const mid = tip - Math.PI / 4;
+    d += ` Q${pt(k, mid)} ${pt(r, tip)}`;
+  }
+  return `${d} Z`;
+}
+
+/**
+ * Shared class helper for 5-point stars (star & star-filled).
+ * The star itself holds perfectly still (so it lands exactly on rest); light acts on it:
+ * - outline: a filled 4-point spark grows and turns 45° inside, while short 2u glints flash in the
+ *   gaps between the arms in pairs (top, sides, bottom) and retire outward.
+ * - filled: a flat mask glint sweeps linearly across the solid face, then the two upper glints flash.
+ * Centre and radius are read from the star's own bounding box (regular-star geometry).
  */
 function starTwinkleStory({ filled = false, means, says, whyRung }) {
-  // Exact 5-fold symmetry centroid of the Lucide star path with its translate(0, 0.45): (12, 12.97)
-  const cx = 12;
-  const cy = 12.97;
-  // Five valley ticks radiating from r=8.4 to r=10.7 cleanly clear of the star's concave valleys
-  const valleyGlints = [
-    { d: "M7.06 6.17 L5.71 4.31", delay: 210 },
-    { d: "M16.94 6.17 L18.29 4.31", delay: 245 },
-    { d: "M19.99 15.57 L22.18 16.28", delay: 280 },
-    { d: "M12.00 21.37 L12.00 23.67", delay: 315 },
-    { d: "M4.01 15.57 L1.82 16.28", delay: 350 },
-  ];
-
   return {
     rung: 2,
     motionClass: "signals",
@@ -227,21 +306,19 @@ function starTwinkleStory({ filled = false, means, says, whyRung }) {
     says,
     whyRung,
     holds: false,
-    duration: 840,
+    duration: filled ? 680 : 600,
     animate(svg, ctx) {
-      const starPart = wrapWhole(svg, [cx, cy]);
-
-      // Crisp 72° 5-fold symmetry twinkle turn (calm speed, lands cleanly on rest)
-      ctx.track(
-        starPart,
-        {
-          rotate: settle(72, { from: 0, spring: SPRINGS.soft }),
-        },
-        840
-      );
+      const c = shapeContainer(svg);
+      const starEl = c.querySelector("path");
+      if (!starEl) return;
+      const bb = starEl.getBBox();
+      const R = bb.height / (1 + Math.cos(Math.PI / 5));
+      const cx = bb.x + bb.width / 2;
+      const cy = bb.y + R;
+      const dur = filled ? 680 : 600;
 
       if (filled) {
-        // Pure-flat diagonal knockout glint sweep via SVG <mask> (zero gradients, zero glows)
+        const host = wrapWhole(svg, [12, 12]);
         const { id, mask } = addMask(svg);
         const slash = document.createElementNS(SVG_NS, "line");
         slash.setAttribute("x1", "2");
@@ -249,64 +326,81 @@ function starTwinkleStory({ filled = false, means, says, whyRung }) {
         slash.setAttribute("x2", "22");
         slash.setAttribute("y2", "2");
         slash.setAttribute("stroke", "black");
-        slash.setAttribute("stroke-width", "2.6");
         slash.setAttribute("stroke-linecap", "round");
+        slash.setAttribute("stroke-width", "0");
         mask.appendChild(slash);
-        starPart.setAttribute("mask", `url(#${id})`);
-
-        ctx.waapi(
-          slash,
-          [
-            { offset: 0, transform: "translate(-18px, -18px)" },
-            { offset: 0.16, transform: "translate(-18px, -18px)", easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
-            { offset: 0.72, transform: "translate(18px, 18px)" },
-            { offset: 1, transform: "translate(18px, 18px)" },
-          ],
-          { duration: 840, easing: "linear", fill: "both" }
-        );
-      } else {
-        // Crisp inner 4-point flat spark twinkling inside the hollow outlined star
-        const centerSpark = addExtra(svg, "path", {
-          d: "M12 10.2 l0.45 1.8 1.8 0.45 -1.8 0.45 -0.45 1.8 -0.45 -1.8 -1.8 -0.45 1.8 -0.45 Z",
-          fill: "currentColor",
-          stroke: "none",
-          opacity: "0",
-        });
-        centerSpark.style.transformBox = "view-box";
-        centerSpark.style.transformOrigin = "12px 12.45px";
-        ctx.track(
-          centerSpark,
-          {
-            rotate: keys([[180, 0], [560, 90], [840, 90]], "soft"),
-            opacity: keys([[0, 0], [200, 0], [320, 1], [500, 1], [680, 0], [840, 0]], "soft"),
+        host.setAttribute("mask", `url(#${id})`);
+        ctx.morph({
+          duration: dur,
+          onUpdate(_u, ms) {
+            const u = (ms - 110) / 320;
+            if (u <= 0 || u >= 1) {
+              slash.setAttribute("stroke-width", "0");
+              return;
+            }
+            const t = lerp(-9, 9, u);
+            slash.setAttribute("transform", `translate(${t.toFixed(3)} ${t.toFixed(3)})`);
+            slash.setAttribute("stroke-width", lerp(2.6, 1.6, u).toFixed(3));
           },
-          840
-        );
+        });
+      } else {
+        const spark = addExtra(c, "path", { d: "", fill: "currentColor", stroke: "none" });
+        const grow = timeline([[0, 0], [60, 0], [160, 2.2, "out"], [290, 2.2], [460, 0, "inOut"]]);
+        const turn = timeline([[0, 0], [60, 0], [290, 45, "inOut"]]);
+        ctx.morph({
+          duration: dur,
+          onUpdate(_u, ms) {
+            const r = grow(ms);
+            spark.setAttribute("d", r < 0.05 ? "" : sparkD(cx, cy, r, turn(ms)));
+          },
+        });
       }
 
-      // Five crisp flat radial glint ticks shoot outward from valleys, hold briefly, and retract away cleanly
-      for (const g of valleyGlints) {
-        const tick = addExtra(svg, "path", {
-          d: g.d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.6",
-          "stroke-linecap": "round",
-          opacity: "0",
+      // Glints in the gaps between the arms (screen angles; arms point at -90 + 72k degrees).
+      const gaps = filled
+        ? [
+            { deg: -126, at: 330 },
+            { deg: -54, at: 390 },
+          ]
+        : [
+            { deg: -126, at: 100 },
+            { deg: -54, at: 100 },
+            { deg: 162, at: 140 },
+            { deg: 18, at: 140 },
+            { deg: 90, at: 180 },
+          ];
+      // Each glint starts where it clears the star's own outline by 1u (2u strokes: 3u centre to centre),
+      // found by sampling the path, and is 1.3u long, kept 1u + 0.4u cap room inside the viewBox.
+      const SL = starEl.getTotalLength();
+      const samples = Array.from({ length: 240 }, (_, i) => starEl.getPointAtLength((SL * i) / 240));
+      const clearance = (x, y) => Math.min(...samples.map((q) => Math.hypot(q.x - x, q.y - y)));
+      const ty = c === svg ? 0 : (c.transform?.baseVal?.consolidate()?.matrix?.f ?? 0);
+      for (const g of gaps) {
+        const a = (g.deg * Math.PI) / 180;
+        const at = (rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+        let r1 = R * 0.6;
+        while (r1 < R * 1.2 && clearance(...at(r1)) < 3) r1 += 0.05;
+        let r2 = r1 + 1.3;
+        const [ex, ey] = at(r2);
+        if (ey + ty > 22.6) r2 -= (ey + ty - 22.6) / Math.max(1e-3, Math.sin(a));
+        if (ex > 22.6 || ex < 1.4) r2 -= (Math.abs(ex - 12) - 10.6) / Math.max(1e-3, Math.abs(Math.cos(a)));
+        if (r2 - r1 < 0.5) continue;
+        const p = (rad) => at(rad).map((v) => v.toFixed(3)).join(" ");
+        const tick = addExtra(c, "path", { d: "", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
+        const head = timeline([[0, 0], [g.at, 0], [g.at + 90, 1, "out"]]);
+        const tailT = timeline([[0, 0], [g.at + 170, 0], [g.at + 280, 1, "inOut"]]);
+        ctx.morph({
+          duration: dur,
+          onUpdate(_u, ms) {
+            const hb = head(ms);
+            const ta = tailT(ms);
+            if (hb - ta < 0.02) {
+              tick.setAttribute("d", "");
+              return;
+            }
+            tick.setAttribute("d", `M${p(lerp(r1, r2, ta))}L${p(lerp(r1, r2, hb))}`);
+          },
         });
-        const L = tick.getTotalLength();
-        tick.style.strokeDasharray = `${L} ${L + 4}`;
-        tick.style.strokeDashoffset = `${L}`;
-        ctx.waapi(
-          tick,
-          [
-            { offset: 0, strokeDashoffset: `${L}`, opacity: 0 },
-            { offset: 0.3, strokeDashoffset: "0", opacity: 1 },
-            { offset: 0.62, strokeDashoffset: "0", opacity: 1 },
-            { offset: 1, strokeDashoffset: `${(-L).toFixed(2)}`, opacity: 0 },
-          ],
-          { duration: 400, delay: g.delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
-        );
       }
     },
   };
@@ -372,12 +466,12 @@ export const STORIES = {
       const clapper = wrapPart(paths[0], [12, 12]);
       const shell = wrapPart(paths[1], [12, 2.5]);
 
-      // Clapper leads right (-deg swings hanging tip right), brisker natural period (240ms)
+      // Clapper leads right (-deg swings hanging tip right), brisker natural period (240 ms) than the shell (340 ms)
       ctx.track(
         clapper,
         {
-          rotate: swing({ peak: -22, period: 240, decay: 0.54, cycles: 3.0, at: 0 }),
-          x: swing({ peak: 0.9, period: 240, decay: 0.54, cycles: 3.0, at: 0 }),
+          rotate: swing({ peak: -14, period: 240, decay: 0.54, cycles: 3.0, at: 0 }),
+          x: swing({ peak: 0.6, period: 240, decay: 0.54, cycles: 3.0, at: 0 }),
         },
         940
       );
@@ -386,7 +480,8 @@ export const STORIES = {
       ctx.track(
         shell,
         {
-          rotate: swing({ peak: -16, period: 310, decay: 0.5, cycles: 2.5, at: 55 }),
+          // -9° keeps the swept rim inside the viewBox (-16° left it 1.4u outside at 120 ms)
+          rotate: swing({ peak: -9, period: 340, decay: 0.5, cycles: 2.5, at: 55 }),
         },
         940
       );
@@ -459,62 +554,58 @@ export const STORIES = {
 
   // 18. calendar — crisp date-picker ring glides across the grid from day 1 to day 2 and settles onto the chosen date (holds: true)
   calendar: {
-    rung: 2,
+    rung: 1,
     motionClass: "signals",
     means: "a calendar: a date is picked",
-    says: "A crisp flat selection ring scans from the first date onto the center day dot, emphasizing the picked date while hovered.",
-    whyRung: "Scanning and locking onto a date shows how a person uses a calendar and holds cleanly as a hover state (L-14).",
+    says: "The calendar holds still while the middle date of the first week swells into a solid selected disc and the other dates step back slightly; it stays picked while hovered.",
+    whyRung: "The date dots are the calendar's own marks: growing the picked one into a solid disc (and easing its neighbours smaller) is the selection itself, with nothing sliding across other dates.",
     holds: true,
-    duration: 420,
+    duration: 300,
     animate(svg, ctx) {
-      const ring = addExtra(svg, "circle", {
-        cx: "7",
-        cy: "13",
-        r: "2.15",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.35",
-        opacity: "0",
-      });
-      ring.style.transformBox = "view-box";
-      ring.style.transformOrigin = "7px 13px";
-      ctx.track(
-        ring,
-        {
-          x: settle(5, { from: 0, at: 55, spring: SPRINGS.soft }),
-          opacity: keys([[0, 0], [85, 1], [420, 1]], "out"),
+      const c = shapeContainer(svg);
+      const dates = [...c.querySelectorAll("circle")]
+        .filter((el) => (el.getAttribute("fill") || "") !== "none")
+        .map((el) => ({ el, x: Number(el.getAttribute("cx")), y: Number(el.getAttribute("cy")), r: Number(el.getAttribute("r")), restR: el.getAttribute("r") }));
+      if (!dates.length) return;
+      const topY = Math.min(...dates.map((d) => d.y));
+      const row = dates.filter((d) => Math.abs(d.y - topY) < 0.01).sort((a, b) => a.x - b.x);
+      const pick = row[Math.floor((row.length - 1) / 2)];
+      // Clearance: the header rule above the dates and the (shrunken) neighbours, each with a 1u gap.
+      let headerY = -Infinity;
+      for (const p of [...c.querySelectorAll("path")]) {
+        for (const sub of subpathCount(p) > 1 ? explodePath(p) : [p]) {
+          const b = sub.getBBox();
+          if (b.height < 0.01 && b.y < pick.y) headerY = Math.max(headerY, b.y);
+        }
+      }
+      const shrink = 0.72;
+      let rMax = 2.4;
+      if (Number.isFinite(headerY)) rMax = Math.min(rMax, pick.y - headerY - 1 - 1);
+      for (const d of dates) {
+        if (d !== pick) rMax = Math.min(rMax, Math.hypot(d.x - pick.x, d.y - pick.y) - d.r * shrink - 1);
+      }
+      const k = timeline([[0, 0], [40, 0], [230, 1, "out"]]);
+      ctx.morph({
+        duration: 300,
+        onUpdate(_u, ms) {
+          const v = k(ms);
+          for (const d of dates) {
+            if (v <= 1e-3) d.el.setAttribute("r", d.restR);
+            else d.el.setAttribute("r", (d === pick ? lerp(d.r, rMax, v) : lerp(d.r, d.r * shrink, v)).toFixed(3));
+          }
         },
-        420
-      );
-
-      // Crisp filled accent emphasis dot locks on the picked center date (12, 13) with clean halo inside ring
-      const emphasis = addExtra(svg, "circle", {
-        cx: "12",
-        cy: "13",
-        r: "0.95",
-        fill: "currentColor",
-        stroke: "none",
-        opacity: "0",
       });
-      ctx.waapi(
-        emphasis,
-        [
-          { offset: 0, opacity: 0 },
-          { offset: 1, opacity: 1 },
-        ],
-        { duration: 150, delay: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
-      );
     },
   },
 
   // 24. circle-alert
   "circle-alert": exclamationStrike({
-    stemLift: -1.7,
-    dotRecoil: 1.0,
-    stemOrigin: [12, 10],
-    dotOrigin: [12, 17],
+    topLift: -1.2,
+    pull: -3,
+    strike: 0.5,
+    dotRecoil: 0.9,
     means: "an alert badge: it signals attention",
-    says: "The outer ring holds firm while the exclamation stem rises, strikes down, and the dot recoils on its own spring.",
+    says: "The ring holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot down past rest before both settle.",
   }),
 
   // 25. circle-check
@@ -522,15 +613,15 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a checked circle: confirmation ticked inside",
-    says: "The circle holds whole while the inner checkmark ticks cleanly from left to right.",
-    whyRung: "Ticking a checkmark is a drawing act; the outer ring stays rock-steady.",
+    says: "The circle holds whole while the checkmark's tip draws back partway (the downstroke, turn and most of the rise stay, so it never reads as a chevron or clock hands), pauses, and strikes up again to the tip.",
+    whyRung: "Ticking a checkmark is a drawing act; re-striking only the tip keeps a legible tick inside the ring in every frame (check family voice). The change is small because the ring, which must hold still, is most of the ink.",
     holds: false,
-    duration: 720,
+    duration: 640,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const checkEl = c.children[1];
+      const checkEl = [...c.children].filter((el) => el.tagName.toLowerCase() === "path").pop();
       if (!checkEl) return;
-      ctx.draw(checkEl, { duration: 700, mode: "retract-draw", ease: "draw" });
+      tickRestrike(checkEl, ctx, { duration: 620, keepRatio: 0.7 });
     },
   },
 
@@ -567,41 +658,36 @@ export const STORIES = {
 
   // 28. circle-stop — pure-flat SVG <mask> inner stop-detent press in place (L-54, L-61, works identically on any theme)
   "circle-stop": {
-    rung: 2,
+    rung: 1,
     motionClass: "signals",
-    means: "a stop button: it halts firmly in place",
-    says: "A crisp geometric detent frame cuts cleanly into the solid stop key in place, holds a calm beat, and releases back to solid rest.",
-    whyRung: "A stop key presses in place without traveling or scaling; a true SVG mask keeps pure flat ink on every surface (L-54, L-59).",
+    means: "a stop button: it is pressed",
+    says: "The ring holds still while the solid stop key presses in: all four edges inset together by 1u, hold a beat, and spring back out to rest.",
+    whyRung: "A stop key is pressed in place; moving the key's own edges inward in unison (a solid fill, no stroke to scale, no mask, no travel) is the press itself.",
     holds: false,
-    duration: 680,
+    duration: 600,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const { id, mask } = addMask(svg);
-      const detent = document.createElementNS(SVG_NS, "path");
-      detent.setAttribute("d", "M7.2 8.4 A1.2 1.2 0 0 1 8.4 7.2 H15.6 A1.2 1.2 0 0 1 16.8 8.4 V15.6 A1.2 1.2 0 0 1 15.6 16.8 H8.4 A1.2 1.2 0 0 1 7.2 15.6 Z");
-      detent.setAttribute("fill", "none");
-      detent.setAttribute("stroke", "black");
-      detent.setAttribute("stroke-width", "1.9");
-      detent.setAttribute("stroke-linecap", "round");
-      detent.setAttribute("stroke-linejoin", "round");
-      mask.appendChild(detent);
-      c.setAttribute("mask", `url(#${id})`);
-
-      const L = detent.getTotalLength();
-      detent.style.strokeDasharray = `${L} ${L + 4}`;
-      detent.style.strokeDashoffset = `${L}`;
-      ctx.waapi(
-        detent,
-        [
-          { offset: 0, strokeDashoffset: `${L}`, strokeOpacity: 0 },
-          { offset: 0.06, strokeDashoffset: `${L}`, strokeOpacity: 1, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          { offset: 0.36, strokeDashoffset: "0", strokeOpacity: 1 },
-          { offset: 0.64, strokeDashoffset: "0", strokeOpacity: 1, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
-          { offset: 0.94, strokeDashoffset: `${(-L).toFixed(2)}`, strokeOpacity: 1 },
-          { offset: 1, strokeDashoffset: `${(-L).toFixed(2)}`, strokeOpacity: 0 },
-        ],
-        { duration: 660, easing: "linear", fill: "both" }
-      );
+      const key = c.querySelector("rect");
+      if (!key) return;
+      const names = ["x", "y", "width", "height", "rx"];
+      const restAttr = names.map((n) => key.getAttribute(n));
+      const [x, y, w, h, rx] = restAttr.map((v) => Number(v) || 0);
+      const inset = timeline([[0, 0], [100, 1, "out"], [230, 1], [390, 0, "inOut"]]);
+      ctx.morph({
+        duration: 600,
+        onUpdate(_u, ms) {
+          const d = inset(ms);
+          if (d <= 1e-3) {
+            names.forEach((n, i) => (restAttr[i] === null ? key.removeAttribute(n) : key.setAttribute(n, restAttr[i])));
+            return;
+          }
+          key.setAttribute("x", (x + d).toFixed(3));
+          key.setAttribute("y", (y + d).toFixed(3));
+          key.setAttribute("width", Math.max(0.5, w - 2 * d).toFixed(3));
+          key.setAttribute("height", Math.max(0.5, h - 2 * d).toFixed(3));
+          if (rx) key.setAttribute("rx", Math.max(0.6, rx - 0.4 * d).toFixed(3));
+        },
+      });
     },
   },
 
@@ -610,26 +696,20 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a checklist board: an item is checked off",
-    says: "The checkmark ticks cleanly onto the board and the top metal clip snaps down gently to lock the completed page.",
-    whyRung: "Main drawing beat plays first, then the secondary clip settle confirms completion (L-35).",
+    says: "The checkmark re-strikes its rise on the board, then the top clip presses down 0.9u, holds, and lifts back to clamp the completed page.",
+    whyRung: "The drawing beat comes first (re-striking the rise, never blank), then the clip's bounded press confirms completion and lands exactly on rest.",
     holds: false,
     duration: 780,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const clipEl = c.children[1];
-      const checkEl = c.children[2];
-      if (checkEl) {
-        ctx.draw(checkEl, { duration: 600, mode: "retract-draw", ease: "draw" });
-      }
+      const kids = [...c.children];
+      const clipEl = kids.find((el) => el.tagName.toLowerCase() === "rect");
+      const checkEl = kids.filter((el) => el.tagName.toLowerCase() === "path").pop();
+      if (checkEl) tickRestrike(checkEl, ctx, { duration: 600, keepRatio: 0.7 });
       if (clipEl) {
-        const clip = wrapPart(clipEl, [12, 4.25]);
-        ctx.track(
-          clip,
-          {
-            y: lunge(0.9, { at: 410, anticipate: 0, out: 100, hold: 60, ease: "out", spring: SPRINGS.brisk }),
-          },
-          780
-        );
+        const b = clipEl.getBBox();
+        const clip = wrapPart(clipEl, [b.x + b.width / 2, b.y + b.height / 2]);
+        ctx.track(clip, { y: timeline([[0, 0], [410, 0], [510, 0.9, "out"], [570, 0.9], [735, 0, "inOut"]]) }, 780);
       }
     },
   },
@@ -960,12 +1040,12 @@ export const STORIES = {
 
   // 122. shield-alert
   "shield-alert": exclamationStrike({
-    stemLift: -1.7,
-    dotRecoil: 1.0,
-    stemOrigin: [12, 10],
-    dotOrigin: [12, 16.5],
+    topLift: -1.2,
+    pull: -3,
+    strike: 0.5,
+    dotRecoil: 0.9,
     means: "a warning shield: it signals an urgent issue",
-    says: "The shield holds firm while the inner exclamation stem rises, strikes down, and the dot recoils on its own spring.",
+    says: "The shield holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot down past rest before both settle.",
   }),
 
   // 123. shield-check
@@ -973,15 +1053,15 @@ export const STORIES = {
     rung: 3,
     motionClass: "drawing",
     means: "a verified shield: protection confirmed",
-    says: "The shield holds firm while the inner checkmark ticks cleanly left to right.",
-    whyRung: "Ticking a verification mark is a drawing act while the outer shield holds solid (L-21, L-47).",
+    says: "The shield holds firm while the checkmark's tip draws back partway (the downstroke, turn and most of the rise stay, so it never reads as a chevron or clock hands), pauses, and strikes up again to the tip.",
+    whyRung: "Ticking a verification mark is a drawing act; re-striking only the rise keeps the tick legible in every frame while the shield holds solid (check family voice).",
     holds: false,
-    duration: 720,
+    duration: 640,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      const checkEl = c.children[1];
-      if (!checkEl) return;
-      ctx.draw(checkEl, { duration: 700, mode: "retract-draw", ease: "draw" });
+      const checkEl = [...c.children].filter((el) => el.tagName.toLowerCase() === "path").pop();
+      if (!checkEl || checkEl === c.firstElementChild) return;
+      tickRestrike(checkEl, ctx, { duration: 620, keepRatio: 0.7 });
     },
   },
 
@@ -1060,88 +1140,57 @@ export const STORIES = {
   },
 
   // 130. source-app-doc
-  "source-app-doc": sourceAppDocStory({
-    means: "a source app document: its sparkle twinkles",
-    says: "The document holds steady while its inner white sparkle turns 90 degrees with a crisp twinkle and the line sweeps across.",
-    whyRung: "The internal 4-point star turns cleanly onto its symmetric silhouette while the drafted line draws across (L-56).",
+  "source-app-doc": sourceDocStory({
+    means: "a source app document: its text is written",
+    says: "The page and fold hold still while both text lines draw back toward their left margin and are written out again, top line first.",
+    whyRung: "Writing is the document's own act; each line keeps its left end (never a blank page) and redraws in reading order at constant weight.",
   }),
 
   // 132. sparkles — three stars twinkle in staggered bursts with pure-flat pin-glints in the open corners (L-56, L-61)
   sparkles: {
-    rung: 2,
+    rung: 1,
     motionClass: "signals",
     means: "sparkles: stars twinkle in staggered bursts",
-    says: "The main star turns 90 degrees while the companion star, plus glint, and two crisp flat corner sparks twinkle in staggered sequence.",
-    whyRung: "Staggered twinkle, counter-turns, and crisp flat corner glints read as genuine light sparkling (L-56, L-61).",
+    says: "The big star tilts 14 degrees, the small star answers 85 ms later the other way, then the plus glint turns, each pausing and swinging back to rest.",
+    whyRung: "Each sparkle twinkles with its own small reversible turn in a staggered cascade; full ink throughout, no added marks, and every part lands exactly on its rest pose.",
     holds: false,
-    duration: 840,
+    duration: 640,
     animate(svg, ctx) {
-      const paths = [...svg.querySelectorAll("path")];
-      const [bigStar, smallStar] = explodePath(paths[0]);
-      const plusGlint = wrapPart(paths[1], [20, 18.5]);
-
-      ctx.track(wrapPart(bigStar, [9, 13.5]), { rotate: settle(90, { from: 0, spring: SPRINGS.soft }) }, 840);
-      ctx.track(
-        wrapPart(smallStar, [18, 6]),
-        {
-          rotate: settle(-90, { from: 0, at: 85, spring: SPRINGS.brisk }),
-          opacity: keys([[0, 1], [115, 0.22], [280, 1], [840, 1]], "soft"),
-        },
-        840
-      );
-      ctx.track(
-        plusGlint,
-        {
-          rotate: settle(90, { from: 0, at: 170, spring: SPRINGS.brisk }),
-          opacity: keys([[0, 1], [195, 0.18], [370, 1], [840, 1]], "soft"),
-        },
-        840
-      );
-
-      // Two pure-flat pin-glints popping cleanly in the quiet negative-space corners
-      const pinGlints = [
-        { d: "M3.5 4.8 V7.6 M2.1 6.2 H4.9", delay: 140 },
-        { d: "M13.8 18.8 V21.0 M12.7 19.9 H14.9", delay: 250 },
+      const c = shapeContainer(svg);
+      const paths = [...c.querySelectorAll("path")];
+      if (!paths.length) return;
+      const stars = subpathCount(paths[0]) > 1 ? explodePath(paths[0]) : [paths[0]];
+      const parts = [...stars, ...paths.slice(1)];
+      const plan = [
+        { deg: 14, at: 0 },
+        { deg: -18, at: 85 },
+        { deg: 25, at: 170 },
       ];
-      for (const g of pinGlints) {
-        const spark = addExtra(svg, "path", {
-          d: g.d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.4",
-          "stroke-linecap": "round",
-          opacity: "0",
-        });
-        ctx.waapi(
-          spark,
-          [
-            { offset: 0, opacity: 0 },
-            { offset: 0.28, opacity: 1 },
-            { offset: 0.62, opacity: 1 },
-            { offset: 1, opacity: 0 },
-          ],
-          { duration: 420, delay: g.delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
-      }
+      parts.slice(0, 3).forEach((el, i) => {
+        const b = el.getBBox();
+        const g = wrapPart(el, [b.x + b.width / 2, b.y + b.height / 2]);
+        const { deg, at } = plan[i];
+        ctx.track(g, { rotate: timeline([[0, 0], [at, 0], [at + 160, deg, "out"], [at + 220, deg], [at + 440, 0, "inOut"]]) }, 640);
+      });
     },
   },
 
   // 136. star — crisp 72° 5-fold symmetry twinkle turn + inner 4-point twinkle + 5 flat radial valley glint ticks (L-56)
   star: starTwinkleStory({
     filled: false,
-    means: "a star: it twinkles with crisp flat glints",
-    says: "The star turns 72 degrees onto its five-fold symmetry as an inner spark and five flat valley glints flash and fade cleanly.",
-    whyRung: "A turn alone does not sparkle; pairing a symmetry turn with flat radial valley glints tells the sparkle cleanly (L-56, L-61).",
+    means: "a star: it twinkles",
+    says: "The star holds still while a small solid spark grows and turns inside it and short glints flash in the gaps between its arms, top pair first, then the sides, then the bottom.",
+    whyRung: "A star outline cannot sparkle by itself; light is added in the glyph's own 2u ink (an inner spark and gap glints) while the star stays exactly at rest.",
   }),
 
   // 144. triangle-alert
   "triangle-alert": exclamationStrike({
-    stemLift: -1.3,
-    dotRecoil: 0.9,
-    stemOrigin: [12, 11],
-    dotOrigin: [12, 18],
+    topLift: -1,
+    pull: -3.2,
+    strike: 0.5,
+    dotRecoil: 0.5,
     means: "a caution triangle: it signals a warning",
-    says: "The warning triangle holds firm while the inner exclamation stem rises, strikes down, and the dot recoils on its own spring.",
+    says: "The triangle holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot a little toward the base before both settle.",
   }),
 
   // 152. wifi-off — diagonal slash slices through while signal tiers lose connection ring-by-ring outer to inner
@@ -1239,20 +1288,19 @@ export const STORIES = {
 
   // 161. download-shield — sibling of shield-alert with compound exclamation path exploded into separate stem + dot
   "download-shield": exclamationStrike({
-    stemLift: -1.5,
-    dotRecoil: 0.95,
-    stemOrigin: [12, 10.5],
-    dotOrigin: [12, 16.5],
-    compound: true,
+    topLift: -1,
+    pull: -2.6,
+    strike: 0.5,
+    dotRecoil: 0.9,
     means: "a download security shield: it signals a security check",
-    says: "The shield holds firm while the exploded exclamation stem rises, strikes down, and its dot recoils on its own spring.",
+    says: "The shield holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot down past rest before both settle.",
   }),
 
   // 165. source-app-artifact — self-contained sibling of source-app-doc (L-47)
-  "source-app-artifact": sourceAppDocStory({
+  "source-app-artifact": sourceArtifactStory({
     means: "a source artifact document: its sparkle twinkles",
-    says: "The document holds steady while its inner white sparkle turns 90 degrees with a crisp twinkle and the line sweeps across.",
-    whyRung: "Matches source-app-doc sibling cleanly without cross-module delegation (L-47, L-56).",
+    says: "The page and fold hold still while the sparkle on the page lifts up and left, away from the fold, with a 30-degree twist, pauses, and settles back into place.",
+    whyRung: "The sparkle is the artifact's own mark; lifting and turning it a little (full ink, constant weight) reads as a twinkle and lands exactly on rest.",
   }),
 
   // 168. source-experiment — self-contained sibling of flask-conical (L-47)
@@ -1265,8 +1313,8 @@ export const STORIES = {
   // 172. star-filled — self-contained sibling of star with pure-flat diagonal mask glint sweep + 5 radial valley ticks (L-47, L-56)
   "star-filled": starTwinkleStory({
     filled: true,
-    means: "a filled star: it sparkles with a flat glint sweep and valley ticks",
-    says: "The filled star turns 72 degrees onto its five-fold symmetry as a pure-flat diagonal glint sweeps its face and five valley ticks flash.",
-    whyRung: "Uses a pure-flat SVG mask glint cut plus radial valley ticks to sparkle without gradients or glows (L-47, L-56, L-59).",
+    means: "a filled star: it gleams",
+    says: "The solid star holds still while a narrow flat glint sweeps diagonally across its face, then two short glints flash above its upper arms.",
+    whyRung: "A flat mask glint (cut, not painted) shows light moving across the solid face without gradients or tints; two 2u glints confirm the sparkle.",
   }),
 };

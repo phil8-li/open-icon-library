@@ -287,6 +287,106 @@ export function openFolderStory({ means, says }) {
   };
 }
 
+/**
+ * Outline → solid state transition (the Instagram-direction "active" voice: heart liked, home tab
+ * active, bookmark saved). A full-ink solid copy of the glyph's OWN geometry is revealed behind the
+ * untouched outline by a flat geometric mask, so the stroke never changes weight and the story keeps
+ * working when the glyph is redrawn.
+ *
+ * - `reveal: "bloom"`: a disc grows from `origin` (emotion from the core: heart)
+ * - `reveal: "rise"`:  the fill rises from the floor (`edge` = bottom y)
+ * - `reveal: "drop"`:  the fill drops from the top (`edge` = top y)
+ * - `fillRule: "evenodd"` keeps counters drawn as inner subpaths open (the home door).
+ */
+export function solidFillStory({
+  means,
+  says,
+  whyRung,
+  motionClass = "gestures",
+  reveal = "bloom",
+  origin = [12, 12],
+  edge = null,
+  reach = 13,
+  fillRule = "nonzero",
+  duration = 360,
+  arrive = 300,
+  spring = MOTION.paper,
+  select = null,
+}) {
+  return {
+    rung: 2,
+    motionClass,
+    means,
+    says,
+    whyRung:
+      whyRung ||
+      "The state change is the story: a full-ink solid copy of the glyph's own geometry is revealed behind the unchanged outline by a flat mask (zero stroke change, zero tonal fill).",
+    holds: true,
+    duration,
+    animate(svg, ctx) {
+      const c = shapeContainer(svg);
+      const shapes = select ? select(svg) : [...c.children].filter((el) => el.matches("path,circle,ellipse,rect,polygon,polyline"));
+      if (!shapes.length) return;
+      // Bounding box of the glyph in its own (possibly wrapped) coordinates.
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const s of shapes) {
+        const b = s.getBBox();
+        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+        x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+      }
+      // maskUnits=userSpaceOnUse resolve in the referencing element's space (inside any wrapper <g>)
+      const { id: maskId, mask } = addMask(svg, { x: x0 - 2, y: y0 - 2, width: x1 - x0 + 4, height: y1 - y0 + 4, baseFill: "black" });
+      const solid = document.createElementNS(SVG_NS, "g");
+      solid.dataset.fxExtra = "true";
+      solid.setAttribute("mask", `url(#${maskId})`);
+      solid.setAttribute("fill", "currentColor");
+      solid.setAttribute("stroke", "none");
+      solid.setAttribute("fill-rule", fillRule);
+      // A single compound path keeps evenodd counters (all subpaths in one fill).
+      const d = shapes.filter((s) => s.tagName.toLowerCase() === "path").map((s) => s.getAttribute("d")).join(" ");
+      if (d) {
+        const p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("d", d);
+        solid.appendChild(p);
+      }
+      for (const s of shapes) {
+        if (s.tagName.toLowerCase() === "path") continue;
+        const copy = s.cloneNode(false);
+        copy.removeAttribute("stroke");
+        copy.setAttribute("fill", "currentColor");
+        solid.appendChild(copy);
+      }
+      c.insertBefore(solid, shapes[0]);
+
+      let revealEl;
+      if (reveal === "bloom") {
+        revealEl = addExtra(mask, "circle", { cx: origin[0], cy: origin[1], r: 0, fill: "white" });
+      } else {
+        revealEl = addExtra(mask, "rect", { x: x0 - 2, y: y1 + 2, width: x1 - x0 + 4, height: 0, fill: "white" });
+      }
+      const top = edge ?? (reveal === "drop" ? y0 - 1.5 : y1 + 1.5);
+      const span = y1 - y0 + 3;
+      const k = settle(1, { from: 0, spring, within: arrive });
+      ctx.morph({
+        duration,
+        onUpdate(_u, ms) {
+          const v = Math.max(0, k(ms));
+          if (reveal === "bloom") {
+            revealEl.setAttribute("r", (reach * v).toFixed(3));
+          } else if (reveal === "rise") {
+            const h = span * Math.min(1.08, v);
+            revealEl.setAttribute("y", (top - h).toFixed(3));
+            revealEl.setAttribute("height", h.toFixed(3));
+          } else {
+            revealEl.setAttribute("y", top.toFixed(3));
+            revealEl.setAttribute("height", (span * Math.min(1.08, v)).toFixed(3));
+          }
+        },
+      });
+    },
+  };
+}
+
 export {
   EASES,
   MOTION,
