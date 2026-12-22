@@ -1,7 +1,7 @@
 {
   "name": "@phil8-li/open-icon-library",
   "version": "0.1.0",
-  "description": "Open-source monochrome SVG, combined sprite, and tree-shakable React interface icon library (175 glyphs, 200 React exports, 0 runtime dependencies).",
+  "description": "Open-source monochrome SVG, combined sprite, and tree-shakable React interface icon library (175 glyphs, 208 React exports, 0 runtime dependencies).",
   "homepage": "https://phil8-li.github.io/open-icon-library/",
   "keywords": [
     "icons",
@@ -21,6 +21,7 @@
   ],
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "repository": "git+https://github.com/phil8-li/open-icon-library.git",
   "files": [
     "svg",
@@ -29,6 +30,8 @@
     "excluded.json",
     "react.mjs",
     "react.d.mts",
+    "create-icon.mjs",
+    "icons",
     "drawings.mjs",
     "LICENSE-lucide.txt",
     "coverage.json",
@@ -39,6 +42,10 @@
     "./icons.json": "./icons.json",
     "./sprite.svg": "./sprite.svg",
     "./svg/*": "./svg/*",
+    "./icons/*": {
+      "types": "./icons/*.d.mts",
+      "default": "./icons/*.mjs"
+    },
     "./react": {
       "types": "./react.d.mts",
       "default": "./react.mjs"
