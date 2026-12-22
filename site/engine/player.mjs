@@ -9,7 +9,9 @@
  * - Continuous unwrapped `retract-draw` dash cycle (`0 -> -L -> -(L+gap) -> -(2L+gap)`) so
  *   WAAPI never flashes the complete stroke through offset `0`
  * - Live playback-rate propagation across all active runs preserving the `1.4x` leave rate
- * - Disposer returned from `bindHost()` (zero listener leaks) + live `prefers-reduced-motion` subscription
+ * - Disposer returned from `bindHost()` and `destroy()` / `dispose()` on `IconMotionPlayer`
+ *   (zero listener, observer, timer, or rAF leaks) + shared `IntersectionObserver` offscreen
+ *   and `visibilitychange` bitmask pause/resume + live `prefers-reduced-motion` subscription
  */
 
 import { sampleKeyframes, EASES, clamp01 } from "./physics.mjs";
@@ -17,13 +19,41 @@ import { sampleKeyframes, EASES, clamp01 } from "./physics.mjs";
 export const ICON_FX_INTENT_MS = 50;
 export const ICON_FX_LEAVE_RATE = 1.4;
 const CLICK_HOLD_AFTER_MS = 500;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+const PAUSE_OFFSCREEN = 2;
+const PAUSE_HIDDEN = 4;
+
+function isSlotConnected(slot) {
+  return Boolean(slot) && slot.isConnected !== false;
+}
+
+function requestFrame(cb) {
+  if (typeof globalThis.requestAnimationFrame === "function") {
+    return globalThis.requestAnimationFrame(cb);
+  }
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    return window.requestAnimationFrame(cb);
+  }
+  return null;
+}
+
+function cancelFrame(id) {
+  if (id == null) return;
+  if (typeof globalThis.cancelAnimationFrame === "function") {
+    globalThis.cancelAnimationFrame(id);
+    return;
+  }
+  if (typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+    window.cancelAnimationFrame(id);
+  }
+}
 
 export function prefersReducedMotion() {
-  return Boolean(
-    typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return Boolean(window.matchMedia(REDUCED_MOTION_QUERY)?.matches);
 }
 
 /**
@@ -51,17 +81,26 @@ export class StoryRun {
     this._anchorTime = 0;
     this._anchorTs = null;
     this._rafId = null;
+    this._restored = false;
 
     // Clone the original SVG into the slot so rest restoration is a 100% exact swap back.
     this.stageSvg = originalSvg.cloneNode(true);
-    this.stageSvg.dataset.fxActive = "true";
+    if (this.stageSvg.dataset) {
+      this.stageSvg.dataset.fxActive = "true";
+    } else if (typeof this.stageSvg.setAttribute === "function") {
+      this.stageSvg.setAttribute("data-fx-active", "true");
+    }
     this.slot.replaceChildren(this.stageSvg);
     this._tick = this._tick.bind(this);
   }
 
+  _isTerminal() {
+    return this.state === "finished" || this.state === "cancelled";
+  }
+
   /** Animate an SVG element with sampled physics tracks `{ x, y, rotate, opacity }`. */
   track(el, tracks, duration = this.story.duration, opts = {}) {
-    if (!el) return null;
+    if (!el || this._isTerminal()) return null;
     const keyframes = sampleKeyframes(tracks, duration, { holds: this.holds, end: opts.end ?? null });
     return this.waapi(el, keyframes, {
       duration,
@@ -73,7 +112,7 @@ export class StoryRun {
 
   /** Register a paused WAAPI effect driven strictly by the run's authoritative clock. */
   waapi(el, keyframes, opts = {}) {
-    if (!el) return null;
+    if (!el || this._isTerminal()) return null;
     const dur = opts.duration ?? this.story.duration;
     const delay = opts.delay ?? 0;
     if (delay + dur > this.duration) this.duration = delay + dur;
@@ -83,6 +122,7 @@ export class StoryRun {
       easing: opts.easing ?? "linear",
       fill: opts.fill ?? "both",
     });
+    if (!anim) return null;
     anim.pause();
     anim.currentTime = 0;
     this.waapis.push(anim);
@@ -92,12 +132,12 @@ export class StoryRun {
   /**
    * Draw an SVG stroked path smoothly using `getTotalLength()`.
    * - `retract-draw` (default): continuous unwrapped dash cycle `0 -> -L -> -(L+gap) -> -(2L+gap)`
-   *   so interpolation crosses the empty gap instead of flashing full stroke through offset 0 (P1.4).
+   *   so interpolation crosses the empty gap instead of flashing full stroke through offset 0.
    * - `loop`: continuous 360° circuit preserving >= 78% of the silhouette at every frame.
    * - `appear`: draws added marks cleanly from 0 to full length.
    */
   draw(el, { duration = this.story.duration, delay = 0, mode = "retract-draw", ease = "draw" } = {}) {
-    if (!el || typeof el.getTotalLength !== "function") return null;
+    if (!el || typeof el.getTotalLength !== "function" || this._isTerminal()) return null;
     const L = el.getTotalLength();
     if (!L || !Number.isFinite(L)) return null;
 
@@ -191,6 +231,7 @@ export class StoryRun {
 
   /** Register a deterministic clock-driven SVG morph callback. */
   morph({ duration = this.story.duration, delay = 0, onUpdate }) {
+    if (this._isTerminal()) return null;
     const dur = Math.max(1, duration || 1);
     if (delay + dur > this.duration) this.duration = delay + dur;
     const entry = { duration: dur, delay, onUpdate };
@@ -200,26 +241,32 @@ export class StoryRun {
 
   /** Synchronously render all WAAPI effects and SVG morphs at exact story time `ms`. */
   renderAt(ms) {
+    if (this._isTerminal()) return;
     const t = Math.max(0, Math.min(this.duration, ms));
     this.currentTime = t;
-    for (const anim of this.waapis) {
+    for (let i = 0; i < this.waapis.length; i++) {
       try {
-        anim.currentTime = t;
+        this.waapis[i].currentTime = t;
       } catch {}
     }
-    for (const m of this.morphs) {
+    for (let i = 0; i < this.morphs.length; i++) {
+      if (this._isTerminal()) return;
+      const m = this.morphs[i];
       const local = Math.max(0, Math.min(m.duration, t - m.delay));
       m.onUpdate(clamp01(local / m.duration), local);
     }
-    for (const cb of this.timeListeners) cb(t, this.duration, this.state);
+    for (let i = 0; i < this.timeListeners.length; i++) {
+      if (this._isTerminal()) return;
+      this.timeListeners[i](t, this.duration, this.state);
+    }
   }
 
   onTime(cb) {
-    this.timeListeners.push(cb);
+    if (!this._isTerminal()) this.timeListeners.push(cb);
   }
 
   onHeld(cb) {
-    this.heldCallbacks.push(cb);
+    if (!this._isTerminal()) this.heldCallbacks.push(cb);
   }
 
   _effectiveRate() {
@@ -228,14 +275,19 @@ export class StoryRun {
 
   _schedule() {
     if (this._rafId !== null) return;
+    if (this.state !== "running" && this.state !== "reversing") return;
+    if (!isSlotConnected(this.slot)) {
+      this._restoreRest("cancelled");
+      return;
+    }
     this._anchorTime = this.currentTime;
     this._anchorTs = null;
-    this._rafId = requestAnimationFrame(this._tick);
+    this._rafId = requestFrame(this._tick);
   }
 
   _stopLoop() {
     if (this._rafId !== null) {
-      cancelAnimationFrame(this._rafId);
+      cancelFrame(this._rafId);
       this._rafId = null;
     }
     this._anchorTs = null;
@@ -244,6 +296,10 @@ export class StoryRun {
   _tick(ts) {
     this._rafId = null;
     if (this.state !== "running" && this.state !== "reversing") return;
+    if (!isSlotConnected(this.slot)) {
+      this._restoreRest("cancelled");
+      return;
+    }
     if (this._anchorTs === null) {
       this._anchorTs = ts;
       this._anchorTime = this.currentTime;
@@ -253,10 +309,21 @@ export class StoryRun {
     if (this.direction === 1) {
       if (nextT >= this.duration) {
         this.renderAt(this.duration);
+        if (this.state !== "running") return;
+        if (!isSlotConnected(this.slot)) {
+          this._restoreRest("cancelled");
+          return;
+        }
         if (this.holds) {
           this.state = "held";
-          for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
-          for (const cb of this.heldCallbacks) cb();
+          for (let i = 0; i < this.timeListeners.length; i++) {
+            if (this.state !== "held") return;
+            this.timeListeners[i](this.currentTime, this.duration, this.state);
+          }
+          for (let i = 0; i < this.heldCallbacks.length; i++) {
+            if (this.state !== "held") return;
+            this.heldCallbacks[i]();
+          }
           return;
         }
         this._restoreRest("finished");
@@ -266,19 +333,37 @@ export class StoryRun {
     } else {
       if (nextT <= 0) {
         this.renderAt(0);
-        this._restoreRest("finished");
+        if (this.state !== "reversing") return;
+        this._restoreRest(isSlotConnected(this.slot) ? "finished" : "cancelled");
         return;
       }
       this.renderAt(nextT);
     }
 
-    this._rafId = requestAnimationFrame(this._tick);
+    if (this.state !== "running" && this.state !== "reversing") return;
+    if (!isSlotConnected(this.slot)) {
+      this._restoreRest("cancelled");
+      return;
+    }
+    if (this._rafId === null) {
+      this._rafId = requestFrame(this._tick);
+    }
   }
 
   start() {
+    if (this._isTerminal()) return;
+    if (!isSlotConnected(this.slot)) {
+      this._restoreRest("cancelled");
+      return;
+    }
     this.direction = 1;
     this.state = "running";
     this.renderAt(0);
+    if (this.state !== "running") return;
+    if (!isSlotConnected(this.slot)) {
+      this._restoreRest("cancelled");
+      return;
+    }
     this._schedule();
   }
 
@@ -286,28 +371,42 @@ export class StoryRun {
     if (this.state === "running" || this.state === "reversing") {
       this._stopLoop();
       this.state = "paused";
-      for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
+      for (let i = 0; i < this.timeListeners.length; i++) {
+        if (this.state !== "paused") return;
+        this.timeListeners[i](this.currentTime, this.duration, this.state);
+      }
     }
   }
 
   resume() {
     if (this.state === "paused" || this.state === "seeking") {
+      if (!isSlotConnected(this.slot)) {
+        this._restoreRest("cancelled");
+        return;
+      }
       this.state = this.direction < 0 ? "reversing" : "running";
+      this._anchorTime = this.currentTime;
+      this._anchorTs = null;
       this._schedule();
     }
   }
 
   /** Pause and seek every WAAPI track and SVG morph deterministically to `ms`. */
   seek(ms) {
+    if (this._isTerminal()) return;
     this._stopLoop();
     this.state = "seeking";
     this.renderAt(ms);
   }
 
-  /** Smoothly resume forward from the current playhead on mid-reverse re-hover (fixes P1.1). */
+  /** Smoothly resume forward from the current playhead on mid-reverse re-hover. */
   resumeForward() {
-    if (!this.holds) return;
+    if (!this.holds || this._isTerminal()) return;
     if (this.state === "reversing" || this.state === "paused" || this.state === "seeking") {
+      if (!isSlotConnected(this.slot)) {
+        this._restoreRest("cancelled");
+        return;
+      }
       this._stopLoop();
       this.direction = 1;
       this.state = "running";
@@ -317,7 +416,7 @@ export class StoryRun {
 
   /** Reverse a held story from its exact current time at `1.4x` speed back to exact rest. */
   release({ force = false } = {}) {
-    if (!this.holds || this.state === "reversing" || this.state === "finished" || this.state === "cancelled") {
+    if (!this.holds || this.state === "reversing" || this._isTerminal()) {
       return;
     }
     if (!force && (this.state === "seeking" || this.state === "paused")) {
@@ -325,6 +424,10 @@ export class StoryRun {
     }
     if (prefersReducedMotion()) {
       this._restoreRest("finished");
+      return;
+    }
+    if (!isSlotConnected(this.slot)) {
+      this._restoreRest("cancelled");
       return;
     }
     this._stopLoop();
@@ -338,6 +441,7 @@ export class StoryRun {
   }
 
   setRate(rate) {
+    if (!Number.isFinite(rate)) return;
     this.baseRate = Math.max(0.05, rate);
     if (this.state === "running" || this.state === "reversing") {
       this._anchorTime = this.currentTime;
@@ -346,55 +450,296 @@ export class StoryRun {
   }
 
   cancel() {
-    if (this.state === "finished" || this.state === "cancelled") return;
+    if (this._isTerminal()) return;
     this._restoreRest("cancelled");
   }
 
   onDone(cb) {
-    this.doneCallbacks.push(cb);
+    if (!this._isTerminal()) this.doneCallbacks.push(cb);
   }
 
   _restoreRest(finalState) {
+    if (this._restored) return;
+    this._restored = true;
     this._stopLoop();
     this.state = finalState;
-    for (const anim of this.waapis) {
+
+    const waapis = this.waapis;
+    const cleanups = this.cleanups;
+    const doneCallbacks = this.doneCallbacks;
+    const slot = this.slot;
+    const stageSvg = this.stageSvg;
+    const originalSvg = this.originalSvg;
+
+    this.waapis = [];
+    this.morphs = [];
+    this.cleanups = [];
+    this.doneCallbacks = [];
+    this.heldCallbacks = [];
+    this.timeListeners = [];
+    this.slot = null;
+    this.stageSvg = null;
+    this.originalSvg = null;
+
+    for (const anim of waapis) {
       try {
         anim.cancel();
       } catch {}
     }
-    for (const fn of this.cleanups) fn();
-    if (this.slot.contains(this.stageSvg)) {
-      this.slot.replaceChildren(this.originalSvg);
+    for (const fn of cleanups) {
+      try {
+        fn();
+      } catch {}
     }
-    for (const cb of this.doneCallbacks) cb(finalState);
+    if (
+      slot &&
+      stageSvg &&
+      originalSvg &&
+      typeof slot.contains === "function" &&
+      slot.contains(stageSvg)
+    ) {
+      slot.replaceChildren(originalSvg);
+    }
+    for (const cb of doneCallbacks) {
+      try {
+        cb(finalState);
+      } catch {}
+    }
   }
 }
 
 /**
  * Manages icon playback on a container of tiles (`[data-fx-host]`).
  * Supports hover intent (50 ms), smooth mid-reverse re-entry, deterministic `seekSlot(slot, ms)`,
- * live playback rate updates, binding disposal, and live reduced-motion updates.
+ * live playback rate updates, binding disposal, shared offscreen/visibility pause/stop,
+ * live reduced-motion updates, and full `destroy()` / `dispose()` teardown.
  */
 export class IconMotionPlayer {
-  constructor(storiesByName) {
+  constructor(storiesByName, options = {}) {
     this.stories = storiesByName;
     this.playbackRate = 1;
+    this.offscreenPolicy = options?.offscreenPolicy === "stop" ? "stop" : "pause";
+    this.hiddenPolicy = options?.hiddenPolicy === "stop" ? "stop" : "pause";
+    this._observerOptions = options?.observerOptions;
+
     this.activeRuns = new WeakMap();
     this._activeSlotSet = new Set();
-    this.intentTimers = new WeakMap();
-    this.clickHoldTimers = new WeakMap();
-    this._hoveredHosts = new WeakSet();
+    this.intentTimers = new Map();
+    this.clickHoldTimers = new Map();
+    this._hoveredHosts = new Set();
+    this._bindings = new Map();
+    this._unboundPaused = new WeakSet();
 
-    if (typeof window !== "undefined" && window.matchMedia) {
-      this._rmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-      this._onRmChange = (e) => {
-        if (e.matches) this.stopAll();
+    this._globalPauseMask = 0;
+    this._globalsAttached = false;
+    this._destroyed = false;
+    this._rmQuery = null;
+    this._onRmChange = null;
+    this._rmUsesLegacy = false;
+    this._onVisibilityChange = null;
+    this._observer = null;
+  }
+
+  _isReducedMotion() {
+    if (this._rmQuery) return Boolean(this._rmQuery.matches);
+    return prefersReducedMotion();
+  }
+
+  _getPauseMask(binding) {
+    const hiddenBit =
+      !this._globalsAttached && typeof document !== "undefined" && document.hidden === true
+        ? PAUSE_HIDDEN
+        : 0;
+    return this._globalPauseMask | hiddenBit | (binding ? binding.pauseMask : 0);
+  }
+
+  _clearIntentTimer(slot) {
+    if (!this.intentTimers.has(slot)) return;
+    clearTimeout(this.intentTimers.get(slot));
+    this.intentTimers.delete(slot);
+  }
+
+  _clearClickHoldTimer(slot) {
+    if (!this.clickHoldTimers.has(slot)) return;
+    clearTimeout(this.clickHoldTimers.get(slot));
+    this.clickHoldTimers.delete(slot);
+  }
+
+  _scheduleClickHold(slot, run, binding) {
+    this._clearClickHoldTimer(slot);
+    const tid = setTimeout(() => {
+      if (this.clickHoldTimers.get(slot) === tid) {
+        this.clickHoldTimers.delete(slot);
+      }
+      const hovered = binding ? binding.hovered : false;
+      if (
+        !this._destroyed &&
+        !hovered &&
+        this.activeRuns.get(slot) === run &&
+        run.state === "held" &&
+        this._getPauseMask(binding) === 0
+      ) {
+        run.release();
+      }
+    }, CLICK_HOLD_AFTER_MS);
+    this.clickHoldTimers.set(slot, tid);
+  }
+
+  _applyPause(slot, binding, policy) {
+    this._clearIntentTimer(slot);
+    this._clearClickHoldTimer(slot);
+    const run = this.activeRuns.get(slot);
+    if (!run) return;
+    if (policy === "stop") {
+      this.stopSlot(slot);
+      return;
+    }
+    if (run.state === "running" || run.state === "reversing") {
+      run.pause();
+      if (run.state === "paused") {
+        if (binding) binding.pausedByMask = true;
+        else this._unboundPaused.add(slot);
+      }
+    }
+  }
+
+  _applyResume(slot, binding) {
+    if (this._destroyed || this._getPauseMask(binding) !== 0 || this._isReducedMotion()) return;
+    const run = this.activeRuns.get(slot);
+    if (!run) return;
+    if (binding && binding.pausedByMask && run.state === "paused") {
+      binding.pausedByMask = false;
+      run.resume();
+    } else if (!binding && this._unboundPaused.has(slot) && run.state === "paused") {
+      this._unboundPaused.delete(slot);
+      run.resume();
+    } else if (
+      binding &&
+      run.state === "held" &&
+      binding.releaseAfterHold &&
+      !binding.hovered &&
+      !this.clickHoldTimers.has(slot)
+    ) {
+      this._scheduleClickHold(slot, run, binding);
+    }
+  }
+
+  _attachGlobals() {
+    if (this._globalsAttached || this._destroyed) return;
+    this._globalsAttached = true;
+
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      this._rmQuery = window.matchMedia(REDUCED_MOTION_QUERY) || null;
+      if (this._rmQuery) {
+        this._onRmChange = (e) => {
+          const matches =
+            typeof e?.matches === "boolean" ? e.matches : Boolean(this._rmQuery?.matches);
+          if (matches) this.stopAll();
+        };
+        if (typeof this._rmQuery.addEventListener === "function") {
+          this._rmQuery.addEventListener("change", this._onRmChange);
+          this._rmUsesLegacy = false;
+        } else if (typeof this._rmQuery.addListener === "function") {
+          this._rmQuery.addListener(this._onRmChange);
+          this._rmUsesLegacy = true;
+        }
+      }
+    }
+
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      if (document.hidden === true) {
+        this._globalPauseMask |= PAUSE_HIDDEN;
+      } else {
+        this._globalPauseMask &= ~PAUSE_HIDDEN;
+      }
+      this._onVisibilityChange = () => {
+        if (this._destroyed) return;
+        if (document.hidden === true) {
+          if (!(this._globalPauseMask & PAUSE_HIDDEN)) {
+            this._globalPauseMask |= PAUSE_HIDDEN;
+            const slots = new Set([...this._bindings.keys(), ...this._activeSlotSet]);
+            for (const slot of slots) {
+              this._applyPause(slot, this._bindings.get(slot) || null, this.hiddenPolicy);
+            }
+          }
+        } else if (this._globalPauseMask & PAUSE_HIDDEN) {
+          this._globalPauseMask &= ~PAUSE_HIDDEN;
+          const slots = new Set([...this._bindings.keys(), ...this._activeSlotSet]);
+          for (const slot of slots) {
+            this._applyResume(slot, this._bindings.get(slot) || null);
+          }
+        }
       };
-      this._rmQuery.addEventListener?.("change", this._onRmChange);
+      document.addEventListener("visibilitychange", this._onVisibilityChange);
+    }
+
+    if (typeof IntersectionObserver === "function") {
+      this._observer = new IntersectionObserver((entries) => {
+        if (this._destroyed || !Array.isArray(entries)) return;
+        for (const entry of entries) {
+          const binding = this._bindings.get(entry.target);
+          if (!binding) continue;
+          if (entry.isIntersecting === false) {
+            if (!(binding.pauseMask & PAUSE_OFFSCREEN)) {
+              binding.pauseMask |= PAUSE_OFFSCREEN;
+              this._applyPause(binding.slot, binding, this.offscreenPolicy);
+            }
+          } else if (entry.isIntersecting === true) {
+            if (binding.pauseMask & PAUSE_OFFSCREEN) {
+              binding.pauseMask &= ~PAUSE_OFFSCREEN;
+              this._applyResume(binding.slot, binding);
+            }
+          }
+        }
+      }, this._observerOptions);
+    }
+  }
+
+  _detachGlobals() {
+    if (!this._globalsAttached) return;
+    this._globalsAttached = false;
+
+    if (this._rmQuery && this._onRmChange) {
+      if (this._rmUsesLegacy) {
+        this._rmQuery.removeListener?.(this._onRmChange);
+      } else {
+        this._rmQuery.removeEventListener?.("change", this._onRmChange);
+      }
+    }
+    this._rmQuery = null;
+    this._onRmChange = null;
+    this._rmUsesLegacy = false;
+
+    if (
+      this._onVisibilityChange &&
+      typeof document !== "undefined" &&
+      typeof document.removeEventListener === "function"
+    ) {
+      document.removeEventListener("visibilitychange", this._onVisibilityChange);
+    }
+    this._onVisibilityChange = null;
+    this._globalPauseMask &= ~PAUSE_HIDDEN;
+
+    if (this._observer) {
+      for (const binding of this._bindings.values()) {
+        if (binding.observed) {
+          this._observer.unobserve(binding.slot);
+          binding.observed = false;
+        }
+      }
+      this._observer.disconnect();
+    }
+    this._observer = null;
+  }
+
+  _maybeDetachGlobals() {
+    if (this._bindings.size === 0 && this._activeSlotSet.size === 0) {
+      this._detachGlobals();
     }
   }
 
   setPlaybackRate(rate) {
+    if (!Number.isFinite(rate)) return;
     this.playbackRate = Math.max(0.05, rate);
     for (const slot of this._activeSlotSet) {
       const run = this.activeRuns.get(slot);
@@ -403,12 +748,39 @@ export class IconMotionPlayer {
   }
 
   stopAll() {
+    for (const tid of this.intentTimers.values()) clearTimeout(tid);
+    this.intentTimers.clear();
+    for (const tid of this.clickHoldTimers.values()) clearTimeout(tid);
+    this.clickHoldTimers.clear();
     for (const slot of [...this._activeSlotSet]) this.stopSlot(slot);
   }
 
+  destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
+    for (const binding of [...this._bindings.values()]) {
+      binding.dispose();
+    }
+    this._bindings.clear();
+    this.stopAll();
+    this._hoveredHosts.clear();
+    this._detachGlobals();
+    this._globalPauseMask = 0;
+  }
+
+  dispose() {
+    this.destroy();
+  }
+
   bindHost(host, slot, iconName) {
-    const story = this.stories[iconName];
+    if (this._destroyed || !host || !slot) return () => {};
+    const story = this.stories?.[iconName];
     if (!story) return () => {};
+
+    const previous = this._bindings.get(slot);
+    if (previous) {
+      previous.dispose();
+    }
 
     const originalSvg = slot.querySelector("svg");
     if (!originalSvg) return () => {};
@@ -418,62 +790,131 @@ export class IconMotionPlayer {
     const ac = new AbortController();
     const { signal } = ac;
 
+    let bindingDisposed = false;
+    const binding = {
+      host,
+      slot,
+      iconName,
+      originalSvg,
+      hovered: false,
+      pauseMask: 0,
+      pausedByMask: false,
+      releaseAfterHold: false,
+      observed: false,
+      dispose: null,
+    };
+
+    const handleLeave = () => {
+      binding.hovered = false;
+      this._hoveredHosts.delete(host);
+      this._clearIntentTimer(slot);
+      this._clearClickHoldTimer(slot);
+      const run = this.activeRuns.get(slot);
+      if (run && run.holds) {
+        if (this._getPauseMask(binding) !== 0) {
+          this.stopSlot(slot);
+        } else {
+          run.release();
+        }
+      }
+    };
+
     host.addEventListener(
       "pointerenter",
       (e) => {
-        if (e.pointerType === "touch") return;
+        if (this._destroyed || e?.pointerType === "touch") return;
+        binding.hovered = true;
         this._hoveredHosts.add(host);
-        if (prefersReducedMotion()) return;
-        window.clearTimeout(this.intentTimers.get(host));
-        window.clearTimeout(this.clickHoldTimers.get(host));
-        // Bypass fresh 50 ms delay and resume smoothly forward if already reversing (P1.1)
+        this._clearIntentTimer(slot);
+        this._clearClickHoldTimer(slot);
+        if (this._isReducedMotion() || this._getPauseMask(binding) !== 0) return;
+
+        // Bypass fresh 50 ms delay and resume smoothly forward if already reversing
         const existing = this.activeRuns.get(slot);
         if (existing && existing.holds && existing.state === "reversing") {
           existing.resumeForward();
           return;
         }
-        const tid = window.setTimeout(() => {
+        const tid = setTimeout(() => {
+          if (this.intentTimers.get(slot) === tid) {
+            this.intentTimers.delete(slot);
+          }
+          if (
+            this._destroyed ||
+            bindingDisposed ||
+            !binding.hovered ||
+            this._isReducedMotion() ||
+            this._getPauseMask(binding) !== 0
+          ) {
+            return;
+          }
           this.playSlot(slot, { restart: false });
         }, ICON_FX_INTENT_MS);
-        this.intentTimers.set(host, tid);
+        this.intentTimers.set(slot, tid);
       },
       { signal }
     );
 
-    host.addEventListener(
-      "pointerleave",
-      () => {
-        this._hoveredHosts.delete(host);
-        window.clearTimeout(this.intentTimers.get(host));
-        const run = this.activeRuns.get(slot);
-        if (run && run.holds) run.release();
-      },
-      { signal }
-    );
+    host.addEventListener("pointerleave", handleLeave, { signal });
+    host.addEventListener("pointercancel", handleLeave, { signal });
+    host.addEventListener("blur", handleLeave, { signal });
 
-    return () => {
+    const disposeBinding = () => {
+      if (bindingDisposed) return;
+      bindingDisposed = true;
       ac.abort();
+      binding.hovered = false;
       this._hoveredHosts.delete(host);
-      window.clearTimeout(this.intentTimers.get(host));
-      window.clearTimeout(this.clickHoldTimers.get(host));
       this.stopSlot(slot);
+      if (this._bindings.get(slot) === binding) {
+        this._bindings.delete(slot);
+      }
+      if (this._observer && binding.observed) {
+        this._observer.unobserve(slot);
+        binding.observed = false;
+      }
+      if (slot._oilOriginalSvg === originalSvg) {
+        delete slot._oilOriginalSvg;
+      }
+      if (slot._oilIconName === iconName) {
+        delete slot._oilIconName;
+      }
+      this._maybeDetachGlobals();
     };
+    binding.dispose = disposeBinding;
+
+    this._bindings.set(slot, binding);
+    this._attachGlobals();
+    if (this._observer) {
+      this._observer.observe(slot);
+      binding.observed = true;
+    }
+
+    return disposeBinding;
   }
 
   playSlot(slot, { restart = true, releaseAfterHold = false, seekMs = null } = {}) {
-    if (seekMs === null && prefersReducedMotion()) return null;
-    const iconName = slot._oilIconName;
-    const originalSvg = slot._oilOriginalSvg;
-    const story = this.stories[iconName];
+    if (this._destroyed || !slot) return null;
+    const isSeek = seekMs !== null;
+    if (!isSeek && this._isReducedMotion()) return null;
+
+    const binding = this._bindings.get(slot) || null;
+    const iconName = binding ? binding.iconName : slot._oilIconName;
+    const originalSvg = binding ? binding.originalSvg : slot._oilOriginalSvg;
+    const story = this.stories?.[iconName];
     if (!story || !originalSvg) return null;
 
-    const host = slot.closest?.("[data-fx-host]") || slot;
-    window.clearTimeout(this.clickHoldTimers.get(host));
+    this._clearIntentTimer(slot);
+    this._clearClickHoldTimer(slot);
+
+    if (!isSeek && this._getPauseMask(binding) !== 0) return null;
+    if (!isSeek && !isSlotConnected(slot)) return null;
 
     const existing = this.activeRuns.get(slot);
     if (existing) {
-      if (seekMs !== null) {
+      if (isSeek) {
         existing.seek(seekMs);
+        if (binding) binding.pausedByMask = false;
         return existing;
       }
       if (!restart) {
@@ -491,35 +932,39 @@ export class IconMotionPlayer {
     const run = new StoryRun(slot, originalSvg, story, this.playbackRate);
     this.activeRuns.set(slot, run);
     this._activeSlotSet.add(slot);
-    // Register cleanup BEFORE invoking story.animate() so failed init never leaks state (P2.6)
+    this._attachGlobals();
+    if (binding) {
+      binding.pausedByMask = false;
+      binding.releaseAfterHold = Boolean(!isSeek && releaseAfterHold && run.holds);
+    }
+
+    // Register cleanup BEFORE invoking story.animate() so failed init never leaks state
     run.onDone(() => {
-      window.clearTimeout(this.clickHoldTimers.get(host));
       if (this.activeRuns.get(slot) === run) {
+        this._clearClickHoldTimer(slot);
         this.activeRuns.delete(slot);
         this._activeSlotSet.delete(slot);
+        this._unboundPaused.delete(slot);
+        if (binding) {
+          binding.pausedByMask = false;
+          binding.releaseAfterHold = false;
+        }
+        this._maybeDetachGlobals();
       }
     });
 
-    if (seekMs === null && releaseAfterHold && run.holds) {
-      // Schedule release countdown strictly upon actual arrival in `held` (fixes P1.1 & P2.7)
+    if (!isSeek && releaseAfterHold && run.holds) {
+      // Schedule release countdown strictly upon actual arrival in `held`
       run.onHeld(() => {
-        window.clearTimeout(this.clickHoldTimers.get(host));
-        const tid = window.setTimeout(() => {
-          if (
-            !this._hoveredHosts.has(host) &&
-            this.activeRuns.get(slot) === run &&
-            run.state === "held"
-          ) {
-            run.release();
-          }
-        }, CLICK_HOLD_AFTER_MS);
-        this.clickHoldTimers.set(host, tid);
+        if (this._destroyed || this.activeRuns.get(slot) !== run) return;
+        if (this._getPauseMask(binding) !== 0) return;
+        this._scheduleClickHold(slot, run, binding);
       });
     }
 
     try {
       story.animate(run.stageSvg, run);
-      if (seekMs !== null) {
+      if (isSeek) {
         run.seek(seekMs);
       } else {
         run.start();
@@ -534,8 +979,9 @@ export class IconMotionPlayer {
   }
 
   seekSlot(slot, ms) {
-    const host = slot.closest?.("[data-fx-host]") || slot;
-    window.clearTimeout(this.clickHoldTimers.get(host));
+    if (this._destroyed || !slot) return null;
+    this._clearIntentTimer(slot);
+    this._clearClickHoldTimer(slot);
     if (ms === null || ms === "rest") {
       this.stopSlot(slot);
       return null;
@@ -544,10 +990,18 @@ export class IconMotionPlayer {
   }
 
   stopSlot(slot) {
-    const host = slot.closest?.("[data-fx-host]") || slot;
-    window.clearTimeout(this.clickHoldTimers.get(host));
+    if (!slot) return;
+    this._clearIntentTimer(slot);
+    this._clearClickHoldTimer(slot);
+    const binding = this._bindings.get(slot);
+    if (binding) {
+      binding.pausedByMask = false;
+      binding.releaseAfterHold = false;
+    }
     const existing = this.activeRuns.get(slot);
     if (existing) existing.cancel();
     this._activeSlotSet.delete(slot);
+    this._unboundPaused.delete(slot);
+    this._maybeDetachGlobals();
   }
 }
