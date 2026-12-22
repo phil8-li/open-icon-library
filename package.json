@@ -26,6 +26,7 @@
     "svg",
     "sprite.svg",
     "icons.json",
+    "inventory.json",
     "excluded.json",
     "react.mjs",
     "react.d.mts",
@@ -37,6 +38,7 @@
   ],
   "exports": {
     "./icons.json": "./icons.json",
+    "./inventory.json": "./inventory.json",
     "./sprite.svg": "./sprite.svg",
     "./svg/*": "./svg/*",
     "./react": {
