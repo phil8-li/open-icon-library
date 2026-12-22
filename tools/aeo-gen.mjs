@@ -295,14 +295,14 @@ function buildIndexMd(entity, icons, dateModified) {
     `- **Geometry:** ${c.viewBox24} of ${c.masterSvgs} glyphs on a \`0 0 24 24\` viewBox; ${c.stroked2u} of ${c.strokedGlyphs} stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.`,
     `- **Sets and provenance (on main, \`${entity.headShortSha}\`):** ${c.sets.core} core, ${c.sets.product} product, ${c.sets.lucide} lucide, ${c.sets.foundation} foundation (${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived, including ${c.featherDerived} Feather-derived).`,
     `- **Combined SVG sprite:** ${c.spriteSymbols} \`<symbol id="icon-...">\` entries in \`sprite.svg\` (primary masters only).`,
-    `- **React entry point:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components and ${c.reactAliases} alias re-exports) plus \`react.d.mts\`. ${c.svgOnlyIcons} \`source-*\` icons are SVG and sprite only.`,
+    `- **React entry point:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components and ${c.reactAliases} legacy alias re-exports) plus \`react.d.mts\` and ${c.masterSvgs} direct per-icon subpath modules (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG and sprite only.` : " 100% 3-way parity across SVG, sprite, and React."}`,
     `- **Tree-shaken bundle size:** Single \`SearchIcon\` minified ESM import is ${c.singleIconBytes} versus ${c.fullBundleBytes} for \`export *\` (${c.singleIconShare}, measured with esbuild 0.28.1, \`react\` external).`,
     `- **Package archive:** ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,
     `- **Tests:** ${entity.testCount} tests across ${entity.testFileCount} files (\`npm test\`).`,
     "",
     "## Motion stories, directions, and agent skills (repository-only)",
     "",
-    "The following assets live in the GitHub repository and are excluded from the strict 11-entry `package.json#files` allowlist:",
+    `The following assets live in the GitHub repository and are excluded from the strict ${c.packageFilesEntries ?? 16}-entry \`package.json#files\` allowlist:`,
     "",
     `- **Animated icon laboratory (\`site/engine/\`):** ${c.engineLines}-line dependency-free engine with ${c.animatedStories} spring-physics stories (1:1 parity with \`icons.json\`), ${c.rung1} Rung 1, ${c.rung2} Rung 2, and ${c.rung3} Rung 3 across ${c.motionClasses} motion classes (${c.durationMinMs} to ${c.durationMaxMs} ms, median ${c.durationMedianMs} ms; ${c.holdsOnHover} hold on hover and reverse at 1.4x on leave, ${c.playsOnce} play once). Supports \`prefers-reduced-motion: reduce\`.`,
     `- **Design-direction studies (\`site/directions/\`):** ${c.directionSpecimens} original SVG specimens across ${c.directionRows} comparison rows and ${c.directionFamilies} families: ${entity.directions.map((d) => `${d.label} (${d.count}, ${d.stroke})`).join(", ")}. Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.`,
@@ -461,7 +461,7 @@ function buildSetupMd(entity, dateModified) {
     "### Key package caveats",
     "",
     `- \`thumbs-up\` and \`thumbs-down\` automatically swap to compact 16 px masters in React when \`size <= 16\`. In raw HTML, copy from \`svg/compact/\` directly; \`sprite.svg\` holds primary masters only.`,
-    `- ${c.reactExports} named React exports cover ${c.reactUniqueComponents} unique components plus ${c.reactAliases} aliases. The ${c.svgOnlyIcons} \`source-*\` icons (${entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ")}) are SVG and sprite only.`,
+    `- ${c.reactExports} named React exports cover ${c.reactUniqueComponents} unique components plus ${c.reactAliases} legacy aliases${c.svgOnlyIcons > 0 ? `. The ${c.svgOnlyIcons} \`source-*\` icons (${entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ")}) are SVG and sprite only.` : " (100% 3-way parity across SVG, sprite, and React), and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`."}`,
     `- The animation engine (\`site/engine/\`), direction specimens (\`site/directions/\`), and agent skills (\`skills/\`) are **not** included in the npm tarball; clone the repository to inspect or use them.`,
     "- Keep decorative icons hidden from assistive technology (`aria-hidden=\"true\"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.",
     "",
@@ -542,7 +542,7 @@ function buildLlmsTxt(entity) {
     `- **Owner & repository:** ${entity.owner.name} (\`${entity.owner.alternateName}\`) — ${entity.codeRepository}`,
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npm; install via \`${entity.installCommand}\`).`,
     `- **Static assets:** ${c.masterSvgs} master SVGs + ${c.compactMasters} compact 16 px masters (\`thumbs-up\`, \`thumbs-down\`), ${c.spriteSymbols} sprite symbols, ${c.viewBox24}/${c.masterSvgs} on \`0 0 24 24\` viewBox, ${c.stroked2u}/${c.strokedGlyphs} stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.`,
-    `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} aliases) with \`react.d.mts\`. ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.`,
+    `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " 100% 3-way parity across SVG, sprite, and React."}`,
     `- **Bundle & archive:** \`SearchIcon\` minified ESM = ${c.singleIconBytes} vs ${c.fullBundleBytes} full (${c.singleIconShare}, esbuild 0.28.1, \`react\` external). Packed tarball = ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,
     `- **Provenance (main \`${entity.headShortSha}\`):** ${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived (${c.featherDerived} Feather-derived). Pinned tarball \`${entity.pinnedShortSha}\` has ${c.authoredOnPinned} authored / ${c.lucideOnPinned} Lucide.`,
     `- **Repository-only extras:** ${c.animatedStories} spring-physics animated stories (\`site/engine/\`, ${c.engineLines} lines, excluded from tarball), ${c.directionSpecimens} original direction specimens across ${c.directionFamilies} inspired families (\`site/directions/\`, no brand affiliation), and ${c.skills} MIT agent skills (${c.skillFiles} files under \`skills/\`).`,
@@ -1299,7 +1299,7 @@ ${compRows}
       <div class="wrap">
         <div class="section-head">
           <h2 id="h-formats">Which delivery format fits your project</h2>
-          <p class="section-summary">The packed archive keeps a strict 11-entry allowlist (${c.tarballFiles} files, ${c.tarballPacked} packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
+          <p class="section-summary">The packed archive keeps a strict ${c.packageFilesEntries ?? 16}-entry allowlist (${c.tarballFiles} files, ${c.tarballPacked} packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
         </div>
         <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Delivery formats comparison table">

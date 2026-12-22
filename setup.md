@@ -11,7 +11,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-21
+- Last updated: 2026-12-22
 
 ## 1. Check prerequisites
 
@@ -74,7 +74,7 @@ Expected output: `icons: 175`.
 ### Key package caveats
 
 - `thumbs-up` and `thumbs-down` automatically swap to compact 16 px masters in React when `size <= 16`. In raw HTML, copy from `svg/compact/` directly; `sprite.svg` holds primary masters only.
-- 200 named React exports cover 167 unique components plus 33 aliases. The 8 `source-*` icons (`source-app-artifact`, `source-app-doc`, `source-dashboard`, `source-diff`, `source-experiment`, `source-link`, `source-visualization`, `source-wiki`) are SVG and sprite only.
+- 208 named React exports cover 175 unique components plus 33 legacy aliases (100% 3-way parity across SVG, sprite, and React), and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`.
 - The animation engine (`site/engine/`), direction specimens (`site/directions/`), and agent skills (`skills/`) are **not** included in the npm tarball; clone the repository to inspect or use them.
 - Keep decorative icons hidden from assistive technology (`aria-hidden="true"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.
 
@@ -107,12 +107,15 @@ Open:
 
 | Entry point | Location | Notes |
 | --- | --- | --- |
-| `@phil8-li/open-icon-library/react` | `./react.mjs (+ ./react.d.mts)` | 200 tree-shakable React 18+ exports (167 components, 33 aliases) and TypeScript types. |
+| `@phil8-li/open-icon-library/react` | `./react.mjs (+ ./react.d.mts)` | 208 tree-shakable React 18+ exports (175 components, 33 legacy aliases) and TypeScript types. |
+| `@phil8-li/open-icon-library/icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 175 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
 | `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>). |
 | `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 2 compact 16 px masters under svg/compact/. |
-| `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, source, inline SVG, and optional upstream or compactSvg. |
+| `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
+| `@phil8-li/open-icon-library/inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, optical center, RTL, provenance, alias map). |
 | `@phil8-li/open-icon-library/coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
 | `@phil8-li/open-icon-library/stroke` | `./stroke.mjs (+ ./stroke.d.mts)` | Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke. |
+| `@phil8-li/open-icon-library/motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, zero leaks. |
 | `@phil8-li/open-icon-library/package.json` | `./package.json` | Package manifest. |
 | `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |
 | `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |

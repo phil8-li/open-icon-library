@@ -1,13 +1,13 @@
 # Compare Open Icon Library with peer icon libraries
 
-> Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 2 compact 16 px masters, a combined SVG sprite, and 200 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
+> Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 2 compact 16 px masters, a combined SVG sprite, and 208 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-icon-library/compare/
 - **Homepage:** https://phil8-li.github.io/open-icon-library/
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-22
 
 ## How Open Icon Library compares with peer icon libraries
 
@@ -31,7 +31,8 @@
 | --- | --- | --- | --- | --- |
 | Standalone SVGs (svg/) | 175 + 2 compact | Yes | Manual via svg/compact/ | Static sites, Figma imports, and non-React stacks |
 | Combined sprite (sprite.svg) | 175 symbols | Yes | No (master only) | Zero-JS HTML pages using inline <use href> |
-| React entry (./react) | 200 exports (167 icons) | Yes (1,000 B single ESM) | Automatic at size <= 16 | Tree-shaken React 18+ and TypeScript apps |
+| React entry (./react & ./icons/*) | 208 exports (175 icons) | Yes (1,071 B single ESM) | Automatic at 0 < size <= 16 | Tree-shaken & per-icon React 18+ and TypeScript apps |
+| On-demand motion (./motion) | Zero-dep runtime | Yes (5.8 kB min gzip) | N/A (static by default) | Opt-in reduced-motion and offscreen-safe micro-interactions |
 | JSON catalog (icons.json) | 175 entries | Yes | Includes compactSvg field | Custom pickers, docs generators, and tooling |
 | Animation engine (site/engine/) | 175 stories | No (repo only) | Via specimen sheets | Inspecting or adopting spring-physics hover stories |
 | Direction studies (site/directions/) | 137 specimens (4 families) | No (repo only) | No (study reference) | Comparing stroke weight and corner voice |
@@ -40,7 +41,7 @@
 ## When Open Icon Library fits best
 
 - **You want a compact, consistent 24-unit monochrome set:** 175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).
-- **You consume icons in React 18+ or plain HTML sprites:** Import one tree-shakable React component (1,000 B minified ESM for SearchIcon versus 60,248 B for all 200 exports) or inline sprite.svg once for zero-JavaScript HTML pages.
+- **You consume icons in React 18+ or plain HTML sprites:** Import one React component via ./react or ./icons/<name> (1,071 B minified ESM / 680 B gzip for SearchIcon versus 42,860 B for all 208 exports) or inline sprite.svg once for zero-JavaScript HTML pages.
 - **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (33 files), a dependency-free SVG geometry auditor, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
 - **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 8,785-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
 
@@ -57,7 +58,7 @@
 
 | Environment | Entry point | Requirements | Notes |
 | --- | --- | --- | --- |
-| React 18+ (Next.js, Vite, Remix) | `@phil8-li/open-icon-library/react` | Optional peer react >= 18 | 200 tree-shakable named exports (167 unique forwardRef components + 33 aliases), TypeScript types in react.d.mts, auto-swaps compact 16 px masters when size <= 16. Excludes 8 source-* icons. |
+| React 18+ (Next.js, Vite, Remix) | `@phil8-li/open-icon-library/react or /icons/*` | Optional peer react >= 18 | 208 tree-shakable named exports (175 unique forwardRef components + 33 legacy aliases — 100% 3-way parity) plus 175 direct per-icon subpath modules, opt-in directional RTL mirroring, and automatic compact 16 px swap for 0 < size <= 16. |
 | Plain HTML and static sites | `sprite.svg or svg/*.svg` | Zero JS, zero runtime deps | Inline sprite.svg once and reference <svg aria-hidden="true"><use href="#icon-search"></use></svg>, or embed individual SVGs from svg/ and svg/compact/. |
 | Vue, Svelte, Solid, Angular | `svg/*.svg or sprite.svg` | Zero runtime deps | No official framework-specific wrapper packages yet. Consume raw SVG files, the combined sprite, or icons.json through your bundler. |
 | Node.js 24 (local dev and CLI) | `npm run dev, npm test, scripts/*.mjs` | Node.js 24; devDeps esbuild 0.28.1 and react 19.2.4 for full tests | Local server runs on http://localhost:4190/. scripts/sync-assets.mjs and scripts/audit-icons.mjs need zero extra packages; render-sheet.mjs and render-frames.mjs require headless Chrome. |
@@ -87,19 +88,19 @@ The package exports tree-shakable components for React 18 or newer (optional pee
 
 ### Are all 175 icons exported from the React entry point?
 
-No. The React entry point (@phil8-li/open-icon-library/react) exports 200 named symbols representing 167 unique forwardRef components plus 33 reference-equal alias re-exports. Eight source-* icons (source-app-artifact, source-app-doc, source-dashboard, source-diff, source-experiment, source-link, source-visualization, and source-wiki) are distributed as standalone SVG and sprite symbols only.
+Yes. Both the barrel (@phil8-li/open-icon-library/react) and per-icon subpaths (@phil8-li/open-icon-library/icons/<name>) cover all 175 canonical glyphs (208 named React exports = 175 unique forwardRef components plus 33 reference-equal legacy aliases), achieving 100% 3-way parity with svg/ and sprite.svg.
 
 ### How small is a single React icon import after tree-shaking?
 
-Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,000 B versus 60,248 B for export * from the React entry point (1.66% of the full bundle). Every createIcon call in react.mjs is marked with a /* @__PURE__ */ annotation so bundlers discard unused drawings, and test/tree-shaking.test.mjs verifies the ratio stays below 1/10.
+Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,071 B (680 B gzip) via ./react or 1,079 B (684 B gzip) via ./icons/search, versus 42,860 B (13,586 B gzip) for export * across all 208 exports (2.50% of the full bundle). Package metadata declares sideEffects: false, every icon factory call is marked /* @__PURE__ */, and test/tree-shaking.test.mjs guards single-icon size regressions.
 
 ### How do the 16 px compact icon masters work?
 
-Two dense glyphs, thumbs-up and thumbs-down, include simplified 16 px masters in svg/compact/. In React, components automatically swap to their compact master when size is 16 or smaller. When using standalone SVGs, import from svg/compact/ manually; sprite.svg contains the 175 primary masters only.
+Two dense glyphs, thumbs-up and thumbs-down, include simplified 16 px masters in svg/compact/. In React, components automatically swap to their compact master for positive numeric sizes <= 16 (ignoring 0, negative, or non-numeric values). When using standalone SVGs, import from svg/compact/ manually; sprite.svg contains the 175 primary masters only.
 
 ### Are the 175 animated icon stories included in the npm package?
 
-No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 188 files (64.3 kB packed, 387.4 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab.
+No. The 175 spring-physics stories live under site/engine/ and stay excluded from the strict 16-entry package.json#files allowlist so static icon users never pay for story payloads. An optional standalone zero-dependency ./motion runtime (5.8 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.
 
 ### What are the four design-direction studies, and are they affiliated with those brands?
 
@@ -111,4 +112,4 @@ Under skills/, the repository ships 6 MIT-licensed skill directories (33 files t
 
 ### How do I contribute a new icon or verify the repository locally?
 
-Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored <name> when replacing a Lucide glyph), and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (9 tests), node scripts/sync-assets.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs.
+Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored <name> when replacing a Lucide glyph) and node scripts/build-inventory.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (36 tests), node scripts/sync-assets.mjs --check, node scripts/build-inventory.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs.

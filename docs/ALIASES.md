@@ -2,7 +2,7 @@
 
 Every glyph in `@phil8-li/open-icon-library` has one canonical kebab-case identifier (matching `svg/<name>.svg`, `sprite.svg` symbol `#icon-<name>`, and `icons.json`). In `@phil8-li/open-icon-library/react`, `aliases[0]` is the **primary export**; any additional exports are **legacy compatibility aliases** bound to the exact same component reference (`Legacy === Primary`).
 
-Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs, **167** with React exports, **200** total React exports (**33** legacy aliases), and **8** SVG/sprite-only glyphs.
+Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs, **175** with React exports (**100%** 3-way parity across SVG, sprite, and React), **208** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 175 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
 
 > `inventory.json` is the dynamic source of truth for aliases (`aliases.<ExportName> -> { icon, canonical, legacy }`). Whenever exports are added or changed, regenerate it with `node scripts/build-inventory.mjs`.
 
@@ -11,7 +11,8 @@ Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs
 - **Prefer the primary export** in new code so imports match the canonical symbol (`Search` instead of `SearchIcon`, `Folder` instead of `FolderTreeIcon`, `Settings` instead of `SettingsIcon`).
 - **Existing legacy imports keep working** with zero bundle duplication because every legacy alias re-exports the exact same component object (`SearchIcon === Search`).
 - **No breaking rename required immediately:** migrate incrementally per file, or drive an automated codemod directly from `inventory.json#aliases` by replacing every entry where `legacy === true` with `canonical`.
-- **SVG/sprite-only glyphs:** the 8 `source-*` glyphs currently ship as `svg/<name>.svg` and `#icon-<name>` sprite symbols without React exports in `react.mjs` (use `inventory.json` after upgrading to check if React exports have been added).
+- **Full 3-way parity:** all 8 `source-*` glyphs now ship as React exports (`SourceAppArtifactIcon` .. `SourceWikiIcon`) and per-icon subpath modules (`./icons/source-*`) in addition to `svg/` and `#icon-source-*` sprite symbols.
+- **Direct per-icon imports:** consumers that want zero barrel parsing in unbundled ESM or dynamic `import()` can import `@phil8-li/open-icon-library/icons/<name>` (both default and named exports are typed via `icons/<name>.d.mts`).
 
 ```tsx
 // Before (legacy alias — still supported)
@@ -202,14 +203,14 @@ import { ArrowRight, Folder, Search } from "@phil8-li/open-icon-library/react"
 | `smartphone` | core | authored | `#icon-smartphone` | `Smartphone` | `SmartphoneIcon` | no |
 | `smile` | core | authored | `#icon-smile` | `Smile` | — | no |
 | `smile-plus` | core | authored | `#icon-smile-plus` | `SmilePlus` | — | no |
-| `source-app-artifact` | product | authored | `#icon-source-app-artifact` | _(SVG/sprite only)_ | — | no |
-| `source-app-doc` | product | authored | `#icon-source-app-doc` | _(SVG/sprite only)_ | — | yes |
-| `source-dashboard` | product | authored | `#icon-source-dashboard` | _(SVG/sprite only)_ | — | yes |
-| `source-diff` | product | authored | `#icon-source-diff` | _(SVG/sprite only)_ | — | no |
-| `source-experiment` | product | authored | `#icon-source-experiment` | _(SVG/sprite only)_ | — | no |
-| `source-link` | product | authored | `#icon-source-link` | _(SVG/sprite only)_ | — | no |
-| `source-visualization` | product | authored | `#icon-source-visualization` | _(SVG/sprite only)_ | — | no |
-| `source-wiki` | product | authored | `#icon-source-wiki` | _(SVG/sprite only)_ | — | no |
+| `source-app-artifact` | product | authored | `#icon-source-app-artifact` | `SourceAppArtifactIcon` | — | no |
+| `source-app-doc` | product | authored | `#icon-source-app-doc` | `SourceAppDocIcon` | — | yes |
+| `source-dashboard` | product | authored | `#icon-source-dashboard` | `SourceDashboardIcon` | — | yes |
+| `source-diff` | product | authored | `#icon-source-diff` | `SourceDiffIcon` | — | no |
+| `source-experiment` | product | authored | `#icon-source-experiment` | `SourceExperimentIcon` | — | no |
+| `source-link` | product | authored | `#icon-source-link` | `SourceLinkIcon` | — | no |
+| `source-visualization` | product | authored | `#icon-source-visualization` | `SourceVisualizationIcon` | — | no |
+| `source-wiki` | product | authored | `#icon-source-wiki` | `SourceWikiIcon` | — | no |
 | `spacing-gap` | foundation | authored | `#icon-spacing-gap` | `SpacingGapIcon` | — | no |
 | `sparkles` | core | authored | `#icon-sparkles` | `Sparkles` | `SparklesIcon` | no |
 | `square` | core | authored | `#icon-square` | `Square` | — | no |

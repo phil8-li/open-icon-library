@@ -12,5 +12,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: node scripts/sync-assets.mjs --check
+      - run: node scripts/build-inventory.mjs --check
       - run: npm test
+      - run: node check.mjs --only static
       - run: npm pack --dry-run
