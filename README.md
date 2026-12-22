@@ -10,7 +10,7 @@ Open-source monochrome SVG, combined sprite, and React interface icon library: 1
 
 ## What it includes
 
-The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ships 544 files (`108.7 kB` packed, `597.0 kB` unpacked) through a strict 16-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
+The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ships 544 files (`109.6 kB` packed, `599.5 kB` unpacked) through a strict 16-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
 
 | Surface | Count | In tarball | Notes |
 | --- | --- | --- | --- |

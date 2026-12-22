@@ -24,6 +24,30 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const PAUSE_OFFSCREEN = 2;
 const PAUSE_HIDDEN = 4;
 
+function replaceSvgNode(slot, oldNode, newNode) {
+  if (!oldNode || !newNode) return;
+  if (typeof oldNode.replaceWith === "function") {
+    oldNode.replaceWith(newNode);
+    return;
+  }
+  if (oldNode.parentNode && typeof oldNode.parentNode.replaceChild === "function") {
+    oldNode.parentNode.replaceChild(newNode, oldNode);
+    return;
+  }
+  if (
+    slot &&
+    typeof slot.replaceChild === "function" &&
+    typeof slot.contains === "function" &&
+    slot.contains(oldNode)
+  ) {
+    slot.replaceChild(newNode, oldNode);
+    return;
+  }
+  if (slot && typeof slot.replaceChildren === "function") {
+    slot.replaceChildren(newNode);
+  }
+}
+
 function isSlotConnected(slot) {
   return Boolean(slot) && slot.isConnected !== false;
 }
@@ -90,7 +114,7 @@ export class StoryRun {
     } else if (typeof this.stageSvg.setAttribute === "function") {
       this.stageSvg.setAttribute("data-fx-active", "true");
     }
-    this.slot.replaceChildren(this.stageSvg);
+    replaceSvgNode(this.slot, originalSvg, this.stageSvg);
     this._tick = this._tick.bind(this);
   }
 
@@ -249,15 +273,17 @@ export class StoryRun {
         this.waapis[i].currentTime = t;
       } catch {}
     }
-    for (let i = 0; i < this.morphs.length; i++) {
+    const morphs = this.morphs.slice();
+    for (let i = 0; i < morphs.length; i++) {
       if (this._isTerminal()) return;
-      const m = this.morphs[i];
+      const m = morphs[i];
       const local = Math.max(0, Math.min(m.duration, t - m.delay));
       m.onUpdate(clamp01(local / m.duration), local);
     }
-    for (let i = 0; i < this.timeListeners.length; i++) {
+    const listeners = this.timeListeners.slice();
+    for (let i = 0; i < listeners.length; i++) {
       if (this._isTerminal()) return;
-      this.timeListeners[i](t, this.duration, this.state);
+      listeners[i](t, this.duration, this.state);
     }
   }
 
@@ -306,38 +332,45 @@ export class StoryRun {
     }
     const nextT = this._anchorTime + (ts - this._anchorTs) * this._effectiveRate();
 
-    if (this.direction === 1) {
-      if (nextT >= this.duration) {
-        this.renderAt(this.duration);
-        if (this.state !== "running") return;
-        if (!isSlotConnected(this.slot)) {
-          this._restoreRest("cancelled");
+    try {
+      if (this.direction === 1) {
+        if (nextT >= this.duration) {
+          this.renderAt(this.duration);
+          if (this.state !== "running") return;
+          if (!isSlotConnected(this.slot)) {
+            this._restoreRest("cancelled");
+            return;
+          }
+          if (this.holds) {
+            this.state = "held";
+            const timeCbs = this.timeListeners.slice();
+            for (let i = 0; i < timeCbs.length; i++) {
+              if (this.state !== "held") return;
+              timeCbs[i](this.currentTime, this.duration, this.state);
+            }
+            const heldCbs = this.heldCallbacks.slice();
+            for (let i = 0; i < heldCbs.length; i++) {
+              if (this.state !== "held") return;
+              heldCbs[i]();
+            }
+            return;
+          }
+          this._restoreRest("finished");
           return;
         }
-        if (this.holds) {
-          this.state = "held";
-          for (let i = 0; i < this.timeListeners.length; i++) {
-            if (this.state !== "held") return;
-            this.timeListeners[i](this.currentTime, this.duration, this.state);
-          }
-          for (let i = 0; i < this.heldCallbacks.length; i++) {
-            if (this.state !== "held") return;
-            this.heldCallbacks[i]();
-          }
+        this.renderAt(nextT);
+      } else {
+        if (nextT <= 0) {
+          this.renderAt(0);
+          if (this.state !== "reversing") return;
+          this._restoreRest(isSlotConnected(this.slot) ? "finished" : "cancelled");
           return;
         }
-        this._restoreRest("finished");
-        return;
+        this.renderAt(nextT);
       }
-      this.renderAt(nextT);
-    } else {
-      if (nextT <= 0) {
-        this.renderAt(0);
-        if (this.state !== "reversing") return;
-        this._restoreRest(isSlotConnected(this.slot) ? "finished" : "cancelled");
-        return;
-      }
-      this.renderAt(nextT);
+    } catch {
+      this._restoreRest("cancelled");
+      return;
     }
 
     if (this.state !== "running" && this.state !== "reversing") return;
@@ -371,9 +404,10 @@ export class StoryRun {
     if (this.state === "running" || this.state === "reversing") {
       this._stopLoop();
       this.state = "paused";
-      for (let i = 0; i < this.timeListeners.length; i++) {
+      const timeCbs = this.timeListeners.slice();
+      for (let i = 0; i < timeCbs.length; i++) {
         if (this.state !== "paused") return;
-        this.timeListeners[i](this.currentTime, this.duration, this.state);
+        timeCbs[i](this.currentTime, this.duration, this.state);
       }
     }
   }
@@ -498,7 +532,7 @@ export class StoryRun {
       typeof slot.contains === "function" &&
       slot.contains(stageSvg)
     ) {
-      slot.replaceChildren(originalSvg);
+      replaceSvgNode(slot, stageSvg, originalSvg);
     }
     for (const cb of doneCallbacks) {
       try {

@@ -16,7 +16,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **Package:** `@phil8-li/open-icon-library` v0.1.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f`).
 - **Static assets:** 175 master SVGs + 2 compact 16 px masters (`thumbs-up`, `thumbs-down`), 175 sprite symbols, 170/175 on `0 0 24 24` viewBox, 166/169 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
 - **React exports:** 208 named exports (175 unique `forwardRef` components + 33 legacy aliases) with `react.d.mts` plus 175 per-icon subpaths (`./icons/*`). 100% 3-way parity across SVG, sprite, and React.
-- **Bundle & archive:** `SearchIcon` minified ESM = 1,071 B vs 42,860 B full (2.50%, esbuild 0.28.1, `react` external). Packed tarball = 544 files (108.7 kB packed, 597.0 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Bundle & archive:** `SearchIcon` minified ESM = 1,071 B vs 42,860 B full (2.50%, esbuild 0.28.1, `react` external). Packed tarball = 544 files (109.6 kB packed, 599.5 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
 - **Provenance (main `7725695`):** 146 authored, 29 Lucide-derived (7 Feather-derived). Pinned tarball `81779ac` has 109 authored / 66 Lucide.
 - **Repository-only extras:** 175 spring-physics animated stories (`site/engine/`, 8,785 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (33 files under `skills/`).
 - **Licenses:** MIT (`LICENSE`) for original work; ISC (Lucide) and MIT (Feather) in `LICENSE-lucide.txt`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.

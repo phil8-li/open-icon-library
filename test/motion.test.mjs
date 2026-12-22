@@ -211,6 +211,25 @@ function createMockEnv({ reducedMotion = false, hidden = false, legacyMatchMedia
         this.children.push(n)
       }
     }
+    replaceChild(newNode, oldNode) {
+      stats.mutations += 1
+      const idx = this.children.indexOf(oldNode)
+      if (idx === -1) throw new Error("replaceChild: oldNode not found")
+      oldNode.parent = null
+      newNode.parent = this
+      this.children[idx] = newNode
+      return oldNode
+    }
+    replaceWith(...nodes) {
+      if (!this.parent) return
+      stats.mutations += 1
+      const idx = this.parent.children.indexOf(this)
+      if (idx === -1) return
+      const parent = this.parent
+      this.parent = null
+      for (const n of nodes) n.parent = parent
+      parent.children.splice(idx, 1, ...nodes)
+    }
     contains(node) {
       return this === node || this.children.includes(node)
     }
@@ -1208,6 +1227,110 @@ test("short leak regression: 20 icons x 10 mount/unmount cycles = 200 ops per en
 
     ctrl.dispose()
     player.destroy()
+  } finally {
+    env.restore()
+  }
+})
+
+test("Astra review hardening: sibling DOM nodes survive swaps, mid-frame throws clean up, self-unsubscribing listeners never skip siblings", () => {
+  const env = createMockEnv()
+  try {
+    // 1. Sibling DOM nodes inside slot survive animation start and rest restoration (both engines)
+    const story = {
+      duration: 200,
+      holds: false,
+      animate(svg, ctx) {
+        ctx.waapi(svg, [{ opacity: 1 }, { opacity: 0.5 }], { duration: 200 })
+      },
+    }
+    const ctrl = createMotionController({ stories: { ping: story } })
+    const tile1 = env.createTile()
+    const badge1 = { tagName: "span", parent: null, isConnected: true }
+    tile1.slot.append(badge1)
+    assert.equal(tile1.slot.children.length, 2)
+    const dispose1 = ctrl.bind(tile1.host, tile1.slot, "ping")
+    const run1 = ctrl.play(tile1.slot)
+    assert.ok(run1)
+    assert.equal(tile1.slot.children.length, 2)
+    assert.equal(tile1.slot.children[1], badge1, "sibling badge preserved during motion.mjs run")
+    env.stepFrame(0)
+    env.stepFrame(250)
+    assert.equal(tile1.slot.children.length, 2)
+    assert.equal(tile1.slot.children[0], tile1.svg, "original SVG restored in place")
+    assert.equal(tile1.slot.children[1], badge1, "sibling badge preserved after motion.mjs rest restore")
+    dispose1()
+    ctrl.dispose()
+
+    const player = new IconMotionPlayer({ ping: story })
+    const tile2 = env.createTile({ fxHost: true })
+    const badge2 = { tagName: "span", parent: null, isConnected: true }
+    tile2.slot.append(badge2)
+    const dispose2 = player.bindHost(tile2.host, tile2.slot, "ping")
+    const run2 = player.playSlot(tile2.slot)
+    assert.ok(run2)
+    assert.equal(tile2.slot.children.length, 2)
+    assert.equal(tile2.slot.children[1], badge2, "sibling badge preserved during player.mjs run")
+    env.stepFrame(0)
+    env.stepFrame(250)
+    assert.equal(tile2.slot.children[0], tile2.svg)
+    assert.equal(tile2.slot.children[1], badge2, "sibling badge preserved after player.mjs rest restore")
+    dispose2()
+    player.destroy()
+
+    // 2. Exception thrown during a subsequent animation frame triggers _restoreRest("cancelled") with 0 leaks
+    let frameCount = 0
+    const throwingStory = {
+      duration: 300,
+      holds: false,
+      animate(svg, ctx) {
+        ctx.waapi(svg, [{ opacity: 1 }, { opacity: 0.2 }], { duration: 300 })
+        ctx.morph({
+          duration: 300,
+          onUpdate() {
+            frameCount += 1
+            if (frameCount >= 2) throw new Error("boom mid-frame")
+          },
+        })
+      },
+    }
+    const ctrl2 = createMotionController({ stories: { boom: throwingStory } })
+    const tile3 = env.createTile()
+    let doneState = null
+    const dispose3 = ctrl2.bind(tile3.host, tile3.slot, "boom")
+    const run3 = ctrl2.play(tile3.slot)
+    run3.onDone((st) => {
+      doneState = st
+    })
+    env.stepFrame(0)
+    env.stepFrame(50)
+    assert.equal(doneState, "cancelled")
+    assert.equal(tile3.slot.children[0], tile3.svg)
+    assert.equal(env.counts().rafs, 0)
+    assert.equal(env.counts().activeAnimations, 0)
+    dispose3()
+    ctrl2.dispose()
+
+    // 3. Self-unsubscribing onTime listener never causes the next listener to be skipped
+    const ctrl3 = createMotionController({ stories: { ping: story } })
+    const tile4 = env.createTile()
+    const dispose4 = ctrl3.bind(tile4.host, tile4.slot, "ping")
+    const run4 = ctrl3.play(tile4.slot)
+    let firstCalls = 0
+    let secondCalls = 0
+    const unsubFirst = run4.onTime(() => {
+      firstCalls += 1
+      unsubFirst()
+    })
+    run4.onTime(() => {
+      secondCalls += 1
+    })
+    run4.renderAt(100)
+    assert.equal(firstCalls, 1)
+    assert.equal(secondCalls, 1, "second listener must not be skipped when first unsubscribes")
+    dispose4()
+    ctrl3.dispose()
+    assert.equal(env.counts().rafs, 0)
+    assert.equal(env.counts().activeAnimations, 0)
   } finally {
     env.restore()
   }

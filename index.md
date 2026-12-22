@@ -22,8 +22,8 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **Combined SVG sprite:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (primary masters only).
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). 100% 3-way parity across SVG, sprite, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,071 B versus 42,860 B for `export *` (2.50%, measured with esbuild 0.28.1, `react` external).
-- **Package archive:** 544 files (108.7 kB packed, 597.0 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 36 tests across 7 files (`npm test`).
+- **Package archive:** 544 files (109.6 kB packed, 599.5 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Tests:** 37 tests across 7 files (`npm test`).
 
 ## Motion stories, directions, and agent skills (repository-only)
 
@@ -41,7 +41,7 @@ The following assets live in the GitHub repository and are excluded from the str
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
 ```
 
-Note: Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 208 React exports; 109 authored / 66 Lucide). Commit `7725695` (2026-12-21, `main`) includes 90 refined glyphs (146 authored / 29 Lucide), the interactive site, and the agent skills. See [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) for the `7725695` URL.
+Note: Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored / 66 Lucide). Commit `7725695` (2026-12-21, `main`) includes refined glyphs (146 authored / 29 Lucide), 208 React exports, per-icon subpaths, on-demand motion, the interactive site, and the agent skills. See [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) for the `7725695` URL.
 
 ### React
 
@@ -87,7 +87,7 @@ Local routes on `http://localhost:4190/`: `/` (landing page and 175-icon browser
 
 `content-quote`, `corner-radius`, `easing-curve`, `icon-keyline`, `spacing-gap`, `theme-contrast`, `type-scale`, `ui-text-scale`, `viewport-resize`
 
-SVG- and sprite-only icons (no React export): .
+All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).
 
 ## Package exports
 

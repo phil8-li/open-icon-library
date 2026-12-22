@@ -54,7 +54,7 @@ Legacy alias paths (`/animated.html`, `/directions.html`, `/sticker-sheet.html`)
    node scripts/sync-assets.mjs --check
    ```
 
-Note: `package.json#files` is a strict 11-entry allowlist. Do not add site assets, scripts, or skills to `package.json#files`.
+Note: `package.json#files` is a strict 16-entry allowlist. Do not add site assets, scripts, or skills to `package.json#files`.
 
 ## Animation Stories & Direction Studies
 
@@ -68,16 +68,20 @@ Run all three checks and confirm they exit `0`:
 ```sh
 npm test
 node scripts/sync-assets.mjs --check
+node scripts/build-inventory.mjs --check
 node check.mjs --only static
 ```
 
-`npm test` runs 9 tests covering:
+`npm test` runs 37 tests covering:
 
-- Catalog, sprite, SVG files, and 200 React aliases (`test/icons.test.mjs`)
+- Catalog, sprite, SVG files, and 208 React exports (`test/icons.test.mjs`)
 - Coverage map completeness, `sync-assets --check`, Lucide-only `upstream` provenance, and React stroke scaling (`test/icons.test.mjs`)
+- 3-entry consistency manifest (`inventory.json`), viewBox/clearance invariants, RTL set, and exclusion checks (`test/consistency.test.mjs`)
 - 1:1 `ICON_STORIES` parity and spring physics primitives (`test/animation.test.mjs`)
 - Framework-free `resolveIconStroke()` absolute-stroke and invalid-size guards (`test/stroke.test.mjs`)
-- Single-icon ESM tree-shaking (`test/tree-shaking.test.mjs`)
+- React runtime edge cases, compact masters, CSS strokes, accessibility defaults, RTL mirroring, and per-icon subpaths (`test/react-runtime.test.mjs`)
+- Standalone `./motion` runtime, reduced-motion, offscreen/visibility pausing, `site/engine/player.mjs` lifecycle, and leak regression (`test/motion.test.mjs`)
+- Single-icon and multi-icon ESM tree-shaking budgets (`test/tree-shaking.test.mjs`)
 
 ## Pull Requests & Licensing
 
