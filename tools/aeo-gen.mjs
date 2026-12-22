@@ -316,7 +316,7 @@ function buildIndexMd(entity, icons, dateModified) {
     entity.installCommand,
     "```",
     "",
-    `Note: Commit \`${entity.pinnedShortSha}\` (${entity.pinnedDate}) is the pinned tarball release (${c.masterSvgs} glyphs, ${c.reactExports} React exports; ${c.authoredOnPinned} authored / ${c.lucideOnPinned} Lucide). Commit \`${entity.headShortSha}\` (${entity.headDate}, \`main\`) includes 90 refined glyphs (${c.authoredOnMain} authored / ${c.lucideOnMain} Lucide), the interactive site, and the agent skills. See [setup.md](${entity.url}setup.md) for the \`${entity.headShortSha}\` URL.`,
+    `Note: Commit \`${entity.pinnedShortSha}\` (${entity.pinnedDate}) is the pinned tarball release (${c.masterSvgs} glyphs, ${c.reactExportsOnPinned ?? 200} React exports; ${c.authoredOnPinned} authored / ${c.lucideOnPinned} Lucide). Commit \`${entity.headShortSha}\` (${entity.headDate}, \`main\`) includes refined glyphs (${c.authoredOnMain} authored / ${c.lucideOnMain} Lucide), ${c.reactExports} React exports, per-icon subpaths, on-demand motion, the interactive site, and the agent skills. See [setup.md](${entity.url}setup.md) for the \`${entity.headShortSha}\` URL.`,
     "",
     "### React",
     "",
@@ -352,8 +352,9 @@ function buildIndexMd(entity, icons, dateModified) {
       g.names.map((n) => `\`${n}\``).join(", "),
       "",
     ]),
-    "SVG- and sprite-only icons (no React export): " + entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ") + ".",
-    "",
+    ...(entity.svgOnlyNames.length > 0
+      ? ["SVG- and sprite-only icons (no React export): " + entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ") + ".", ""]
+      : ["All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).", ""]),
     "## Package exports",
     "",
     "| Subpath | Target | Purpose |",

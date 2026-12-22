@@ -68,7 +68,7 @@
 
 ### What is Open Icon Library?
 
-Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 2 compact 16 px masters, a combined 175-symbol SVG sprite, a JSON catalog, and 200 tree-shakable React 18+ exports with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills.
+Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 2 compact 16 px masters, a combined 175-symbol SVG sprite, a JSON catalog and platform-neutral consistency inventory, 208 tree-shakable React 18+ exports (plus 175 per-icon subpath modules), and an optional standalone on-demand motion runtime with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills.
 
 ### Who maintains Open Icon Library and what is its license?
 
@@ -80,11 +80,11 @@ Open Icon Library is not published to the public npm registry, so running npm in
 
 ### What is the difference between the pinned tarball and the latest main commit?
 
-The pinned README tarball (81779ac, 2026-12-09) and commit 7725695 on main (2026-12-21) both contain 175 glyphs, 175 sprite symbols, and 200 React exports (167 components and 33 aliases). Commit 81779ac has 109 authored and 66 Lucide-derived glyphs, whereas commit 7725695 refines 90 glyphs (146 authored and 29 Lucide-derived) and adds the interactive site pages, animation engine, direction specimens, and 6 agent skills. See setup.md if you want the 7725695 tarball URL.
+The pinned README tarball (81779ac, 2026-12-09) contains 175 glyphs, 175 sprite symbols, and 200 React exports (167 components and 33 aliases; 109 authored and 66 Lucide-derived). Current main expands React to 208 exports (175/175 3-way parity) plus 175 per-icon subpath modules (./icons/*), opt-in directional RTL mirroring, ./inventory.json, standalone on-demand ./motion, refined authored SVGs (146 authored and 29 Lucide-derived), interactive site pages, animated stories, direction specimens, and 6 agent skills.
 
 ### Which frameworks and runtimes does Open Icon Library support?
 
-The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 8-test suite run on Node.js 24.
+The package exports tree-shakable components and per-icon subpaths for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts and icons/*.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), JSON catalog (icons.json), platform-neutral consistency manifest (inventory.json), stroke helper (./stroke), and on-demand motion controller (./motion) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 37-test suite run on Node.js 24.
 
 ### Are all 175 icons exported from the React entry point?
 
@@ -112,4 +112,4 @@ Under skills/, the repository ships 6 MIT-licensed skill directories (33 files t
 
 ### How do I contribute a new icon or verify the repository locally?
 
-Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored <name> when replacing a Lucide glyph) and node scripts/build-inventory.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (36 tests), node scripts/sync-assets.mjs --check, node scripts/build-inventory.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs.
+Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (or pass --authored <name> when replacing a Lucide glyph) and node scripts/build-inventory.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm test (37 tests), node scripts/sync-assets.mjs --check, node scripts/build-inventory.mjs --check, node check.mjs --only static, node tools/aeo-gen.mjs --check, and node tools/aeo-audit.mjs.
