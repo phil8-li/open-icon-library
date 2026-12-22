@@ -1,11 +1,14 @@
 import assert from "node:assert/strict"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
+import { gzipSync } from "node:zlib"
 import { build } from "esbuild"
+import icons from "@phil8-li/open-icon-library/icons.json" with { type: "json" }
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 async function bundle(exports) {
-  const { outputFiles } = await build({
+  const { outputFiles, metafile } = await build({
+    metafile: true,
     stdin: { contents: exports, resolveDir: root },
     bundle: true,
     format: "esm",
@@ -13,15 +16,36 @@ async function bundle(exports) {
     minify: true,
     write: false,
   })
-  return outputFiles[0].text
+  const { text, contents } = outputFiles[0]
+  const [output] = Object.values(metafile.outputs)
+  return { text, bytes: contents.length, gzip: gzipSync(contents).length, output, inputs: Object.keys(metafile.inputs) }
 }
 
-test("a named icon import drops unrelated drawings and component initializers", async () => {
-  const entry = '"@phil8-li/open-icon-library/react"'
-  const single = await bundle(`export { SearchIcon } from ${entry}`)
-  const all = await bundle(`export * from ${entry}`)
-  assert.match(single, /"search"/)
-  assert.match(all, /"aperture"/)
-  assert.doesNotMatch(single, /"aperture"/)
-  assert.ok(single.length < all.length / 10, `single icon: ${single.length}, all icons: ${all.length}`)
+const entry = '"@phil8-li/open-icon-library/react"'
+test("a single Search import stays within the 695 B gzip baseline on both paths", async t => {
+  const expected = ["create-icon.mjs", "stroke.mjs", "icons/search.mjs", "<stdin>"]
+  for (const [path, statement] of [
+    ["barrel", `export { SearchIcon } from ${entry}`],
+    ["direct", 'export { default as SearchIcon } from "@phil8-li/open-icon-library/icons/search"'],
+  ]) {
+    const { text, bytes, gzip, output, inputs } = await bundle(statement)
+    t.diagnostic(`${path}: ${bytes} B minified / ${gzip} B gzip`)
+    assert.ok(gzip <= 695, `Search regressed to ${gzip} B gzip`)
+    assert.match(text, /"search"/)
+    assert.doesNotMatch(text, /"aperture"|icons\.json|drawings\.mjs|data-rtl|MotionStoryRun|requestAnimationFrame/)
+    assert.deepEqual(output.imports.map(item => item.path), ["react"])
+    assert.deepEqual(Object.keys(output.inputs).filter(file => file !== "react.mjs").sort(), [...expected].sort())
+    if (path === "direct") assert.deepEqual(inputs.sort(), [...expected].sort())
+  }
+})
+
+test("bundle cost follows the number of distinct glyphs imported", async t => {
+  for (const count of [20, 50, icons.length]) {
+    const aliases = icons.slice(0, count).map(icon => icon.aliases[0])
+    const selection = count === icons.length ? "*" : `{ ${aliases.join(", ")} }`
+    const { bytes, gzip, output, inputs } = await bundle(`export ${selection} from ${entry}`)
+    t.diagnostic(`${count} glyphs: ${bytes} B minified / ${gzip} B gzip`)
+    assert.equal(Object.keys(output.inputs).filter(file => file.startsWith("icons/")).length, count)
+    assert.ok(!inputs.some(file => /motion|site\/|icons\.json|drawings\.mjs/.test(file)))
+  }
 })
