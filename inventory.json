@@ -1,0 +1,6004 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "totalIcons": 175,
+    "svgFiles": 175,
+    "compactSvgFiles": 2,
+    "spriteSymbols": 175,
+    "reactIcons": 167,
+    "reactExports": 200,
+    "reactAliases": 33,
+    "reactDeclarations": 200,
+    "svgOnlyIcons": 8,
+    "threeWayParity": 167,
+    "threeWayParityPct": 95.4,
+    "coverageEntries": 172,
+    "excludedCount": 10,
+    "rtlMirroredCount": 27,
+    "bySet": {
+      "core": 112,
+      "foundation": 9,
+      "lucide": 26,
+      "product": 28
+    },
+    "bySource": {
+      "authored": 146,
+      "lucide": 29
+    },
+    "byPaintMode": {
+      "fill": 6,
+      "mixed": 21,
+      "stroke": 148
+    },
+    "byLicense": {
+      "ISC": 22,
+      "ISC AND MIT": 7,
+      "MIT": 146
+    },
+    "missingDimensions": 0,
+    "clippingIcons": 0,
+    "tightGapIcons": 0,
+    "hairlineRiskAt12px1xCount": 0,
+    "lucideMissingUpstream": 0
+  },
+  "rtlMirrored": [
+    "arrow-left",
+    "arrow-right",
+    "arrow-up-right",
+    "chat-collapse",
+    "chat-expand",
+    "chevron-left",
+    "chevron-right",
+    "columns-2",
+    "content-quote",
+    "corner-down-left",
+    "corner-up-left",
+    "disclosure-caret",
+    "download-chevron",
+    "external-link",
+    "file-text",
+    "layout-template",
+    "panel-left",
+    "panel-left-open",
+    "panel-right",
+    "panel-right-open",
+    "paper-plane",
+    "paper-plane-filled",
+    "sign-in-door",
+    "source-app-doc",
+    "source-dashboard",
+    "table-2",
+    "ui-text-scale"
+  ],
+  "excluded": [
+    {
+      "concept": "Grip",
+      "reason": "Unresolved drawing provenance",
+      "replacement": "grip"
+    },
+    {
+      "concept": "PaperPlaneFilled",
+      "reason": "Unresolved drawing provenance",
+      "replacement": "paper-plane-filled"
+    },
+    {
+      "concept": "Source/google-chat",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Source/google-doc",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Source/google-sheet",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Source/google-slides",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Source/meeting-notes",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Assistant/OpenAI",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Auth/Apple",
+      "reason": "Third-party service identity"
+    },
+    {
+      "concept": "Auth/Google",
+      "reason": "Third-party service identity"
+    }
+  ],
+  "aliases": {
+    "Aperture": {
+      "icon": "aperture",
+      "canonical": "Aperture",
+      "legacy": false
+    },
+    "ArchiveIcon": {
+      "icon": "archive",
+      "canonical": "ArchiveIcon",
+      "legacy": false
+    },
+    "ArrowLeft": {
+      "icon": "arrow-left",
+      "canonical": "ArrowLeft",
+      "legacy": false
+    },
+    "ArrowRight": {
+      "icon": "arrow-right",
+      "canonical": "ArrowRight",
+      "legacy": false
+    },
+    "ArrowRightIcon": {
+      "icon": "arrow-right",
+      "canonical": "ArrowRight",
+      "legacy": true
+    },
+    "ArrowUp": {
+      "icon": "arrow-up",
+      "canonical": "ArrowUp",
+      "legacy": false
+    },
+    "ArrowUpRight": {
+      "icon": "arrow-up-right",
+      "canonical": "ArrowUpRight",
+      "legacy": false
+    },
+    "AssistantMonogramCcIcon": {
+      "icon": "assistant-monogram-cc",
+      "canonical": "AssistantMonogramCcIcon",
+      "legacy": false
+    },
+    "AssistantMonogramGIcon": {
+      "icon": "assistant-monogram-g",
+      "canonical": "AssistantMonogramGIcon",
+      "legacy": false
+    },
+    "AssistantMonogramMIcon": {
+      "icon": "assistant-monogram-m",
+      "canonical": "AssistantMonogramMIcon",
+      "legacy": false
+    },
+    "AtSign": {
+      "icon": "at-sign",
+      "canonical": "AtSign",
+      "legacy": false
+    },
+    "BarChart3": {
+      "icon": "bar-chart-3",
+      "canonical": "BarChart3",
+      "legacy": false
+    },
+    "BarChart3Icon": {
+      "icon": "bar-chart-3",
+      "canonical": "BarChart3",
+      "legacy": true
+    },
+    "Bell": {
+      "icon": "bell",
+      "canonical": "Bell",
+      "legacy": false
+    },
+    "BlocksIcon": {
+      "icon": "blocks",
+      "canonical": "BlocksIcon",
+      "legacy": false
+    },
+    "BookOpen": {
+      "icon": "book-open",
+      "canonical": "BookOpen",
+      "legacy": false
+    },
+    "BookOpenIcon": {
+      "icon": "book-open",
+      "canonical": "BookOpen",
+      "legacy": true
+    },
+    "Bookmark": {
+      "icon": "bookmark",
+      "canonical": "Bookmark",
+      "legacy": false
+    },
+    "Bot": {
+      "icon": "bot",
+      "canonical": "Bot",
+      "legacy": false
+    },
+    "BrainCircuitIcon": {
+      "icon": "brain-circuit",
+      "canonical": "BrainCircuitIcon",
+      "legacy": false
+    },
+    "Briefcase": {
+      "icon": "briefcase",
+      "canonical": "Briefcase",
+      "legacy": false
+    },
+    "Bug": {
+      "icon": "bug",
+      "canonical": "Bug",
+      "legacy": false
+    },
+    "Building2Icon": {
+      "icon": "building-2",
+      "canonical": "Building2Icon",
+      "legacy": false
+    },
+    "CalendarIcon": {
+      "icon": "calendar",
+      "canonical": "CalendarIcon",
+      "legacy": false
+    },
+    "ChatCollapseIcon": {
+      "icon": "chat-collapse",
+      "canonical": "ChatCollapseIcon",
+      "legacy": false
+    },
+    "ChatExpandIcon": {
+      "icon": "chat-expand",
+      "canonical": "ChatExpandIcon",
+      "legacy": false
+    },
+    "Check": {
+      "icon": "check",
+      "canonical": "Check",
+      "legacy": false
+    },
+    "CheckIcon": {
+      "icon": "check",
+      "canonical": "Check",
+      "legacy": true
+    },
+    "ChevronDown": {
+      "icon": "chevron-down",
+      "canonical": "ChevronDown",
+      "legacy": false
+    },
+    "ChevronDownIcon": {
+      "icon": "chevron-down",
+      "canonical": "ChevronDown",
+      "legacy": true
+    },
+    "ChevronLeft": {
+      "icon": "chevron-left",
+      "canonical": "ChevronLeft",
+      "legacy": false
+    },
+    "ChevronLeftIcon": {
+      "icon": "chevron-left",
+      "canonical": "ChevronLeft",
+      "legacy": true
+    },
+    "ChevronRight": {
+      "icon": "chevron-right",
+      "canonical": "ChevronRight",
+      "legacy": false
+    },
+    "ChevronRightIcon": {
+      "icon": "chevron-right",
+      "canonical": "ChevronRight",
+      "legacy": true
+    },
+    "ChevronsUpDownIcon": {
+      "icon": "chevrons-up-down",
+      "canonical": "ChevronsUpDownIcon",
+      "legacy": false
+    },
+    "CircleAlert": {
+      "icon": "circle-alert",
+      "canonical": "CircleAlert",
+      "legacy": false
+    },
+    "CircleCheck": {
+      "icon": "circle-check",
+      "canonical": "CircleCheck",
+      "legacy": false
+    },
+    "CircleDot": {
+      "icon": "circle-dot",
+      "canonical": "CircleDot",
+      "legacy": false
+    },
+    "CircleHelp": {
+      "icon": "circle-help",
+      "canonical": "CircleHelp",
+      "legacy": false
+    },
+    "CircleStop": {
+      "icon": "circle-stop",
+      "canonical": "CircleStop",
+      "legacy": false
+    },
+    "CircleX": {
+      "icon": "circle-x",
+      "canonical": "CircleX",
+      "legacy": false
+    },
+    "Clapperboard": {
+      "icon": "clapperboard",
+      "canonical": "Clapperboard",
+      "legacy": false
+    },
+    "ClapperboardIcon": {
+      "icon": "clapperboard",
+      "canonical": "Clapperboard",
+      "legacy": true
+    },
+    "ClipboardCheckIcon": {
+      "icon": "clipboard-check",
+      "canonical": "ClipboardCheckIcon",
+      "legacy": false
+    },
+    "Clock": {
+      "icon": "clock",
+      "canonical": "Clock",
+      "legacy": false
+    },
+    "ClockIcon": {
+      "icon": "clock",
+      "canonical": "Clock",
+      "legacy": true
+    },
+    "Code2": {
+      "icon": "code-2",
+      "canonical": "Code2",
+      "legacy": false
+    },
+    "Columns2": {
+      "icon": "columns-2",
+      "canonical": "Columns2",
+      "legacy": false
+    },
+    "Compass": {
+      "icon": "compass",
+      "canonical": "Compass",
+      "legacy": false
+    },
+    "CompassIcon": {
+      "icon": "compass",
+      "canonical": "Compass",
+      "legacy": true
+    },
+    "ContactRound": {
+      "icon": "contact-round",
+      "canonical": "ContactRound",
+      "legacy": false
+    },
+    "ContentQuoteIcon": {
+      "icon": "content-quote",
+      "canonical": "ContentQuoteIcon",
+      "legacy": false
+    },
+    "Copy": {
+      "icon": "copy",
+      "canonical": "Copy",
+      "legacy": false
+    },
+    "CopyIcon": {
+      "icon": "copy",
+      "canonical": "Copy",
+      "legacy": true
+    },
+    "CornerDownLeft": {
+      "icon": "corner-down-left",
+      "canonical": "CornerDownLeft",
+      "legacy": false
+    },
+    "CornerRadiusIcon": {
+      "icon": "corner-radius",
+      "canonical": "CornerRadiusIcon",
+      "legacy": false
+    },
+    "CornerUpLeft": {
+      "icon": "corner-up-left",
+      "canonical": "CornerUpLeft",
+      "legacy": false
+    },
+    "DisclosureCaretIcon": {
+      "icon": "disclosure-caret",
+      "canonical": "DisclosureCaretIcon",
+      "legacy": false
+    },
+    "DownloadChevronIcon": {
+      "icon": "download-chevron",
+      "canonical": "DownloadChevronIcon",
+      "legacy": false
+    },
+    "DownloadShieldIcon": {
+      "icon": "download-shield",
+      "canonical": "DownloadShieldIcon",
+      "legacy": false
+    },
+    "EasingCurveIcon": {
+      "icon": "easing-curve",
+      "canonical": "EasingCurveIcon",
+      "legacy": false
+    },
+    "Ellipsis": {
+      "icon": "ellipsis",
+      "canonical": "Ellipsis",
+      "legacy": false
+    },
+    "ExternalLink": {
+      "icon": "external-link",
+      "canonical": "ExternalLink",
+      "legacy": false
+    },
+    "ExternalLinkIcon": {
+      "icon": "external-link",
+      "canonical": "ExternalLink",
+      "legacy": true
+    },
+    "EyeIcon": {
+      "icon": "eye",
+      "canonical": "EyeIcon",
+      "legacy": false
+    },
+    "FileCode2Icon": {
+      "icon": "file-code-2",
+      "canonical": "FileCode2Icon",
+      "legacy": false
+    },
+    "FileIcon": {
+      "icon": "file",
+      "canonical": "FileIcon",
+      "legacy": false
+    },
+    "FilePen": {
+      "icon": "file-pen",
+      "canonical": "FilePen",
+      "legacy": false
+    },
+    "FileText": {
+      "icon": "file-text",
+      "canonical": "FileText",
+      "legacy": false
+    },
+    "FileTextIcon": {
+      "icon": "file-text",
+      "canonical": "FileText",
+      "legacy": true
+    },
+    "FileX2": {
+      "icon": "file-x-2",
+      "canonical": "FileX2",
+      "legacy": false
+    },
+    "FlagIcon": {
+      "icon": "flag",
+      "canonical": "FlagIcon",
+      "legacy": false
+    },
+    "FlaskConicalIcon": {
+      "icon": "flask-conical",
+      "canonical": "FlaskConicalIcon",
+      "legacy": false
+    },
+    "Folder": {
+      "icon": "folder",
+      "canonical": "Folder",
+      "legacy": false
+    },
+    "FolderOpenIcon": {
+      "icon": "folder-open",
+      "canonical": "FolderOpenIcon",
+      "legacy": false
+    },
+    "FolderPlusIcon": {
+      "icon": "folder-plus",
+      "canonical": "FolderPlusIcon",
+      "legacy": false
+    },
+    "FolderTreeIcon": {
+      "icon": "folder",
+      "canonical": "Folder",
+      "legacy": true
+    },
+    "Gauge": {
+      "icon": "gauge",
+      "canonical": "Gauge",
+      "legacy": false
+    },
+    "GitBranch": {
+      "icon": "git-branch",
+      "canonical": "GitBranch",
+      "legacy": false
+    },
+    "GitFork": {
+      "icon": "git-fork",
+      "canonical": "GitFork",
+      "legacy": false
+    },
+    "GitForkIcon": {
+      "icon": "git-fork",
+      "canonical": "GitFork",
+      "legacy": true
+    },
+    "GitPullRequest": {
+      "icon": "git-pull-request",
+      "canonical": "GitPullRequest",
+      "legacy": false
+    },
+    "Globe": {
+      "icon": "globe",
+      "canonical": "Globe",
+      "legacy": false
+    },
+    "GripIcon": {
+      "icon": "grip",
+      "canonical": "GripIcon",
+      "legacy": false
+    },
+    "HammerIcon": {
+      "icon": "hammer",
+      "canonical": "HammerIcon",
+      "legacy": false
+    },
+    "Hand": {
+      "icon": "hand",
+      "canonical": "Hand",
+      "legacy": false
+    },
+    "Heart": {
+      "icon": "heart",
+      "canonical": "Heart",
+      "legacy": false
+    },
+    "History": {
+      "icon": "history",
+      "canonical": "History",
+      "legacy": false
+    },
+    "Home": {
+      "icon": "home",
+      "canonical": "Home",
+      "legacy": false
+    },
+    "IconKeylineIcon": {
+      "icon": "icon-keyline",
+      "canonical": "IconKeylineIcon",
+      "legacy": false
+    },
+    "Image": {
+      "icon": "image",
+      "canonical": "Image",
+      "legacy": false
+    },
+    "Info": {
+      "icon": "info",
+      "canonical": "Info",
+      "legacy": false
+    },
+    "InfoIcon": {
+      "icon": "info",
+      "canonical": "Info",
+      "legacy": true
+    },
+    "InvitePersonIcon": {
+      "icon": "invite-person",
+      "canonical": "InvitePersonIcon",
+      "legacy": false
+    },
+    "Layers3": {
+      "icon": "layers-3",
+      "canonical": "Layers3",
+      "legacy": false
+    },
+    "LayersIcon": {
+      "icon": "layers",
+      "canonical": "LayersIcon",
+      "legacy": false
+    },
+    "LayoutTemplate": {
+      "icon": "layout-template",
+      "canonical": "LayoutTemplate",
+      "legacy": false
+    },
+    "Lightbulb": {
+      "icon": "lightbulb",
+      "canonical": "Lightbulb",
+      "legacy": false
+    },
+    "Link2": {
+      "icon": "link-2",
+      "canonical": "Link2",
+      "legacy": false
+    },
+    "Link2Icon": {
+      "icon": "link-2",
+      "canonical": "Link2",
+      "legacy": true
+    },
+    "ListChecks": {
+      "icon": "list-checks",
+      "canonical": "ListChecks",
+      "legacy": false
+    },
+    "ListChecksIcon": {
+      "icon": "list-checks",
+      "canonical": "ListChecks",
+      "legacy": true
+    },
+    "ListCollapseIcon": {
+      "icon": "list-collapse",
+      "canonical": "ListCollapseIcon",
+      "legacy": false
+    },
+    "LoaderCircle": {
+      "icon": "loader-circle",
+      "canonical": "LoaderCircle",
+      "legacy": false
+    },
+    "LoaderCircleIcon": {
+      "icon": "loader-circle",
+      "canonical": "LoaderCircle",
+      "legacy": true
+    },
+    "Lock": {
+      "icon": "lock",
+      "canonical": "Lock",
+      "legacy": false
+    },
+    "MacAppDownloadIcon": {
+      "icon": "mac-app-download",
+      "canonical": "MacAppDownloadIcon",
+      "legacy": false
+    },
+    "Mail": {
+      "icon": "mail",
+      "canonical": "Mail",
+      "legacy": false
+    },
+    "MapIcon": {
+      "icon": "map",
+      "canonical": "MapIcon",
+      "legacy": false
+    },
+    "MapPin": {
+      "icon": "map-pin",
+      "canonical": "MapPin",
+      "legacy": false
+    },
+    "Menu": {
+      "icon": "menu",
+      "canonical": "Menu",
+      "legacy": false
+    },
+    "MessageCircle": {
+      "icon": "message-circle",
+      "canonical": "MessageCircle",
+      "legacy": false
+    },
+    "Minus": {
+      "icon": "minus",
+      "canonical": "Minus",
+      "legacy": false
+    },
+    "MinusCircle": {
+      "icon": "minus-circle",
+      "canonical": "MinusCircle",
+      "legacy": false
+    },
+    "Moon": {
+      "icon": "moon",
+      "canonical": "Moon",
+      "legacy": false
+    },
+    "MoveIcon": {
+      "icon": "move",
+      "canonical": "MoveIcon",
+      "legacy": false
+    },
+    "Music2": {
+      "icon": "music-2",
+      "canonical": "Music2",
+      "legacy": false
+    },
+    "OverviewGridIcon": {
+      "icon": "overview-grid",
+      "canonical": "OverviewGridIcon",
+      "legacy": false
+    },
+    "PaletteIcon": {
+      "icon": "palette",
+      "canonical": "PaletteIcon",
+      "legacy": false
+    },
+    "PanelLeftIcon": {
+      "icon": "panel-left",
+      "canonical": "PanelLeftIcon",
+      "legacy": false
+    },
+    "PanelLeftOpenIcon": {
+      "icon": "panel-left-open",
+      "canonical": "PanelLeftOpenIcon",
+      "legacy": false
+    },
+    "PanelRight": {
+      "icon": "panel-right",
+      "canonical": "PanelRight",
+      "legacy": false
+    },
+    "PanelRightIcon": {
+      "icon": "panel-right",
+      "canonical": "PanelRight",
+      "legacy": true
+    },
+    "PanelRightOpenIcon": {
+      "icon": "panel-right-open",
+      "canonical": "PanelRightOpenIcon",
+      "legacy": false
+    },
+    "PanelTopOpenIcon": {
+      "icon": "panel-top-open",
+      "canonical": "PanelTopOpenIcon",
+      "legacy": false
+    },
+    "PaperPlaneFilledIcon": {
+      "icon": "paper-plane-filled",
+      "canonical": "PaperPlaneFilledIcon",
+      "legacy": false
+    },
+    "PaperPlaneIcon": {
+      "icon": "paper-plane",
+      "canonical": "PaperPlaneIcon",
+      "legacy": false
+    },
+    "Paperclip": {
+      "icon": "paperclip",
+      "canonical": "Paperclip",
+      "legacy": false
+    },
+    "PenToolIcon": {
+      "icon": "pen-tool",
+      "canonical": "PenToolIcon",
+      "legacy": false
+    },
+    "Pencil": {
+      "icon": "pencil",
+      "canonical": "Pencil",
+      "legacy": false
+    },
+    "PencilIcon": {
+      "icon": "pencil",
+      "canonical": "Pencil",
+      "legacy": true
+    },
+    "Phone": {
+      "icon": "phone",
+      "canonical": "Phone",
+      "legacy": false
+    },
+    "PinFilledIcon": {
+      "icon": "pin-filled",
+      "canonical": "PinFilledIcon",
+      "legacy": false
+    },
+    "PinIcon": {
+      "icon": "pin",
+      "canonical": "PinIcon",
+      "legacy": false
+    },
+    "PinOffIcon": {
+      "icon": "pin-off",
+      "canonical": "PinOffIcon",
+      "legacy": false
+    },
+    "Play": {
+      "icon": "play",
+      "canonical": "Play",
+      "legacy": false
+    },
+    "PlayCircle": {
+      "icon": "play-circle",
+      "canonical": "PlayCircle",
+      "legacy": false
+    },
+    "PlayIcon": {
+      "icon": "play",
+      "canonical": "Play",
+      "legacy": true
+    },
+    "Plus": {
+      "icon": "plus",
+      "canonical": "Plus",
+      "legacy": false
+    },
+    "PlusIcon": {
+      "icon": "plus",
+      "canonical": "Plus",
+      "legacy": true
+    },
+    "Power": {
+      "icon": "power",
+      "canonical": "Power",
+      "legacy": false
+    },
+    "PresentationIcon": {
+      "icon": "presentation",
+      "canonical": "PresentationIcon",
+      "legacy": false
+    },
+    "ProjectCommandIcon": {
+      "icon": "project-command",
+      "canonical": "ProjectCommandIcon",
+      "legacy": false
+    },
+    "QrCode": {
+      "icon": "qr-code",
+      "canonical": "QrCode",
+      "legacy": false
+    },
+    "QrCodeIcon": {
+      "icon": "qr-code",
+      "canonical": "QrCode",
+      "legacy": true
+    },
+    "RefreshCw": {
+      "icon": "refresh-cw",
+      "canonical": "RefreshCw",
+      "legacy": false
+    },
+    "RotateCcw": {
+      "icon": "rotate-ccw",
+      "canonical": "RotateCcw",
+      "legacy": false
+    },
+    "RotateCcwIcon": {
+      "icon": "rotate-ccw",
+      "canonical": "RotateCcw",
+      "legacy": true
+    },
+    "Route": {
+      "icon": "route",
+      "canonical": "Route",
+      "legacy": false
+    },
+    "Rows3": {
+      "icon": "rows-3",
+      "canonical": "Rows3",
+      "legacy": false
+    },
+    "Save": {
+      "icon": "save",
+      "canonical": "Save",
+      "legacy": false
+    },
+    "Search": {
+      "icon": "search",
+      "canonical": "Search",
+      "legacy": false
+    },
+    "SearchIcon": {
+      "icon": "search",
+      "canonical": "Search",
+      "legacy": true
+    },
+    "Settings": {
+      "icon": "settings",
+      "canonical": "Settings",
+      "legacy": false
+    },
+    "SettingsIcon": {
+      "icon": "settings",
+      "canonical": "Settings",
+      "legacy": true
+    },
+    "Share": {
+      "icon": "share",
+      "canonical": "Share",
+      "legacy": false
+    },
+    "SharedSpaceIcon": {
+      "icon": "shared-space",
+      "canonical": "SharedSpaceIcon",
+      "legacy": false
+    },
+    "ShieldAlert": {
+      "icon": "shield-alert",
+      "canonical": "ShieldAlert",
+      "legacy": false
+    },
+    "ShieldCheck": {
+      "icon": "shield-check",
+      "canonical": "ShieldCheck",
+      "legacy": false
+    },
+    "ShieldCheckIcon": {
+      "icon": "shield-check",
+      "canonical": "ShieldCheck",
+      "legacy": true
+    },
+    "SignInDoorIcon": {
+      "icon": "sign-in-door",
+      "canonical": "SignInDoorIcon",
+      "legacy": false
+    },
+    "SlidersHorizontal": {
+      "icon": "sliders-horizontal",
+      "canonical": "SlidersHorizontal",
+      "legacy": false
+    },
+    "SlidersIcon": {
+      "icon": "sliders",
+      "canonical": "SlidersIcon",
+      "legacy": false
+    },
+    "Smartphone": {
+      "icon": "smartphone",
+      "canonical": "Smartphone",
+      "legacy": false
+    },
+    "SmartphoneIcon": {
+      "icon": "smartphone",
+      "canonical": "Smartphone",
+      "legacy": true
+    },
+    "Smile": {
+      "icon": "smile",
+      "canonical": "Smile",
+      "legacy": false
+    },
+    "SmilePlus": {
+      "icon": "smile-plus",
+      "canonical": "SmilePlus",
+      "legacy": false
+    },
+    "SpacingGapIcon": {
+      "icon": "spacing-gap",
+      "canonical": "SpacingGapIcon",
+      "legacy": false
+    },
+    "Sparkles": {
+      "icon": "sparkles",
+      "canonical": "Sparkles",
+      "legacy": false
+    },
+    "SparklesIcon": {
+      "icon": "sparkles",
+      "canonical": "Sparkles",
+      "legacy": true
+    },
+    "Square": {
+      "icon": "square",
+      "canonical": "Square",
+      "legacy": false
+    },
+    "SquarePen": {
+      "icon": "square-pen",
+      "canonical": "SquarePen",
+      "legacy": false
+    },
+    "SquarePlusIcon": {
+      "icon": "square-plus",
+      "canonical": "SquarePlusIcon",
+      "legacy": false
+    },
+    "StarFilledIcon": {
+      "icon": "star-filled",
+      "canonical": "StarFilledIcon",
+      "legacy": false
+    },
+    "StarIcon": {
+      "icon": "star",
+      "canonical": "StarIcon",
+      "legacy": false
+    },
+    "Sun": {
+      "icon": "sun",
+      "canonical": "Sun",
+      "legacy": false
+    },
+    "SystemAppearanceIcon": {
+      "icon": "system-appearance",
+      "canonical": "SystemAppearanceIcon",
+      "legacy": false
+    },
+    "Table2Icon": {
+      "icon": "table-2",
+      "canonical": "Table2Icon",
+      "legacy": false
+    },
+    "TargetIcon": {
+      "icon": "target",
+      "canonical": "TargetIcon",
+      "legacy": false
+    },
+    "TaskInlineCheckIcon": {
+      "icon": "task-inline-check",
+      "canonical": "TaskInlineCheckIcon",
+      "legacy": false
+    },
+    "TaskSelectionCheckIcon": {
+      "icon": "task-selection-check",
+      "canonical": "TaskSelectionCheckIcon",
+      "legacy": false
+    },
+    "ThemeContrastIcon": {
+      "icon": "theme-contrast",
+      "canonical": "ThemeContrastIcon",
+      "legacy": false
+    },
+    "ThumbsDown": {
+      "icon": "thumbs-down",
+      "canonical": "ThumbsDown",
+      "legacy": false
+    },
+    "ThumbsUp": {
+      "icon": "thumbs-up",
+      "canonical": "ThumbsUp",
+      "legacy": false
+    },
+    "Trash2": {
+      "icon": "trash-2",
+      "canonical": "Trash2",
+      "legacy": false
+    },
+    "Trash2Icon": {
+      "icon": "trash-2",
+      "canonical": "Trash2",
+      "legacy": true
+    },
+    "TriangleAlert": {
+      "icon": "triangle-alert",
+      "canonical": "TriangleAlert",
+      "legacy": false
+    },
+    "TypeScaleIcon": {
+      "icon": "type-scale",
+      "canonical": "TypeScaleIcon",
+      "legacy": false
+    },
+    "UiTextScaleIcon": {
+      "icon": "ui-text-scale",
+      "canonical": "UiTextScaleIcon",
+      "legacy": false
+    },
+    "Unplug": {
+      "icon": "unplug",
+      "canonical": "Unplug",
+      "legacy": false
+    },
+    "UploadCloudIcon": {
+      "icon": "upload-cloud",
+      "canonical": "UploadCloudIcon",
+      "legacy": false
+    },
+    "Users": {
+      "icon": "users",
+      "canonical": "Users",
+      "legacy": false
+    },
+    "UsersIcon": {
+      "icon": "users",
+      "canonical": "Users",
+      "legacy": true
+    },
+    "ViewportResizeIcon": {
+      "icon": "viewport-resize",
+      "canonical": "ViewportResizeIcon",
+      "legacy": false
+    },
+    "VoiceIcon": {
+      "icon": "microphone",
+      "canonical": "VoiceIcon",
+      "legacy": false
+    },
+    "Wand2": {
+      "icon": "wand-2",
+      "canonical": "Wand2",
+      "legacy": false
+    },
+    "WifiOff": {
+      "icon": "wifi-off",
+      "canonical": "WifiOff",
+      "legacy": false
+    },
+    "WorkspaceFolderIcon": {
+      "icon": "workspace-folder",
+      "canonical": "WorkspaceFolderIcon",
+      "legacy": false
+    },
+    "X": {
+      "icon": "x",
+      "canonical": "X",
+      "legacy": false
+    },
+    "XIcon": {
+      "icon": "x",
+      "canonical": "X",
+      "legacy": true
+    }
+  },
+  "icons": [
+    {
+      "name": "aperture",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/aperture.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-aperture",
+      "reactExports": [
+        "Aperture"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "archive",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/archive.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-archive",
+      "reactExports": [
+        "ArchiveIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "arrow-left",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/arrow-left.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-arrow-left",
+      "reactExports": [
+        "ArrowLeft"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "arrow-right",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/arrow-right.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-arrow-right",
+      "reactExports": [
+        "ArrowRight",
+        "ArrowRightIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "arrow-up",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/arrow-up.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-arrow-up",
+      "reactExports": [
+        "ArrowUp"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "arrow-up-right",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/arrow-up-right.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-arrow-up-right",
+      "reactExports": [
+        "ArrowUpRight"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "assistant-monogram-cc",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/assistant-monogram-cc.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-assistant-monogram-cc",
+      "reactExports": [
+        "AssistantMonogramCcIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "assistant-monogram-g",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/assistant-monogram-g.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-assistant-monogram-g",
+      "reactExports": [
+        "AssistantMonogramGIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.01
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "assistant-monogram-m",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/assistant-monogram-m.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-assistant-monogram-m",
+      "reactExports": [
+        "AssistantMonogramMIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.11,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "at-sign",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/at-sign.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-at-sign",
+      "reactExports": [
+        "AtSign"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.55,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "bar-chart-3",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/bar-chart-3.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-bar-chart-3",
+      "reactExports": [
+        "BarChart3",
+        "BarChart3Icon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "bell",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/bell.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-bell",
+      "reactExports": [
+        "Bell"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.42
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "blocks",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/blocks.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-blocks",
+      "reactExports": [
+        "BlocksIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "book-open",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "book-open-text",
+        "version": "1.22.0",
+        "sha256": "f79a88ae8e69405751af3bb3d10bcd67558c35bafab1e02ca490c10e6671f064"
+      },
+      "svgPath": "svg/book-open.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-book-open",
+      "reactExports": [
+        "BookOpen",
+        "BookOpenIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "bookmark",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/bookmark.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-bookmark",
+      "reactExports": [
+        "Bookmark"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "bot",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/bot.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-bot",
+      "reactExports": [
+        "Bot"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "brain-circuit",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "brain-circuit",
+        "version": "1.22.0"
+      },
+      "svgPath": "svg/brain-circuit.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-brain-circuit",
+      "reactExports": [
+        "BrainCircuitIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.75,
+        "dy": -0.01
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "briefcase",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/briefcase.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-briefcase",
+      "reactExports": [
+        "Briefcase"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "bug",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/bug.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-bug",
+      "reactExports": [
+        "Bug"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "building-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/building-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-building-2",
+      "reactExports": [
+        "Building2Icon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "calendar",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/calendar.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-calendar",
+      "reactExports": [
+        "CalendarIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "chat-collapse",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/chat-collapse.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-chat-collapse",
+      "reactExports": [
+        "ChatCollapseIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "chat-expand",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/chat-expand.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-chat-expand",
+      "reactExports": [
+        "ChatExpandIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "check",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/check.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-check",
+      "reactExports": [
+        "Check",
+        "CheckIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.56
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "chevron-down",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/chevron-down.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-chevron-down",
+      "reactExports": [
+        "ChevronDown",
+        "ChevronDownIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "chevron-left",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/chevron-left.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-chevron-left",
+      "reactExports": [
+        "ChevronLeft",
+        "ChevronLeftIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "chevron-right",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/chevron-right.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-chevron-right",
+      "reactExports": [
+        "ChevronRight",
+        "ChevronRightIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "chevrons-up-down",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/chevrons-up-down.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-chevrons-up-down",
+      "reactExports": [
+        "ChevronsUpDownIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "circle-alert",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/circle-alert.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-circle-alert",
+      "reactExports": [
+        "CircleAlert"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.6,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "circle-check",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/circle-check.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-circle-check",
+      "reactExports": [
+        "CircleCheck"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "circle-dot",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "circle-dot",
+        "version": "1.22.0",
+        "sha256": "9fe63019f2a856d66e0d680b83f57a020cd242acfb3fa2e85ea13d08fbc69f2e"
+      },
+      "svgPath": "svg/circle-dot.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-circle-dot",
+      "reactExports": [
+        "CircleDot"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "circle-help",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "life-buoy",
+        "version": "1.22.0",
+        "sha256": "11351faa3083674dcb0031400f86bad5ad375ded0f51dea8fc9b78688b668784"
+      },
+      "svgPath": "svg/circle-help.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-circle-help",
+      "reactExports": [
+        "CircleHelp"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "circle-stop",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/circle-stop.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-circle-stop",
+      "reactExports": [
+        "CircleStop"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "circle-x",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/circle-x.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-circle-x",
+      "reactExports": [
+        "CircleX"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "clapperboard",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/clapperboard.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-clapperboard",
+      "reactExports": [
+        "Clapperboard",
+        "ClapperboardIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "clipboard-check",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/clipboard-check.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-clipboard-check",
+      "reactExports": [
+        "ClipboardCheckIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "clock",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/clock.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-clock",
+      "reactExports": [
+        "Clock",
+        "ClockIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "code-2",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "code-xml",
+        "version": "1.22.0",
+        "sha256": "cd6c36ece1f9214aecaee87a9b09595cdb985f00bab8beb0136ad065ee811bac"
+      },
+      "svgPath": "svg/code-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-code-2",
+      "reactExports": [
+        "Code2"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "columns-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/columns-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-columns-2",
+      "reactExports": [
+        "Columns2"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "compass",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "compass",
+        "version": "1.22.0",
+        "sha256": "88311ec30f60b9eb54ede0708b818868a34e16f3cb6bc3835792a5881dab3556"
+      },
+      "svgPath": "svg/compass.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-compass",
+      "reactExports": [
+        "Compass",
+        "CompassIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "contact-round",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/contact-round.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-contact-round",
+      "reactExports": [
+        "ContactRound"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "content-quote",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/content-quote.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-content-quote",
+      "reactExports": [
+        "ContentQuoteIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.5,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "copy",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/copy.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-copy",
+      "reactExports": [
+        "Copy",
+        "CopyIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.5,
+        "dy": -0.5
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "corner-down-left",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "corner-down-left",
+        "version": "1.22.0",
+        "sha256": "524586d0aa59bb7224c5332bf78e8617608c39d8b19625679525f4a5d575a3d1"
+      },
+      "svgPath": "svg/corner-down-left.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-corner-down-left",
+      "reactExports": [
+        "CornerDownLeft"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "corner-radius",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/corner-radius.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-corner-radius",
+      "reactExports": [
+        "CornerRadiusIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.25,
+        "dy": 0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "corner-up-left",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/corner-up-left.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-corner-up-left",
+      "reactExports": [
+        "CornerUpLeft"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "disclosure-caret",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/disclosure-caret.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-disclosure-caret",
+      "reactExports": [
+        "DisclosureCaretIcon"
+      ],
+      "viewBox": "0 0 8 8",
+      "width": 8,
+      "height": 8,
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
+      "opticalCenter": {
+        "dx": 0.75,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "download-chevron",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/download-chevron.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-download-chevron",
+      "reactExports": [
+        "DownloadChevronIcon"
+      ],
+      "viewBox": "0 0 16 16",
+      "width": 16,
+      "height": 16,
+      "paintMode": "stroke",
+      "strokeWidth": 1.7,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.75,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "download-shield",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/download-shield.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-download-shield",
+      "reactExports": [
+        "DownloadShieldIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "easing-curve",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/easing-curve.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-easing-curve",
+      "reactExports": [
+        "EasingCurveIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "ellipsis",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/ellipsis.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-ellipsis",
+      "reactExports": [
+        "Ellipsis"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "external-link",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/external-link.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-external-link",
+      "reactExports": [
+        "ExternalLink",
+        "ExternalLinkIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "eye",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/eye.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-eye",
+      "reactExports": [
+        "EyeIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "file",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/file.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-file",
+      "reactExports": [
+        "FileIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "file-code-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/file-code-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-file-code-2",
+      "reactExports": [
+        "FileCode2Icon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "file-pen",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/file-pen.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-file-pen",
+      "reactExports": [
+        "FilePen"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.36,
+        "dy": 0
+      },
+      "minGap": 1.26,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "file-text",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/file-text.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-file-text",
+      "reactExports": [
+        "FileText",
+        "FileTextIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "file-x-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/file-x-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-file-x-2",
+      "reactExports": [
+        "FileX2"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "flag",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/flag.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-flag",
+      "reactExports": [
+        "FlagIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "flask-conical",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "flask-conical",
+        "version": "1.22.0",
+        "sha256": "08ed0659e454a208ee375e3293a96e83a0e1129a125071f8a65281bc7971ea86"
+      },
+      "svgPath": "svg/flask-conical.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-flask-conical",
+      "reactExports": [
+        "FlaskConicalIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "folder",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/folder.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-folder",
+      "reactExports": [
+        "Folder",
+        "FolderTreeIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "folder-open",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/folder-open.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-folder-open",
+      "reactExports": [
+        "FolderOpenIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "folder-plus",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/folder-plus.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-folder-plus",
+      "reactExports": [
+        "FolderPlusIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": 1,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "gauge",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "circle-gauge",
+        "version": "1.22.0",
+        "sha256": "7f487fc98982a87d1290e0a6494546ca6175f0a52bf05625c17ce8ea6336cd9a"
+      },
+      "svgPath": "svg/gauge.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-gauge",
+      "reactExports": [
+        "Gauge"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.02,
+        "dy": 0.02
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "git-branch",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/git-branch.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-git-branch",
+      "reactExports": [
+        "GitBranch"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "git-fork",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/git-fork.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-git-fork",
+      "reactExports": [
+        "GitFork",
+        "GitForkIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "git-pull-request",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/git-pull-request.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-git-pull-request",
+      "reactExports": [
+        "GitPullRequest"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.25,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "globe",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/globe.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-globe",
+      "reactExports": [
+        "Globe"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "grip",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "grip-vertical",
+        "version": "1.22.0"
+      },
+      "svgPath": "svg/grip.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-grip",
+      "reactExports": [
+        "GripIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "hammer",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/hammer.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-hammer",
+      "reactExports": [
+        "HammerIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.05,
+        "dy": -0.05
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "hand",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/hand.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-hand",
+      "reactExports": [
+        "Hand"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.39
+      },
+      "minGap": 1.19,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "heart",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/heart.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-heart",
+      "reactExports": [
+        "Heart"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.27
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "history",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/history.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-history",
+      "reactExports": [
+        "History"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.02
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "home",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/home.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-home",
+      "reactExports": [
+        "Home"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.06
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "icon-keyline",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/icon-keyline.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-icon-keyline",
+      "reactExports": [
+        "IconKeylineIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "image",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/image.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-image",
+      "reactExports": [
+        "Image"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "info",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "info",
+        "version": "1.22.0",
+        "sha256": "e191f9488e815a8be1a11ecc1da402d0d99da3abe65442ab4a5ae79c324fa35a"
+      },
+      "svgPath": "svg/info.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-info",
+      "reactExports": [
+        "Info",
+        "InfoIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "invite-person",
+      "set": "core",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "user-round-plus",
+        "version": "1.22.0",
+        "sha256": "2407c51ad60dd89f1dbce9994e6128619b6d5ebddcd008f429ea0a1661861472"
+      },
+      "svgPath": "svg/invite-person.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-invite-person",
+      "reactExports": [
+        "InvitePersonIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "layers",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "copy",
+        "version": "1.22.0",
+        "sha256": "a4b43a0bb917773e0ecbcdeb4a464ad3c77428f872ef74752a3663c87166c372"
+      },
+      "svgPath": "svg/layers.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-layers",
+      "reactExports": [
+        "LayersIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "layers-3",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/layers-3.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-layers-3",
+      "reactExports": [
+        "Layers3"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.57,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "layout-template",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/layout-template.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-layout-template",
+      "reactExports": [
+        "LayoutTemplate"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "lightbulb",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/lightbulb.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-lightbulb",
+      "reactExports": [
+        "Lightbulb"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "link-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/link-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-link-2",
+      "reactExports": [
+        "Link2",
+        "Link2Icon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "list-checks",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/list-checks.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-list-checks",
+      "reactExports": [
+        "ListChecks",
+        "ListChecksIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.25,
+        "dy": -0.75
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "list-collapse",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/list-collapse.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-list-collapse",
+      "reactExports": [
+        "ListCollapseIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "loader-circle",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/loader-circle.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-loader-circle",
+      "reactExports": [
+        "LoaderCircle",
+        "LoaderCircleIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "lock",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/lock.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-lock",
+      "reactExports": [
+        "Lock"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "mac-app-download",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/mac-app-download.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-mac-app-download",
+      "reactExports": [
+        "MacAppDownloadIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "mail",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/mail.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-mail",
+      "reactExports": [
+        "Mail"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "map",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/map.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-map",
+      "reactExports": [
+        "MapIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "map-pin",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/map-pin.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-map-pin",
+      "reactExports": [
+        "MapPin"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "menu",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/menu.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-menu",
+      "reactExports": [
+        "Menu"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "message-circle",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/message-circle.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-message-circle",
+      "reactExports": [
+        "MessageCircle"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.24,
+        "dy": -0.24
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "microphone",
+      "set": "core",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "mic",
+        "version": "1.22.0",
+        "sha256": "9df6e3017c3fa11790474ee115daffb9b09df638c46163b3ba7105b957bd4340"
+      },
+      "svgPath": "svg/microphone.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-microphone",
+      "reactExports": [
+        "VoiceIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "minus",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/minus.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-minus",
+      "reactExports": [
+        "Minus"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "minus-circle",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "circle-minus",
+        "version": "1.22.0",
+        "sha256": "079339bf4dbae4a61dfff4f2a3b8ecde0c17b6ad0286b23db7bde563f449bde8"
+      },
+      "svgPath": "svg/minus-circle.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-minus-circle",
+      "reactExports": [
+        "MinusCircle"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "moon",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/moon.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-moon",
+      "reactExports": [
+        "Moon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.08,
+        "dy": -0.08
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "move",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "move",
+        "version": "1.22.0",
+        "sha256": "89a15da9abefc27d7812e8511072275480f2f569207ce79fa7ed4d027c051d62"
+      },
+      "svgPath": "svg/move.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-move",
+      "reactExports": [
+        "MoveIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "music-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/music-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-music-2",
+      "reactExports": [
+        "Music2"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "overview-grid",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/overview-grid.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-overview-grid",
+      "reactExports": [
+        "OverviewGridIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "palette",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "palette",
+        "version": "1.22.0",
+        "sha256": "c733cb1a4cdbcebc3cb46b58e412502f5f82625feb4ceba8a537e789bf7a7c01"
+      },
+      "svgPath": "svg/palette.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-palette",
+      "reactExports": [
+        "PaletteIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "panel-left",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/panel-left.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-panel-left",
+      "reactExports": [
+        "PanelLeftIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "panel-left-open",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/panel-left-open.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-panel-left-open",
+      "reactExports": [
+        "PanelLeftOpenIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "panel-right",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/panel-right.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-panel-right",
+      "reactExports": [
+        "PanelRight",
+        "PanelRightIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "panel-right-open",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/panel-right-open.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-panel-right-open",
+      "reactExports": [
+        "PanelRightOpenIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "panel-top-open",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/panel-top-open.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-panel-top-open",
+      "reactExports": [
+        "PanelTopOpenIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "paper-plane",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/paper-plane.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-paper-plane",
+      "reactExports": [
+        "PaperPlaneIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.16,
+        "dy": -0.16
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "paper-plane-filled",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "send",
+        "version": "1.22.0"
+      },
+      "svgPath": "svg/paper-plane-filled.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-paper-plane-filled",
+      "reactExports": [
+        "PaperPlaneFilledIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "paperclip",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "paperclip",
+        "version": "1.22.0",
+        "sha256": "c9d0a2531acdada6000a268eead1e67757d23179bf08684824b9cf1c27f4062d"
+      },
+      "svgPath": "svg/paperclip.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-paperclip",
+      "reactExports": [
+        "Paperclip"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.02,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "pen-tool",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/pen-tool.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-pen-tool",
+      "reactExports": [
+        "PenToolIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "pencil",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/pencil.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-pencil",
+      "reactExports": [
+        "Pencil",
+        "PencilIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.2,
+        "dy": 0.2
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "phone",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/phone.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-phone",
+      "reactExports": [
+        "Phone"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.46,
+        "dy": -0.54
+      },
+      "minGap": 1.43,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "pin",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/pin.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-pin",
+      "reactExports": [
+        "PinIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.43,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "pin-filled",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/pin-filled.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-pin-filled",
+      "reactExports": [
+        "PinFilledIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "pin-off",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/pin-off.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-pin-off",
+      "reactExports": [
+        "PinOffIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.42,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "play",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/play.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-play",
+      "reactExports": [
+        "Play",
+        "PlayIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 2.1,
+        "dy": 0.2
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "play-circle",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/play-circle.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-play-circle",
+      "reactExports": [
+        "PlayCircle"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "plus",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/plus.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-plus",
+      "reactExports": [
+        "Plus",
+        "PlusIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "power",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/power.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-power",
+      "reactExports": [
+        "Power"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.44
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "presentation",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/presentation.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-presentation",
+      "reactExports": [
+        "PresentationIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "project-command",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/project-command.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-project-command",
+      "reactExports": [
+        "ProjectCommandIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "qr-code",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/qr-code.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-qr-code",
+      "reactExports": [
+        "QrCode",
+        "QrCodeIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "refresh-cw",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/refresh-cw.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-refresh-cw",
+      "reactExports": [
+        "RefreshCw"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.02
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "rotate-ccw",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/rotate-ccw.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-rotate-ccw",
+      "reactExports": [
+        "RotateCcw",
+        "RotateCcwIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.02
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "route",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "map-pinned",
+        "version": "1.22.0",
+        "sha256": "d18daa7649351a4bfb4892cd7f71530f7dc5b738185d325c4e432a08db729a16"
+      },
+      "svgPath": "svg/route.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-route",
+      "reactExports": [
+        "Route"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "rows-3",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/rows-3.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-rows-3",
+      "reactExports": [
+        "Rows3"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "save",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/save.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-save",
+      "reactExports": [
+        "Save"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "search",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/search.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-search",
+      "reactExports": [
+        "Search",
+        "SearchIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.25,
+        "dy": -0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "settings",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/settings.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-settings",
+      "reactExports": [
+        "Settings",
+        "SettingsIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.17,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "share",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/share.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-share",
+      "reactExports": [
+        "Share"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "shared-space",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/shared-space.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-shared-space",
+      "reactExports": [
+        "SharedSpaceIcon"
+      ],
+      "viewBox": "174 162 910 910",
+      "width": 24,
+      "height": 24,
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
+      "opticalCenter": {
+        "dx": 0.02,
+        "dy": 0.01
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "shield-alert",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/shield-alert.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-shield-alert",
+      "reactExports": [
+        "ShieldAlert"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "shield-check",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "shield-check",
+        "version": "1.22.0",
+        "sha256": "228bd6db10a36b74f263e4e0ecb51ba01db7d5d5db574afc617171bb50d1345b"
+      },
+      "svgPath": "svg/shield-check.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-shield-check",
+      "reactExports": [
+        "ShieldCheck",
+        "ShieldCheckIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "sign-in-door",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/sign-in-door.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-sign-in-door",
+      "reactExports": [
+        "SignInDoorIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "sliders",
+      "set": "core",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "settings-2",
+        "version": "1.22.0",
+        "sha256": "b2def2a62cd78bde74d012e74337f5b558e584d077b3eb5075f76bda14e1f1ab"
+      },
+      "svgPath": "svg/sliders.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-sliders",
+      "reactExports": [
+        "SlidersIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "sliders-horizontal",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/sliders-horizontal.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-sliders-horizontal",
+      "reactExports": [
+        "SlidersHorizontal"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "smartphone",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/smartphone.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-smartphone",
+      "reactExports": [
+        "Smartphone",
+        "SmartphoneIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "smile",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/smile.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-smile",
+      "reactExports": [
+        "Smile"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "smile-plus",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/smile-plus.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-smile-plus",
+      "reactExports": [
+        "SmilePlus"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.05
+      },
+      "minGap": 1.44,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "source-app-artifact",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-app-artifact.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-app-artifact",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.06,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "source-app-doc",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-app-doc.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-app-doc",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "source-dashboard",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-dashboard.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-dashboard",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "source-diff",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-diff.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-diff",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "source-experiment",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-experiment.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-experiment",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.25
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "source-link",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-link.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-link",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "source-visualization",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-visualization.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-visualization",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "source-wiki",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/source-wiki.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-source-wiki",
+      "reactExports": [],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.25
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "spacing-gap",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/spacing-gap.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-spacing-gap",
+      "reactExports": [
+        "SpacingGapIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "sparkles",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/sparkles.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-sparkles",
+      "reactExports": [
+        "Sparkles",
+        "SparklesIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.5
+      },
+      "minGap": 1.49,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "square",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/square.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-square",
+      "reactExports": [
+        "Square"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "square-pen",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/square-pen.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-square-pen",
+      "reactExports": [
+        "SquarePen"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.18,
+        "dy": -0.18
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "square-plus",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "square-plus",
+        "version": "1.22.0"
+      },
+      "svgPath": "svg/square-plus.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-square-plus",
+      "reactExports": [
+        "SquarePlusIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "star",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/star.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-star",
+      "reactExports": [
+        "StarIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.33
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "star-filled",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/star-filled.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-star-filled",
+      "reactExports": [
+        "StarFilledIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.33
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "sun",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "sun",
+        "version": "1.22.0",
+        "sha256": "f9f458f0643cc0ea8645d46886e6866b697e6e2d8a66109235e00fa948c90206"
+      },
+      "svgPath": "svg/sun.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-sun",
+      "reactExports": [
+        "Sun"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "system-appearance",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/system-appearance.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-system-appearance",
+      "reactExports": [
+        "SystemAppearanceIcon"
+      ],
+      "viewBox": "0 0 20 20",
+      "width": 20,
+      "height": 20,
+      "paintMode": "stroke",
+      "strokeWidth": 1.75,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.6
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "table-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/table-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-table-2",
+      "reactExports": [
+        "Table2Icon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "target",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC AND MIT",
+      "upstream": {
+        "icon": "crosshair",
+        "version": "1.22.0",
+        "sha256": "9d6d7683cf7b41327ffa751d78ed04453fa0ff98bcbe8b86a9d6a2137c092f35"
+      },
+      "svgPath": "svg/target.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-target",
+      "reactExports": [
+        "TargetIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "task-inline-check",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/task-inline-check.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-task-inline-check",
+      "reactExports": [
+        "TaskInlineCheckIcon"
+      ],
+      "viewBox": "0 0 12 12",
+      "width": 12,
+      "height": 12,
+      "paintMode": "stroke",
+      "strokeWidth": 1.8,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "task-selection-check",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/task-selection-check.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-task-selection-check",
+      "reactExports": [
+        "TaskSelectionCheckIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "theme-contrast",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/theme-contrast.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-theme-contrast",
+      "reactExports": [
+        "ThemeContrastIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "thumbs-down",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "thumbs-down",
+        "version": "1.22.0",
+        "sha256": "ef46e5648f75c4a026a4765795a9cd3cef8e2b67812062c8a1f6747d02b2d571"
+      },
+      "svgPath": "svg/thumbs-down.svg",
+      "compactSvgPath": "svg/compact/thumbs-down.svg",
+      "spriteId": "icon-thumbs-down",
+      "reactExports": [
+        "ThumbsDown"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.01,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "thumbs-up",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "thumbs-up",
+        "version": "1.22.0",
+        "sha256": "9b76876e31e257665d16832a5b4504eec14c3c9a559ae035b9cfed6037e61b0f"
+      },
+      "svgPath": "svg/thumbs-up.svg",
+      "compactSvgPath": "svg/compact/thumbs-up.svg",
+      "spriteId": "icon-thumbs-up",
+      "reactExports": [
+        "ThumbsUp"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.01,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "trash-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/trash-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-trash-2",
+      "reactExports": [
+        "Trash2",
+        "Trash2Icon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "triangle-alert",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/triangle-alert.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-triangle-alert",
+      "reactExports": [
+        "TriangleAlert"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "mixed",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": -0.07
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "type-scale",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/type-scale.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-type-scale",
+      "reactExports": [
+        "TypeScaleIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.25,
+        "dy": 0
+      },
+      "minGap": 1.5,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "ui-text-scale",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/ui-text-scale.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-ui-text-scale",
+      "reactExports": [
+        "UiTextScaleIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": true
+    },
+    {
+      "name": "unplug",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "unplug",
+        "version": "1.22.0",
+        "sha256": "8c929304d2e497f790f1ad344deb6a98c92d988f8c5e83ec8dd4b450b1923d58"
+      },
+      "svgPath": "svg/unplug.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-unplug",
+      "reactExports": [
+        "Unplug"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "upload-cloud",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/upload-cloud.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-upload-cloud",
+      "reactExports": [
+        "UploadCloudIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "users",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/users.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-users",
+      "reactExports": [
+        "Users",
+        "UsersIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": -0.25,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "viewport-resize",
+      "set": "foundation",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/viewport-resize.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-viewport-resize",
+      "reactExports": [
+        "ViewportResizeIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "wand-2",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/wand-2.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-wand-2",
+      "reactExports": [
+        "Wand2"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0.25,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "wifi-off",
+      "set": "lucide",
+      "source": "lucide",
+      "license": "ISC",
+      "upstream": {
+        "icon": "wifi-off",
+        "version": "1.22.0",
+        "sha256": "a665f0ed4e36ed76db239d124d3c077fa31cf4a43c9fbb8d1aec65eb4fa5b4a7"
+      },
+      "svgPath": "svg/wifi-off.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-wifi-off",
+      "reactExports": [
+        "WifiOff"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "workspace-folder",
+      "set": "product",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/workspace-folder.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-workspace-folder",
+      "reactExports": [
+        "WorkspaceFolderIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    },
+    {
+      "name": "x",
+      "set": "core",
+      "source": "authored",
+      "license": "MIT",
+      "svgPath": "svg/x.svg",
+      "compactSvgPath": null,
+      "spriteId": "icon-x",
+      "reactExports": [
+        "X",
+        "XIcon"
+      ],
+      "viewBox": "0 0 24 24",
+      "width": 24,
+      "height": 24,
+      "paintMode": "stroke",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "opticalCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "minGap": null,
+      "clipsViewBox": false,
+      "hairlineRiskAt12px1x": false,
+      "rtl": false
+    }
+  ]
+}
