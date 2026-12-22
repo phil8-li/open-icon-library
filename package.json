@@ -37,7 +37,9 @@
     "LICENSE-lucide.txt",
     "coverage.json",
     "stroke.mjs",
-    "stroke.d.mts"
+    "stroke.d.mts",
+    "motion.mjs",
+    "motion.d.mts"
   ],
   "exports": {
     "./icons.json": "./icons.json",
@@ -57,6 +59,10 @@
     "./stroke": {
       "types": "./stroke.d.mts",
       "default": "./stroke.mjs"
+    },
+    "./motion": {
+      "types": "./motion.d.mts",
+      "default": "./motion.mjs"
     }
   },
   "peerDependencies": {
