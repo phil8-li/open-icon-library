@@ -5,8 +5,9 @@
 //   svg/<name>.svg          -> icons.json `svg`, sprite.svg symbol, drawings.mjs master
 //   svg/compact/<name>.svg  -> icons.json `compactSvg`, drawings.mjs compact master
 //
-// Output is deterministic: catalog, sprite and drawings keep their existing
-// order and formatting, so running the script on an unchanged tree is a no-op.
+//   icons.json aliases/rtl -> icons/*.mjs, icons/*.d.mts, react.mjs, react.d.mts
+//
+// The catalog controls React export order. Keep the existing sprite order.
 //
 // Options
 //   --check                 exit 1 (writing nothing) when any derived file is stale
@@ -19,7 +20,7 @@
 // re-attributed, and Lucide drawings must otherwise stay as published).
 
 import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { join } from "node:path"
 
@@ -74,9 +75,21 @@ function parseSvg(xml, label) {
 const ROOT_ONLY = new Set(["xmlns", "width", "height", "style"])
 const reactKey = (key) => /^(data|aria)-/.test(key) ? key : key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
 const reactAttrs = (attrs) => Object.fromEntries(attrs.map(([key, value]) => [reactKey(key), value]))
-const reactNode = ({ tag, attrs, children }) => [tag, reactAttrs(attrs), children.map(reactNode)]
+const defaults = {
+  viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+  strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round",
+}
+function reactNode({ tag, attrs, children }) {
+  const node = [tag, reactAttrs(attrs)]
+  if (children.length) node.push(children.map(reactNode))
+  return node
+}
 function reactMaster(svg) {
-  return [reactAttrs(svg.attrs.filter(([key]) => !ROOT_ONLY.has(key))), svg.children.map(reactNode)]
+  const attrs = reactAttrs(svg.attrs.filter(([key]) => !ROOT_ONLY.has(key)))
+  // A missing stroke is not a default stroke. Only elide the entire exact set.
+  const standard = Object.keys(attrs).length === Object.keys(defaults).length &&
+    Object.entries(defaults).every(([key, value]) => attrs[key] === value)
+  return [standard ? null : attrs, svg.children.map(reactNode)]
 }
 
 // Sprite symbol: the file's root attributes minus xmlns/width/height, same body.
@@ -109,6 +122,17 @@ const drawingName = (name) => "drawing" + name.split("-").map(part => part[0].to
 const icons = JSON.parse(read("icons.json"))
 const coverage = JSON.parse(read("coverage.json"))
 const names = new Set(icons.map(icon => icon.name))
+if (names.size !== icons.length) fail("duplicate glyph name")
+const exports = new Set()
+for (const { name, aliases, rtl } of icons) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) fail(`invalid glyph name: ${name}`)
+  if (!aliases.length) fail(`${name}: expected at least one React alias`)
+  if (rtl !== undefined && rtl !== true) fail(`${name}: rtl must be true or omitted`)
+  for (const alias of aliases) {
+    if (!/^[A-Z][A-Za-z0-9]*$/.test(alias) || exports.has(alias)) fail(`${name}: invalid or duplicate export ${alias}`)
+    exports.add(alias)
+  }
+}
 
 const sources = readdirSync(path("svg")).filter(file => file.endsWith(".svg")).map(file => file.slice(0, -4))
 for (const name of sources) if (!names.has(name)) fail(`svg/${name}.svg has no icons.json entry (add name, set, aliases, source first)`)
@@ -151,13 +175,17 @@ for (const icon of icons) {
 }
 const sourceByName = new Map(icons.map(icon => [icon.name, icon.source]))
 for (const row of coverage) {
-  if (row.asset && authored.has(row.asset) && row.source === "lucide") row.source = sourceByName.get(row.asset)
+  if (row.asset) {
+    if (!sourceByName.has(row.asset)) fail(`coverage.json: unknown asset ${row.asset}`)
+    row.source = sourceByName.get(row.asset)
+  }
 }
 
 // ---------------------------------------------------------------- sprite.svg
 
-const spriteLines = read("sprite.svg").split("\n")
+const spriteLines = existsSync(path("sprite.svg")) ? read("sprite.svg").split("\n") : []
 const spriteOrder = spriteLines.map(line => line.match(/^\s*<symbol id="icon-([^"]+)"/)?.[1]).filter(Boolean)
+if (new Set(spriteOrder).size !== spriteOrder.length) fail("sprite.svg has duplicate symbols")
 for (const name of spriteOrder) if (!names.has(name)) fail(`sprite.svg has a symbol for unknown glyph ${name}`)
 const spriteNames = [...spriteOrder, ...icons.map(icon => icon.name).filter(name => !spriteOrder.includes(name))]
 const byName = new Map(icons.map(icon => [icon.name, icon]))
@@ -168,21 +196,44 @@ const sprite = [
   ``,
 ].join("\n")
 
-// ---------------------------------------------------------------- drawings.mjs
+// ---------------------------------------------------------------- React
 
-const drawingsSource = read("drawings.mjs")
-const byDrawing = new Map(icons.map(icon => [drawingName(icon.name), icon]))
-const drawingOrder = [...drawingsSource.matchAll(/^export const (\w+) = /gm)].map(match => match[1])
-for (const name of drawingOrder) if (!byDrawing.has(name)) fail(`drawings.mjs exports ${name} for an unknown glyph`)
-const withReact = icons.filter(icon => icon.aliases.length > 0).map(icon => drawingName(icon.name))
-const drawingNames = [...drawingOrder.filter(name => byDrawing.get(name).aliases.length > 0),
-  ...withReact.filter(name => !drawingOrder.includes(name))]
-const drawings = drawingNames.map(name => {
-  const icon = byDrawing.get(name)
-  const master = reactMaster(parseSvg(icon.svg, `svg/${icon.name}.svg`))
-  const compact = icon.compactSvg ? reactMaster(parseSvg(icon.compactSvg, `svg/compact/${icon.name}.svg`)) : null
-  return `export const ${name} = ${JSON.stringify([master, compact], null, 2)}\n`
-}).join("")
+const generated = "// Generated by scripts/sync-assets.mjs.\n"
+const modules = {}
+const drawings = []
+const barrel = []
+for (const { name, svg, compactSvg, aliases, rtl } of icons) {
+  const master = reactMaster(parseSvg(svg, `svg/${name}.svg`))
+  const drawing = [master]
+  if (compactSvg) drawing.push(reactMaster(parseSvg(compactSvg, `svg/compact/${name}.svg`)))
+  const data = JSON.stringify(drawing)
+  drawings.push(`export const ${drawingName(name)} = ${data}\n`)
+
+  // Select at generation time so a flat icon doesn't pull in the general renderer.
+  const [root, nodes] = master
+  const simple = !root && !compactSvg && !rtl && nodes.every(([, attrs, children]) => !children && attrs.strokeWidth === undefined)
+  const factory = simple ? "createSimpleIcon" : "createIcon"
+  const [primary, ...other] = aliases
+  const named = aliases.join(", ")
+  modules[`icons/${name}.mjs`] = generated +
+    `import { ${factory} } from "../create-icon.mjs"\n\n` +
+    `export const ${primary} = /* @__PURE__ */ ${factory}("${name}", ${data}${rtl ? ", true" : ""})\n` +
+    other.map(alias => `export { ${primary} as ${alias} }\n`).join("") +
+    `export default ${primary}\n`
+  modules[`icons/${name}.d.mts`] = generated +
+    `export { ${primary} as default, ${named} } from "../react.mjs"\n`
+  barrel.push(`export { ${named} } from "./icons/${name}.mjs"\n`)
+}
+const declarations = generated + `import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from "react"
+
+export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & {
+  size?: number | string
+  absoluteStrokeWidth?: boolean
+  rtl?: boolean
+}
+export type LucideIcon = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>
+
+` + [...exports].map(alias => `export declare const ${alias}: LucideIcon\n`).join("")
 
 // ---------------------------------------------------------------- write
 
@@ -190,13 +241,22 @@ const outputs = {
   "icons.json": JSON.stringify(icons, null, 2) + "\n",
   "coverage.json": JSON.stringify(coverage, null, 2) + "\n",
   "sprite.svg": sprite,
-  "drawings.mjs": drawings,
+  "drawings.mjs": generated + drawings.join(""),
+  "react.mjs": generated + barrel.join(""),
+  "react.d.mts": declarations,
+  ...modules,
 }
-const stale = Object.entries(outputs).filter(([file, text]) => read(file) !== text).map(([file]) => file)
+if (existsSync(path("icons"))) {
+  for (const file of readdirSync(path("icons"))) {
+    if (!modules[`icons/${file}`]) fail(`unexpected file icons/${file}; remove stale modules before publishing`)
+  }
+}
+const stale = Object.entries(outputs).filter(([file, text]) => !existsSync(path(file)) || read(file) !== text).map(([file]) => file)
 if (check) {
   if (stale.length) fail(`stale: ${stale.join(", ")} (run node scripts/sync-assets.mjs)`)
   console.log("sync-assets: all derived assets are up to date")
 } else {
+  mkdirSync(path("icons"), { recursive: true })
   for (const file of stale) writeFileSync(path(file), outputs[file])
   console.log(stale.length ? `sync-assets: updated ${stale.join(", ")}` : "sync-assets: no changes")
 }

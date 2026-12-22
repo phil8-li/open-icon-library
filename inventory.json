@@ -5,13 +5,13 @@
     "svgFiles": 175,
     "compactSvgFiles": 2,
     "spriteSymbols": 175,
-    "reactIcons": 167,
-    "reactExports": 200,
+    "reactIcons": 175,
+    "reactExports": 208,
     "reactAliases": 33,
-    "reactDeclarations": 200,
-    "svgOnlyIcons": 8,
-    "threeWayParity": 167,
-    "threeWayParityPct": 95.4,
+    "reactDeclarations": 208,
+    "svgOnlyIcons": 0,
+    "threeWayParity": 175,
+    "threeWayParityPct": 100,
     "coverageEntries": 172,
     "excludedCount": 10,
     "rtlMirroredCount": 27,
@@ -948,6 +948,46 @@
     "SmilePlus": {
       "icon": "smile-plus",
       "canonical": "SmilePlus",
+      "legacy": false
+    },
+    "SourceAppArtifactIcon": {
+      "icon": "source-app-artifact",
+      "canonical": "SourceAppArtifactIcon",
+      "legacy": false
+    },
+    "SourceAppDocIcon": {
+      "icon": "source-app-doc",
+      "canonical": "SourceAppDocIcon",
+      "legacy": false
+    },
+    "SourceDashboardIcon": {
+      "icon": "source-dashboard",
+      "canonical": "SourceDashboardIcon",
+      "legacy": false
+    },
+    "SourceDiffIcon": {
+      "icon": "source-diff",
+      "canonical": "SourceDiffIcon",
+      "legacy": false
+    },
+    "SourceExperimentIcon": {
+      "icon": "source-experiment",
+      "canonical": "SourceExperimentIcon",
+      "legacy": false
+    },
+    "SourceLinkIcon": {
+      "icon": "source-link",
+      "canonical": "SourceLinkIcon",
+      "legacy": false
+    },
+    "SourceVisualizationIcon": {
+      "icon": "source-visualization",
+      "canonical": "SourceVisualizationIcon",
+      "legacy": false
+    },
+    "SourceWikiIcon": {
+      "icon": "source-wiki",
+      "canonical": "SourceWikiIcon",
       "legacy": false
     },
     "SpacingGapIcon": {
@@ -5014,7 +5054,9 @@
       "svgPath": "svg/source-app-artifact.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-app-artifact",
-      "reactExports": [],
+      "reactExports": [
+        "SourceAppArtifactIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5039,7 +5081,9 @@
       "svgPath": "svg/source-app-doc.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-app-doc",
-      "reactExports": [],
+      "reactExports": [
+        "SourceAppDocIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5064,7 +5108,9 @@
       "svgPath": "svg/source-dashboard.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-dashboard",
-      "reactExports": [],
+      "reactExports": [
+        "SourceDashboardIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5089,7 +5135,9 @@
       "svgPath": "svg/source-diff.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-diff",
-      "reactExports": [],
+      "reactExports": [
+        "SourceDiffIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5114,7 +5162,9 @@
       "svgPath": "svg/source-experiment.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-experiment",
-      "reactExports": [],
+      "reactExports": [
+        "SourceExperimentIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5139,7 +5189,9 @@
       "svgPath": "svg/source-link.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-link",
-      "reactExports": [],
+      "reactExports": [
+        "SourceLinkIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5164,7 +5216,9 @@
       "svgPath": "svg/source-visualization.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-visualization",
-      "reactExports": [],
+      "reactExports": [
+        "SourceVisualizationIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
@@ -5189,7 +5243,9 @@
       "svgPath": "svg/source-wiki.svg",
       "compactSvgPath": null,
       "spriteId": "icon-source-wiki",
-      "reactExports": [],
+      "reactExports": [
+        "SourceWikiIcon"
+      ],
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
