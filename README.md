@@ -1,6 +1,6 @@
 # Open Icon Library
 
-Open-source monochrome SVG, combined sprite, and React interface icon library: 175 glyphs on a 24-unit grid, 200 tree-shakable React exports, 175 animated stories, and 6 agent skills. Zero runtime dependencies, MIT licensed. Maintained by Haoyang (Phil) Li (`phil8-li`), extracted from Command Space.
+Open-source monochrome SVG, combined sprite, and React interface icon library: 175 glyphs on a 24-unit grid, 208 tree-shakable React exports (100% 3-way parity), 175 per-icon subpath modules, optional on-demand motion runtime, 175 animated stories, and 6 agent skills. Zero runtime dependencies, MIT licensed. Maintained by Haoyang (Phil) Li (`phil8-li`), extracted from Command Space.
 
 - **Website & live icon browser:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
 - **Coding-agent setup guide:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md)
@@ -10,23 +10,26 @@ Open-source monochrome SVG, combined sprite, and React interface icon library: 1
 
 ## What it includes
 
-The package (`@phil8-li/open-icon-library`, v0.1.0) ships 190 files (`64.8 kB` packed, `388.8 kB` unpacked) through a strict 11-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
+The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ships 544 files (`108.7 kB` packed, `597.0 kB` unpacked) through a strict 16-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
 
 | Surface | Count | In tarball | Notes |
 | --- | --- | --- | --- |
 | Master SVGs (`svg/`) | 175 | Yes | `currentColor`, 0 hard-coded colors, 100% round caps and joins |
-| Compact 16 px masters (`svg/compact/`) | 2 | Yes | `thumbs-up` and `thumbs-down` (auto-swap in React at `size <= 16`) |
+| Compact 16 px masters (`svg/compact/`) | 2 | Yes | `thumbs-up` and `thumbs-down` (auto-swap in React at `0 < size <= 16`) |
 | Combined SVG sprite (`sprite.svg`) | 175 symbols | Yes | `#icon-<name>` IDs; primary masters only |
-| React entry (`./react`) | 200 exports | Yes | 167 unique `forwardRef` components + 33 aliases (`react.d.mts` included) |
+| React barrel (`./react`) | 208 exports | Yes | 175 unique `forwardRef` components + 33 legacy aliases (`react.d.mts` included) |
+| Per-icon subpaths (`./icons/*`) | 175 modules | Yes | Direct single-icon ESM + TypeScript declarations (`icons/<name>.mjs` + `.d.mts`) |
 | Stroke helper (`./stroke`) | 1 export | Yes | `resolveIconStroke()` shared by React and host styles (`stroke.d.mts` included) |
-| JSON catalog (`icons.json`) | 175 entries | Yes | Name, set, aliases, source, inline SVG, optional `upstream` / `compactSvg` |
-| Animation engine (`site/engine/`) | 175 stories | No (repo only) | 8,785-line dependency-free spring-physics engine (1:1 parity with `icons.json`) |
+| On-demand motion (`./motion`) | Standalone runtime | Yes | Default-static, live `prefers-reduced-motion`, offscreen/hidden pausing (`motion.d.mts` included) |
+| Consistency inventory (`./inventory.json`) | 175 entries | Yes | Platform-neutral 3-entry parity, viewBox/stroke/optical center, RTL, provenance, and alias map |
+| JSON catalog (`icons.json`) | 175 entries | Yes | Name, set, aliases, `rtl`, source, inline SVG, optional `upstream` / `compactSvg` |
+| Animation stories (`site/engine/`) | 175 stories | No (repo only) | 8,785-line dependency-free spring-physics stories (1:1 parity with `icons.json`) |
 | Direction studies (`site/directions/`) | 137 specimens | No (repo only) | 4 inspired families across 67 comparison rows (no brand affiliation) |
 | Agent skills (`skills/`) | 6 skills (33 files) | No (repo only) | MIT-licensed `SKILL.md` guides, references, and helper scripts |
 
-On `main` (`7725695`, 2026-12-21), the 175 glyphs span 4 sets (`core`: 112, `product`: 28, `lucide`: 26, `foundation`: 9) with 146 authored and 29 Lucide-derived icons (27 pinned to Lucide 1.22.0, 2 missing `upstream`, 7 Feather-derived). Of the 175 glyphs, 170 use a `0 0 24 24` viewBox, and 166 of 169 stroked glyphs normalize to a `2.0u` stroke width.
+The 175 glyphs span 4 sets (`core`: 112, `product`: 28, `lucide`: 26, `foundation`: 9) with 146 authored and 29 Lucide-derived icons (all 29 carrying `upstream` metadata, 7 Feather-derived). Of the 175 glyphs, 170 use a `0 0 24 24` viewBox, 27 carry directional `rtl: true` metadata, and 0 have sub-1u tight gaps or viewBox clipping.
 
-Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,000 B** versus **60,248 B** for `export *` (1.66% of the full bundle). Eight `source-*` icons (`source-app-artifact`, `source-app-doc`, `source-dashboard`, `source-diff`, `source-experiment`, `source-link`, `source-visualization`, `source-wiki`) ship as standalone SVG and sprite symbols only and do not have React exports.
+Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,071 B** (`680 B` gzip) via `./react` or **1,079 B** (`684 B` gzip) via `./icons/search`, versus **42,860 B** (`13,586 B` gzip) for `export *` across all 208 exports (2.50% of the full bundle). All 175 glyphs now have 100% 3-way parity across `svg/`, `sprite.svg`, and React (see [docs/ALIASES.md](docs/ALIASES.md) and [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
 
 ## Who it is for
 
@@ -44,15 +47,33 @@ npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779a
 
 > **Pin note:** Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored and 66 Lucide-derived). If you want the 90 refined glyphs added on `main` (`7725695`, 2026-12-21; 146 authored and 29 Lucide-derived), use the `7725695` tarball URL documented in [setup.md](https://phil8-li.github.io/open-icon-library/setup.md).
 
-### React
+### React (barrel or direct per-icon subpath)
 
 ```tsx
 import { SearchIcon } from "@phil8-li/open-icon-library/react"
+// Or import a single glyph directly without evaluating the barrel:
+import ArrowRight from "@phil8-li/open-icon-library/icons/arrow-right"
 
 <button aria-label="Search"><SearchIcon size={16} /></button>
+<button aria-label="Next"><ArrowRight size={16} rtl={isRtl} /></button>
 ```
 
-React components forward refs, default to `size = 24`, scale child `strokeWidth` proportionally (or normalize via `absoluteStrokeWidth`), swap `thumbs-up` and `thumbs-down` to their compact 16 px masters when `size <= 16`, and set `aria-hidden="true"` automatically when no accessible name prop is supplied.
+React components forward refs, default to `size = 24`, scale child `strokeWidth` proportionally (preserving CSS custom properties without `NaN`), swap `thumbs-up` and `thumbs-down` to their compact 16 px masters only for positive numeric `size <= 16`, mirror only the 27 directional glyphs when `rtl={true}`, set `aria-hidden="true"` and `focusable="false"` automatically on decorative icons, and apply `role="img"` when a non-empty `aria-label` or `aria-labelledby` is supplied.
+
+### Optional on-demand motion
+
+```js
+import { createMotionController } from "@phil8-li/open-icon-library/motion"
+
+const motion = createMotionController({
+  loadStory: (name) => import(`./my-stories/${name}.mjs`).then((m) => m.default),
+})
+const binding = motion.bind(buttonEl, slotEl, "search")
+// Static by default, respects prefers-reduced-motion, pauses offscreen & on hidden tabs.
+// Clean up on unmount:
+binding.dispose()
+motion.dispose()
+```
 
 ### Plain HTML sprite
 
@@ -112,6 +133,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Add or ed
 ```sh
 npm test
 node scripts/sync-assets.mjs --check
+node scripts/build-inventory.mjs --check
 node check.mjs --only static
 node tools/aeo-gen.mjs --check
 node tools/aeo-audit.mjs
