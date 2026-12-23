@@ -265,11 +265,23 @@ test("motion.mjs handles 1,000 simultaneous mounts with O(active) global control
       this.tagName = tag
       this.isConnected = true
       this.children = []
+      this.parentNode = null
       this.dataset = {}
-      this.style = {}
+      const display = ["", ""]
+      this.style = {
+        getPropertyValue: () => display[0],
+        getPropertyPriority: () => display[1],
+        setProperty(_, value, priority = "") { display.splice(0, 2, value, priority) },
+        * [Symbol.iterator]() {},
+      }
       this._l = new Map()
     }
-    append(c) { this.children.push(c) }
+    append(c) { this.children.push(c); c.parentNode = this }
+    get nextSibling() { return this.parentNode?.children[this.parentNode.children.indexOf(this) + 1] ?? null }
+    insertBefore(n, ref) { this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, n); n.parentNode = this }
+    remove() { this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null }
+    getAttribute() { return null }
+    removeAttribute() {}
     addEventListener(t, fn) {
       let s = this._l.get(t)
       if (!s) { s = new Set(); this._l.set(t, s) }
@@ -281,7 +293,6 @@ test("motion.mjs handles 1,000 simultaneous mounts with O(active) global control
     }
     querySelector(sel) { return sel === "svg" ? this.children[0] || null : null }
     contains(n) { return this.children.includes(n) }
-    replaceChild(n, o) { const i = this.children.indexOf(o); if (i >= 0) this.children[i] = n }
     cloneNode() { return new MiniEl(this.tagName) }
     animate() { return { currentTime: 0, pause() {}, cancel() {} } }
   }

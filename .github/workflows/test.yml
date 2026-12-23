@@ -18,6 +18,7 @@ jobs:
       - run: node scripts/sync-assets.mjs --check
       - run: node scripts/build-inventory.mjs --check
       - run: node scripts/build-history.mjs --check
+      - run: node scripts/check-optics.mjs
       - run: npm test
       - run: node check.mjs --only static
       - run: node tools/aeo-gen.mjs --check

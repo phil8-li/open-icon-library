@@ -1,0 +1,107 @@
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import test from "node:test"
+import { createIconSearch } from "../search.mjs"
+import { createSprite } from "../sprite.mjs"
+
+// The checks in this file cross a border between two parts of the library.
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const read = (file) => readFileSync(join(ROOT, file), "utf8")
+const json = (file) => JSON.parse(read(file))
+const icons = json("icons.json")
+const semantics = json("semantics.json")
+const inventory = json("inventory.json")
+const entity = json("tools/entity.json")
+
+test("the optics exceptions and the search data name the same identical drawings", () => {
+  const drawn = json("scripts/optics-exceptions.json").filter((row) => row.rule === "duplicate").map((row) => [row.glyph, row.value])
+  const meant = Object.entries(semantics.icons).filter(([, record]) => record.sameAs).map(([id, record]) => [id, record.sameAs])
+  assert.ok(meant.length > 0)
+  assert.deepEqual(drawn.sort(), meant.sort())
+})
+
+test("the subset builder writes sprite.svg when it gets every name", () => {
+  assert.equal(createSprite(icons, icons.map((icon) => icon.name)), read("sprite.svg"))
+})
+
+test("every id that search can return has all four addresses, and the same mirror rule in each file", () => {
+  const search = createIconSearch(semantics)
+  const sprite = read("sprite.svg")
+  const rows = new Map(inventory.icons.map((row) => [row.name, row]))
+  for (const icon of icons) {
+    const { name } = icon
+    const top = search(semantics.icons[name].title, { limit: 50 }).map((match) => match.id)
+    assert.ok(top.includes(name), `the title of ${name} does not find it`)
+    assert.ok(existsSync(join(ROOT, `icons/${name}.mjs`)) && existsSync(join(ROOT, `svg/${name}.svg`)), `${name} has no module or no SVG`)
+    assert.ok(sprite.includes(`<symbol id="icon-${name}"`), `${name} has no symbol`)
+    assert.ok(rows.get(name).reactExports.length > 0, `${name} has no React name`)
+    assert.equal(semantics.icons[name].direction === "mirror", inventory.rtlMirrored.includes(name), `${name}: direction and rtlMirrored differ`)
+  }
+})
+
+test("a master for 16 px reaches React, the subset sprite, the inventory and the release record", () => {
+  const files = readdirSync(join(ROOT, "svg/compact")).map((file) => file.slice(0, -4)).sort()
+  const sprite = createSprite(icons, icons.map((icon) => icon.name), { compact: true })
+  assert.deepEqual([...sprite.matchAll(/id="icon-([a-z0-9-]+)-16"/g)].map((match) => match[1]).sort(), files)
+  assert.deepEqual(icons.filter((icon) => icon.compactSvg).map((icon) => icon.name).sort(), files)
+  assert.deepEqual(inventory.icons.filter((row) => row.compactSvgPath).map((row) => row.name).sort(), files)
+  const recorded = new Set(json("history.json").releases.flatMap((release) => [...Object.keys(release.added), ...Object.keys(release.redrawn)]))
+  for (const name of files) assert.ok(recorded.has(`${name}@16`), `history.json has no ${name}@16`)
+})
+
+test("the counts in tools/entity.json are the counts of the checkout", () => {
+  const count = (dir, end) => readdirSync(join(ROOT, dir)).filter((file) => file.endsWith(end)).length
+  const compact = readdirSync(join(ROOT, "svg/compact")).map((file) => file.slice(0, -4)).sort()
+  const { counts } = entity
+  assert.deepEqual([...entity.compactMasterNames].sort(), compact)
+  assert.deepEqual(
+    [counts.masterSvgs, counts.compactMasters, counts.totalSvgFiles, counts.scripts, counts.packageFilesEntries, entity.testFileCount, entity.softwareVersion],
+    [icons.length, compact.length, icons.length + compact.length, count("scripts", ".mjs"), json("package.json").files.length, count("test", ".test.mjs"), json("package.json").version],
+  )
+  assert.deepEqual(entity.exports.map((row) => row.subpath).sort(), Object.keys(json("package.json").exports).sort())
+})
+
+test("the gates run, and do not pass in silence, when the checkout is reached through a link", () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil-link-"))
+  try {
+    symlinkSync(ROOT, join(dir, "checkout"))
+    for (const args of [["check-optics.mjs", "--glyph", "search"], ["build-inventory.mjs", "--check"], ["build-history.mjs", "--check"], ["sync-assets.mjs", "--check"], ["audit-icons.mjs"]]) {
+      const { status, stdout } = spawnSync(process.execPath, [join(dir, "checkout/scripts", args[0]), ...args.slice(1)], { encoding: "utf8" })
+      assert.equal(status, 0, args[0])
+      assert.ok(stdout.trim(), `${args[0]} printed nothing`)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("find and sprite work together from an installed archive, on a path with a space", () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil integration "))
+  try {
+    execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", dir], { cwd: ROOT, stdio: "pipe" })
+    const home = join(dir, "node_modules/@phil8-li/open-icon-library")
+    mkdirSync(home, { recursive: true })
+    execFileSync("tar", ["-xzf", join(dir, readdirSync(dir).find((file) => file.endsWith(".tgz"))), "--strip-components=1", "-C", home])
+    mkdirSync(join(dir, "node_modules/.bin"))
+    symlinkSync("../@phil8-li/open-icon-library/bin/open-icons.mjs", join(dir, "node_modules/.bin/open-icons"))
+    const run = (...args) => spawnSync(process.execPath, [join(dir, "node_modules/.bin/open-icons"), ...args], { cwd: dir, encoding: "utf8" })
+
+    const found = run("find", "remove this file for good", "--limit", "3", "--json")
+    assert.equal(found.status, 0, found.stderr)
+    const matches = JSON.parse(found.stdout)
+    assert.ok(matches.length > 0 && matches.length <= 3)
+    mkdirSync(join(dir, "src"))
+    writeFileSync(join(dir, "src/page.html"), matches.map((match) => `<svg><use href="${match.sprite}"></use></svg>`).join("\n"))
+    const built = run("sprite", "--scan", "src", "--out", "icons.svg")
+    assert.equal(built.status, 0, built.stderr)
+    const ids = [...readFileSync(join(dir, "icons.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((match) => `#${match[1]}`)
+    assert.deepEqual(ids.sort(), matches.map((match) => match.sprite).sort())
+    assert.equal(run("sprite", "--scan", "src", "--out", "icons.svg", "--check").status, 0)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

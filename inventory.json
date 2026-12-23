@@ -3,7 +3,7 @@
   "summary": {
     "totalIcons": 175,
     "svgFiles": 175,
-    "compactSvgFiles": 2,
+    "compactSvgFiles": 19,
     "spriteSymbols": 175,
     "reactIcons": 175,
     "reactExports": 208,
@@ -1177,8 +1177,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.95
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.307,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1204,8 +1210,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -1.21
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.315,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1230,9 +1242,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -2.22,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.142,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1258,9 +1276,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 2.22,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.142,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1286,8 +1310,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -2.22
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.142,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1312,9 +1342,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 2.02,
+        "dy": -2.02
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.148,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1339,9 +1375,15 @@
       "strokeLinecap": null,
       "strokeLinejoin": null,
       "opticalCenter": {
+        "dx": -0.79,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.189,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1366,9 +1408,15 @@
       "strokeLinecap": null,
       "strokeLinejoin": null,
       "opticalCenter": {
+        "dx": -0.28,
+        "dy": 0.62
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": -0.01
       },
+      "inkCoverage": 0.271,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1394,8 +1442,14 @@
       "strokeLinejoin": null,
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.69
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.324,
+      "readableFrom": 12,
       "minGap": 1.11,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1420,9 +1474,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.17,
+        "dy": -0.31
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.289,
+      "readableFrom": 12,
       "minGap": 1.55,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1448,9 +1508,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.4,
+        "dy": 1.5
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.314,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1476,8 +1542,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.63
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0.42
       },
+      "inkCoverage": 0.211,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1502,9 +1574,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.7,
+        "dy": 0.7
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.366,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1536,8 +1614,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -1.16
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.342,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1563,8 +1647,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.3
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.241,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1590,8 +1680,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 1.22
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.5
       },
+      "inkCoverage": 0.295,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1620,9 +1716,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.84,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": -0.75,
         "dy": -0.01
       },
+      "inkCoverage": 0.314,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1648,8 +1750,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.32
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.5
       },
+      "inkCoverage": 0.337,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1675,8 +1783,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.56
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.275,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1702,8 +1816,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.55
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.316,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1729,8 +1849,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.17
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.379,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1758,6 +1884,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.131,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1785,6 +1917,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.131,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1810,9 +1948,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.01,
+        "dy": 0.31
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": -0.56
       },
+      "inkCoverage": 0.094,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1839,8 +1983,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.28
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.093,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1866,9 +2016,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.28,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.093,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1894,9 +2050,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.28,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.093,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1924,6 +2086,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.098,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1951,6 +2119,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.244,
+      "readableFrom": 12,
       "minGap": 1.6,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -1962,7 +2136,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/circle-check.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/circle-check.svg",
       "spriteId": "icon-circle-check",
       "reactExports": [
         "CircleCheck"
@@ -1976,8 +2150,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.05
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.256,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2010,6 +2190,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.24,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2042,6 +2228,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.361,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2069,6 +2261,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.289,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2096,6 +2294,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.27,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2121,9 +2325,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.14,
+        "dy": -1.09
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.332,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2149,8 +2359,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.29
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.25
       },
+      "inkCoverage": 0.312,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2176,9 +2392,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.17,
+        "dy": -0.21
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.25,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2211,6 +2433,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.152,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2235,9 +2463,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.04,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.351,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2271,6 +2505,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.307,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2282,7 +2522,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/contact-round.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/contact-round.svg",
       "spriteId": "icon-contact-round",
       "reactExports": [
         "ContactRound"
@@ -2296,8 +2536,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.06
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.325,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2322,9 +2568,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -2.07,
+        "dy": -0.01
+      },
+      "boxCenter": {
         "dx": 0.5,
         "dy": 0
       },
+      "inkCoverage": 0.138,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2350,9 +2602,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.77,
+        "dy": -0.77
+      },
+      "boxCenter": {
         "dx": -0.5,
         "dy": -0.5
       },
+      "inkCoverage": 0.27,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2382,9 +2640,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.29,
+        "dy": 1.23
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.138,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2409,9 +2673,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -3.28,
+        "dy": -3.28
+      },
+      "boxCenter": {
         "dx": 0.25,
         "dy": 0.25
       },
+      "inkCoverage": 0.135,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2436,9 +2706,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.29,
+        "dy": -1.23
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.138,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2463,9 +2739,15 @@
       "strokeLinecap": null,
       "strokeLinejoin": null,
       "opticalCenter": {
+        "dx": -1,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0.75,
         "dy": 0
       },
+      "inkCoverage": 0.137,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2490,9 +2772,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.41,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0.75,
         "dy": 0
       },
+      "inkCoverage": 0.103,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2518,8 +2806,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.55
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.207,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2544,9 +2838,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.53,
+        "dy": -0.7
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.12,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2574,6 +2874,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.053,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2599,9 +2905,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.24,
+        "dy": -0.24
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.229,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2629,6 +2941,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.262,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2653,9 +2971,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.18,
+        "dy": -0.18
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.264,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2680,9 +3004,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.48,
+        "dy": -0.38
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.264,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2707,9 +3037,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.43,
+        "dy": 0.21
+      },
+      "boxCenter": {
         "dx": 0.36,
         "dy": 0
       },
+      "inkCoverage": 0.264,
+      "readableFrom": 12,
       "minGap": 1.26,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2721,7 +3057,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/file-text.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/file-text.svg",
       "spriteId": "icon-file-text",
       "reactExports": [
         "FileText",
@@ -2735,9 +3071,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.02,
+        "dy": 0.56
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.327,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2762,9 +3104,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.01,
+        "dy": -0.45
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.261,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2789,9 +3137,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -1.28,
+        "dy": -2.51
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.214,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2822,8 +3176,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 1.5
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.252,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2849,9 +3209,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.51,
+        "dy": 1.15
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.24,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2876,9 +3242,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.22,
+        "dy": 0.2
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.281,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2903,9 +3275,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.42,
+        "dy": 1.22
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.292,
+      "readableFrom": 12,
       "minGap": 1,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2919,10 +3297,14 @@
       "upstream": {
         "icon": "circle-gauge",
         "version": "1.22.0",
-        "sha256": "7f487fc98982a87d1290e0a6494546ca6175f0a52bf05625c17ce8ea6336cd9a"
+        "sha256": "7f487fc98982a87d1290e0a6494546ca6175f0a52bf05625c17ce8ea6336cd9a",
+        "changes": [
+          "primary",
+          "compact"
+        ]
       },
       "svgPath": "svg/gauge.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/gauge.svg",
       "spriteId": "icon-gauge",
       "reactExports": [
         "Gauge"
@@ -2935,9 +3317,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.15,
+        "dy": 0.15
+      },
+      "boxCenter": {
         "dx": -0.02,
         "dy": 0.02
       },
+      "inkCoverage": 0.27,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2949,7 +3337,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/git-branch.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/git-branch.svg",
       "spriteId": "icon-git-branch",
       "reactExports": [
         "GitBranch"
@@ -2962,9 +3350,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.95,
+        "dy": -0.31
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.197,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -2976,7 +3370,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/git-fork.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/git-fork.svg",
       "spriteId": "icon-git-fork",
       "reactExports": [
         "GitFork",
@@ -2991,8 +3385,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -1.67
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.203,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3017,9 +3417,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.28,
+        "dy": -0.47
+      },
+      "boxCenter": {
         "dx": -0.25,
         "dy": 0
       },
+      "inkCoverage": 0.223,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3047,6 +3453,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.377,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3078,6 +3490,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.131,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3102,9 +3520,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.32,
+        "dy": 0.32
+      },
+      "boxCenter": {
         "dx": 0.05,
         "dy": -0.05
       },
+      "inkCoverage": 0.211,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3129,9 +3553,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.84,
+        "dy": 0.25
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.39
       },
+      "inkCoverage": 0.286,
+      "readableFrom": 12,
       "minGap": 1.19,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3157,8 +3587,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -1.1
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0.27
       },
+      "inkCoverage": 0.208,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3183,9 +3619,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.49,
+        "dy": -0.66
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.02
       },
+      "inkCoverage": 0.24,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3211,8 +3653,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 1.63
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.06
       },
+      "inkCoverage": 0.252,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3240,6 +3688,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.283,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3264,9 +3718,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.28,
+        "dy": 0.6
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.356,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3298,8 +3758,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.07
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.243,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3329,9 +3795,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.86,
+        "dy": 0.5
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.207,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3361,9 +3833,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.28,
+        "dy": -0.28
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.29,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3375,7 +3853,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/layers-3.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/layers-3.svg",
       "spriteId": "icon-layers-3",
       "reactExports": [
         "Layers3"
@@ -3389,8 +3867,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.58
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.296,
+      "readableFrom": 24,
       "minGap": 1.57,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3415,9 +3899,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.35,
+        "dy": -0.35
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.358,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3443,8 +3933,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.12
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.187,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3473,6 +3969,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.156,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3498,9 +4000,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.72,
+        "dy": -0.56
+      },
+      "boxCenter": {
         "dx": -0.25,
         "dy": -0.75
       },
+      "inkCoverage": 0.144,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3528,6 +4036,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.173,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3553,9 +4067,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -1.34,
+        "dy": 0.95
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.154,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3581,8 +4101,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.79
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.25
       },
+      "inkCoverage": 0.245,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3608,8 +4134,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 2.56
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.25
       },
+      "inkCoverage": 0.148,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3635,8 +4167,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.3
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.306,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3664,6 +4202,12 @@
         "dx": 0,
         "dy": 0.5
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0.5
+      },
+      "inkCoverage": 0.313,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3689,8 +4233,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -1.24
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.25
       },
+      "inkCoverage": 0.204,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3718,6 +4268,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.183,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3742,9 +4298,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.31,
+        "dy": 0.31
+      },
+      "boxCenter": {
         "dx": -0.24,
         "dy": -0.24
       },
+      "inkCoverage": 0.214,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3758,10 +4320,13 @@
       "upstream": {
         "icon": "mic",
         "version": "1.22.0",
-        "sha256": "9df6e3017c3fa11790474ee115daffb9b09df638c46163b3ba7105b957bd4340"
+        "sha256": "9df6e3017c3fa11790474ee115daffb9b09df638c46163b3ba7105b957bd4340",
+        "changes": [
+          "compact"
+        ]
       },
       "svgPath": "svg/microphone.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/microphone.svg",
       "spriteId": "icon-microphone",
       "reactExports": [
         "VoiceIcon"
@@ -3775,8 +4340,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.03
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.219,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3804,6 +4375,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.061,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3836,6 +4413,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.251,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3860,9 +4443,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -1.09,
+        "dy": 1.09
+      },
+      "boxCenter": {
         "dx": 0.08,
         "dy": -0.08
       },
+      "inkCoverage": 0.189,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3895,6 +4484,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.243,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3906,7 +4501,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/music-2.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/music-2.svg",
       "spriteId": "icon-music-2",
       "reactExports": [
         "Music2"
@@ -3919,9 +4514,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 1.29,
+        "dy": 0.08
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": -0.25
       },
+      "inkCoverage": 0.225,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3949,6 +4550,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.385,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -3962,10 +4569,13 @@
       "upstream": {
         "icon": "palette",
         "version": "1.22.0",
-        "sha256": "c733cb1a4cdbcebc3cb46b58e412502f5f82625feb4ceba8a537e789bf7a7c01"
+        "sha256": "c733cb1a4cdbcebc3cb46b58e412502f5f82625feb4ceba8a537e789bf7a7c01",
+        "changes": [
+          "compact"
+        ]
       },
       "svgPath": "svg/palette.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/palette.svg",
       "spriteId": "icon-palette",
       "reactExports": [
         "PaletteIcon"
@@ -3978,9 +4588,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.36,
+        "dy": -0.69
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.275,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4005,9 +4621,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.57,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.294,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4032,9 +4654,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -2.05,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.404,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4060,9 +4688,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.57,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.294,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4087,9 +4721,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 2.05,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.404,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4115,8 +4755,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.22
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.328,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4141,9 +4787,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 1.82,
+        "dy": -1.82
+      },
+      "boxCenter": {
         "dx": 0.16,
         "dy": -0.16
       },
+      "inkCoverage": 0.243,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4172,9 +4824,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 1.7,
+        "dy": -1.7
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.386,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4204,9 +4862,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.24,
+        "dy": 0.46
+      },
+      "boxCenter": {
         "dx": -0.02,
         "dy": 0
       },
+      "inkCoverage": 0.303,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4218,7 +4882,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/pen-tool.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/pen-tool.svg",
       "spriteId": "icon-pen-tool",
       "reactExports": [
         "PenToolIcon"
@@ -4232,9 +4896,15 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.66
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
-      "minGap": 1.5,
+      "inkCoverage": 0.259,
+      "readableFrom": 12,
+      "minGap": 1.25,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
       "rtl": false
@@ -4259,9 +4929,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.01,
+        "dy": -0.01
+      },
+      "boxCenter": {
         "dx": -0.2,
         "dy": 0.2
       },
+      "inkCoverage": 0.19,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4286,9 +4962,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -1.48,
+        "dy": 0.46
+      },
+      "boxCenter": {
         "dx": -0.46,
         "dy": -0.54
       },
+      "inkCoverage": 0.208,
+      "readableFrom": 12,
       "minGap": 1.43,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4313,9 +4995,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 2.02,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.227,
+      "readableFrom": 12,
       "minGap": 1.43,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4340,9 +5028,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 2.39,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.372,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4354,7 +5048,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/pin-off.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/pin-off.svg",
       "spriteId": "icon-pin-off",
       "reactExports": [
         "PinOffIcon"
@@ -4367,9 +5061,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 1.13,
+        "dy": -0.26
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.224,
+      "readableFrom": 12,
       "minGap": 1.42,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4395,9 +5095,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.24,
+        "dy": 0.2
+      },
+      "boxCenter": {
         "dx": 2.1,
         "dy": 0.2
       },
+      "inkCoverage": 0.171,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4422,9 +5128,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.03,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.284,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4453,6 +5165,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.115,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4478,8 +5196,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.62
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.44
       },
+      "inkCoverage": 0.197,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4504,9 +5228,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.03,
+        "dy": -0.26
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.332,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4534,6 +5264,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.321,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4545,7 +5281,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/qr-code.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/qr-code.svg",
       "spriteId": "icon-qr-code",
       "reactExports": [
         "QrCode",
@@ -4559,9 +5295,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.01,
+        "dy": 0.01
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.294,
+      "readableFrom": 24,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4586,9 +5328,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.7,
+        "dy": -0.62
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.02
       },
+      "inkCoverage": 0.207,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4614,9 +5362,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.7,
+        "dy": -0.62
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.02
       },
+      "inkCoverage": 0.207,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4630,10 +5384,13 @@
       "upstream": {
         "icon": "map-pinned",
         "version": "1.22.0",
-        "sha256": "d18daa7649351a4bfb4892cd7f71530f7dc5b738185d325c4e432a08db729a16"
+        "sha256": "d18daa7649351a4bfb4892cd7f71530f7dc5b738185d325c4e432a08db729a16",
+        "changes": [
+          "compact"
+        ]
       },
       "svgPath": "svg/route.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/route.svg",
       "spriteId": "icon-route",
       "reactExports": [
         "Route"
@@ -4647,8 +5404,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 1.33
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.332,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4676,6 +5439,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.204,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4700,9 +5469,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.09,
+        "dy": 0.03
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.364,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4728,9 +5503,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.48,
+        "dy": -0.48
+      },
+      "boxCenter": {
         "dx": -0.25,
         "dy": -0.25
       },
+      "inkCoverage": 0.198,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4759,6 +5540,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.36,
+      "readableFrom": 12,
       "minGap": 1.17,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4784,8 +5571,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 1.59
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.201,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4810,9 +5603,15 @@
       "strokeLinecap": null,
       "strokeLinejoin": null,
       "opticalCenter": {
+        "dx": 0.01,
+        "dy": -0.05
+      },
+      "boxCenter": {
         "dx": 0.02,
         "dy": 0.01
       },
+      "inkCoverage": 0.318,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4838,8 +5637,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.65
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.245,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4871,8 +5676,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.22
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.239,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4897,9 +5708,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 3.39,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.216,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4932,6 +5749,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.192,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4956,9 +5779,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.5,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.226,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -4970,7 +5799,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/smartphone.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/smartphone.svg",
       "spriteId": "icon-smartphone",
       "reactExports": [
         "Smartphone",
@@ -4985,9 +5814,15 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.17
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
-      "minGap": 1,
+      "inkCoverage": 0.244,
+      "readableFrom": 12,
+      "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
       "rtl": false
@@ -5012,8 +5847,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.26
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.271,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5038,9 +5879,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.13,
+        "dy": 0.08
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": -0.05
       },
+      "inkCoverage": 0.275,
+      "readableFrom": 12,
       "minGap": 1.44,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5065,9 +5912,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.05,
+        "dy": 0.33
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.326,
+      "readableFrom": 24,
       "minGap": 1.06,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5093,8 +5946,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.57
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.32,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5119,9 +5978,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.18,
+        "dy": -0.05
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.307,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5146,9 +6011,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.48,
+        "dy": -0.38
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.264,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5174,8 +6045,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 1.46
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0.25
       },
+      "inkCoverage": 0.247,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5203,6 +6080,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.156,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5227,9 +6110,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.4,
+        "dy": 1.5
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.314,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5255,9 +6144,15 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.54
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0.25
       },
-      "minGap": 1.5,
+      "inkCoverage": 0.323,
+      "readableFrom": 12,
+      "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
       "rtl": false
@@ -5284,6 +6179,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.205,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5295,7 +6196,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/sparkles.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/sparkles.svg",
       "spriteId": "icon-sparkles",
       "reactExports": [
         "Sparkles",
@@ -5309,9 +6210,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 1.03,
+        "dy": -0.14
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": -0.5
       },
+      "inkCoverage": 0.245,
+      "readableFrom": 24,
       "minGap": 1.49,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5339,6 +6246,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.226,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5363,9 +6276,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.12,
+        "dy": -0.12
+      },
+      "boxCenter": {
         "dx": 0.18,
         "dy": -0.18
       },
+      "inkCoverage": 0.325,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5397,6 +6316,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.298,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5422,8 +6347,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.6
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.33
       },
+      "inkCoverage": 0.217,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5449,8 +6380,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 0.6
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.33
       },
+      "inkCoverage": 0.368,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5483,6 +6420,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.186,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5508,8 +6451,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -0.04
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": 0.6
       },
+      "inkCoverage": 0.232,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5534,9 +6483,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.43,
+        "dy": -0.43
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.342,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5569,6 +6524,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.27,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5593,9 +6554,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.02,
+        "dy": 0.42
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.14,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5620,9 +6587,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.01,
+        "dy": 0.2
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": -0.5
       },
+      "inkCoverage": 0.084,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5647,9 +6620,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 1.6,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.371,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5679,9 +6658,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.81,
+        "dy": -1.9
+      },
+      "boxCenter": {
         "dx": -0.01,
         "dy": 0
       },
+      "inkCoverage": 0.28,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5711,9 +6696,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.81,
+        "dy": 1.9
+      },
+      "boxCenter": {
         "dx": 0.01,
         "dy": 0
       },
+      "inkCoverage": 0.28,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5740,8 +6731,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": -1.15
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.5
       },
+      "inkCoverage": 0.238,
+      "readableFrom": 16,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5753,7 +6750,7 @@
       "source": "authored",
       "license": "MIT",
       "svgPath": "svg/triangle-alert.svg",
-      "compactSvgPath": null,
+      "compactSvgPath": "svg/compact/triangle-alert.svg",
       "spriteId": "icon-triangle-alert",
       "reactExports": [
         "TriangleAlert"
@@ -5767,8 +6764,14 @@
       "strokeLinejoin": "round",
       "opticalCenter": {
         "dx": 0,
+        "dy": 2.04
+      },
+      "boxCenter": {
+        "dx": 0,
         "dy": -0.07
       },
+      "inkCoverage": 0.24,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5793,9 +6796,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.89,
+        "dy": 1.88
+      },
+      "boxCenter": {
         "dx": -0.25,
         "dy": 0
       },
+      "inkCoverage": 0.207,
+      "readableFrom": 12,
       "minGap": 1.5,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5820,9 +6829,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.21,
+        "dy": 0
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.269,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5852,9 +6867,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.11,
+        "dy": 0.11
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.231,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5879,9 +6900,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.04,
+        "dy": -0.3
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.239,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5907,9 +6934,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.1,
+        "dy": 1.61
+      },
+      "boxCenter": {
         "dx": -0.25,
         "dy": 0.5
       },
+      "inkCoverage": 0.274,
+      "readableFrom": 16,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5937,6 +6970,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.277,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5961,9 +7000,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.08,
+        "dy": 0.18
+      },
+      "boxCenter": {
         "dx": 0.25,
         "dy": 0
       },
+      "inkCoverage": 0.254,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -5993,9 +7038,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": 0.16,
+        "dy": -0.92
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0
       },
+      "inkCoverage": 0.231,
+      "readableFrom": 20,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -6020,9 +7071,15 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
+        "dx": -0.51,
+        "dy": 1.15
+      },
+      "boxCenter": {
         "dx": 0,
         "dy": 0.5
       },
+      "inkCoverage": 0.24,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
@@ -6051,6 +7108,12 @@
         "dx": 0,
         "dy": 0
       },
+      "boxCenter": {
+        "dx": 0,
+        "dy": 0
+      },
+      "inkCoverage": 0.151,
+      "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
       "hairlineRiskAt12px1x": false,
