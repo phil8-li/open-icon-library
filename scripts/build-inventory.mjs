@@ -122,12 +122,10 @@ function countBy(items, keyFn) {
 }
 
 /**
- * Ink of the primary drawing, and the smallest checked size from which the icon is legible at 1x at that and every
- * larger size, with the 16 px master where there is one. null when no checked size is legible.
+ * Takes bitmaps from rasterize(). Ink of the primary drawing, and the smallest checked size from which the icon is legible
+ * at 1x at that and every larger size, with the 16 px master where there is one. null when no checked size is legible.
  */
-export function pictureOf(svg, compactSvg) {
-  const primary = rasterize(svg)
-  const small = compactSvg ? rasterize(compactSvg) : primary
+export function pictureOf(primary, small = primary) {
   let readableFrom = null
   for (const size of [...SIZES].reverse()) {
     if (!isLegible(legibility(size <= 16 ? small : primary, size), size)) break
@@ -165,18 +163,20 @@ export async function buildInventory(rootDir = ROOT) {
   const compactFiles = existsSync(compactDir) ? readdirSync(compactDir).filter((f) => f.endsWith(".svg")).sort(cmp) : []
   const compactNames = compactFiles.map((f) => f.slice(0, -4))
   const compactNameSet = new Set(compactNames)
-  const compactSvgByName = new Map()
+  const compactPictures = new Map()
   for (const name of compactNames) {
     if (!iconNameSet.has(name)) errors.push(`svg/compact/: orphan svg/compact/${name}.svg not in icons.json`)
     const compactXml = r(`svg/compact/${name}.svg`)
-    compactSvgByName.set(name, compactXml)
-    const compactRoot = parseXml(compactXml)
-    if (!compactRoot || parseDimension(compactRoot.attrs.width) === null || parseDimension(compactRoot.attrs.height) === null) {
-      errors.push(`svg/compact/${name}.svg: missing numeric width/height`)
-    }
-    const compactMetrics = measure(compactXml, name)
-    if (compactMetrics.padding < 0) {
-      errors.push(`svg/compact/${name}.svg: clips viewBox (padding ${compactMetrics.padding}u)`)
+    try {
+      const { attrs } = parseXml(compactXml) ?? { attrs: {} }
+      if (parseDimension(attrs.width) === null || parseDimension(attrs.height) === null) {
+        errors.push(`svg/compact/${name}.svg: missing numeric width/height`)
+      }
+      const { padding } = measure(compactXml, name, { gaps: false })
+      if (padding < 0) errors.push(`svg/compact/${name}.svg: clips viewBox (padding ${padding}u)`)
+      compactPictures.set(name, rasterize(compactXml))
+    } catch (error) {
+      errors.push(`svg/compact/${name}.svg: cannot measure the drawing (${error.message})`)
     }
   }
 
@@ -280,7 +280,13 @@ export async function buildInventory(rootDir = ROOT) {
   }
 
   // 6. Measure SVG geometry via audit-icons.mjs
-  const report = audit(p("svg"))
+  let report
+  try {
+    report = audit(p("svg"))
+  } catch (error) {
+    errors.push(`svg/: cannot measure a drawing (${error.message})`)
+    return { ok: false, errors, inventory: null }
+  }
   const metricsByName = new Map(report.glyphs.map((g) => [g.name, g]))
 
   const aliasEntries = []
@@ -330,7 +336,7 @@ export async function buildInventory(rootDir = ROOT) {
     let ink = null
     let readableFrom = null
     try {
-      ;({ ink, readableFrom } = pictureOf(rawSvg, compactSvgByName.get(icon.name)))
+      ;({ ink, readableFrom } = pictureOf(rasterize(rawSvg), compactPictures.get(icon.name)))
     } catch (error) {
       errors.push(`svg/${icon.name}.svg: cannot measure the ink (${error.message})`)
       continue

@@ -1,12 +1,14 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 import { measure, parseXml } from "../scripts/audit-icons.mjs"
 import {
   CANONICAL_RTL_ICONS,
+  buildInventory,
   parseReactDeclarationExports,
   parseReactModuleExports,
 } from "../scripts/build-inventory.mjs"
@@ -175,6 +177,31 @@ test("boxCenter keeps the value that 0.1.0 published as opticalCenter, and optic
   const door = inv.icons.find((i) => i.name === "sign-in-door")
   assert.deepEqual(door.boxCenter, { dx: 0, dy: 0 })
   assert.ok(door.opticalCenter.dx > 3 && door.opticalCenter.dx < 4, `sign-in-door ink centre ${door.opticalCenter.dx}`)
+})
+
+test("a broken drawing is an inventory error that names its own file", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "inventory-"))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const entry of ["package.json", "icons.json", "coverage.json", "excluded.json", "sprite.svg", "react.mjs", "react.d.mts", "create-icon.mjs", "stroke.mjs", "LICENSE-lucide.txt", "svg", "icons"]) {
+    cpSync(join(ROOT, entry), join(dir, entry), { recursive: true })
+  }
+  symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
+  const errorsOf = async () => {
+    const { ok, errors, inventory } = await buildInventory(dir)
+    assert.equal(ok, false)
+    assert.equal(inventory, null)
+    return errors
+  }
+  writeFileSync(join(dir, "svg/compact/gauge.svg"), "not a drawing")
+  writeFileSync(join(dir, "svg/compact/route.svg"), read("svg/compact/route.svg").replace("</svg>", '<mask id="m"></mask></svg>'))
+  assert.deepEqual(await errorsOf(), [
+    "svg/compact/gauge.svg: missing numeric width/height",
+    "svg/compact/gauge.svg: cannot measure the drawing (gauge: no <svg>)",
+    "svg/compact/route.svg: cannot measure the drawing (raster: <mask> is not supported; draw the shape itself)",
+  ])
+  cpSync(join(ROOT, "svg"), join(dir, "svg"), { recursive: true })
+  writeFileSync(join(dir, "svg/gauge.svg"), "not a drawing")
+  assert.deepEqual(await errorsOf(), ["svg/: cannot measure a drawing (gauge: no <svg>)"])
 })
 
 test("every Lucide-sourced icon has upstream icon and version metadata", () => {
