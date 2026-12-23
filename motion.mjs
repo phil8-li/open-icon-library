@@ -13,6 +13,9 @@
  * - Single authoritative clock (`MotionStoryRun`) with pause-reason bitmasking
  *   (`MANUAL`, `OFFSCREEN`, `HIDDEN`), zero time jump on resume, zombie-rAF
  *   prevention, and monotonic epoch cancellation for async `loadStory()`.
+ * - The host keeps its nodes: a story moves a copy that stands beside the host's
+ *   `<svg>`. The host's node is hidden, never removed, moved, or re-inserted.
+ * - Every load, story, or placement failure reaches `onError`, or one `console.warn`.
  */
 
 const PHYSICS_STEP_MS = 10;
@@ -20,6 +23,7 @@ const DEFAULT_DURATION_MS = 600;
 const DEFAULT_INTENT_MS = 50;
 const DEFAULT_CLICK_HOLD_MS = 500;
 const DEFAULT_LEAVE_RATE = 1.4;
+const MAX_WARNINGS = 50;
 const MIN_RATE = 0.05;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -135,28 +139,126 @@ function isValidStory(value) {
   return Boolean(value && typeof value === "object" && typeof value.animate === "function");
 }
 
-function replaceSvgNode(slot, oldNode, newNode) {
-  if (!oldNode || !newNode) return;
-  if (typeof oldNode.replaceWith === "function") {
-    oldNode.replaceWith(newNode);
-    return;
+const ERROR_HELP = {
+  "story-load-failed": "did not load. Check its path and the network.",
+  "story-invalid": "is not an object with animate(). Check the export, such as module.default.",
+  "story-threw": "threw. Check the story and its callbacks.",
+  "stage-failed": "has no place. Check that the <svg> has a parent element.",
+};
+
+/** @type {WeakMap<Element, MotionStoryRun>} The run that shows each host `<svg>`, across controllers. */
+const runsByIcon = new WeakMap();
+
+/**
+ * `url(#a)` and `href="#a"` find the first `a` in the document. That one is inside the hidden
+ * original, where gradients, clips and masks do not work, so the copy gets ids of its own.
+ */
+function renameReferencedIds(stage) {
+  if (!stage.querySelector("[id]")) return;
+  const nodes = [stage, ...stage.querySelectorAll("*")];
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const used = new Set();
+  for (const { attributes } of nodes) {
+    for (const attr of attributes) {
+      if (attr.localName !== "href" && !attr.value.includes("url(")) continue;
+      attr.value = attr.value.replace(/#([^\s"')]+)/g, (ref, id) => {
+        if (!byId.has(id)) return ref;
+        used.add(id);
+        return `${ref}-fx`;
+      });
+    }
   }
-  if (oldNode.parentNode && typeof oldNode.parentNode.replaceChild === "function") {
-    oldNode.parentNode.replaceChild(newNode, oldNode);
-    return;
+  for (const id of used) byId.get(id).id += "-fx";
+}
+
+/**
+ * Shows `stage` in the place of the host's `<svg>`, as its next sibling, and hides the original.
+ * Follows what the host does to its own nodes, and calls `onLost` when the picture is no longer
+ * the one that the story moves.
+ */
+function placeStage(slot, original, stage, onLost) {
+  const parent = original.parentNode;
+  if (!parent) throw new Error("The <svg> has no parent node.");
+  const { style } = original;
+  const read = (name) => [style.getPropertyValue(name), style.getPropertyPriority(name)];
+  const isHidden = () => read("display").join() === "none,important";
+  const isPlaced = () => original.parentNode === parent && slot.contains(original);
+
+  let display;
+  const hide = () => {
+    display = read("display");
+    style.setProperty("display", "none", "important");
+  };
+
+  let names = Array.from(style);
+  const text = original.getAttribute("style");
+  parent.insertBefore(stage, original.nextSibling);
+  hide();
+  const hiddenText = original.getAttribute("style");
+
+  // Property by property, because the story may have written styles of its own to the stage.
+  const followStyle = () => {
+    const previous = names;
+    names = Array.from(style);
+    for (const name of [...previous, ...names]) {
+      if (name !== "display") stage.style.setProperty(name, ...read(name));
+    }
+    if (isHidden()) return;
+    hide();
+    stage.style.setProperty("display", ...display);
+  };
+
+  // The observer calls this in the microtask after the host's update, so no frame shows two icons
+  // or an old one. Without an observer, the clock calls it before each frame.
+  const follow = (records = []) => {
+    // A copy that somebody removed stays removed: two scripts must not fight over it.
+    if (!isPlaced() || !stage.parentNode) return onLost();
+    for (const { type, target, attributeName } of records) {
+      if (type === "attributes" && target === original) {
+        const value = original.getAttribute(attributeName);
+        if (attributeName === "style") followStyle();
+        else if (value === null) stage.removeAttribute(attributeName);
+        else stage.setAttribute(attributeName, value);
+      } else if (original.contains(target)) {
+        // The host drew another picture, and the tracks point at the old parts.
+        return onLost();
+      }
+    }
+    if (original.nextSibling !== stage) parent.insertBefore(stage, original.nextSibling);
+  };
+
+  const observer = typeof MutationObserver === "function" ? new MutationObserver(follow) : null;
+  observer?.observe(original, {
+    attributes: true,
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  // One node in the usual case; more when the slot wraps the <svg> in other elements.
+  for (let node = parent; observer && node; node = node === slot ? null : node.parentNode) {
+    observer.observe(node, { childList: true });
   }
-  if (
-    slot &&
-    typeof slot.replaceChild === "function" &&
-    typeof slot.contains === "function" &&
-    slot.contains(oldNode)
-  ) {
-    slot.replaceChild(newNode, oldNode);
-    return;
-  }
-  if (slot && typeof slot.replaceChildren === "function") {
-    slot.replaceChildren(newNode);
-  }
+
+  return {
+    isPlaced,
+    follow,
+    observed: Boolean(observer),
+    /** Stop, remove the copy and give the original its `display` back, unless the host wrote another. */
+    remove() {
+      observer?.disconnect();
+      stage.remove();
+      if (!isHidden()) return;
+      const untouched = original.getAttribute("style") === hiddenText;
+      style.setProperty("display", ...display);
+      const now = original.getAttribute("style");
+      if (text === null) {
+        if (!now) original.removeAttribute("style");
+      } else if (untouched && now !== text) {
+        // The browser rewrote the host's text in its own form, so the text came from markup.
+        original.setAttribute("style", text);
+      }
+    },
+  };
 }
 
 function isSlotConnected(slot) {
@@ -201,6 +303,7 @@ export class MotionStoryRun {
     this._respectReducedMotion = options?.respectReducedMotion !== false;
     this._isReducedMotionFn =
       typeof options?.isReducedMotion === "function" ? options.isReducedMotion : null;
+    this._report = typeof options?.report === "function" ? options.report : () => {};
 
     this.waapis = [];
     this.morphs = [];
@@ -216,15 +319,18 @@ export class MotionStoryRun {
     this._anchorTs = null;
     this._rafId = null;
     this._restored = false;
+    this._idsRenamed = false;
+    this._tick = this._tick.bind(this);
 
+    runsByIcon.get(originalSvg)?.cancel();
     this.stageSvg = originalSvg.cloneNode(true);
     if (this.stageSvg.dataset) {
       this.stageSvg.dataset.fxActive = "true";
     } else if (typeof this.stageSvg.setAttribute === "function") {
       this.stageSvg.setAttribute("data-fx-active", "true");
     }
-    replaceSvgNode(this.slot, originalSvg, this.stageSvg);
-    this._tick = this._tick.bind(this);
+    this._stage = placeStage(slot, originalSvg, this.stageSvg, () => this.cancel());
+    runsByIcon.set(originalSvg, this);
   }
 
   _isTerminal() {
@@ -382,6 +488,11 @@ export class MotionStoryRun {
   /** Synchronously render all WAAPI effects and SVG morphs at exact story time `ms`. */
   renderAt(ms) {
     if (this._isTerminal()) return;
+    if (!this._idsRenamed) {
+      // Not in the constructor: a story may look up its parts by id while it sets up.
+      this._idsRenamed = true;
+      renameReferencedIds(this.stageSvg);
+    }
     const t = Math.max(0, Math.min(this.duration, ms));
     this.currentTime = t;
     for (let i = 0; i < this.waapis.length; i++) {
@@ -452,6 +563,8 @@ export class MotionStoryRun {
       this._restoreRest("cancelled");
       return;
     }
+    if (!this._stage.observed) this._stage.follow();
+    if (this._isTerminal()) return;
     if (this._anchorTs === null) {
       this._anchorTs = ts;
       this._anchorTime = this.currentTime;
@@ -494,8 +607,9 @@ export class MotionStoryRun {
         }
         this.renderAt(nextT);
       }
-    } catch {
+    } catch (error) {
       this._restoreRest("cancelled");
+      this._report("story-threw", error);
       return;
     }
 
@@ -623,9 +737,8 @@ export class MotionStoryRun {
     const waapis = this.waapis;
     const cleanups = this.cleanups;
     const doneCallbacks = this.doneCallbacks;
-    const slot = this.slot;
-    const stageSvg = this.stageSvg;
     const originalSvg = this.originalSvg;
+    const errors = [];
 
     this.waapis = [];
     this.morphs = [];
@@ -645,22 +758,21 @@ export class MotionStoryRun {
     for (const fn of cleanups) {
       try {
         fn();
-      } catch {}
+      } catch (error) {
+        errors.push(error);
+      }
     }
-    if (
-      slot &&
-      stageSvg &&
-      originalSvg &&
-      typeof slot.contains === "function" &&
-      slot.contains(stageSvg)
-    ) {
-      replaceSvgNode(slot, stageSvg, originalSvg);
-    }
+    this._stage.remove();
+    if (runsByIcon.get(originalSvg) === this) runsByIcon.delete(originalSvg);
     for (const cb of doneCallbacks) {
       try {
         cb(finalState);
-      } catch {}
+      } catch (error) {
+        errors.push(error);
+      }
     }
+    // Last, because the handler may start another story in this slot.
+    for (const error of errors) this._report("story-threw", error);
   }
 }
 
@@ -680,6 +792,7 @@ export function createMotionController(options = {}) {
     hiddenPolicy = "pause",
     respectReducedMotion = true,
     observerOptions,
+    onError,
   } = options ?? {};
 
   const storyMap = new Map();
@@ -721,6 +834,35 @@ export function createMotionController(options = {}) {
   let rmUsesLegacy = false;
   let onVisibilityChange = null;
   let observer = null;
+  /** @type {Set<string>} Warnings already printed. Bounded by `MAX_WARNINGS`. */
+  const warned = new Set();
+
+  function report(code, cause, story = null, slot = null) {
+    if (typeof onError === "function") {
+      try {
+        onError({ code, story, slot, cause });
+      } catch (error) {
+        globalThis.reportError?.(error);
+      }
+      return;
+    }
+    const key = `${code}: ${story === null ? "an inline story" : `story "${story}"`}`;
+    if (warned.has(key) || warned.size >= MAX_WARNINGS) return;
+    warned.add(key);
+    console.warn(`${key} ${ERROR_HELP[code]}`, cause);
+  }
+
+  /** Call a run method that runs story callbacks. Returns false when one of them threw. */
+  function guard(run, action) {
+    try {
+      action();
+      return true;
+    } catch (error) {
+      run.cancel();
+      run._report("story-threw", error);
+      return false;
+    }
+  }
 
   function isReducedMotion() {
     if (!respectReducedMotion) return false;
@@ -826,7 +968,7 @@ export function createMotionController(options = {}) {
       return;
     }
     if (run.state === "running" || run.state === "reversing") {
-      run.pause();
+      guard(run, () => run.pause());
       if (run.state === "paused") {
         binding.pausedByMask = true;
       }
@@ -989,43 +1131,45 @@ export function createMotionController(options = {}) {
     let raw;
     try {
       raw = loadStory(name, abortController.signal);
-    } catch {
+    } catch (error) {
+      raw = Promise.reject(error);
+    }
+
+    // Resolves to `{ story, code, cause }`, so that each caller reports a failure for its own slot.
+    const settle = (story, code, cause) => {
       if (pendingLoads.get(name) === entry) {
         pendingLoads.delete(name);
       }
-      return { promise: Promise.resolve(null), token };
-    }
-
+      if (disposed || entry.aborted) return { story: null };
+      if (story) storyMap.set(name, story);
+      return { story, code, cause };
+    };
     entry.promise = Promise.resolve(raw).then(
       (loaded) => {
-        if (pendingLoads.get(name) === entry) {
-          pendingLoads.delete(name);
-        }
-        if (disposed || entry.aborted || !isValidStory(loaded)) {
-          return null;
-        }
-        storyMap.set(name, loaded);
-        return loaded;
+        if (isValidStory(loaded)) return settle(loaded);
+        // `null` and `undefined` mean "no story for this name". Anything else is a mistake.
+        return loaded == null ? settle(null) : settle(null, "story-invalid", loaded);
       },
-      () => {
-        if (pendingLoads.get(name) === entry) {
-          pendingLoads.delete(name);
-        }
-        return null;
-      }
+      (error) => settle(null, "story-load-failed", error)
     );
 
     return { promise: entry.promise, token };
   }
 
-  function startRunSync(binding, story, { restart, releaseAfterHold, seekMs }) {
+  function startRunSync(binding, story, { name, restart, releaseAfterHold, seekMs }) {
     const { slot } = binding;
     const isSeek = seekMs !== null;
-    const existing = binding.run;
+    let existing = binding.run;
+
+    // The host has just swapped its icon and the observer has not told the run yet.
+    if (existing && !existing._stage.isPlaced()) {
+      existing.cancel();
+      existing = null;
+    }
 
     if (existing) {
       if (isSeek) {
-        existing.seek(seekMs);
+        if (!guard(existing, () => existing.seek(seekMs))) return null;
         binding.pausedByMask = false;
         return existing;
       }
@@ -1045,10 +1189,17 @@ export function createMotionController(options = {}) {
     const originalSvg = slot.querySelector?.("svg");
     if (!originalSvg) return null;
 
-    const run = new MotionStoryRun(slot, originalSvg, story, playbackRate, {
-      respectReducedMotion,
-      isReducedMotion,
-    });
+    let run;
+    try {
+      run = new MotionStoryRun(slot, originalSvg, story, playbackRate, {
+        respectReducedMotion,
+        isReducedMotion,
+        report: (code, cause) => report(code, cause, name, slot),
+      });
+    } catch (error) {
+      report("stage-failed", error, name, slot);
+      return null;
+    }
     binding.run = run;
     binding.pausedByMask = false;
     binding.releaseAfterHold = Boolean(!isSeek && releaseAfterHold && run.holds);
@@ -1078,19 +1229,15 @@ export function createMotionController(options = {}) {
       });
     }
 
-    try {
+    const started = guard(run, () => {
       story.animate(run.stageSvg, run);
       if (isSeek) {
         run.seek(seekMs);
       } else {
         run.start();
       }
-    } catch {
-      run.cancel();
-      return null;
-    }
-
-    return run;
+    });
+    return started ? run : null;
   }
 
   function bind(host, slot, storyOrName, bindOptions = {}) {
@@ -1247,8 +1394,9 @@ export function createMotionController(options = {}) {
     if (!isSeek && getPauseMask(binding) !== 0) return null;
     if (!isSeek && !isSlotConnected(slot)) return null;
 
+    const override = isValidStory(overrideStory) ? overrideStory : null;
     const resolved =
-      (isValidStory(overrideStory) ? overrideStory : null) ??
+      override ??
       binding.story ??
       (binding.storyName ? storyMap.get(binding.storyName) : null);
 
@@ -1256,6 +1404,7 @@ export function createMotionController(options = {}) {
       binding.epoch += 1;
       releaseBindingLoad(binding);
       return startRunSync(binding, resolved, {
+        name: override ? null : binding.storyName,
         restart,
         releaseAfterHold,
         seekMs: normalizedSeek,
@@ -1276,32 +1425,26 @@ export function createMotionController(options = {}) {
       releaseWaiter(prevLoad.name, prevLoad.token);
     }
 
-    return promise
-      .then((loaded) => {
-        if (binding.pendingLoad?.token === token) {
-          binding.pendingLoad = null;
-          syncBusy(binding);
-        }
-        releaseWaiter(name, token);
+    return promise.then(({ story: loaded, code, cause }) => {
+      if (binding.pendingLoad?.token === token) {
+        binding.pendingLoad = null;
+        syncBusy(binding);
+      }
+      releaseWaiter(name, token);
 
-        if (
-          disposed ||
-          bindings.get(slot) !== binding ||
-          binding.epoch !== epoch ||
-          !isValidStory(loaded)
-        ) {
-          return null;
-        }
-        if (!isSeek && (isReducedMotion() || getPauseMask(binding) !== 0 || !isSlotConnected(slot))) {
-          return null;
-        }
-        return startRunSync(binding, loaded, {
-          restart,
-          releaseAfterHold,
-          seekMs: normalizedSeek,
-        });
-      })
-      .catch(() => null);
+      if (disposed || bindings.get(slot) !== binding || binding.epoch !== epoch) return null;
+      if (code) report(code, cause, name, slot);
+      if (!loaded) return null;
+      if (!isSeek && (isReducedMotion() || getPauseMask(binding) !== 0 || !isSlotConnected(slot))) {
+        return null;
+      }
+      return startRunSync(binding, loaded, {
+        name,
+        restart,
+        releaseAfterHold,
+        seekMs: normalizedSeek,
+      });
+    });
   }
 
   function seek(slot, ms) {
@@ -1363,12 +1506,11 @@ export function createMotionController(options = {}) {
     if (typeof loadStory !== "function" || isReducedMotion()) return Promise.resolve(null);
 
     const { promise, token } = acquireStoryLoad(name);
-    return promise
-      .then((loaded) => {
-        releaseWaiter(name, token);
-        return loaded;
-      })
-      .catch(() => null);
+    return promise.then(({ story, code, cause }) => {
+      releaseWaiter(name, token);
+      if (code) report(code, cause, name);
+      return story;
+    });
   }
 
   function getStats() {
