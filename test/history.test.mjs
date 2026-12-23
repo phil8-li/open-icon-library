@@ -50,6 +50,10 @@ function copyRepo(label, { includeGit = false, includeAeo = false, includeInvent
   for (const rel of items) {
     cpSync(join(ROOT, rel), join(dir, rel), { recursive: true })
   }
+  // These tests edit drawings, so the copy needs an open release, also when the release of the checkout is closed.
+  const history = JSON.parse(readFileSync(join(dir, "history.json"), "utf8"))
+  history.releases.at(-1).date = null
+  writeFileSync(join(dir, "history.json"), JSON.stringify(history, null, 2) + "\n")
   if (includeInventory && existsSync(join(ROOT, "node_modules"))) {
     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
   }
@@ -262,6 +266,13 @@ test("rolling back a 16 px compact master succeeds and records <name>@16 in remo
 
     const hist = JSON.parse(readFileSync(join(dir, "history.json"), "utf8"))
     assert.ok(hist.releases[1].removed.includes("thumbs-up@16"))
+
+    // An adjusted Lucide drawing without its 16 px master no longer records a change of that master
+    const gauge = () => JSON.parse(readFileSync(join(dir, "icons.json"), "utf8")).find((i) => i.name === "gauge")
+    assert.deepEqual(gauge().upstream.changes, ["primary", "compact"])
+    rmSync(join(dir, "svg/compact/gauge.svg"))
+    assert.equal(runNode(["scripts/sync-assets.mjs"], dir).ok, true)
+    assert.deepEqual(gauge().upstream.changes, ["primary"])
 
     // Removing the primary icon without deprecation still fails with HISTORY_REMOVED
     rmSync(join(dir, "svg/thumbs-up.svg"))
