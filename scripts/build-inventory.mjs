@@ -11,6 +11,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { audit, measure, parseXml } from "./audit-icons.mjs"
+import { SIZES, inkStats, isLegible, legibility, rasterize } from "./raster.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const relPath = (...parts) => join(ROOT, ...parts)
@@ -120,6 +121,21 @@ function countBy(items, keyFn) {
   return Object.fromEntries(Object.keys(counts).sort(cmp).map((k) => [k, counts[k]]))
 }
 
+/**
+ * Ink of the primary drawing, and the smallest checked size from which the icon is legible at 1x at that and every
+ * larger size, with the 16 px master where there is one. null when no checked size is legible.
+ */
+export function pictureOf(svg, compactSvg) {
+  const primary = rasterize(svg)
+  const small = compactSvg ? rasterize(compactSvg) : primary
+  let readableFrom = null
+  for (const size of [...SIZES].reverse()) {
+    if (!isLegible(legibility(size <= 16 ? small : primary, size), size)) break
+    readableFrom = size
+  }
+  return { ink: inkStats(primary), readableFrom }
+}
+
 export async function buildInventory(rootDir = ROOT) {
   const p = (...parts) => join(rootDir, ...parts)
   const r = (file) => readFileSync(p(file), "utf8")
@@ -149,9 +165,11 @@ export async function buildInventory(rootDir = ROOT) {
   const compactFiles = existsSync(compactDir) ? readdirSync(compactDir).filter((f) => f.endsWith(".svg")).sort(cmp) : []
   const compactNames = compactFiles.map((f) => f.slice(0, -4))
   const compactNameSet = new Set(compactNames)
+  const compactSvgByName = new Map()
   for (const name of compactNames) {
     if (!iconNameSet.has(name)) errors.push(`svg/compact/: orphan svg/compact/${name}.svg not in icons.json`)
     const compactXml = r(`svg/compact/${name}.svg`)
+    compactSvgByName.set(name, compactXml)
     const compactRoot = parseXml(compactXml)
     if (!compactRoot || parseDimension(compactRoot.attrs.width) === null || parseDimension(compactRoot.attrs.height) === null) {
       errors.push(`svg/compact/${name}.svg: missing numeric width/height`)
@@ -309,6 +327,14 @@ export async function buildInventory(rootDir = ROOT) {
     const hairlineRiskAt12px1x = minStroke24 !== null ? minStroke24 * 0.5 < 0.99 : false
     const clipsViewBox = metrics.padding < 0
     const rtl = hasExplicitRtl ? icon.rtl === true : rtlSet.has(icon.name)
+    let ink = null
+    let readableFrom = null
+    try {
+      ;({ ink, readableFrom } = pictureOf(rawSvg, compactSvgByName.get(icon.name)))
+    } catch (error) {
+      errors.push(`svg/${icon.name}.svg: cannot measure the ink (${error.message})`)
+      continue
+    }
 
     const record = {
       name: icon.name,
@@ -327,10 +353,14 @@ export async function buildInventory(rootDir = ROOT) {
       strokeWidth: metrics.paint === "fill" ? null : metrics.rootPaint.strokeWidth,
       strokeLinecap: metrics.paint === "fill" ? null : (metrics.caps[0] ?? null),
       strokeLinejoin: metrics.paint === "fill" ? null : (metrics.joins[0] ?? null),
-      opticalCenter: {
+      // Centre of the ink mass, and centre of the ink box, both in u from 12,12. See docs/OPTICS.md.
+      opticalCenter: { dx: round(ink.center[0]), dy: round(ink.center[1]) },
+      boxCenter: {
         dx: round(metrics.centre[0] - 12),
         dy: round(metrics.centre[1] - 12),
       },
+      inkCoverage: round(ink.coverage, 3),
+      readableFrom,
       minGap: metrics.minGap,
       clipsViewBox,
       hairlineRiskAt12px1x,
