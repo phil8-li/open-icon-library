@@ -49,3 +49,13 @@ test("bundle cost follows the number of distinct glyphs imported", async t => {
     assert.ok(!inputs.some(file => /motion|site\/|icons\.json|drawings\.mjs/.test(file)))
   }
 })
+
+test("each optional entry imports no other module and stays within 3% of its measured size", async t => {
+  // Bytes after gzip, measured for 0.2.0. A larger value needs a reason, not only a new number.
+  for (const [name, measured] of [["motion", 7587], ["search", 3061], ["sprite", 1673], ["stroke", 175]]) {
+    const { bytes, gzip, inputs } = await bundle(`export * from "@phil8-li/open-icon-library/${name}"`)
+    t.diagnostic(`./${name}: ${bytes} B minified / ${gzip} B gzip`)
+    assert.deepEqual(inputs.sort(), ["<stdin>", `${name}.mjs`].sort())
+    assert.ok(gzip <= Math.floor(measured * 1.03), `./${name} grew from ${measured} B to ${gzip} B gzip`)
+  }
+})
