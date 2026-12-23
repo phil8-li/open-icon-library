@@ -17,7 +17,7 @@ One unit (`u`) is 1/24 of the canvas. At 12 px one unit is half a pixel; at 16 p
 | Rule | Limit | Why |
 | --- | --- | --- |
 | `drawable` | plain shapes, groups, fills and round strokes | What cannot be drawn cannot be checked. Masks, clip paths, `<use>`, dashes and transparency stop here |
-| `stroke` | every stroke 2u, give or take 0.05 | One weight for the family |
+| `stroke` | every stroke 2u, give or take 0.05 | One weight for the family. Each other width in a drawing is its own finding |
 | `cap-join` | round | One kind of line end |
 | `colour` | `currentColor` and `none` only | The icon takes the colour of the text. A part with no fill set is black, and that counts too |
 | `centre` | ink box within 0.8u of the canvas centre, per axis | Icons line up in a row |
@@ -77,6 +77,8 @@ An exception says that a departure is on purpose. Add a row to `scripts/optics-e
 - `glyph` is the name, or `name@16` for the 16 px master. `rule` is the name from the table. `value` is the number that the gate printed; for
   `duplicate` it is the name of the other icon.
 - The row counts only while the measured value stays within 0.05 of `value`. When the drawing changes more than that, the gate asks again.
+- One row excuses one finding. A second hole of the same size, or a second stroke width, needs its own row and its own reason.
+- `value` is a number, or a name for `duplicate`. A row without one excuses nothing.
 - A row that excuses nothing is a finding too (`stale-exception`). Remove it.
 - Give a reason that a reader can check. Fix the drawing when you can. Do not raise a limit to avoid a row.
 
