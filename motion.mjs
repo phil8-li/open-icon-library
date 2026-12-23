@@ -843,7 +843,7 @@ export function createMotionController(options = {}) {
       }
       return;
     }
-    const key = `${code}: ${story === null ? "inline story" : `story "${story}"`}`;
+    const key = `${code}: ${story === null ? "an inline story" : `story "${story}"`}`;
     if (warned.has(key) || warned.size >= MAX_WARNINGS) return;
     warned.add(key);
     console.warn(`${key} ${ERROR_HELP[code]}`, cause);
