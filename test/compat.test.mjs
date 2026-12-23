@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import {
   existsSync,
   mkdtempSync,
@@ -245,54 +245,55 @@ test("upgrade and downgrade rehearsal (new -> 0.1.0 -> new) keeps a 0.1.0 consum
   }
 })
 
-test("TypeScript consumer compiles under bundler and nodenext when tsc is present", (t) => {
-  let tscPath = null
-  try {
-    tscPath = execFileSync("which", ["tsc"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim()
-  } catch {
-    tscPath = null
-  }
-  if (!tscPath) {
-    t.skip("tsc not installed on PATH")
-    return
-  }
-
+test("TypeScript consumers of 0.1.0 and of every new entry compile under bundler and nodenext", () => {
+  const tsc = join(ROOT, "node_modules/typescript/bin/tsc")
   const appDir = mkdtempSync(join(tmpdir(), "oil-tsc-"))
   try {
-    mkdirSync(join(appDir, "node_modules"), { recursive: true })
-    symlinkSync(join(ROOT, "node_modules/react"), join(appDir, "node_modules/react"))
+    mkdirSync(join(appDir, "node_modules/@types"), { recursive: true })
+    for (const name of ["react", "@types/react"]) {
+      symlinkSync(join(ROOT, "node_modules", name), join(appDir, "node_modules", name))
+    }
     writeFileSync(join(appDir, "package.json"), JSON.stringify({ type: "module" }) + "\n")
     installPacked(appDir)
 
-    const consumerTs = `
-import { createSprite, type SpriteIcon, type SpriteOptions } from "@phil8-li/open-icon-library/sprite"
+    writeFileSync(join(appDir, "old-consumer.tsx"), `
+import { createElement, createRef } from "react"
+import { SearchIcon, type IconProps, type LucideIcon } from "@phil8-li/open-icon-library/react"
+import ArrowRight from "@phil8-li/open-icon-library/icons/arrow-right"
 import { resolveIconStroke } from "@phil8-li/open-icon-library/stroke"
-import { createMotionController } from "@phil8-li/open-icon-library/motion"
+import { createMotionController, type MotionControllerOptions, type MotionStory } from "@phil8-li/open-icon-library/motion"
 
+const props: IconProps = { size: 16, absoluteStrokeWidth: true, rtl: true, "aria-label": "Next" }
+const icons: LucideIcon[] = [SearchIcon, ArrowRight]
+export const nodes = icons.map((icon) => createElement(icon, { ...props, ref: createRef<SVGSVGElement>() }))
+export const stroke: number | string = resolveIconStroke(16, 2, true, 24)
+const story: MotionStory = { duration: 300, animate(svg, ctx) { ctx.track(svg, { y: (ms) => ms / 100 }) } }
+const options: MotionControllerOptions = { stories: { bell: story }, loadStory: async () => null }
+createMotionController(options).dispose()
+`)
+    writeFileSync(join(appDir, "new-consumer.ts"), `
+import { createIconSearch, type IconMatch, type IconRecord, type IconSearch, type IconSemantics } from "@phil8-li/open-icon-library/search"
+import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: "json" }
+import { createSprite, type SpriteIcon, type SpriteOptions } from "@phil8-li/open-icon-library/sprite"
+import { createMotionController, type MotionError, type MotionErrorCode } from "@phil8-li/open-icon-library/motion"
+
+const mine: IconRecord = { title: "Kite", category: "tools", objects: ["kite"] }
+const data: IconSemantics = { ...semantics, icons: { ...semantics.icons, kite: mine } }
+const search: IconSearch = createIconSearch(data)
+export const found: IconMatch[] = search("delete", { limit: 3 })
 const icons: SpriteIcon[] = [{ name: "search", svg: '<svg viewBox="0 0 24 24"></svg>' }]
-const opts: SpriteOptions = { compact: true, cssStroke: true }
-const sprite: string = createSprite(icons, ["search"], opts)
-const stroke: number | string = resolveIconStroke(16, 2, true, 24)
-const ctrl = createMotionController()
-ctrl.dispose()
-export { sprite, stroke }
-`
-    writeFileSync(join(appDir, "consumer.ts"), consumerTs)
-
-    for (const [moduleKind, resolution] of [["esnext", "bundler"], ["nodenext", "nodenext"]]) {
-      const cfg = {
-        compilerOptions: {
-          strict: true,
-          noEmit: true,
-          module: moduleKind,
-          moduleResolution: resolution,
-          target: "es2022",
-          skipLibCheck: true,
-        },
-        include: ["consumer.ts"],
-      }
-      writeFileSync(join(appDir, "tsconfig.json"), JSON.stringify(cfg, null, 2))
-      execFileSync(tscPath, ["-p", join(appDir, "tsconfig.json")], { cwd: appDir, stdio: "pipe" })
+const spriteOptions: SpriteOptions = { compact: true, cssStroke: true }
+export const sprite: string = createSprite(icons, new Set(["search"]), spriteOptions)
+const seen: MotionErrorCode[] = []
+createMotionController({ onError: (error: MotionError) => seen.push(error.code) }).dispose()
+// @ts-expect-error a wrong option must not compile, so that a missing declaration cannot pass as "any"
+search("delete", { limit: "3" })
+`)
+    for (const [module, moduleResolution] of [["esnext", "bundler"], ["nodenext", "nodenext"]]) {
+      const compilerOptions = { strict: true, noEmit: true, module, moduleResolution, target: "es2022", lib: ["es2022", "dom", "dom.iterable"] }
+      writeFileSync(join(appDir, "tsconfig.json"), JSON.stringify({ compilerOptions, include: ["*.ts", "*.tsx"] }))
+      const { status, stdout } = spawnSync(process.execPath, [tsc, "-p", appDir], { cwd: appDir, encoding: "utf8" })
+      assert.equal(status, 0, `${moduleResolution}: ${stdout}`)
     }
   } finally {
     rmSync(appDir, { recursive: true, force: true })
