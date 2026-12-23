@@ -121,3 +121,4 @@ All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` 
 - [Issue tracker](https://github.com/phil8-li/open-icon-library/issues)
 - [Open Design System](https://github.com/phil8-li/open-design-system)
 - [Open Illustration](https://github.com/phil8-li/open-illustration)
+- [Open Note Editor](https://github.com/phil8-li/open-note-editor)
