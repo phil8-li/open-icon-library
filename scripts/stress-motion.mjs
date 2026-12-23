@@ -6,7 +6,9 @@
 // (`IconMotionPlayer`) across N icons x M mount/unmount cycles (default 200 x 100 = 20,000
 // icon lifecycle ops per engine), covering static mounts, cancelled intent hovers, running
 // animations, `holds: true` mid-reverse re-entry, `releaseAfterHold`, offscreen/visibility
-// transitions, reduced-motion toggles, detached slots, and racing async `loadStory` calls.
+// transitions, reduced-motion toggles, detached slots, and racing async `loadStory` calls. For
+// `motion.mjs` it also checks that every slot ends with the host's own nodes and nothing else, that no
+// `MutationObserver` stays connected, and that failed loads reach `onError`.
 
 import assert from "node:assert/strict"
 import { performance } from "node:perf_hooks"
@@ -71,6 +73,7 @@ function installInstrumentedEnv() {
     window: globalThis.window,
     document: globalThis.document,
     IntersectionObserver: globalThis.IntersectionObserver,
+    MutationObserver: globalThis.MutationObserver,
     requestAnimationFrame: globalThis.requestAnimationFrame,
     cancelAnimationFrame: globalThis.cancelAnimationFrame,
     setTimeout: globalThis.setTimeout,
@@ -108,6 +111,7 @@ function installInstrumentedEnv() {
     hostListenersAdded: 0,
     hostListenersRemoved: 0,
     activeAnimations: 0,
+    mutationObservers: 0,
     clones: 0,
     mutations: 0,
   }
@@ -176,6 +180,21 @@ function installInstrumentedEnv() {
     }
   }
 
+  // Counts connections only. `test/motion-host.test.mjs` covers what the callback does.
+  class MockMutationObserver {
+    constructor() {
+      this.connected = false
+    }
+    observe() {
+      if (!this.connected) counters.mutationObservers += 1
+      this.connected = true
+    }
+    disconnect() {
+      if (this.connected) counters.mutationObservers -= 1
+      this.connected = false
+    }
+  }
+
   class MockAnimation {
     constructor() {
       this.currentTime = 0
@@ -191,6 +210,18 @@ function installInstrumentedEnv() {
     }
   }
 
+  function createStyle() {
+    const values = new Map()
+    return {
+      getPropertyValue: (name) => values.get(name)?.[0] ?? "",
+      getPropertyPriority: (name) => values.get(name)?.[1] ?? "",
+      setProperty(name, value, priority = "") {
+        if (value) values.set(name, [value, priority])
+        else values.delete(name)
+      },
+    }
+  }
+
   class MockElement {
     constructor(tagName) {
       this.tagName = tagName
@@ -198,7 +229,7 @@ function installInstrumentedEnv() {
       this.parent = null
       this.children = []
       this.dataset = {}
-      this.style = {}
+      this.style = createStyle()
       this._listeners = null
       this._mutations = 0
     }
@@ -206,6 +237,40 @@ function installInstrumentedEnv() {
       child.parent = this
       this.children.push(child)
     }
+    get parentNode() {
+      return this.parent
+    }
+    get nextSibling() {
+      return this.parent?.children[this.parent.children.indexOf(this) + 1] ?? null
+    }
+    insertBefore(node, ref) {
+      counters.mutations += 1
+      this._mutations += 1
+      if (ref && !this.children.includes(ref)) throw new Error("insertBefore: ref is not a child")
+      if (node.parent) node.parent.children.splice(node.parent.children.indexOf(node), 1)
+      this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, node)
+      node.parent = this
+      return node
+    }
+    removeChild(node) {
+      counters.mutations += 1
+      this._mutations += 1
+      const idx = this.children.indexOf(node)
+      if (idx === -1) throw new Error("removeChild: not a child of this node")
+      this.children.splice(idx, 1)
+      node.parent = null
+      return node
+    }
+    after(node) {
+      this.parent.insertBefore(node, this.nextSibling)
+    }
+    remove() {
+      this.parent?.removeChild(this)
+    }
+    getAttribute() {
+      return null
+    }
+    removeAttribute() {}
     addEventListener(type, fn, opts) {
       const signal = opts && typeof opts === "object" ? opts.signal : null
       if (signal?.aborted) return
@@ -296,6 +361,7 @@ function installInstrumentedEnv() {
   }
   globalThis.document = doc
   globalThis.IntersectionObserver = MockIntersectionObserver
+  globalThis.MutationObserver = MockMutationObserver
   globalThis.setTimeout = (fn, delay = 0) => {
     const id = nextTimerId++
     counters.timersCreated += 1
@@ -389,6 +455,7 @@ function installInstrumentedEnv() {
       docListeners: counters.docListenerCount,
       hostListeners: counters.hostListenerCount,
       activeAnimations: counters.activeAnimations,
+      mutationObservers: counters.mutationObservers,
     }
   }
 
@@ -404,6 +471,7 @@ function installInstrumentedEnv() {
     assert.equal(s.docListeners, 0, `${label}: ${s.docListeners} leaked document listeners`)
     assert.equal(s.hostListeners, 0, `${label}: ${s.hostListeners} leaked host listeners`)
     assert.equal(s.activeAnimations, 0, `${label}: ${s.activeAnimations} leaked WAAPI animations`)
+    assert.equal(s.mutationObservers, 0, `${label}: ${s.mutationObservers} leaked MutationObservers`)
   }
 
   function resetCounters() {
@@ -472,6 +540,7 @@ async function runControllerSuite(env, { cycles, icons }) {
   let asyncRejects = 0
   let asyncAborts = 0
   let staticVerified = 0
+  let errorsReported = 0
 
   let controller = null
   let pendingDeferreds = []
@@ -483,6 +552,10 @@ async function runControllerSuite(env, { cycles, icons }) {
       hiddenPolicy: cycle % 7 === 0 ? "stop" : "pause",
       intentMs: 50,
       clickHoldMs: 400,
+      onError(error) {
+        assert.equal(error.code, "story-load-failed")
+        errorsReported += 1
+      },
       loadStory(name, signal) {
         asyncLoads += 1
         const d = deferred()
@@ -630,6 +703,8 @@ async function runControllerSuite(env, { cycles, icons }) {
     for (let i = 0; i < icons; i++) {
       disposers[i]()
       assert.equal("_oilOriginalSvg" in tiles[i].slot, false)
+      assert.deepEqual(tiles[i].slot.children, [tiles[i].svg], "only the host's own node stays")
+      assert.equal(tiles[i].svg.style.getPropertyValue("display"), "")
     }
     assert.deepEqual(controller.getStats(), {
       bindings: 0,
@@ -658,6 +733,7 @@ async function runControllerSuite(env, { cycles, icons }) {
   }
 
   controller.destroy()
+  if (asyncRejects >= 50) assert.ok(errorsReported > 0, "failed loads must reach onError")
   env.assertZeroLeaks("motion.mjs final")
   const totalMs = performance.now() - suiteStart
   const sorted = [...cycleTimes].sort((a, b) => a - b)
@@ -676,6 +752,7 @@ async function runControllerSuite(env, { cycles, icons }) {
     asyncLoads,
     asyncRejects,
     asyncAborts,
+    errorsReported,
     ioCreated: env.counters.ioCreated,
     ioDisconnected: env.counters.ioDisconnected,
     ioObservedPeak: env.counters.ioObservedPeak,
@@ -847,7 +924,7 @@ async function main() {
             `(median ${r.medianCycleMs} ms, p95 ${r.p95CycleMs} ms) | ` +
             `peak RSS ${r.peakRssMiB} MiB, heap ${r.peakHeapMiB} MiB | ` +
             `IO ${r.ioDisconnected}/${r.ioCreated} disconnected (peak ${r.ioObservedPeak} targets) | ` +
-            `leaks: 0 timers, 0 intervals, 0 rAFs, 0 observed, 0 listeners, 0 anims`
+            `leaks: 0 timers, 0 intervals, 0 rAFs, 0 observed, 0 listeners, 0 anims, 0 mutation observers`
         )
       }
       console.log("STRESS: PASS")
