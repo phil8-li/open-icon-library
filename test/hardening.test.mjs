@@ -42,15 +42,35 @@ test("create-icon.mjs respects consumer viewBox override for RTL mirroring and a
   assert.equal(arrow["data-rtl"], "mirrored")
   assert.equal(arrow.children.props.transform, "translate(60 0) scale(-1 1)") // 2*10 + 40
 
-  // createSimpleIcon (non-directional + viewBox override)
-  const search = render(react.Search, {
+  // createSimpleIcon (non-directional + viewBox override across all valid SVG separators)
+  for (const vb of ["0 0 48 48", "0,0,48,48", "0, 0, 48, 48", "0\t0\t48\t48", "0   0   48   48"]) {
+    const search = render(react.Search, {
+      viewBox: vb,
+      size: 24,
+      strokeWidth: 2,
+      absoluteStrokeWidth: true,
+    })
+    assert.equal(search.viewBox, vb)
+    assert.equal(search.strokeWidth, 4, `Search absolute stroke for viewBox=${JSON.stringify(vb)}`)
+
+    const arrowVb = render(react.ArrowRight, {
+      viewBox: vb,
+      rtl: true,
+      size: 24,
+      strokeWidth: 2,
+      absoluteStrokeWidth: true,
+    })
+    assert.equal(arrowVb.strokeWidth, 4, `ArrowRight absolute stroke for viewBox=${JSON.stringify(vb)}`)
+    assert.equal(arrowVb.children.props.transform, "translate(48 0) scale(-1 1)")
+  }
+  const search16 = render(react.Search, {
     viewBox: "0 0 16 16",
     size: 16,
     strokeWidth: 2,
     absoluteStrokeWidth: true,
   })
-  assert.equal(search.viewBox, "0 0 16 16")
-  assert.equal(search.strokeWidth, 2) // 2 * 16 / 16
+  assert.equal(search16.viewBox, "0 0 16 16")
+  assert.equal(search16.strokeWidth, 2) // 2 * 16 / 16
 
   // Malformed viewBox override falls back safely to master viewBox without NaN
   const malformed = render(react.ArrowRight, {
@@ -95,10 +115,10 @@ test("create-icon.mjs normalizes null, empty, and whitespace sizes to 24 and han
   }
 })
 
-test("create-icon.mjs treats whitespace-only accessibility props as empty and applies decorative fallback", () => {
+test("create-icon.mjs treats whitespace-only accessibility props as empty and preserves boolean focusable", () => {
   for (const Icon of [react.Search, react.ArrowRight]) {
     for (const ws of [" ", "   ", "\t\n"]) {
-      const props = render(Icon, { "aria-label": ws, "aria-labelledby": ws, title: ws, role: ws, focusable: ws })
+      const props = render(Icon, { "aria-label": ws, "aria-labelledby": ws, title: ws, role: ws })
       assert.equal(props["aria-hidden"], true)
       assert.equal(props.focusable, "false")
       assert.equal(props.role, undefined)
@@ -107,6 +127,10 @@ test("create-icon.mjs treats whitespace-only accessibility props as empty and ap
       assert.equal(props.title, undefined)
     }
     assert.equal(render(Icon, { focusable: undefined }).focusable, "false")
+    assert.equal(render(Icon, { focusable: true }).focusable, true)
+    assert.equal(render(Icon, { focusable: false }).focusable, false)
+    assert.equal(render(Icon, { focusable: "true" }).focusable, "true")
+    assert.equal(render(Icon, { focusable: "false" }).focusable, "false")
   }
 })
 

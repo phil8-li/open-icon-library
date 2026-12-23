@@ -3,16 +3,17 @@ import { isPositive, resolveIconStroke } from "./stroke.mjs"
 
 const defaults = {
   xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "none",
-  stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", focusable: "false",
+  stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round",
 }
 
 function component(name, render) {
   const Icon = forwardRef(({ size, strokeWidth, absoluteStrokeWidth, children, rtl, ...props }, ref) => {
     size = size?.trim ? size.trim() || 24 : size ?? 24
-    if (typeof strokeWidth === "number" && strokeWidth * 0 !== 0) strokeWidth = undefined
+    if (strokeWidth / 0 == strokeWidth || strokeWidth != strokeWidth) strokeWidth = undefined
     const [label, labelledBy, role, title, viewBox] = [
-      "aria-label", "aria-labelledby", "role", "title", "viewBox", "focusable",
+      "aria-label", "aria-labelledby", "role", "title", "viewBox",
     ].map((key) => props[key]?.trim?.() || void delete props[key])
+    props.focusable ??= "false"
     if (!role) {
       if (label || labelledBy) props.role = "img"
       else if (!children && !title) props["aria-hidden"] ??= true
@@ -33,9 +34,9 @@ export function createSimpleIcon(name, [[, nodes]]) {
       ...defaults,
       width: size,
       height: size,
-      strokeWidth: resolveIconStroke(size, stroke ?? 2, absolute, viewBox?.split(" ")[2]),
+      strokeWidth: resolveIconStroke(size, stroke ?? 2, absolute, viewBox?.split(/[\s,]+/)[2]),
       ...props,
-    }, ...(children ? [...baked, children] : baked))
+    }, ...baked, ...(children ? [children] : []))
   )
 }
 
@@ -51,7 +52,7 @@ export function createIcon(name, [master, compact], rtlEligible = false) {
     return fallback
   }
   const bake = ([root, nodes]) => {
-    const attributes = root ? { xmlns: defaults.xmlns, focusable: "false", ...root } : iconDefaults
+    const attributes = root ? { xmlns: defaults.xmlns, ...root } : iconDefaults
     const vb = parseViewBox(attributes.viewBox, [0, 24])
     const native = Number(attributes.strokeWidth ?? 2)
     const hasStroke = (list) => list.some(([, attrs, nested]) => attrs.strokeWidth != null || (nested && hasStroke(nested)))
