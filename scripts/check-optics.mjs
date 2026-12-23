@@ -6,7 +6,7 @@
 // Prints one line per finding and exits 1 when there is one. A deliberate departure needs a row in
 // scripts/optics-exceptions.json with the measured value and a reason. A row that no longer matches a finding is itself
 // a finding, so the file cannot hide a later change. docs/OPTICS.md explains the rules and how to add a row.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { measure } from "./audit-icons.mjs"
@@ -144,7 +144,8 @@ export function checkOptics({ masters, exceptions = [] }) {
 
 export const describe = ({ file, rule, shown, limit, advice }) => `${file}: ${rule}: ${shown} (limit ${limit}). ${advice}`
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too.
+if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const option = { json: "", glyph: "", timing: false }
   const usage = (message) => {
     console.error(`${message ? `check-optics: ${message}\n` : ""}usage: check-optics.mjs [--json out.json] [--glyph name] [--timing]`)

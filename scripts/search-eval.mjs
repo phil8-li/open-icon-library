@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Evaluation and timing harness for semantic icon search.
-// Usage: node scripts/search-eval.mjs [--json <file>]
+// Usage: node scripts/search-eval.mjs [--timing] [--json <file>]
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -312,6 +312,11 @@ async function main() {
   let jsonOut = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--json" && argv[i + 1]) jsonOut = argv[++i];
+    // The timings are always printed. The flag exists so that the gates can be called the same way.
+    else if (argv[i] !== "--timing") {
+      console.error(`search-eval: cannot use "${argv[i]}"\nusage: search-eval.mjs [--timing] [--json out.json]`);
+      process.exit(2);
+    }
   }
 
   const semRaw = fs.readFileSync(path.join(ROOT, "semantics.json"));
@@ -557,7 +562,8 @@ async function main() {
   }
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too.
+const isMain = fs.existsSync(process.argv[1] ?? "") && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   await main();
 }

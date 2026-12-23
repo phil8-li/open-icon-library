@@ -15,7 +15,7 @@
 // Without --json/--md the markdown summary goes to stdout. The numbers are
 // measurements of the geometry only; visual judgement still needs a rendered
 // review sheet (scripts/render-sheet.mjs) and a reviewer.
-import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs"
+import { readFileSync, readdirSync, realpathSync, writeFileSync, existsSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -1004,7 +1004,8 @@ export function toMarkdown(r, top = 30) {
 }
 
 // ---------------------------------------------------------------- main
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too.
+if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const opt = parseArgs(process.argv.slice(2))
   const report = audit(opt.dir)
   const md = toMarkdown(report, opt.top)
