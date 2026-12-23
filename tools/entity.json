@@ -10,7 +10,7 @@
   "animatedUrl": "https://phil8-li.github.io/open-icon-library/site/animated.html",
   "directionsUrl": "https://phil8-li.github.io/open-icon-library/site/directions.html",
   "ogImage": "https://phil8-li.github.io/open-icon-library/site/assets/og.jpg",
-  "ogImageAlt": "Open Icon Library headline and interactive 24-unit drafting-grid glyph preview",
+  "ogImageAlt": "Open Icon Library Swiss architectural directory and interactive 24-unit drafting-grid glyph specimens",
   "title": "Open Icon Library — 175 SVG and React Interface Glyphs",
   "description": "Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 200 React exports, and 175 animated stories. MIT licensed.",
   "githubDescription": "Open-source monochrome SVG, combined sprite, and React interface icon library: 175 glyphs on a 24-unit grid, 200 tree-shakable React exports, 175 animated stories, and 6 agent skills. Zero runtime dependencies, MIT licensed.",
@@ -446,7 +446,7 @@
     },
     {
       "q": "Which frameworks and runtimes does Open Icon Library support?",
-      "a": "The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 8-test suite run on Node.js 24."
+      "a": "The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 9-test suite run on Node.js 24."
     },
     {
       "q": "Are all 175 icons exported from the React entry point?",
@@ -462,7 +462,7 @@
     },
     {
       "q": "Are the 175 animated icon stories included in the npm package?",
-      "a": "No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 188 files (64.3 kB packed, 387.4 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab."
+      "a": "No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 190 files (64.8 kB packed, 388.8 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab."
     },
     {
       "q": "What are the four design-direction studies, and are they affiliated with those brands?",

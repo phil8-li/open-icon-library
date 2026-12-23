@@ -83,7 +83,7 @@ The pinned README tarball (81779ac, 2026-12-09) and commit 7725695 on main (2026
 
 ### Which frameworks and runtimes does Open Icon Library support?
 
-The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 8-test suite run on Node.js 24.
+The package exports tree-shakable components for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts, plus framework-agnostic standalone SVGs (svg/*), a combined sprite (sprite.svg), and a JSON catalog (icons.json) for plain HTML, Vue, Svelte, Solid, or Angular. Local development, CLI scripts, and the 9-test suite run on Node.js 24.
 
 ### Are all 175 icons exported from the React entry point?
 
@@ -99,7 +99,7 @@ Two dense glyphs, thumbs-up and thumbs-down, include simplified 16 px masters in
 
 ### Are the 175 animated icon stories included in the npm package?
 
-No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 188 files (64.3 kB packed, 387.4 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab.
+No. The 8,785-line animation engine and its 175 stories live under site/engine/ and are intentionally excluded from the strict 11-entry package.json#files allowlist so the packed library archive stays at 190 files (64.8 kB packed, 388.8 kB unpacked). You can inspect or clone them from the GitHub repository and preview every story in the Animated Lab.
 
 ### What are the four design-direction studies, and are they affiliated with those brands?
 

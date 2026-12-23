@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Zero-dependency static quality gate for Open Icon Library.
-// Usage: node check.mjs [--only static] [--json]
+// Usage: node check.mjs [--only static] [--family <dir>] [--json]
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)));
 const JSON_MODE = process.argv.includes("--json");
+const familyIdx = process.argv.indexOf("--family");
+const FAMILY_DIR = familyIdx >= 0 ? process.argv[familyIdx + 1] : null;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
@@ -17,15 +19,8 @@ function record(check, ok, detail) {
   results.push({ check, ok, detail });
 }
 
-const GLSL_RESERVED = new Set([
-  "active", "asm", "cast", "class", "common", "enum", "extern", "external",
-  "filter", "fixed", "flat", "fvec2", "fvec3", "fvec4", "goto", "half",
-  "hvec2", "hvec3", "hvec4", "inline", "input", "interface", "long",
-  "namespace", "noinline", "noperspective", "output", "packed", "partition",
-  "patch", "public", "resource", "sample", "short", "sizeof", "static",
-  "subroutine", "superp", "template", "this", "typedef", "union", "unsigned",
-  "using", "volatile",
-]);
+const HERO_ARCH_RE = /^H(?:[1-9]|1[0-2])$/;
+const FOOTER_ARCH_RE = /^F(?:[1-9]|1[01])$/;
 
 function stripHtmlNoise(html) {
   return html
@@ -33,6 +28,14 @@ function stripHtmlNoise(html) {
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/<style\b[\s\S]*?<\/style>/gi, "")
     .replace(/<svg\b[\s\S]*?<\/svg>/gi, "");
+}
+
+function unquoteYaml(val) {
+  const s = String(val || "").trim();
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    return s.slice(1, -1);
+  }
+  return s;
 }
 
 function parseDesignFrontmatter(md) {
@@ -49,13 +52,15 @@ function parseDesignFrontmatter(md) {
       out[section] = {};
       continue;
     }
+    const topKv = line.match(/^([A-Za-z0-9_-]+):\s+(.+?)\s*$/);
+    if (topKv) {
+      section = null;
+      out[topKv[1]] = unquoteYaml(topKv[2]);
+      continue;
+    }
     const kv = line.match(/^\s+([A-Za-z0-9_-]+):\s*(.+?)\s*$/);
     if (kv && section) {
-      let val = kv[2];
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-        val = val.slice(1, -1);
-      }
-      out[section][kv[1]] = val;
+      out[section][kv[1]] = unquoteYaml(kv[2]);
     }
   }
   return out;
@@ -168,13 +173,16 @@ function checkA11y() {
     if (/\son[a-z]+\s*=/i.test(html)) errs.push(`${rel}: inline on* event handler`);
   }
   const idx = read("index.html");
-  if (!/<header\b[^>]*data-nav[^>]*data-visible="false"[^>]*\binert\b/i.test(idx)) {
-    errs.push("index.html: sticky nav must start hidden and inert");
+  if (!/<header\b[^>]*class="[^"]*\bdir-rail\b/i.test(idx)) {
+    errs.push("index.html: missing top hairline directory rail <header class=\"dir-rail\">");
   }
   if (!/id="toast"[^>]*role="status"/i.test(idx)) {
     errs.push("index.html: missing mounted role=\"status\" toast region");
   }
-  record("static-a11y-basics", errs.length === 0, errs.length ? errs.join("; ") : "landmarks, skip links, generic-aria, inert nav OK");
+  if (!/id="specimen-status"[^>]*aria-live="polite"/i.test(idx)) {
+    errs.push("index.html: missing polite aria-live specimen confirmation");
+  }
+  record("static-a11y-basics", errs.length === 0, errs.length ? errs.join("; ") : "landmarks, skip links, generic-aria, live regions OK");
 }
 
 function checkLocalRefs() {
@@ -236,7 +244,7 @@ function checkLocalRefs() {
     }
   }
 
-  const jsFiles = ["site/landing/app.js", "site/landing/family-shader.js", "site/landing/shaders.js", "site/animated.mjs", "site/directions.mjs", "site/sticker-sheet.mjs", "site/catalog-meta.mjs"];
+  const jsFiles = ["site/landing/app.js", "site/animated.mjs", "site/directions.mjs", "site/sticker-sheet.mjs", "site/catalog-meta.mjs"];
   for (const rel of jsFiles) {
     if (!exists(rel)) continue;
     const js = read(rel);
@@ -292,7 +300,6 @@ function checkDesignTokens() {
     if (hexes.length > 0) errs.push(`${rel}: raw hex outside token owner (${[...new Set(hexes)].join(", ")})`);
   }
 
-  // In tokens.css, strip :root, html[data-theme="dark"], and prefers-contrast token blocks and verify no stray hex.
   const strippedTokens = tokensCss
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/@media\s*\(prefers-contrast:\s*more\)\s*\{[\s\S]*?\n\}/g, "")
@@ -302,6 +309,51 @@ function checkDesignTokens() {
   if (strayHex.length > 0) errs.push(`tokens.css: raw hex outside token blocks (${strayHex.join(", ")})`);
 
   record("design-token-parity", errs.length === 0, errs.length ? errs.join("; ") : "DESIGN.md matches tokens.css 1:1, 0 stray hex");
+}
+
+function checkArchetypes() {
+  const errs = [];
+  if (!exists("DESIGN.md")) {
+    record("hero-footer-archetypes", false, "missing DESIGN.md");
+    return;
+  }
+  const fm = parseDesignFrontmatter(read("DESIGN.md")) || {};
+  const hero = String(fm.hero_archetype || "");
+  const footer = String(fm.footer_archetype || "");
+  const closing = String(fm.closing_device || "").trim();
+  if (!HERO_ARCH_RE.test(hero)) errs.push(`DESIGN.md: invalid hero_archetype "${hero}" (expected H1-H12)`);
+  if (!FOOTER_ARCH_RE.test(footer)) errs.push(`DESIGN.md: invalid footer_archetype "${footer}" (expected F1-F11)`);
+  if (!closing) errs.push("DESIGN.md: missing closing_device");
+
+  for (const dead of ["site/landing/shaders.js", "site/landing/family-shader.js"]) {
+    if (exists(dead)) errs.push(`orphaned WebGL shader file still present: ${dead}`);
+  }
+  record("hero-footer-archetypes", errs.length === 0, errs.length ? errs.join("; ") : `${hero} + ${footer}, 0 orphaned shaders`);
+}
+
+function checkFamilyUniqueness(dir) {
+  const errs = [];
+  const pairs = new Map();
+  const darkAmbient = [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("."));
+  for (const entry of entries) {
+    const candidates = [
+      path.join(dir, entry.name, "DESIGN.md"),
+      path.join(dir, entry.name, "site", "DESIGN.md"),
+    ];
+    const found = candidates.find((p) => fs.existsSync(p));
+    if (!found) continue;
+    const fm = parseDesignFrontmatter(fs.readFileSync(found, "utf8")) || {};
+    const h = String(fm.hero_archetype || "");
+    const f = String(fm.footer_archetype || "");
+    if (!h || !f) continue;
+    const key = `${h}+${f}`;
+    if (pairs.has(key)) errs.push(`duplicate archetype pair ${key}: ${pairs.get(key)} and ${entry.name}`);
+    else pairs.set(key, entry.name);
+    if (h === "H11" || f === "F7") darkAmbient.push(entry.name);
+  }
+  if (darkAmbient.length > 1) errs.push(`multiple H11/F7 dark-void repos: ${darkAmbient.join(", ")}`);
+  record("family-archetype-uniqueness", errs.length === 0, errs.length ? errs.join("; ") : `${pairs.size} unique sibling pairs`);
 }
 
 function checkAntiPatterns() {
@@ -326,7 +378,6 @@ function checkAntiPatterns() {
   record("anti-patterns-hygiene", errs.length === 0, errs.length ? errs.join("; ") : "no 100vw/100vh/transition-all/hash-write/gaming");
 }
 
-
 // Private repo names and internal codenames are matched by truncated SHA-256 so the
 // banned terms themselves never appear in this public repository.
 const BANNED_TERM_HASHES = new Set(["9918f0455cefecd7","137e2a55f90ba98a","095b029eb35a9758","693b286515bd1dd0","13d8e677e4660d13","7287afc74731c5aa","e1e487c249d6054d","0facb269d0e1d402"]);
@@ -349,7 +400,7 @@ function checkForbiddenStrings() {
     "site/animated.html", "site/animated.mjs", "site/directions.html", "site/directions.mjs",
     "site/sticker-sheet.html", "site/sticker-sheet.mjs", "site/catalog-meta.mjs", "site/server.mjs",
     "site/styles/tokens.css", "site/styles/sheet.css",
-    "site/landing/styles.css", "site/landing/app.js", "site/landing/shaders.js", "site/landing/family-shader.js",
+    "site/landing/styles.css", "site/landing/app.js",
   ];
   const patterns = [
     { name: "local-path", re: /(?:\/Users\/|\/home\/)[A-Za-z0-9_.-]+/ },
@@ -366,7 +417,6 @@ function checkForbiddenStrings() {
     const banned = findBannedTerms(text);
     if (banned.length) errs.push(`${rel}: matched private name or codename (${banned.join(", ")})`);
   }
-  // Check visible HTML copy for rubric codes L-09..L-62.
   for (const rel of ["index.html", "site/animated.html", "site/directions.html", "compare/index.html"]) {
     if (!exists(rel)) continue;
     const vis = stripHtmlNoise(read(rel));
@@ -374,24 +424,6 @@ function checkForbiddenStrings() {
     if (/\b(?:lorem ipsum|TODO:|FIXME:|\[Company Name\]|\{\{)\b/i.test(vis)) errs.push(`${rel}: placeholder residue`);
   }
   record("forbidden-strings", errs.length === 0, errs.length ? errs.join("; ") : `${files.length} files clean`);
-}
-
-function checkGlsl() {
-  const errs = [];
-  let blocks = 0;
-  for (const rel of ["site/landing/shaders.js", "site/landing/family-shader.js"]) {
-    if (!exists(rel)) continue;
-    const src = read(rel);
-    for (const m of src.matchAll(/`([\s\S]*?)`/g)) {
-      if (!/\bvoid\s+main\s*\(/.test(m[1]) || !/\b(?:gl_FragColor|gl_Position)\b/.test(m[1])) continue;
-      blocks += 1;
-      const clean = m[1].replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
-      for (const tok of clean.matchAll(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g)) {
-        if (GLSL_RESERVED.has(tok[1])) errs.push(`${rel}: reserved GLSL word "${tok[1]}"`);
-      }
-    }
-  }
-  record("glsl-reserved-words", errs.length === 0, errs.length ? errs.join("; ") : `${blocks} shader blocks clean`);
 }
 
 function checkPackageFiles() {
@@ -423,9 +455,10 @@ checkHeadings();
 checkA11y();
 checkLocalRefs();
 checkDesignTokens();
+checkArchetypes();
+if (FAMILY_DIR) checkFamilyUniqueness(path.resolve(FAMILY_DIR));
 checkAntiPatterns();
 checkForbiddenStrings();
-checkGlsl();
 checkPackageFiles();
 checkBudget();
 
