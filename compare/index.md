@@ -31,7 +31,7 @@
 | --- | --- | --- | --- | --- |
 | Standalone SVGs (svg/) | 175 + 2 compact | Yes | Manual via svg/compact/ | Static sites, Figma imports, and non-React stacks |
 | Combined sprite (sprite.svg) | 175 symbols | Yes | No (master only) | Zero-JS HTML pages using inline <use href> |
-| React entry (./react & ./icons/*) | 208 exports (175 icons) | Yes (1,078 B single ESM) | Automatic at 0 < size <= 16 | Tree-shaken & per-icon React 18+ and TypeScript apps |
+| React entry (./react & ./icons/*) | 208 exports (175 icons) | Yes (1,063 B single ESM) | Automatic at 0 < size <= 16 | Tree-shaken & per-icon React 18+ and TypeScript apps |
 | On-demand motion (./motion) | Zero-dep runtime | Yes (5.8 kB min gzip) | N/A (static by default) | Opt-in reduced-motion and offscreen-safe micro-interactions |
 | JSON catalog (icons.json) | 175 entries | Yes | Includes compactSvg field | Custom pickers, docs generators, and tooling |
 | Animation engine (site/engine/) | 175 stories | No (repo only) | Via specimen sheets | Inspecting or adopting spring-physics hover stories |
@@ -41,7 +41,7 @@
 ## When Open Icon Library fits best
 
 - **You want a compact, consistent 24-unit monochrome set:** 175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).
-- **You consume icons in React 18+ or plain HTML sprites:** Import one React component via ./react or ./icons/<name> (1,078 B minified ESM / 691 B gzip for SearchIcon versus 43,414 B for all 208 exports) or inline sprite.svg once for zero-JavaScript HTML pages.
+- **You consume icons in React 18+ or plain HTML sprites:** Import one React component via ./react or ./icons/<name> (1,063 B minified ESM / 693 B gzip for SearchIcon versus 43,381 B for all 208 exports) or inline sprite.svg once for zero-JavaScript HTML pages.
 - **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (33 files), a dependency-free SVG geometry auditor, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
 - **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 8,785-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
 
@@ -92,7 +92,7 @@ Yes. Both the barrel (@phil8-li/open-icon-library/react) and per-icon subpaths (
 
 ### How small is a single React icon import after tree-shaking?
 
-Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,078 B (691 B gzip) via ./react or 1,086 B (693 B gzip) via ./icons/search, versus 43,414 B (13,925 B gzip) for export * across all 208 exports (2.48% of the full bundle). Package metadata declares sideEffects: false, every icon factory call is marked /* @__PURE__ */, and test/tree-shaking.test.mjs guards single-icon size regressions.
+Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,063 B (693 B gzip) via ./react or 1,071 B (695 B gzip) via ./icons/search, versus 43,381 B (13,916 B gzip) for export * across all 208 exports (2.45% of the full bundle). Package metadata declares sideEffects: false, every icon factory call is marked /* @__PURE__ */, and test/tree-shaking.test.mjs guards single-icon size regressions.
 
 ### How do the 16 px compact icon masters work?
 

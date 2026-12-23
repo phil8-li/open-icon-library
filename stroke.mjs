@@ -1,6 +1,6 @@
 // Numeric strings are valid SVG lengths. Never coerce booleans, hex/bin/oct literals, or CSS units.
 export function isPositive(value) {
-  return (typeof value === "number" || (typeof value === "string" && parseFloat(value) == value)) && value > 0 && value < Infinity
+  return (typeof value === "number" || typeof value === "string") && parseFloat(value) == value && value > 0 && value < Infinity
 }
 
 /** Preserve the caller's stroke whenever absolute scaling isn't meaningful. */

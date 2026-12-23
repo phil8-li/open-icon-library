@@ -29,7 +29,7 @@ The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ship
 
 The 175 glyphs span 4 sets (`core`: 112, `product`: 28, `lucide`: 26, `foundation`: 9) with 146 authored and 29 Lucide-derived icons (all 29 carrying `upstream` metadata, 7 Feather-derived). Of the 175 glyphs, 170 use a `0 0 24 24` viewBox, 27 carry directional `rtl: true` metadata, and 0 have sub-1u tight gaps or viewBox clipping.
 
-Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,078 B** (`691 B` gzip) via `./react` or **1,086 B** (`693 B` gzip) via `./icons/search`, versus **43,414 B** (`13,925 B` gzip) for `export *` across all 208 exports (2.48% of the full bundle). All 175 glyphs now have 100% 3-way parity across `svg/`, `sprite.svg`, and React (see [docs/ALIASES.md](docs/ALIASES.md) and [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
+Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,063 B** (`693 B` gzip) via `./react` or **1,071 B** (`695 B` gzip) via `./icons/search`, versus **43,381 B** (`13,916 B` gzip) for `export *` across all 208 exports (2.45% of the full bundle). All 175 glyphs now have 100% 3-way parity across `svg/`, `sprite.svg`, and React (see [docs/ALIASES.md](docs/ALIASES.md) and [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
 
 ## Who it is for
 
