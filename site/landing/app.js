@@ -1,4 +1,4 @@
-// Open Icon Library — landing page runtime (zero dependencies).
+// Open Icon Library — H9 + F4 landing page runtime (zero dependencies, zero WebGL shaders).
 import {
   CATEGORY_ORDER,
   SET_ORDER,
@@ -7,8 +7,6 @@ import {
   initTheme,
   parseIconSvg,
 } from "../catalog-meta.mjs";
-import { mountShader } from "./family-shader.js";
-import { FOOTER_FRAG, HERO_FRAG } from "./shaders.js";
 
 const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -22,87 +20,27 @@ const restoreSmooth = () => {
 window.addEventListener("pointerdown", restoreSmooth, { passive: true });
 window.addEventListener("wheel", restoreSmooth, { passive: true });
 
-// ---- Shaders (Light & Dark adaptive palettes) ----
-function shaderPalette(isDark, kind) {
-  if (isDark) {
-    return kind === "hero"
-      ? { colorA: "#1d4ed8", colorB: "#63afff", bg: "#0f0f0f", intensity: 0.36, isDark: true }
-      : { colorA: "#1d4ed8", colorB: "#63afff", bg: "#0f0f0f", intensity: 0.62, isDark: true };
-  }
-  return kind === "hero"
-    ? { colorA: "#1d4ed8", colorB: "#63afff", bg: "#ffffff", intensity: 0.24, isDark: false }
-    : { colorA: "#1d4ed8", colorB: "#63afff", bg: "#ffffff", intensity: 0.34, isDark: false };
-}
-
-const initialDark = document.documentElement.dataset.theme === "dark";
-const heroHost = document.getElementById("hero-shader");
-const footerHost = document.getElementById("footer-shader");
-
-const heroShader = mountShader({
-  host: heroHost,
-  fragment: HERO_FRAG,
-  ...shaderPalette(initialDark, "hero"),
-  angle: -0.38,
-  defer: false,
-  stillTime: 5.2,
-  pointerTarget: document.getElementById("top"),
-});
-
-const footerShader = mountShader({
-  host: footerHost,
-  fragment: FOOTER_FRAG,
-  ...shaderPalette(initialDark, "footer"),
-  angle: -0.38,
-  defer: true,
-  stillTime: 7.8,
-  pointerTarget: document.getElementById("footer"),
-});
-
-// ---- Theme toggle (pre-paint oil-theme synced across all toggles) ----
+// ---- Theme toggle (pre-paint oil-theme synced across all pages) ----
 initTheme(document.querySelectorAll(".js-theme-toggle"));
-window.addEventListener("oil-theme-change", (e) => {
-  const isDark = e.detail?.theme === "dark";
-  heroShader.setPalette(shaderPalette(isDark, "hero"));
-  footerShader.setPalette(shaderPalette(isDark, "footer"));
-});
 
 // ---- Synchronized hero entrance (single fail-open barrier) ----
 const fontsReady = (document.fonts && document.fonts.ready)
   ? document.fonts.ready.catch(() => {})
   : Promise.resolve();
-const failOpenHero = new Promise((r) => setTimeout(r, 600));
-Promise.race([Promise.all([fontsReady, heroShader.ready]), failOpenHero]).then(() => {
+const failOpenHero = new Promise((r) => setTimeout(r, 350));
+Promise.race([fontsReady, failOpenHero]).then(() => {
   document.documentElement.classList.add("hero-done");
 });
 
-// ---- Post-hero frosted sticky nav (hidden + inert over hero and footer) ----
-const navEl = document.querySelector("[data-nav]");
-const heroEl = document.getElementById("top");
-const footerEl = document.getElementById("footer");
-const brandLink = document.getElementById("nav-brand-link");
+// ---- Scroll-to-top links (brand mark & F4 Back to top) ----
 const h1El = document.getElementById("hero-heading");
-
-let navShown = false;
-function updateNav() {
-  if (!navEl || !heroEl || !footerEl) return;
-  const heroBottom = heroEl.getBoundingClientRect().bottom;
-  const footerTop = footerEl.getBoundingClientRect().top;
-  // Match scroll-padding-block-start (76px) so jumping straight to #browse shows the sticky nav.
-  const pastHero = navShown ? heroBottom <= 108 : heroBottom <= 96;
-  const beforeFooter = footerTop > 64;
-  const next = pastHero && beforeFooter;
-  if (next !== navShown) {
-    navShown = next;
-    navEl.dataset.visible = String(next);
-    navEl.inert = !next;
-  }
-}
-
-brandLink?.addEventListener("click", (e) => {
+function scrollToTop(e) {
   e.preventDefault();
   window.scrollTo({ top: 0, behavior: reducedMq.matches ? "auto" : "smooth" });
   h1El?.focus({ preventScroll: true });
-});
+}
+document.getElementById("nav-brand-link")?.addEventListener("click", scrollToTop);
+document.getElementById("back-to-top")?.addEventListener("click", scrollToTop);
 
 // ---- Scroll reveals (fail-open, never trapped invisible) ----
 const revealEls = [...document.querySelectorAll(".reveal")];
@@ -130,149 +68,23 @@ if (!reducedMq.matches && "IntersectionObserver" in window) {
   window.setTimeout(() => {
     for (const el of revealEls) el.classList.add("is-visible");
     rio.disconnect();
-  }, 2200);
+  }, 2000);
 } else {
   for (const el of revealEls) el.classList.add("is-visible");
 }
 
-// ---- Footer 3-layer scroll parallax (0px under reduced motion or <= 1120px) ----
-const footerSel = document.getElementById("footer-sel");
-const footerTweak = document.getElementById("footer-tweak");
-const footerBand = document.getElementById("footer-band");
-
-function updateParallax() {
-  if (!footerEl || !footerSel || !footerTweak || !footerBand) return;
-  if (reducedMq.matches || window.innerWidth <= 1120) {
-    footerSel.style.transform = "";
-    footerTweak.style.transform = "";
-    footerBand.style.transform = "";
-    return;
-  }
-  const rect = footerEl.getBoundingClientRect();
-  const vh = window.innerHeight || 900;
-  const total = Math.max(1, rect.height);
-  const progress = Math.max(0, Math.min(1, (vh - rect.top) / total));
-  if (progress >= 0.995 || progress <= 0) {
-    footerSel.style.transform = "";
-    footerTweak.style.transform = "";
-    footerBand.style.transform = "";
-    return;
-  }
-  const lag = 1 - progress;
-  footerSel.style.transform = `translate3d(0, ${(lag * 32).toFixed(1)}px, 0)`;
-  footerTweak.style.transform = `translate3d(0, ${(-lag * 22).toFixed(1)}px, 0)`;
-  footerBand.style.transform = `translate3d(0, ${(lag * 20).toFixed(1)}px, 0)`;
-}
-
 let scrollRaf = 0;
 function onScrollOrResize() {
-  updateNav();
   if (!scrollRaf) {
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
       markVisibleInView();
-      updateParallax();
     });
   }
 }
 window.addEventListener("scroll", onScrollOrResize, { passive: true });
 window.addEventListener("resize", onScrollOrResize, { passive: true });
-updateNav();
 markVisibleInView();
-updateParallax();
-
-// ---- Interactive cycling typographic pill in hero ----
-const PILL_WORDS = ["SVG", "React", "animated", "24px"];
-const tokenBtn = document.getElementById("hero-token");
-const tokenText = document.getElementById("hero-token-text");
-const pauseBtn = document.getElementById("hero-pause-btn");
-const pauseIcon = document.getElementById("hero-pause-icon");
-
-let pillIndex = 0;
-let pillHovered = false;
-let pillFocused = false;
-let pillInView = true;
-let pillUserPaused = false;
-let pillTimer = 0;
-
-function measurePillWidth(word) {
-  if (!tokenBtn) return null;
-  const probe = document.createElement("span");
-  probe.className = "token-measure";
-  probe.textContent = word;
-  tokenBtn.parentElement.append(probe);
-  const w = Math.ceil(probe.getBoundingClientRect().width);
-  probe.remove();
-  return w;
-}
-
-function setPillWord(nextIndex, animate = true) {
-  if (!tokenBtn || !tokenText) return;
-  pillIndex = (nextIndex + PILL_WORDS.length) % PILL_WORDS.length;
-  const word = PILL_WORDS[pillIndex];
-  const w = measurePillWidth(word);
-  if (w) tokenBtn.style.width = `${w}px`;
-  if (!animate || reducedMq.matches) {
-    tokenText.textContent = word;
-    tokenText.classList.remove("is-out");
-    return;
-  }
-  tokenText.classList.add("is-out");
-  window.setTimeout(() => {
-    tokenText.textContent = word;
-    tokenText.classList.remove("is-out");
-  }, 150);
-}
-
-function canCyclePill() {
-  return !reducedMq.matches && !pillHovered && !pillFocused && !pillUserPaused && pillInView && !document.hidden;
-}
-
-function schedulePill(delay = 3600) {
-  window.clearTimeout(pillTimer);
-  pillTimer = 0;
-  if (!canCyclePill()) return;
-  pillTimer = window.setTimeout(() => {
-    if (!canCyclePill()) return;
-    setPillWord(pillIndex + 1, true);
-    schedulePill(3400);
-  }, delay);
-}
-
-fontsReady.then(() => {
-  setPillWord(0, false);
-  schedulePill(3800);
-});
-window.addEventListener("resize", () => setPillWord(pillIndex, false), { passive: true });
-tokenBtn?.addEventListener("click", () => {
-  setPillWord(pillIndex + 1, true);
-  schedulePill(4200);
-});
-tokenBtn?.addEventListener("pointerenter", () => { pillHovered = true; schedulePill(); });
-tokenBtn?.addEventListener("pointerleave", () => { pillHovered = false; schedulePill(2600); });
-tokenBtn?.addEventListener("focus", () => { pillFocused = true; schedulePill(); });
-tokenBtn?.addEventListener("blur", () => { pillFocused = false; schedulePill(2600); });
-document.addEventListener("visibilitychange", () => schedulePill(2800));
-reducedMq.addEventListener("change", () => {
-  schedulePill(3000);
-  updateParallax();
-});
-
-if (heroEl && "IntersectionObserver" in window) {
-  new IntersectionObserver((entries) => {
-    pillInView = Boolean(entries[0]?.isIntersecting);
-    schedulePill(2800);
-  }, { threshold: 0.1 }).observe(heroEl);
-}
-
-pauseBtn?.addEventListener("click", () => {
-  pillUserPaused = !pillUserPaused;
-  pauseBtn.setAttribute("aria-pressed", String(pillUserPaused));
-  const pauseLabel = document.getElementById("hero-pause-label");
-  if (pauseLabel) pauseLabel.textContent = pillUserPaused ? "Resume headline" : "Pause headline";
-  pauseIcon?.setAttribute("href", pillUserPaused ? "#ic-play" : "#ic-pause");
-  schedulePill(2200);
-});
 
 // ---- Toast & clipboard copy ----
 const toastEl = document.getElementById("toast");
@@ -336,7 +148,6 @@ function flashCopyBtn(btn, labelText) {
 for (const btn of document.querySelectorAll("[data-copy]")) {
   btn.addEventListener("click", async () => {
     const box = btn.closest(".path-cmd");
-    // Prefer the exact source command (newline-joined); fall back to one line per .t-cmd row.
     const explicit = btn.getAttribute("data-copy-text");
     const lines = explicit
       ? explicit.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
@@ -390,143 +201,92 @@ const browserState = {
   selected: null,
 };
 
-// ---- Hero interactive keyline stage ----
-const stageEls = {
-  name: document.getElementById("stage-name"),
-  spec: document.getElementById("stage-spec"),
-  board: document.getElementById("draft-board"),
-  glyph: document.getElementById("draft-glyph"),
-  sizes: document.getElementById("stage-sizes"),
-  story: document.getElementById("stage-story"),
-  importCode: document.getElementById("stage-import"),
-  copyBtn: document.getElementById("stage-copy-btn"),
-  playBtn: document.getElementById("stage-play-btn"),
-  keylinesBtn: document.getElementById("stage-keylines-btn"),
-  strip: document.getElementById("stage-strip"),
-};
+// ---- H9 Hero: live 4x3 specimen drafting grid + quick directory search ----
+const specimenGrid = document.getElementById("specimen-grid");
+const specimenCode = document.getElementById("specimen-code");
+const specimenStatus = document.getElementById("specimen-status");
+const allKeylinesBtn = document.getElementById("hero-all-keylines");
+let specimenStatusTimer = 0;
 
-const HERO_FALLBACK_COPY = {
-  "pen-tool": { title: "Vector pen nib", body: "steps left, touches down, and drafts a smooth curve straight from its tip.", rung: 2 },
-  bell: { title: "Bell", body: "clapper launches first on a brisk spring and drives the shell 55 ms later.", rung: 1 },
-  aperture: { title: "Camera iris", body: "six flat blades swirl closed to a pinhole, pause, and open back to rest.", rung: 2 },
-  search: { title: "Magnifying glass", body: "lens sweeps left across the frame, pauses, glides right, and settles.", rung: 1 },
-  compass: { title: "Compass needle", body: "outer bezel holds steady while the needle swings and locks onto North.", rung: 1 },
-  "paper-plane": { title: "Paper plane", body: "banks out top-right while a fresh copy glides in from the left edge.", rung: 1 },
-  "folder-open": { title: "Open folder", body: "sheet lifts out from behind the front pocket and stays lifted while hovered.", rung: 2 },
-  "shield-check": { title: "Verified shield", body: "checkmark tip draws back partway, pauses, and strikes up again.", rung: 3 },
-};
-
-let activeHeroIcon = "pen-tool";
-let heroDispose = null;
-
-async function playHeroGlyph() {
-  if (!stageEls.glyph || !stageEls.board) return;
-  let engine;
-  try {
-    engine = await loadEngine();
-  } catch {
-    return;
-  }
-  const { player, stories } = engine;
-  if (!heroDispose) {
-    heroDispose = player.bindHost(stageEls.board, stageEls.glyph, activeHeroIcon);
-  }
-  const st = stories[activeHeroIcon];
-  if (st && stageEls.spec) {
-    stageEls.spec.textContent = `24×24 · 2.0u · Rung ${st.rung} · ${st.duration} ms`;
-  }
-  player.playSlot(stageEls.glyph, { restart: true, releaseAfterHold: true });
+function showSpecimenReadout(cell) {
+  if (!cell || !specimenCode) return;
+  const exportName = cell.dataset.export || cell.dataset.specimen;
+  specimenCode.textContent = `<${exportName} /> · 24×24 · 2.0u`;
 }
 
-function selectHeroGlyph(name, { shouldPlay = false } = {}) {
-  const icon = iconByName.get(name);
-  if (!icon || !stageEls.glyph) return;
-  activeHeroIcon = name;
-  if (heroDispose) {
-    heroDispose();
-    heroDispose = null;
+if (specimenGrid) {
+  const cells = [...specimenGrid.querySelectorAll(".specimen-cell")];
+
+  for (const cell of cells) {
+    cell.addEventListener("pointerenter", () => showSpecimenReadout(cell));
+    cell.addEventListener("focus", () => showSpecimenReadout(cell));
+
+    cell.addEventListener("click", async () => {
+      const exportName = cell.dataset.export || cell.dataset.specimen;
+      const wasPinned = cell.dataset.keyline === "true";
+
+      if (specimenGrid.dataset.allKeylines === "true") {
+        cell.dataset.keyline = String(!wasPinned);
+        cell.setAttribute("aria-pressed", String(!wasPinned));
+      } else {
+        for (const other of cells) {
+          if (other !== cell) {
+            other.dataset.keyline = "false";
+            other.setAttribute("aria-pressed", "false");
+          }
+        }
+        const next = !wasPinned;
+        cell.dataset.keyline = String(next);
+        cell.setAttribute("aria-pressed", String(next));
+      }
+
+      showSpecimenReadout(cell);
+      const snippet = `import { ${exportName} } from "@phil8-li/open-icon-library/react"`;
+      const ok = await copyString(snippet);
+      if (specimenStatus) {
+        specimenStatus.textContent = ok
+          ? `Copied <${exportName} /> React import`
+          : `<${exportName} /> keylines ${cell.dataset.keyline === "true" ? "on" : "off"}`;
+        specimenStatus.dataset.state = ok ? "copied" : "";
+        window.clearTimeout(specimenStatusTimer);
+        specimenStatusTimer = window.setTimeout(() => {
+          specimenStatus.textContent = "Click any glyph for keylines & React import";
+          specimenStatus.dataset.state = "";
+        }, 2600);
+      }
+      if (ok) announce(`Copied <${exportName} /> React import`);
+    });
   }
 
-  const big = parseIconSvg(icon.svg, { size: 24, strokeWidth: 2 });
-  if (big) stageEls.glyph.replaceChildren(big);
-
-  for (const cell of stageEls.sizes?.querySelectorAll(".stage-size-cell") || []) {
-    const sz = Number(cell.dataset.sz || 24);
-    const small = parseIconSvg(svgMarkupFor(icon, sz), { size: sz, strokeWidth: 2 });
-    const oldSvg = cell.querySelector("svg");
-    if (small && oldSvg) oldSvg.replaceWith(small);
-  }
-
-  const meta = getSvgMeta(icon.svg);
-  const fb = HERO_FALLBACK_COPY[name];
-  if (stageEls.name) stageEls.name.textContent = name;
-  if (stageEls.spec) {
-    const vbShort = meta.viewBox === "0 0 24 24" ? "24×24" : meta.viewBox;
-    stageEls.spec.textContent = fb ? `${vbShort} · 2.0u · Rung ${fb.rung}` : `${vbShort} · ${meta.paint}`;
-  }
-  if (stageEls.board) {
-    stageEls.board.setAttribute("aria-label", `Play ${name} animation on 24-unit drafting grid`);
-  }
-  if (stageEls.story && fb) {
-    stageEls.story.replaceChildren();
-    const strong = document.createElement("strong");
-    strong.textContent = `${fb.title}:`;
-    stageEls.story.append(strong, ` ${fb.body}`);
-  }
-  const alias = icon.aliases?.[0];
-  if (stageEls.importCode) {
-    stageEls.importCode.textContent = alias
-      ? `import { ${alias} } from "@phil8-li/open-icon-library/react"`
-      : `<svg width="24" height="24"><use href="#icon-${name}"></use></svg>`;
-  }
-
-  for (const btn of stageEls.strip?.querySelectorAll(".stage-pick") || []) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.heroIcon === name));
-  }
-
-  if (shouldPlay && !reducedMq.matches) {
-    void playHeroGlyph();
-  }
+  allKeylinesBtn?.addEventListener("click", () => {
+    const next = specimenGrid.dataset.allKeylines !== "true";
+    specimenGrid.dataset.allKeylines = String(next);
+    allKeylinesBtn.setAttribute("aria-pressed", String(next));
+    for (const cell of cells) {
+      cell.dataset.keyline = String(next);
+      cell.setAttribute("aria-pressed", String(next));
+    }
+    if (specimenStatus) {
+      specimenStatus.dataset.state = "";
+      specimenStatus.textContent = next
+        ? "All 12 drafting keylines active"
+        : "Click any glyph for keylines & React import";
+    }
+  });
 }
-
-stageEls.strip?.addEventListener("click", (e) => {
-  const btn = e.target.closest(".stage-pick");
-  if (!btn) return;
-  selectHeroGlyph(btn.dataset.heroIcon, { shouldPlay: true });
-});
-
-stageEls.board?.addEventListener("click", () => {
-  if (!reducedMq.matches) void playHeroGlyph();
-});
-stageEls.board?.addEventListener("pointerenter", (e) => {
-  if (e.pointerType !== "touch" && !reducedMq.matches) void playHeroGlyph();
-});
-stageEls.playBtn?.addEventListener("click", () => {
-  if (!reducedMq.matches) void playHeroGlyph();
-});
-stageEls.keylinesBtn?.addEventListener("click", () => {
-  const on = stageEls.board?.dataset.keylines !== "false";
-  if (stageEls.board) stageEls.board.dataset.keylines = String(!on);
-  stageEls.keylinesBtn.setAttribute("aria-pressed", String(!on));
-});
-stageEls.copyBtn?.addEventListener("click", async () => {
-  const code = stageEls.importCode?.textContent?.trim();
-  if (!code) return;
-  if (await copyString(code)) {
-    flashCopyBtn(stageEls.copyBtn, false);
-    announce("Import snippet copied");
-  }
-});
 
 // ---- Unified 175-icon browser ----
 const bEls = {
   search: document.getElementById("icon-search"),
+  heroSearch: document.getElementById("hero-search"),
+  heroSearchForm: document.getElementById("hero-search-form"),
   group: document.getElementById("icon-group"),
   sizeSeg: document.getElementById("size-seg"),
   strokeSeg: document.getElementById("stroke-seg"),
   animateToggle: document.getElementById("animate-toggle"),
   count: document.getElementById("icon-count"),
   groups: document.getElementById("icon-groups"),
+  browseSection: document.getElementById("browse"),
   inspector: document.getElementById("inspector"),
   inspPreview: document.getElementById("insp-preview"),
   inspTrueRow: document.getElementById("insp-true-row"),
@@ -557,7 +317,7 @@ function loadSemanticSearch() {
     ])
       .then(([mod, data]) => {
         semanticSearch = mod.createIconSearch(data);
-        if (browserState.query.trim()) renderBrowser();
+        if (browserState.query.trim() && browserState.icons.length) renderBrowser();
         return semanticSearch;
       })
       .catch(() => {
@@ -808,13 +568,48 @@ function renderBrowser() {
   restoreFocus?.focus({ preventScroll: true });
 }
 
-bEls.search?.addEventListener("focus", () => {
-  void loadSemanticSearch();
+// The search data loads on the first use of either search box, and never with the page.
+for (const input of [bEls.search, bEls.heroSearch]) {
+  input?.addEventListener("focus", () => void loadSemanticSearch());
+  input?.addEventListener("input", () => {
+    if (input.value.trim()) void loadSemanticSearch();
+  });
+}
+
+// Sync hero directory search and set jumps into the full 175-icon browser
+bEls.heroSearch?.addEventListener("input", () => {
+  browserState.query = bEls.heroSearch.value;
+  if (bEls.search) bEls.search.value = browserState.query;
+  if (browserState.icons.length) renderBrowser();
 });
+
+bEls.heroSearchForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  browserState.query = bEls.heroSearch?.value || "";
+  if (bEls.search) bEls.search.value = browserState.query;
+  if (browserState.icons.length) renderBrowser();
+  bEls.browseSection?.scrollIntoView({ behavior: reducedMq.matches ? "auto" : "smooth", block: "start" });
+  bEls.search?.focus({ preventScroll: true });
+});
+
+for (const jumpBtn of document.querySelectorAll("[data-jump-set]")) {
+  jumpBtn.addEventListener("click", () => {
+    const setId = jumpBtn.dataset.jumpSet;
+    if (!setId) return;
+    browserState.groupBy = "set";
+    browserState.groupId = setId;
+    browserState.query = "";
+    if (bEls.search) bEls.search.value = "";
+    if (bEls.heroSearch) bEls.heroSearch.value = "";
+    if (bEls.group) bEls.group.value = `set:${setId}`;
+    if (browserState.icons.length) renderBrowser();
+    bEls.browseSection?.scrollIntoView({ behavior: reducedMq.matches ? "auto" : "smooth", block: "start" });
+  });
+}
 
 bEls.search?.addEventListener("input", () => {
   browserState.query = bEls.search.value;
-  if (browserState.query.trim()) void loadSemanticSearch();
+  if (bEls.heroSearch) bEls.heroSearch.value = browserState.query;
   renderBrowser();
 });
 
@@ -997,107 +792,6 @@ async function hydrateDirectionPreview() {
   );
 }
 
-// ---- Signature Footer interactive inspector ----
-const ftEls = {
-  sel: document.getElementById("footer-sel"),
-  tag: document.getElementById("footer-tag"),
-  glyph: document.getElementById("footer-glyph"),
-  name: document.getElementById("ft-glyph-name"),
-  glyphs: document.getElementById("ft-glyphs"),
-  stroke: document.getElementById("ft-stroke"),
-  strokeVal: document.getElementById("ft-stroke-val"),
-  scale: document.getElementById("ft-scale"),
-  scaleVal: document.getElementById("ft-scale-val"),
-  keylines: document.getElementById("ft-keylines"),
-  play: document.getElementById("ft-play"),
-};
-
-const ftState = {
-  icon: "pen-tool",
-  stroke: 2,
-  scale: 100,
-  keylines: true,
-};
-let ftDispose = null;
-
-function renderFooterGlyph() {
-  const icon = iconByName.get(ftState.icon);
-  if (!ftEls.glyph) return;
-  if (ftDispose) {
-    ftDispose();
-    ftDispose = null;
-  }
-  const markup = icon ? icon.svg : ftEls.glyph.innerHTML;
-  const svg = parseIconSvg(markup, { size: 24, strokeWidth: ftState.stroke });
-  if (svg) ftEls.glyph.replaceChildren(svg);
-  ftEls.glyph.style.transform = `scale(${(ftState.scale / 100).toFixed(2)})`;
-  if (ftEls.name) ftEls.name.textContent = ftState.icon;
-  if (ftEls.tag) ftEls.tag.textContent = `${ftState.icon} · 24px`;
-  if (ftEls.sel) ftEls.sel.setAttribute("aria-label", `Play ${ftState.icon} animation in footer specimen`);
-}
-
-async function playFooterGlyph() {
-  if (!ftEls.glyph || !ftEls.sel || reducedMq.matches) return;
-  let eng;
-  try {
-    eng = loadedEngine || (await loadEngine());
-  } catch {
-    return;
-  }
-  loadedEngine = eng;
-  if (!ftDispose) {
-    ftDispose = eng.player.bindHost(ftEls.sel, ftEls.glyph, ftState.icon);
-  }
-  eng.player.playSlot(ftEls.glyph, { restart: true, releaseAfterHold: true });
-}
-
-ftEls.glyphs?.addEventListener("click", (e) => {
-  const btn = e.target.closest(".tweak-glyph-btn");
-  if (!btn) return;
-  ftState.icon = btn.dataset.ftIcon;
-  for (const b of ftEls.glyphs.querySelectorAll(".tweak-glyph-btn")) {
-    b.setAttribute("aria-pressed", String(b === btn));
-  }
-  renderFooterGlyph();
-  void playFooterGlyph();
-});
-
-function syncRangeFill(input) {
-  if (!input) return;
-  const min = Number(input.min || 0);
-  const max = Number(input.max || 100);
-  const val = Number(input.value || 0);
-  const pct = max > min ? (val - min) / (max - min) : 0;
-  input.style.setProperty("--p", pct.toFixed(4));
-}
-syncRangeFill(ftEls.stroke);
-syncRangeFill(ftEls.scale);
-
-ftEls.stroke?.addEventListener("input", () => {
-  ftState.stroke = Number(ftEls.stroke.value);
-  if (ftEls.strokeVal) ftEls.strokeVal.textContent = `${ftState.stroke.toFixed(2)}u`;
-  ftEls.stroke.setAttribute("aria-valuetext", `${ftState.stroke.toFixed(2)} units`);
-  syncRangeFill(ftEls.stroke);
-  renderFooterGlyph();
-});
-
-ftEls.scale?.addEventListener("input", () => {
-  ftState.scale = Number(ftEls.scale.value);
-  if (ftEls.scaleVal) ftEls.scaleVal.textContent = `${ftState.scale}%`;
-  ftEls.scale.setAttribute("aria-valuetext", `${ftState.scale} percent`);
-  syncRangeFill(ftEls.scale);
-  if (ftEls.glyph) ftEls.glyph.style.transform = `scale(${(ftState.scale / 100).toFixed(2)})`;
-});
-
-ftEls.keylines?.addEventListener("click", () => {
-  ftState.keylines = !ftState.keylines;
-  ftEls.keylines.setAttribute("aria-checked", String(ftState.keylines));
-  if (ftEls.sel) ftEls.sel.dataset.keylines = String(ftState.keylines);
-});
-
-ftEls.play?.addEventListener("click", () => void playFooterGlyph());
-ftEls.sel?.addEventListener("click", () => void playFooterGlyph());
-
 // ---- Load catalog & hydrate interactive regions (fail-open with Retry) ----
 const CATALOG_TIMEOUT_MS = 12000;
 let catalogLoading = false;
@@ -1172,10 +866,8 @@ async function initCatalog({ focusAfter = false } = {}) {
     iconByName.clear();
     for (const icon of icons) iconByName.set(icon.name, icon);
 
-    selectHeroGlyph(activeHeroIcon, { shouldPlay: false });
     renderBrowser();
     hydrateShowcaseSamples();
-    renderFooterGlyph();
     void hydrateDirectionPreview();
     if (focusAfter) bEls.search?.focus({ preventScroll: true });
   } catch (err) {

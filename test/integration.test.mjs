@@ -65,6 +65,20 @@ test("the counts in tools/entity.json are the counts of the checkout", () => {
   assert.deepEqual(entity.exports.map((row) => row.subpath).sort(), Object.keys(json("package.json").exports).sort())
 })
 
+test("the landing page shows the current numbers and drawings", () => {
+  const home = read("index.html").replace(/<script[\s\S]*?<\/script>/g, "")
+  const { counts, testCount, softwareVersion } = entity
+  for (const [text, times] of [
+    [`${counts.tarballFiles} FILES · ${counts.tarballPacked}`, 1], [`${counts.tarballFiles} files · ${counts.tarballPacked} packed`, 1], [`${counts.tarballFiles} files (${counts.tarballPacked} packed`, 1],
+    [`${counts.singleIconBytes} (${counts.singleIconShare})`, 1], [counts.fullBundleBytes, 2], [`v${softwareVersion}`, 1],
+    [`${counts.compactMasters} × 16px masters`, 1], [`plus ${counts.compactMasters} compact 16 px masters`, 1], [`${counts.compactMasters} dense glyphs`, 1],
+    [`${testCount} / ${testCount} passing`, 1], [`across ${testCount} tests`, 1], [`all ${testCount} <code>`, 1], [`the ${testCount}-test suite`, 1],
+  ]) assert.equal(home.split(text).length - 1, times, `index.html: "${text}"`)
+  const specimens = [...home.matchAll(/data-specimen="([a-z0-9-]+)"[\s\S]*?<span class="specimen-glyph">(<svg[\s\S]*?<\/svg>)<\/span>/g)]
+  assert.equal(specimens.length, 12)
+  for (const [, name, svg] of specimens) assert.equal(svg, read(`svg/${name}.svg`).trim(), `${name} in the hero`)
+})
+
 test("the gates run, and do not pass in silence, when the checkout is reached through a link", () => {
   const dir = mkdtempSync(join(tmpdir(), "oil-link-"))
   try {

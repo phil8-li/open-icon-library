@@ -222,8 +222,14 @@ function injectHomeJsonLd(html, entity, dateModified) {
 }
 
 function injectHomeInstallPin(html, entity) {
-  const urlRe = new RegExp(`https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/[0-9a-f]{7,40}`, "g")
+  const urlRe = new RegExp(`(https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/)[0-9a-f]{40}`, "g")
   let next = html.replace(urlRe, entity.downloadUrl)
+  // Three labels show the short form: the rail button, the command in the hero, and the footer.
+  const short = entity.pinnedSha.slice(0, 7)
+  next = next
+    .replace(/(tar\.gz\/)[0-9a-f]{7}(…)/g, `$1${short}$2`)
+    .replace(/(npm i …)[0-9a-f]{7}\b/g, `$1${short}`)
+    .replace(/(pin <code>)[0-9a-f]{7}(<\/code>)/g, `$1${short}$2`)
   const sha = entity.pinnedSha
   if (/^[0-9a-f]{40}$/.test(sha)) {
     next = next.replace(
@@ -355,6 +361,7 @@ function buildIndexMd(entity, icons, dateModified) {
     `- [Issue tracker](${entity.issuesUrl})`,
     "- [Open Design System](https://github.com/phil8-li/open-design-system)",
     "- [Open Illustration](https://github.com/phil8-li/open-illustration)",
+    "- [Open Note Editor](https://github.com/phil8-li/open-note-editor)",
     "",
   ]
   return lines.join("\n")
