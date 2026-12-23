@@ -49,6 +49,12 @@ function createDom({ observers: withObservers = true } = {}) {
     get text() {
       return [...this.values].map(([name, [value, priority]]) => `${name}: ${value}${priority && " !important"};`).join(" ")
     }
+    get cssText() {
+      return this.text
+    }
+    set cssText(value) {
+      this.owner.setAttribute("style", value)
+    }
     getPropertyValue(name) {
       return this.values.get(name)?.[0] ?? ""
     }
@@ -491,6 +497,53 @@ test("a slot can be used again after a swap, in the same task and by the next st
     assert.equal(shown(slot).length, 1)
     host.fire("pointerleave")
     scene.finish()
+  } finally {
+    dom.restore()
+  }
+})
+
+test("a story that repeats itself from onDone never runs twice in one slot, and ends with the binding", () => {
+  const scene = hoverScene()
+  const { dom, slot, icon, motion, unbind } = scene
+  const other = createMotionController({ stories: { s: story() }, onError: (error) => errors.push(error) })
+  const errors = []
+  try {
+    const repeat = (run) => run?.onDone(() => repeat(motion.play(slot)))
+    repeat(motion.play(slot))
+    assert.equal(slot.children.length, 2)
+    const run = motion.play(slot)
+    dom.settle()
+    assert.equal(slot.children.length, 2, "one original and one copy after a restart")
+    assert.equal(run.state, "running")
+
+    // A second controller loses here: the first one starts again at once.
+    other.bind(dom.el("button"), slot, "s")
+    assert.equal(other.play(slot), null)
+    dom.settle()
+    assert.equal(slot.children.length, 2)
+    assert.equal(errors[0].code, "stage-failed")
+    other.dispose()
+
+    // `stop()` ends one run. The next one, that its callback starts, still hears `stopAll()` and pauses.
+    motion.stop(slot)
+    motion.pauseAll()
+    assert.equal(motion.getStats().activeRuns, 1)
+    assert.deepEqual({ ...dom.leaks(), listeners: 0 }, { ...NO_LEAKS, animations: 1, observers: 1, copies: 1 })
+    motion.resumeAll()
+
+    // The host swaps the icon and plays again before the observer hears of it.
+    const next = dom.el("svg")
+    slot.removeChild(icon)
+    slot.insertBefore(next, null)
+    assert.equal(motion.play(slot, { restart: false }).originalSvg, next)
+    dom.settle()
+    assert.equal(slot.children.length, 2)
+
+    unbind()
+    assert.deepEqual(slot.children, [next])
+    assert.equal(motion.getStats().activeRuns, 0)
+    motion.dispose()
+    assert.deepEqual(dom.leaks(), NO_LEAKS)
   } finally {
     dom.restore()
   }

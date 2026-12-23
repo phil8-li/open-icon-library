@@ -180,7 +180,10 @@ function placeStage(slot, original, stage, onLost) {
   const parent = original.parentNode;
   if (!parent) throw new Error("The <svg> has no parent node.");
   const { style } = original;
-  const read = (name) => [style.getPropertyValue(name), style.getPropertyPriority(name)];
+  const read = (name, { style } = original) => [
+    style.getPropertyValue(name),
+    style.getPropertyPriority(name),
+  ];
   const isHidden = () => read("display").join() === "none,important";
   const isPlaced = () => original.parentNode === parent && slot.contains(original);
 
@@ -196,16 +199,16 @@ function placeStage(slot, original, stage, onLost) {
   hide();
   const hiddenText = original.getAttribute("style");
 
-  // Property by property, because the story may have written styles of its own to the stage.
+  // As one text, because a shorthand with var() has no value to copy property by property.
+  // Then put back the styles that only the story wrote.
   const followStyle = () => {
-    const previous = names;
+    const own = Array.from(stage.style)
+      .filter((name) => !names.includes(name))
+      .map((name) => [name, ...read(name, stage)]);
     names = Array.from(style);
-    for (const name of [...previous, ...names]) {
-      if (name !== "display") stage.style.setProperty(name, ...read(name));
-    }
-    if (isHidden()) return;
-    hide();
-    stage.style.setProperty("display", ...display);
+    stage.style.cssText = style.cssText;
+    if (!isHidden()) hide();
+    for (const args of [...own, ["display", ...display]]) stage.style.setProperty(...args);
   };
 
   // The observer calls this in the microtask after the host's update, so no frame shows two icons
@@ -320,6 +323,8 @@ export class MotionStoryRun {
     this._tick = this._tick.bind(this);
 
     runsByIcon.get(originalSvg)?.cancel();
+    // Two copies of one icon would push each other away from its side without end.
+    if (runsByIcon.has(originalSvg)) throw new Error("A callback started another story here.");
     this.stageSvg = originalSvg.cloneNode(true);
     if (this.stageSvg.dataset) {
       this.stageSvg.dataset.fxActive = "true";
@@ -930,7 +935,7 @@ export function createMotionController(options = {}) {
         }
       }
     }
-    busyBindings.delete(binding);
+    syncBusy(binding);
   }
 
   function scheduleClickHold(binding, run) {
@@ -1161,7 +1166,7 @@ export function createMotionController(options = {}) {
     // The host has just swapped its icon and the observer has not told the run yet.
     if (existing && !existing._stage.isPlaced()) {
       existing.cancel();
-      existing = null;
+      existing = binding.run;
     }
 
     if (existing) {
@@ -1180,6 +1185,8 @@ export function createMotionController(options = {}) {
         }
       }
       existing.cancel();
+      // An `onDone` callback has started the next story already.
+      if (binding.run) return binding.run;
     }
 
     if (!isSeek && !isSlotConnected(slot)) return null;
@@ -1350,10 +1357,11 @@ export function createMotionController(options = {}) {
         host.removeEventListener("blur", handleLeave);
       }
       binding.hovered = false;
-      stopBinding(binding);
+      // First, so that an `onDone` callback cannot start another story here.
       if (bindings.get(slot) === binding) {
         bindings.delete(slot);
       }
+      stopBinding(binding);
       if (observer && binding.observed) {
         observer.unobserve(slot);
         binding.observed = false;
