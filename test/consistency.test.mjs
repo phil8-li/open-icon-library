@@ -168,10 +168,11 @@ test("boxCenter keeps the value that 0.1.0 published as opticalCenter, and optic
     "trash-2": "0,-0.5", "triangle-alert": "0,-0.07", "type-scale": "-0.25,0", "users": "-0.25,0.5", "wand-2": "0.25,0",
     "workspace-folder": "0,0.5",
   }
-  const redrawn = ["gauge", "pen-tool", "pin-off", "shared-space", "smartphone", "source-wiki"]
+  const { releases } = JSON.parse(read("history.json"))
+  const redrawn = releases.slice(1).flatMap((release) => Object.keys(release.redrawn))
   const inv = JSON.parse(read("inventory.json"))
   for (const { name, boxCenter } of inv.icons) {
-    if (!redrawn.includes(name)) assert.equal(`${boxCenter.dx},${boxCenter.dy}`, published[name] ?? "0,0", name)
+    if (name in releases[0].added && !redrawn.includes(name)) assert.equal(`${boxCenter.dx},${boxCenter.dy}`, published[name] ?? "0,0", name)
   }
   // The door is a frame with an arrow: its box is centred, its ink is not.
   const door = inv.icons.find((i) => i.name === "sign-in-door")

@@ -50,10 +50,16 @@ function copyRepo(label, { includeGit = false, includeAeo = false, includeInvent
   for (const rel of items) {
     cpSync(join(ROOT, rel), join(dir, rel), { recursive: true })
   }
-  // These tests edit drawings, so the copy needs an open release, also when the release of the checkout is closed.
+  // These tests edit drawings after 0.1.0, so the copy always has 0.2.0 as its open release, whatever the
+  // version of the checkout is. Later deprecations move into 0.1.0, so that a later removal stays legal.
   const history = JSON.parse(readFileSync(join(dir, "history.json"), "utf8"))
-  history.releases.at(-1).date = null
+  const [first, second, ...later] = history.releases
+  second.date = null
+  for (const release of later) Object.assign(first.deprecated, release.deprecated)
+  history.releases = [first, second]
   writeFileSync(join(dir, "history.json"), JSON.stringify(history, null, 2) + "\n")
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ ...pkg, version: second.version }, null, 2) + "\n")
   if (includeInventory && existsSync(join(ROOT, "node_modules"))) {
     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
   }
