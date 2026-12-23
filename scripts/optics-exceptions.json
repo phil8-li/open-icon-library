@@ -1,0 +1,20 @@
+[
+  {"glyph":"download-chevron","rule":"stroke","value":2.55,"reason":"Drawn as 1.7 on a 16-unit grid. The native stroke width is published, and hosts scale from it."},
+  {"glyph":"layers-3","rule":"merged@20","value":0.41,"reason":"The three layers are 1.6u apart. They stay separate at 20 px, with less margin than the rule asks for."},
+  {"glyph":"play","rule":"centre","value":2.1,"reason":"Optical shift. A triangle has most of its ink at the left, so its box sits to the right."},
+  {"glyph":"qr-code","rule":"closed@20","value":0.502,"reason":"The four small squares are 1.5u wide inside. They stay open at 20 px, with no margin. Larger squares would close the gaps between them."},
+  {"glyph":"source-app-artifact","rule":"closed@12","value":0.267,"reason":"The spark inside the page has a counter of 1.1u². Chromium draws its middle open at this size, and the page outline carries the meaning."},
+  {"glyph":"source-app-artifact","rule":"closed@16","value":0.444,"reason":"The spark inside the page has a counter of 1.1u². Chromium draws its middle open at this size, and the page outline carries the meaning."},
+  {"glyph":"source-app-artifact","rule":"closed@20","value":0.355,"reason":"The spark inside the page has a counter of 1.1u². Chromium draws its middle open at this size, and the page outline carries the meaning."},
+  {"glyph":"source-diff","rule":"duplicate","value":"file-code-2","reason":"Both names are published, so both stay. They mean the same thing in two places."},
+  {"glyph":"source-link","rule":"duplicate","value":"link-2","reason":"Both names are published, so both stay. They mean the same thing in two places."},
+  {"glyph":"source-visualization","rule":"duplicate","value":"bar-chart-3","reason":"Both names are published, so both stay. They mean the same thing in two places."},
+  {"glyph":"sparkles","rule":"closed@20","value":0.389,"reason":"The second star has a counter of 2.2u². Chromium draws it open at 20 px, and a filled star still reads as a spark."},
+  {"glyph":"system-appearance","rule":"stroke","value":2.1,"reason":"Drawn as 1.75 on a 20-unit grid. Hosts read the native stroke width, and a test pins it."},
+  {"glyph":"task-inline-check","rule":"stroke","value":3.6,"reason":"Drawn as 1.8 on a 12-unit grid, for a check inside a line of text. The native stroke width is published, and hosts scale from it."},
+  {"glyph":"trash-2","rule":"closed@12","value":0.494,"reason":"The handle is 1.5u high inside. It misses the limit by 0.006, and Chromium draws it open at 12 px."},
+  {"glyph":"type-scale","rule":"pinhole","value":0.89,"reason":"The counter of the small letter A. A larger one would change the ratio of the two letters."},
+  {"glyph":"users","rule":"merged@12","value":0.525,"reason":"The second person stands close behind the first. They share one grey pixel at 12 px, and Chromium keeps them apart."},
+  {"glyph":"wifi-off","rule":"merged@16","value":0.443,"reason":"The slash passes close to the arcs, as in the upstream drawing. They stay separate at 16 px, with less margin than the rule asks for."},
+  {"glyph":"workspace-folder","rule":"duplicate","value":"folder","reason":"Both names are published, so both stay. They mean the same thing in two places."}
+]
