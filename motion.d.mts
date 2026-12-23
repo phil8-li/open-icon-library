@@ -124,6 +124,7 @@ export interface MotionPlayOptions {
   restart?: boolean;
   releaseAfterHold?: boolean;
   seekMs?: number | null;
+  /** Plays instead of the bound story. It also wins over a story that an `onDone` callback starts while `play()` ends the last one. */
   story?: MotionStory;
 }
 
