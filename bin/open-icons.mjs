@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { resolve } from "node:path"
 
@@ -52,7 +53,16 @@ export async function dispatch(argv, io = {}) {
   return mod.run(rest, { cwd, stdout, stderr })
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMain() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  }
+}
+
+if (isMain()) {
   const code = await dispatch(process.argv.slice(2))
   process.exitCode = code
 }

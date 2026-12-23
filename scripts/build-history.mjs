@@ -7,7 +7,7 @@
 //   node scripts/build-history.mjs --release YYYY-MM-DD # close the open release with a date
 
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -221,7 +221,16 @@ export function buildHistory(rootDir = ROOT, { check = false, releaseDate = null
   return { changed, version, closed: Boolean(releaseDate), text: nextText }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMain() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  }
+}
+
+if (isMain()) {
   const args = process.argv.slice(2)
   let check = false
   let releaseDate = null
