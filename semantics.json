@@ -1,0 +1,2049 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "navigation": "Navigation & arrows",
+    "files": "Files & folders",
+    "actions": "Actions & editing",
+    "status": "Status & feedback",
+    "communication": "Communication & people",
+    "layout": "Layout & data",
+    "tools": "Tools & media",
+    "foundation": "Design foundations"
+  },
+  "icons": {
+    "aperture": {
+      "title": "Camera",
+      "category": "tools",
+      "actions": ["capture","photograph","snap","shoot","record"],
+      "objects": ["camera","lens","photo","picture","shutter","webcam","screenshot","selfie"],
+      "intents": ["take a photo","take picture","open camera","capture snapshot","take screenshot"],
+      "label": "Camera",
+      "avoid": [
+        {"when":"browse existing photos or gallery","use":"image"}
+      ]
+    },
+    "archive": {
+      "title": "Archive",
+      "category": "files",
+      "actions": ["store","stash","shelve","file away","backup"],
+      "objects": ["box","storage","vault","tray","cabinet","old items"],
+      "states": ["archived","stored"],
+      "intents": ["move to archive","hide without deleting","save old messages"],
+      "label": "Archive",
+      "avoid": [
+        {"when":"permanently delete an item","use":"trash-2"}
+      ]
+    },
+    "arrow-left": {
+      "title": "Arrow left",
+      "category": "navigation",
+      "actions": ["go back","return","step back","navigate back"],
+      "objects": ["back","previous","west"],
+      "intents": ["return to previous page","go to prior step"],
+      "label": "Back",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"reply to a message or thread","use":"corner-up-left"},
+        {"when":"undo the last edit","use":"rotate-ccw"}
+      ]
+    },
+    "arrow-right": {
+      "title": "Arrow right",
+      "category": "navigation",
+      "actions": ["continue","proceed","advance","go forward"],
+      "objects": ["next","forward","east"],
+      "intents": ["go to next step","proceed forward"],
+      "label": "Next",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"drill into a list item or breadcrumb","use":"chevron-right"}
+      ]
+    },
+    "arrow-up": {
+      "title": "Arrow up",
+      "category": "navigation",
+      "actions": ["scroll to top","move up","ascend","submit","promote"],
+      "objects": ["top","north","ascending","upvote"],
+      "intents": ["back to top","jump to top of page","sort ascending"],
+      "label": "Scroll to top",
+      "avoid": [
+        {"when":"upload files to cloud storage","use":"upload-cloud"}
+      ]
+    },
+    "arrow-up-right": {
+      "title": "Arrow up right",
+      "category": "navigation",
+      "actions": ["open","launch","visit","grow","escalate"],
+      "objects": ["diagonal","outbound","trend","external","northeast"],
+      "states": ["rising","increasing"],
+      "intents": ["open outbound link","show upward trend"],
+      "label": "Open link",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"open in a new browser tab or external window","use":"external-link"}
+      ]
+    },
+    "assistant-monogram-cc": {
+      "title": "Assistant monogram CC",
+      "category": "communication",
+      "actions": ["switch assistant","select helper"],
+      "objects": ["emblem","letters","agent","ai","avatar","monogram"],
+      "intents": ["choose assistant profile","display letter emblem"],
+      "label": "Assistant CC",
+      "avoid": [
+        {"when":"represent a general chatbot or automated agent","use":"bot"}
+      ]
+    },
+    "assistant-monogram-g": {
+      "title": "Assistant monogram G",
+      "category": "communication",
+      "actions": ["switch assistant","select helper"],
+      "objects": ["emblem","letter","agent","ai","avatar","monogram"],
+      "intents": ["choose assistant profile","display letter emblem"],
+      "label": "Assistant G",
+      "avoid": [
+        {"when":"represent a general chatbot or automated agent","use":"bot"}
+      ]
+    },
+    "assistant-monogram-m": {
+      "title": "Assistant monogram M",
+      "category": "communication",
+      "actions": ["switch assistant","select helper"],
+      "objects": ["emblem","letter","agent","ai","avatar","monogram"],
+      "intents": ["choose assistant profile","display letter emblem"],
+      "label": "Assistant M",
+      "avoid": [
+        {"when":"represent a general chatbot or automated agent","use":"bot"}
+      ]
+    },
+    "at-sign": {
+      "title": "At sign",
+      "category": "communication",
+      "actions": ["mention","tag","address","ping","notify"],
+      "objects": ["handle","username","email","mention","alias","contact"],
+      "intents": ["mention a person","enter email address","tag teammate"],
+      "label": "Mention",
+      "avoid": [
+        {"when":"open email inbox or compose mail","use":"mail"}
+      ]
+    },
+    "bar-chart-3": {
+      "title": "Bar chart",
+      "category": "layout",
+      "actions": ["analyse","analyze","compare","measure","visualise","visualize"],
+      "objects": ["analytics","metrics","statistics","stats","graph","report","histogram","data"],
+      "intents": ["view analytics","compare metrics","show usage statistics"],
+      "label": "Analytics",
+      "avoid": [
+        {"when":"show a live speed or quota meter","use":"gauge"},
+        {"when":"present a slide deck","use":"presentation"}
+      ]
+    },
+    "bell": {
+      "title": "Bell",
+      "category": "status",
+      "actions": ["notify","alert","remind","subscribe","ring","ping"],
+      "objects": ["notifications","alerts","reminder","alarm","updates","chime","inbox","announcement"],
+      "states": ["unread","subscribed"],
+      "intents": ["show notifications","alert me","manage alerts","turn on reminders"],
+      "label": "Notifications",
+      "avoid": [
+        {"when":"warn about a problem or hazard","use":"triangle-alert"}
+      ]
+    },
+    "blocks": {
+      "title": "Blocks",
+      "category": "layout",
+      "actions": ["install","extend","integrate","add module","compose"],
+      "objects": ["plugins","extensions","modules","components","widgets","integrations","addons","marketplace"],
+      "intents": ["browse integrations","add a block or widget","manage plugins"],
+      "label": "Extensions",
+      "avoid": [
+        {"when":"show a simple 2x2 grid or app launcher","use":"overview-grid"}
+      ]
+    },
+    "book-open": {
+      "title": "Open book",
+      "category": "files",
+      "actions": ["read","learn","study","browse docs"],
+      "objects": ["documentation","docs","guide","manual","handbook","knowledge","wiki","reference","library","tutorial"],
+      "intents": ["read documentation","open user guide","browse knowledge base"],
+      "label": "Documentation",
+      "avoid": [
+        {"when":"open a single text document or note","use":"file-text"}
+      ]
+    },
+    "bookmark": {
+      "title": "Bookmark",
+      "category": "files",
+      "actions": ["save for later","keep","collect","remember"],
+      "objects": ["ribbon","reading list","saved","collection","favourite","favorite"],
+      "states": ["saved","bookmarked"],
+      "intents": ["save to reading list","bookmark this page"],
+      "label": "Bookmark",
+      "avoid": [
+        {"when":"rate or star an item as a favorite","use":"star"},
+        {"when":"pin an item to the top of a list","use":"pin"}
+      ]
+    },
+    "bot": {
+      "title": "Bot",
+      "category": "communication",
+      "actions": ["automate","assist","chat with ai"],
+      "objects": ["robot","ai","agent","assistant","chatbot","automation","copilot"],
+      "states": ["automated"],
+      "intents": ["ask ai assistant","talk to chatbot","configure automation"],
+      "label": "Assistant",
+      "avoid": [
+        {"when":"show neural reasoning or machine learning","use":"brain-circuit"}
+      ]
+    },
+    "brain-circuit": {
+      "title": "AI brain",
+      "category": "tools",
+      "actions": ["reason","think","train","infer","process"],
+      "objects": ["ai","intelligence","machine learning","neural","model","memory","cognition","smart"],
+      "intents": ["configure ai model","show deep reasoning","machine learning settings"],
+      "label": "AI intelligence",
+      "avoid": [
+        {"when":"show a chatbot or assistant","use":"bot"},
+        {"when":"highlight a smart suggestion or ai magic","use":"sparkles"}
+      ]
+    },
+    "briefcase": {
+      "title": "Briefcase",
+      "category": "tools",
+      "actions": ["work","hire","manage career"],
+      "objects": ["work","job","business","portfolio","career","bag","professional","project"],
+      "intents": ["view jobs or careers","open work mode","manage business account"],
+      "label": "Work",
+      "avoid": [
+        {"when":"represent a company office or organization","use":"building-2"}
+      ]
+    },
+    "bug": {
+      "title": "Bug",
+      "category": "tools",
+      "actions": ["debug","diagnose","report issue","troubleshoot","inspect"],
+      "objects": ["defect","issue","error","insect","beetle","glitch","crash","fault"],
+      "states": ["broken","buggy"],
+      "intents": ["report a bug","open debugger","track software defects"],
+      "label": "Report bug",
+      "avoid": [
+        {"when":"show a general warning banner","use":"triangle-alert"}
+      ]
+    },
+    "building-2": {
+      "title": "Building",
+      "category": "tools",
+      "actions": ["manage organization","switch workspace"],
+      "objects": ["company","office","organization","organisation","enterprise","headquarters","agency","tower","city"],
+      "intents": ["open organization settings","view company profile","enterprise workspace"],
+      "label": "Organization",
+      "avoid": [
+        {"when":"show personal work or job portfolio","use":"briefcase"}
+      ]
+    },
+    "calendar": {
+      "title": "Calendar",
+      "category": "layout",
+      "actions": ["schedule","book","plan","pick date"],
+      "objects": ["date","event","appointment","deadline","agenda","day","month","year","planner"],
+      "states": ["scheduled","upcoming"],
+      "intents": ["pick a date","schedule a meeting","view upcoming events"],
+      "label": "Calendar",
+      "avoid": [
+        {"when":"show time of day or duration","use":"clock"}
+      ]
+    },
+    "chat-collapse": {
+      "title": "Collapse",
+      "category": "navigation",
+      "actions": ["shrink","minimise","minimize","contract","dock","reduce"],
+      "objects": ["diagonal arrows","window","panel","composer"],
+      "states": ["collapsed","compact"],
+      "intents": ["collapse window","shrink chat pane","minimize dialog"],
+      "label": "Collapse",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"expand or enter fullscreen","use":"chat-expand"}
+      ]
+    },
+    "chat-expand": {
+      "title": "Expand",
+      "category": "navigation",
+      "actions": ["maximise","maximize","enlarge","fullscreen","full screen","grow","open full"],
+      "objects": ["diagonal arrows","fullscreen","full screen","window","panel"],
+      "states": ["expanded","maximized"],
+      "intents": ["enter fullscreen","enter full screen","expand panel","maximize window"],
+      "label": "Expand",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"exit fullscreen or minimize","use":"list-collapse"},
+        {"when":"collapse a chat panel","use":"chat-collapse"}
+      ]
+    },
+    "check": {
+      "title": "Check",
+      "category": "actions",
+      "actions": ["confirm","accept","approve","select","complete","finish","apply","agree"],
+      "objects": ["checkmark","tick","yes","ok"],
+      "states": ["done","selected","valid","completed","checked"],
+      "intents": ["confirm selection","mark as done","save inline change"],
+      "label": "Confirm",
+      "avoid": [
+        {"when":"show a circled success badge","use":"circle-check"},
+        {"when":"cancel or dismiss","use":"x"}
+      ]
+    },
+    "chevron-down": {
+      "title": "Chevron down",
+      "category": "navigation",
+      "actions": ["expand","open menu","drop down","reveal","unfold"],
+      "objects": ["dropdown","caret","accordion","disclosure","select"],
+      "states": ["collapsed"],
+      "intents": ["open dropdown menu","expand accordion section","show more options"],
+      "label": "Expand",
+      "avoid": [
+        {"when":"show a combobox with up and down arrows","use":"chevrons-up-down"}
+      ]
+    },
+    "chevron-left": {
+      "title": "Chevron left",
+      "category": "navigation",
+      "actions": ["go back","previous","paginate back","slide left"],
+      "objects": ["back","angle","carousel","pager","breadcrumb"],
+      "intents": ["previous page","previous slide","step back"],
+      "label": "Previous",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"show a full back navigation arrow","use":"arrow-left"}
+      ]
+    },
+    "chevron-right": {
+      "title": "Chevron right",
+      "category": "navigation",
+      "actions": ["drill in","next","open submenu","paginate forward","slide right"],
+      "objects": ["forward","breadcrumb","angle","submenu","pager"],
+      "intents": ["next page","open nested item","breadcrumb separator"],
+      "label": "Next",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"show a primary directional arrow","use":"arrow-right"}
+      ]
+    },
+    "chevrons-up-down": {
+      "title": "Chevrons up down",
+      "category": "navigation",
+      "actions": ["sort","select","switch","choose","reorder"],
+      "objects": ["combobox","picker","dropdown","switcher","selector","sort"],
+      "intents": ["open select menu","sort table column","switch workspace"],
+      "label": "Select option",
+      "avoid": [
+        {"when":"open a simple downward dropdown","use":"chevron-down"}
+      ]
+    },
+    "circle-alert": {
+      "title": "Alert circle",
+      "category": "status",
+      "actions": ["warn","flag error","notify problem"],
+      "objects": ["exclamation","error","problem","notice","issue","important"],
+      "states": ["error","invalid","critical","attention","failed"],
+      "intents": ["show error alert","indicate validation error","require attention"],
+      "label": "Error",
+      "avoid": [
+        {"when":"warn about caution or potential hazard","use":"triangle-alert"},
+        {"when":"show neutral helpful information","use":"info"}
+      ]
+    },
+    "circle-check": {
+      "title": "Check circle",
+      "category": "status",
+      "actions": ["verify","confirm","complete","pass"],
+      "objects": ["success","badge","checkmark","approval","tick"],
+      "states": ["success","verified","completed","passed","approved","ready","ok"],
+      "intents": ["show success status","task completed","validation passed"],
+      "label": "Success",
+      "avoid": [
+        {"when":"indicate security protection or trusted shield","use":"shield-check"},
+        {"when":"place a lightweight checkmark in a button","use":"check"}
+      ]
+    },
+    "circle-dot": {
+      "title": "Circle dot",
+      "category": "status",
+      "actions": ["record","select radio","focus"],
+      "objects": ["radio","bullseye","recording","status","indicator","point"],
+      "states": ["active","live","selected","online","recording"],
+      "intents": ["selected radio option","show live status","active indicator"],
+      "label": "Active",
+      "avoid": [
+        {"when":"show a crosshair goal or target","use":"target"}
+      ]
+    },
+    "circle-help": {
+      "title": "Help lifebuoy",
+      "category": "status",
+      "actions": ["assist","support","rescue","ask","guide"],
+      "objects": ["lifebuoy","life ring","support","faq","question","troubleshoot","customer service","assistance","how to"],
+      "intents": ["get help and support","help me","open help center","contact support","read faq"],
+      "label": "Help and support",
+      "avoid": [
+        {"when":"show neutral details or about information","use":"info"}
+      ]
+    },
+    "circle-stop": {
+      "title": "Stop circle",
+      "category": "status",
+      "actions": ["halt","abort","cancel","terminate","end","finish"],
+      "objects": ["square","media","playback","recording","generation"],
+      "states": ["stopped","halted"],
+      "intents": ["stop generation","end recording","halt running task","stop playback"],
+      "label": "Stop",
+      "avoid": [
+        {"when":"close a modal or dismiss a banner","use":"x"}
+      ]
+    },
+    "circle-x": {
+      "title": "X circle",
+      "category": "status",
+      "actions": ["clear","cancel","reject","fail","clear input","dismiss","deny"],
+      "objects": ["cross","error","failure","close"],
+      "states": ["failed","error","rejected","invalid","wrong","incorrect","denied","cancelled","canceled"],
+      "intents": ["clear search field","show failed state","reject request","something went wrong"],
+      "label": "Clear",
+      "avoid": [
+        {"when":"close a dialog or window","use":"x"},
+        {"when":"block or set do not disturb","use":"minus-circle"}
+      ]
+    },
+    "clapperboard": {
+      "title": "Clapperboard",
+      "category": "tools",
+      "actions": ["film","record video","produce","direct","watch"],
+      "objects": ["video","movie","cinema","film","slate","media","clip","reel","studio","production"],
+      "intents": ["open video library","create a video","browse movies and clips"],
+      "label": "Video",
+      "avoid": [
+        {"when":"play audio or video inline","use":"play"}
+      ]
+    },
+    "clipboard-check": {
+      "title": "Clipboard check",
+      "category": "files",
+      "actions": ["paste","audit","verify","inspect","confirm copy"],
+      "objects": ["checklist","form","survey","report","tasks","confirmation","badge"],
+      "states": ["copied","verified","audited","confirmed"],
+      "intents": ["copied confirmation","copied to clipboard","complete checklist","run compliance audit"],
+      "label": "Copied",
+      "avoid": [
+        {"when":"copy text to clipboard or duplicate an item","use":"copy"}
+      ]
+    },
+    "clock": {
+      "title": "Clock",
+      "category": "tools",
+      "actions": ["schedule","wait","track time","remind","delay","snooze"],
+      "objects": ["time","watch","timer","hours","duration","alarm","recent","timezone","stopwatch"],
+      "states": ["pending","recent","late","scheduled","waiting"],
+      "intents": ["show time or duration","view recent items","set reminder"],
+      "label": "Time",
+      "avoid": [
+        {"when":"pick a calendar date","use":"calendar"},
+        {"when":"view version history or past revisions","use":"history"}
+      ]
+    },
+    "code-2": {
+      "title": "Code",
+      "category": "tools",
+      "actions": ["develop","program","embed","inspect","script","format"],
+      "objects": ["brackets","html","xml","syntax","developer","programming","snippet","markup","api","source"],
+      "intents": ["view source code","insert code snippet","developer mode","embed html"],
+      "label": "Code",
+      "avoid": [
+        {"when":"open a source code file document","use":"file-code-2"}
+      ]
+    },
+    "columns-2": {
+      "title": "Split layout",
+      "category": "layout",
+      "actions": ["split","arrange","divide","compare"],
+      "objects": ["panes","bento","dashboard","grid","layout","sidebar","split view"],
+      "intents": ["switch to split view","two column layout","dashboard grid"],
+      "label": "Split layout",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"show a data spreadsheet table","use":"table-2"}
+      ]
+    },
+    "compass": {
+      "title": "Compass",
+      "category": "navigation",
+      "actions": ["explore","discover","navigate","browse","orient","guide"],
+      "objects": ["direction","north","needle","safari","travel","adventure","discovery"],
+      "intents": ["explore catalog","discover new content","find direction"],
+      "label": "Explore",
+      "avoid": [
+        {"when":"mark a specific address or place on a map","use":"map-pin"}
+      ]
+    },
+    "contact-round": {
+      "title": "User profile",
+      "category": "communication",
+      "actions": ["view profile","manage account","sign in"],
+      "objects": ["user","person","profile","account","avatar","member","customer","identity","me"],
+      "intents": ["open user profile","account settings","view personal details"],
+      "label": "Profile",
+      "avoid": [
+        {"when":"manage a team or multiple users","use":"users"},
+        {"when":"invite or add a new person","use":"invite-person"}
+      ]
+    },
+    "content-quote": {
+      "title": "Blockquote",
+      "category": "foundation",
+      "actions": ["cite","excerpt","reply with quote"],
+      "objects": ["blockquote","citation","callout","pullquote","excerpt","reference","markdown"],
+      "intents": ["insert a blockquote","cite a passage","format quotation"],
+      "label": "Quote",
+      "direction": "mirror"
+    },
+    "copy": {
+      "title": "Copy",
+      "category": "files",
+      "actions": ["duplicate","clone","replicate","yank","copy to clipboard"],
+      "objects": ["sheets","pages","clipboard","duplicate","twin"],
+      "intents": ["copy text to clipboard","copy to clipboard","duplicate this item","clone entry"],
+      "label": "Copy",
+      "avoid": [
+        {"when":"confirm that text was copied","use":"clipboard-check"},
+        {"when":"manage stacked design layers","use":"layers-3"}
+      ]
+    },
+    "corner-down-left": {
+      "title": "Enter return",
+      "category": "navigation",
+      "actions": ["enter","return","submit","confirm","send","newline"],
+      "objects": ["return key","carriage return","enter key","keyboard"],
+      "intents": ["press enter to submit","insert line break","confirm command"],
+      "label": "Submit",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"reply to a message","use":"corner-up-left"}
+      ]
+    },
+    "corner-radius": {
+      "title": "Corner radius",
+      "category": "foundation",
+      "actions": ["round","curve","soften corners"],
+      "objects": ["border radius","roundness","fillet","squircle","arc","shape","token"],
+      "intents": ["adjust border radius","configure corner roundness"],
+      "label": "Corner radius"
+    },
+    "corner-up-left": {
+      "title": "Reply",
+      "category": "navigation",
+      "actions": ["reply","respond","answer","go back","turn back"],
+      "objects": ["response","thread","reply arrow","return"],
+      "intents": ["reply to message","respond to comment","answer email"],
+      "label": "Reply",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"undo the last action or edit","use":"rotate-ccw"},
+        {"when":"navigate to the previous page","use":"arrow-left"}
+      ]
+    },
+    "disclosure-caret": {
+      "title": "Disclosure triangle",
+      "category": "navigation",
+      "actions": ["expand","toggle","reveal","unfold","open tree"],
+      "objects": ["triangle","tree","arrow","accordion","node","bullet"],
+      "states": ["collapsed"],
+      "intents": ["expand tree node","toggle disclosure section"],
+      "label": "Toggle section",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"play audio or video media","use":"play"}
+      ]
+    },
+    "download-chevron": {
+      "title": "Action chevron",
+      "category": "navigation",
+      "actions": ["open","step forward","proceed","continue"],
+      "objects": ["arrow","angle","caret","next"],
+      "intents": ["open download details","continue to next view"],
+      "label": "Open",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"download a file to device","use":"mac-app-download"}
+      ]
+    },
+    "download-shield": {
+      "title": "Security notice shield",
+      "category": "status",
+      "actions": ["warn","protect","verify download","quarantine"],
+      "objects": ["security","exclamation","warning","guard","safety","antivirus","scan"],
+      "states": ["unverified","unsafe","warning"],
+      "intents": ["download security warning","unverified installer alert"],
+      "label": "Security warning",
+      "avoid": [
+        {"when":"show a general security threat alert","use":"shield-alert"}
+      ]
+    },
+    "easing-curve": {
+      "title": "Easing curve",
+      "category": "foundation",
+      "actions": ["animate","ease","interpolate","smooth"],
+      "objects": ["bezier","motion","transition","timing","spring","keyframe","animation","spline"],
+      "intents": ["edit animation timing curve","configure motion easing"],
+      "label": "Easing curve"
+    },
+    "ellipsis": {
+      "title": "More options",
+      "category": "actions",
+      "actions": ["open menu","show more","overflow"],
+      "objects": ["dots","more","options","actions","overflow","meatball","kebab","menu"],
+      "intents": ["more actions","open contextual menu","show overflow options"],
+      "label": "More options",
+      "avoid": [
+        {"when":"open the main site navigation drawer","use":"menu"}
+      ]
+    },
+    "external-link": {
+      "title": "External link",
+      "category": "navigation",
+      "actions": ["open in new tab","launch","visit","leave site","pop out"],
+      "objects": ["new tab","new window","outbound","url","website","popup"],
+      "intents": ["open in new tab","visit external website","launch external page"],
+      "label": "Open in new tab",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"copy or attach an internal link or url","use":"link-2"},
+        {"when":"share or export content","use":"share"}
+      ]
+    },
+    "eye": {
+      "title": "Eye",
+      "category": "tools",
+      "actions": ["view","preview","show","reveal","watch","inspect","look","see"],
+      "objects": ["visibility","preview","sight","vision","password","views"],
+      "states": ["visible","shown","public","watched"],
+      "intents": ["show password","preview document","toggle visibility","view details"],
+      "label": "Preview",
+      "avoid": [
+        {"when":"search or find content by query","use":"search"}
+      ]
+    },
+    "file": {
+      "title": "File",
+      "category": "files",
+      "actions": ["create file","open file","store document"],
+      "objects": ["document","page","sheet","blank","item","paper","record"],
+      "intents": ["blank file","generic document","new empty file"],
+      "label": "File",
+      "avoid": [
+        {"when":"show a text document or article with lines","use":"file-text"},
+        {"when":"show a folder or directory","use":"folder"}
+      ]
+    },
+    "file-code-2": {
+      "title": "Code file",
+      "category": "files",
+      "actions": ["inspect code","open script","compare source"],
+      "objects": ["script","source","program","document","brackets","diff","json","html","module"],
+      "intents": ["open source code file","view script document","inspect code file"],
+      "label": "Code file",
+      "avoid": [
+        {"when":"insert inline code or toggle developer mode","use":"code-2"}
+      ]
+    },
+    "file-pen": {
+      "title": "Edit file",
+      "category": "files",
+      "actions": ["edit document","sign","draft","revise","annotate","rename","write"],
+      "objects": ["document","draft","contract","form","note","pencil"],
+      "states": ["draft","editable"],
+      "intents": ["edit document","sign contract","write a draft"],
+      "label": "Edit file",
+      "avoid": [
+        {"when":"edit a short inline text field","use":"pencil"},
+        {"when":"compose a new message or post","use":"square-pen"}
+      ]
+    },
+    "file-text": {
+      "title": "Text document",
+      "category": "files",
+      "actions": ["read","view report","open note"],
+      "objects": ["document","article","note","page","report","paper","log","invoice","pdf","transcript","summary","memo"],
+      "intents": ["open text document","read article or report","view notes"],
+      "label": "Document",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"browse multi-page documentation or handbook","use":"book-open"},
+        {"when":"show an empty generic file","use":"file"}
+      ]
+    },
+    "file-x-2": {
+      "title": "Remove file",
+      "category": "files",
+      "actions": ["delete file","remove document","reject file","cancel upload"],
+      "objects": ["broken file","missing document","corrupt","invalid"],
+      "states": ["corrupted","missing","deleted","rejected","invalid"],
+      "intents": ["delete a file","missing or invalid document","remove attachment"],
+      "label": "Remove file",
+      "avoid": [
+        {"when":"delete any general item to trash","use":"trash-2"}
+      ]
+    },
+    "flag": {
+      "title": "Flag",
+      "category": "status",
+      "actions": ["report","mark","prioritise","prioritize","escalate","bookmark"],
+      "objects": ["report","abuse","milestone","priority","banner","goal","country","feature flag"],
+      "states": ["flagged","reported","important"],
+      "intents": ["report abuse or spam","flag for follow-up","mark milestone"],
+      "label": "Flag",
+      "avoid": [
+        {"when":"save an article to read later","use":"bookmark"},
+        {"when":"give simple negative feedback","use":"thumbs-down"}
+      ]
+    },
+    "flask-conical": {
+      "title": "Experiment flask",
+      "category": "tools",
+      "actions": ["test","experiment","prototype","try beta"],
+      "objects": ["lab","laboratory","science","chemistry","beaker","potion","beta","preview","sandbox","research"],
+      "states": ["experimental","beta"],
+      "intents": ["enable experimental features","open lab or sandbox","run a test"],
+      "label": "Experiments"
+    },
+    "folder": {
+      "title": "Folder",
+      "category": "files",
+      "actions": ["organise","organize","browse","group","categorise","categorize"],
+      "objects": ["directory","collection","project","workspace","files","drawer","binder","path"],
+      "intents": ["open folder","browse files and directories","organize projects"],
+      "label": "Folder",
+      "variants": {"open":"folder-open"},
+      "avoid": [
+        {"when":"create a brand new folder","use":"folder-plus"},
+        {"when":"show a currently open folder","use":"folder-open"}
+      ]
+    },
+    "folder-open": {
+      "title": "Open folder",
+      "category": "files",
+      "actions": ["browse","explore","load project","pick directory"],
+      "objects": ["directory","workspace","files","collection"],
+      "states": ["expanded","active","opened"],
+      "intents": ["currently open directory","open local folder"],
+      "label": "Open folder",
+      "variants": {"closed":"folder"},
+      "avoid": [
+        {"when":"represent a closed or generic folder","use":"folder"}
+      ]
+    },
+    "folder-plus": {
+      "title": "New folder",
+      "category": "files",
+      "actions": ["create folder","add directory","make collection","new group"],
+      "objects": ["directory","collection","project"],
+      "intents": ["create a new folder","add a directory"],
+      "label": "New folder",
+      "avoid": [
+        {"when":"browse an existing folder","use":"folder"}
+      ]
+    },
+    "gauge": {
+      "title": "Gauge",
+      "category": "layout",
+      "actions": ["benchmark","monitor","measure","meter"],
+      "objects": ["speedometer","dial","meter","performance","speed","dashboard","quota","capacity","latency","score","telemetry"],
+      "states": ["fast","loaded"],
+      "intents": ["check performance metrics","view usage quota","monitor speed"],
+      "label": "Performance",
+      "avoid": [
+        {"when":"compare categories on a bar chart","use":"bar-chart-3"}
+      ]
+    },
+    "git-branch": {
+      "title": "Git branch",
+      "category": "layout",
+      "actions": ["checkout","split history","version","diverge"],
+      "objects": ["version control","repository","tree","commit","revision","source control","workflow"],
+      "intents": ["switch git branch","create a branch","version control"],
+      "label": "Branch",
+      "avoid": [
+        {"when":"fork a repository into a copy","use":"git-fork"},
+        {"when":"open or review a pull request","use":"git-pull-request"}
+      ]
+    },
+    "git-fork": {
+      "title": "Git fork",
+      "category": "layout",
+      "actions": ["clone","copy repository","remix","derive"],
+      "objects": ["repository","repo","version control","copy","upstream"],
+      "intents": ["fork this repository","clone and remix project"],
+      "label": "Fork",
+      "avoid": [
+        {"when":"switch branches inside one repository","use":"git-branch"}
+      ]
+    },
+    "git-pull-request": {
+      "title": "Pull request",
+      "category": "layout",
+      "actions": ["merge","review code","propose change","compare","diff"],
+      "objects": ["pr","merge request","code review","change","patch","contribution"],
+      "states": ["open","review"],
+      "intents": ["open pull request","review proposed changes","merge branch"],
+      "label": "Pull request",
+      "avoid": [
+        {"when":"create or switch a branch","use":"git-branch"}
+      ]
+    },
+    "globe": {
+      "title": "Globe",
+      "category": "navigation",
+      "actions": ["translate","localise","localize","publish","browse web"],
+      "objects": ["world","earth","web","internet","language","locale","region","i18n","international","domain","network","website"],
+      "states": ["public","global","online"],
+      "intents": ["change language","select region or locale","publish publicly to web"],
+      "label": "Language and web",
+      "avoid": [
+        {"when":"view a street map or geography","use":"map"}
+      ]
+    },
+    "grip": {
+      "title": "Drag handle",
+      "category": "actions",
+      "actions": ["drag","reorder","sort","grab","rearrange","move item"],
+      "objects": ["handle","dots","six dots","draggable","list handle"],
+      "intents": ["drag to reorder item","grab handle in a list"],
+      "label": "Drag to reorder",
+      "avoid": [
+        {"when":"pan or freely move an object in four directions","use":"move"}
+      ]
+    },
+    "hammer": {
+      "title": "Hammer",
+      "category": "tools",
+      "actions": ["build","construct","compile","repair","fix","craft","forge","assemble"],
+      "objects": ["tool","mallet","workbench","builder","maintenance","carpentry"],
+      "intents": ["run build","open developer tools","repair or fix"],
+      "label": "Build",
+      "avoid": [
+        {"when":"open application preferences or settings","use":"settings"}
+      ]
+    },
+    "hand": {
+      "title": "Hand",
+      "category": "communication",
+      "actions": ["pan","grab","stop","raise hand","wave","hold","pause","greet"],
+      "objects": ["palm","gesture","cursor","hello","manual"],
+      "states": ["waiting","manual"],
+      "intents": ["pan canvas","raise hand in meeting","hold or stop"],
+      "label": "Pan or raise hand",
+      "avoid": [
+        {"when":"move an element with directional arrows","use":"move"}
+      ]
+    },
+    "heart": {
+      "title": "Heart",
+      "category": "status",
+      "actions": ["like","love","appreciate","save","wishlist","react"],
+      "objects": ["favourite","favorite","love","health","wellness","wishlist","affection","sponsor"],
+      "states": ["liked","loved","saved"],
+      "intents": ["like post","add to wishlist","show appreciation"],
+      "label": "Like",
+      "avoid": [
+        {"when":"star or rate an item","use":"star"},
+        {"when":"approve or upvote feedback","use":"thumbs-up"}
+      ]
+    },
+    "history": {
+      "title": "History",
+      "category": "tools",
+      "actions": ["review past","restore version","audit","rewind","browse recent"],
+      "objects": ["changelog","revisions","activity","log","timeline","past","versions","backups","clock"],
+      "states": ["previous","recent"],
+      "intents": ["view version history","check activity log","restore earlier version"],
+      "label": "History",
+      "avoid": [
+        {"when":"undo the single most recent edit","use":"rotate-ccw"},
+        {"when":"show current time or duration","use":"clock"}
+      ]
+    },
+    "home": {
+      "title": "Home",
+      "category": "navigation",
+      "actions": ["go home","return to start","open dashboard"],
+      "objects": ["house","start","main","landing","dashboard","lobby","overview","root"],
+      "intents": ["go to home page","return to main dashboard"],
+      "label": "Home"
+    },
+    "icon-keyline": {
+      "title": "Icon keyline",
+      "category": "foundation",
+      "actions": ["align","fit grid","centre","center"],
+      "objects": ["template","grid","safe area","bounds","frame","squircle","guideline","artwork"],
+      "intents": ["show icon grid keylines","check optical bounds"],
+      "label": "Keyline grid"
+    },
+    "image": {
+      "title": "Image",
+      "category": "tools",
+      "actions": ["insert picture","upload photo","browse gallery"],
+      "objects": ["photo","picture","gallery","media","thumbnail","illustration","artwork","graphic","landscape","jpg","png"],
+      "intents": ["add an image","open photo gallery","upload picture"],
+      "label": "Image",
+      "avoid": [
+        {"when":"take a new photo with a camera","use":"aperture"}
+      ]
+    },
+    "info": {
+      "title": "Info",
+      "category": "status",
+      "actions": ["explain","inspect","learn more","show details"],
+      "objects": ["information","details","about","tooltip","hint","metadata","summary","properties"],
+      "intents": ["show more information","open details tooltip","about this item"],
+      "label": "Information",
+      "avoid": [
+        {"when":"get help or contact customer support","use":"circle-help"},
+        {"when":"alert the user about an error","use":"circle-alert"}
+      ]
+    },
+    "invite-person": {
+      "title": "Invite person",
+      "category": "communication",
+      "actions": ["add member","add user","follow","enroll","onboard","register","sign up","share access"],
+      "objects": ["user","teammate","collaborator","contact","friend","member","account"],
+      "intents": ["invite teammate","add a new user","add collaborator","register new account"],
+      "label": "Invite person",
+      "avoid": [
+        {"when":"view the existing team or members list","use":"users"},
+        {"when":"open a single user profile","use":"contact-round"}
+      ]
+    },
+    "layers": {
+      "title": "Overlap layers",
+      "category": "layout",
+      "actions": ["overlap","stack","group","arrange"],
+      "objects": ["sheets","cards","planes","overlays","surfaces"],
+      "intents": ["overlapping panels","manage two layers"],
+      "label": "Layers",
+      "avoid": [
+        {"when":"manage a multi-layer stack or z-order","use":"layers-3"},
+        {"when":"copy or duplicate text","use":"copy"}
+      ]
+    },
+    "layers-3": {
+      "title": "Stack of layers",
+      "category": "layout",
+      "actions": ["stack","order","group","manage depth"],
+      "objects": ["stack","depth","z-index","elevation","planes","levels","tiers","architecture","deck"],
+      "intents": ["open layers panel","view tech stack","manage elevation and depth"],
+      "label": "Layers",
+      "avoid": [
+        {"when":"copy or duplicate an item","use":"copy"}
+      ]
+    },
+    "layout-template": {
+      "title": "Layout template",
+      "category": "layout",
+      "actions": ["arrange","choose template","design page"],
+      "objects": ["wireframe","page","structure","blueprint","preset","scaffold","interface","mockup","theme"],
+      "intents": ["pick a page template","change page layout","view wireframe"],
+      "label": "Layout template",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"toggle only the left sidebar","use":"panel-left"}
+      ]
+    },
+    "lightbulb": {
+      "title": "Lightbulb",
+      "category": "tools",
+      "actions": ["suggest","brainstorm","inspire","advise","illuminate"],
+      "objects": ["idea","tip","hint","insight","suggestion","solution","lamp","inspiration","knowledge","creative"],
+      "intents": ["show helpful tip","share an idea","view smart insights"],
+      "label": "Tips and ideas"
+    },
+    "link-2": {
+      "title": "Link",
+      "category": "actions",
+      "actions": ["connect","attach url","copy url","bind","chain","hyperlink","reference"],
+      "objects": ["url","hyperlink","chain","permalink","uri","web address","connection","anchor"],
+      "states": ["linked","connected"],
+      "intents": ["copy link","insert hyperlink","attach url","connect resources"],
+      "label": "Copy link",
+      "avoid": [
+        {"when":"open a link in a new external browser tab","use":"external-link"},
+        {"when":"disconnect or unplug an integration","use":"unplug"}
+      ]
+    },
+    "list-checks": {
+      "title": "Checklist",
+      "category": "actions",
+      "actions": ["track tasks","check off","complete items","review todo"],
+      "objects": ["tasks","todo","checklist","items","agenda","plan","requirements","steps"],
+      "states": ["completed"],
+      "intents": ["view task list","manage todo checklist","track action items"],
+      "label": "Checklist",
+      "avoid": [
+        {"when":"show a single confirmation checkmark","use":"check"}
+      ]
+    },
+    "list-collapse": {
+      "title": "Exit fullscreen",
+      "category": "actions",
+      "actions": ["minimise","minimize","shrink","exit fullscreen","exit full screen","restore","fold","compact"],
+      "objects": ["corners","inward arrows","window","fullscreen","full screen"],
+      "states": ["minimized","collapsed","compact"],
+      "intents": ["exit fullscreen mode","exit full screen","collapse all items","minimize view"],
+      "label": "Exit fullscreen",
+      "avoid": [
+        {"when":"enter fullscreen or expand view","use":"chat-expand"}
+      ]
+    },
+    "loader-circle": {
+      "title": "Spinner",
+      "category": "status",
+      "actions": ["load","wait","process","sync","fetch","buffer"],
+      "objects": ["spinner","throbber","progress","activity","ring"],
+      "states": ["loading","busy","pending","processing","working","fetching","buffering","spinning","in progress"],
+      "intents": ["show loading state","operation in progress","please wait"],
+      "label": "Loading",
+      "avoid": [
+        {"when":"manually reload or refresh a page","use":"refresh-cw"}
+      ]
+    },
+    "lock": {
+      "title": "Lock",
+      "category": "actions",
+      "actions": ["secure","protect","encrypt","restrict","freeze","authenticate","authorise","authorize"],
+      "objects": ["padlock","security","password","privacy","permission","access","vault","auth","key","secret","credentials"],
+      "states": ["locked","private","secure","protected","readonly","restricted","encrypted","confidential"],
+      "intents": ["lock item","private access only","security and password settings","keep secret"],
+      "label": "Locked",
+      "avoid": [
+        {"when":"show verified security compliance badge","use":"shield-check"}
+      ]
+    },
+    "mac-app-download": {
+      "title": "Download",
+      "category": "actions",
+      "actions": ["export","save locally","install","fetch","get"],
+      "objects": ["installer","desktop app","tray","file","package","export"],
+      "intents": ["download file","save to computer","download desktop app","export artifact"],
+      "label": "Download",
+      "avoid": [
+        {"when":"upload files to the cloud","use":"upload-cloud"},
+        {"when":"save current document changes","use":"save"}
+      ]
+    },
+    "mail": {
+      "title": "Mail",
+      "category": "communication",
+      "actions": ["email","contact","subscribe","send email","compose"],
+      "objects": ["envelope","email","inbox","letter","message","newsletter","correspondence","post"],
+      "states": ["unread"],
+      "intents": ["open email inbox","send an email","contact by email"],
+      "label": "Email",
+      "avoid": [
+        {"when":"open live chat or comment thread","use":"message-circle"},
+        {"when":"send a chat message immediately","use":"paper-plane"}
+      ]
+    },
+    "map": {
+      "title": "Map",
+      "category": "navigation",
+      "actions": ["navigate","locate","plan trip","browse area"],
+      "objects": ["geography","atlas","directions","travel","region","area","street","terrain","folded map"],
+      "intents": ["open map view","get directions","explore nearby places"],
+      "label": "Map",
+      "avoid": [
+        {"when":"pinpoint one specific address or place","use":"map-pin"},
+        {"when":"change language or global web settings","use":"globe"}
+      ]
+    },
+    "map-pin": {
+      "title": "Location pin",
+      "category": "navigation",
+      "actions": ["locate","drop pin","check in","mark place"],
+      "objects": ["location","place","address","marker","gps","destination","store","venue","coordinates","nearby"],
+      "intents": ["pick a location","show address on map","find nearby store"],
+      "label": "Location",
+      "avoid": [
+        {"when":"pin a note or message to the top","use":"pin"},
+        {"when":"view a full folded map","use":"map"}
+      ]
+    },
+    "menu": {
+      "title": "Menu",
+      "category": "navigation",
+      "actions": ["open navigation","toggle drawer","browse sections"],
+      "objects": ["hamburger","burger","navigation","drawer","bars","three lines","nav","sidebar","list"],
+      "intents": ["open main menu","toggle navigation drawer","mobile menu"],
+      "label": "Menu",
+      "avoid": [
+        {"when":"open contextual more options for one item","use":"ellipsis"}
+      ]
+    },
+    "message-circle": {
+      "title": "Chat bubble",
+      "category": "communication",
+      "actions": ["chat","comment","discuss","talk","converse","ask","feedback"],
+      "objects": ["bubble","speech","chat","comment","conversation","thread","feedback","support","dm","sms"],
+      "intents": ["start a chat","leave a comment","open conversation thread","send feedback"],
+      "label": "Chat",
+      "avoid": [
+        {"when":"open email inbox","use":"mail"},
+        {"when":"submit or send the typed message","use":"paper-plane"}
+      ]
+    },
+    "microphone": {
+      "title": "Microphone",
+      "category": "communication",
+      "actions": ["speak","record","dictate","talk","transcribe","listen"],
+      "objects": ["voice","mic","audio","podcast","speech","input","recording"],
+      "states": ["listening","recording"],
+      "intents": ["voice input","start audio recording","dictate message"],
+      "label": "Voice input",
+      "avoid": [
+        {"when":"play music or audio tracks","use":"music-2"}
+      ]
+    },
+    "minus": {
+      "title": "Minus",
+      "category": "actions",
+      "actions": ["subtract","decrease","reduce","zoom out","collapse","minimise","minimize","decrement","less"],
+      "objects": ["dash","hyphen","line","negative"],
+      "intents": ["decrease value","zoom out","collapse section","subtract one"],
+      "label": "Decrease",
+      "avoid": [
+        {"when":"add or increase","use":"plus"},
+        {"when":"block, revoke or set do not disturb","use":"minus-circle"}
+      ]
+    },
+    "minus-circle": {
+      "title": "Minus circle",
+      "category": "status",
+      "actions": ["remove","block","revoke","exclude","ban","restrict","mute","forbid"],
+      "objects": ["do not disturb","dnd","no entry","restriction","prohibit"],
+      "states": ["blocked","forbidden","unavailable","busy","excluded","do not disturb"],
+      "intents": ["do not disturb status","remove item from list","revoke access"],
+      "label": "Remove",
+      "avoid": [
+        {"when":"show a failed or error cross","use":"circle-x"},
+        {"when":"decrease a numeric counter","use":"minus"}
+      ]
+    },
+    "moon": {
+      "title": "Moon",
+      "category": "tools",
+      "actions": ["switch to dark mode","sleep","snooze","dim"],
+      "objects": ["crescent","night","dark mode","dark theme","sleep","quiet"],
+      "states": ["dark","night","asleep","quiet"],
+      "intents": ["enable dark mode","switch to night theme","quiet hours"],
+      "label": "Dark mode",
+      "avoid": [
+        {"when":"switch to light mode or daytime theme","use":"sun"},
+        {"when":"toggle general contrast or theme pair","use":"theme-contrast"}
+      ]
+    },
+    "move": {
+      "title": "Move",
+      "category": "navigation",
+      "actions": ["drag","reposition","pan","arrange","translate","shift","relocate"],
+      "objects": ["four-way arrow","cross arrows","cursor","position","canvas"],
+      "intents": ["move element freely","reposition on canvas","drag in any direction"],
+      "label": "Move",
+      "avoid": [
+        {"when":"reorder rows inside a vertical list","use":"grip"}
+      ]
+    },
+    "music-2": {
+      "title": "Music note",
+      "category": "tools",
+      "actions": ["listen","play audio","compose"],
+      "objects": ["audio","song","sound","track","note","melody","playlist","soundtrack","podcast","media"],
+      "intents": ["play music","browse audio tracks","sound settings"],
+      "label": "Music",
+      "avoid": [
+        {"when":"record voice with a microphone","use":"microphone"}
+      ]
+    },
+    "overview-grid": {
+      "title": "Grid view",
+      "category": "layout",
+      "actions": ["browse apps","switch to grid","view all"],
+      "objects": ["dashboard","apps","launcher","tiles","cards","catalog","catalogue","gallery","matrix","squares"],
+      "intents": ["switch to grid view","open app launcher","view dashboard overview"],
+      "label": "Grid view",
+      "avoid": [
+        {"when":"show a tabular spreadsheet with rows and columns","use":"table-2"},
+        {"when":"install plugins or extensions","use":"blocks"}
+      ]
+    },
+    "palette": {
+      "title": "Palette",
+      "category": "tools",
+      "actions": ["style","theme","paint","customise","customize","colour","color"],
+      "objects": ["color","colour","theme","paint","swatches","art","design","appearance","brush","brand"],
+      "intents": ["change color theme","pick a colour","customize appearance"],
+      "label": "Colors and theme",
+      "avoid": [
+        {"when":"switch between light and dark contrast","use":"theme-contrast"}
+      ]
+    },
+    "panel-left": {
+      "title": "Left sidebar",
+      "category": "layout",
+      "actions": ["toggle sidebar","open drawer","dock left"],
+      "objects": ["sidebar","navigation","pane","rail","drawer","split"],
+      "states": ["closed","collapsed"],
+      "intents": ["toggle left sidebar","show navigation pane"],
+      "label": "Left sidebar",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"toggle the right inspector panel","use":"panel-right"}
+      ],
+      "variants": {"open":"panel-left-open"}
+    },
+    "panel-left-open": {
+      "title": "Left sidebar open",
+      "category": "layout",
+      "actions": ["hide sidebar","collapse left pane"],
+      "objects": ["sidebar","navigation","pane","drawer"],
+      "states": ["expanded","active","opened"],
+      "intents": ["collapse open left sidebar","active left navigation pane"],
+      "label": "Close left sidebar",
+      "direction": "mirror",
+      "variants": {"closed":"panel-left"}
+    },
+    "panel-right": {
+      "title": "Right sidebar",
+      "category": "layout",
+      "actions": ["toggle inspector","open right pane","dock right"],
+      "objects": ["inspector","sidebar","details","drawer","properties","pane"],
+      "states": ["closed","collapsed"],
+      "intents": ["open right inspector","toggle details panel"],
+      "label": "Right sidebar",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"toggle the left navigation sidebar","use":"panel-left"}
+      ],
+      "variants": {"open":"panel-right-open"}
+    },
+    "panel-right-open": {
+      "title": "Right sidebar open",
+      "category": "layout",
+      "actions": ["hide inspector","collapse right pane"],
+      "objects": ["inspector","sidebar","details","pane"],
+      "states": ["expanded","active","opened"],
+      "intents": ["close right inspector panel","active details sidebar"],
+      "label": "Close right sidebar",
+      "direction": "mirror",
+      "variants": {"closed":"panel-right"}
+    },
+    "panel-top-open": {
+      "title": "Top drawer",
+      "category": "layout",
+      "actions": ["open header","pull down","expand top bar"],
+      "objects": ["header","toolbar","drawer","topbar","banner","pane"],
+      "states": ["expanded","opened"],
+      "intents": ["toggle top panel","expand header drawer"],
+      "label": "Top panel"
+    },
+    "paper-plane": {
+      "title": "Send",
+      "category": "communication",
+      "actions": ["send","submit","dispatch","deliver","publish","post","broadcast","fly"],
+      "objects": ["message","airplane","aeroplane","telegram","reply","direct message"],
+      "intents": ["send message","submit chat prompt","deliver email"],
+      "label": "Send",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"open a share sheet or export link","use":"share"},
+        {"when":"open email inbox","use":"mail"}
+      ],
+      "variants": {"filled":"paper-plane-filled"}
+    },
+    "paper-plane-filled": {
+      "title": "Send filled",
+      "category": "communication",
+      "actions": ["send","submit","dispatch","deliver","post"],
+      "objects": ["message","airplane","aeroplane","prompt"],
+      "states": ["active","ready","solid"],
+      "intents": ["active send button","send chat message"],
+      "label": "Send",
+      "direction": "mirror",
+      "variants": {"outline":"paper-plane"}
+    },
+    "paperclip": {
+      "title": "Attachment",
+      "category": "files",
+      "actions": ["attach","append","include","add file","clip"],
+      "objects": ["attachment","clip","file","document","enclosure"],
+      "intents": ["attach a file","add attachment to message","include document"],
+      "label": "Attach file",
+      "avoid": [
+        {"when":"upload files to cloud backup","use":"upload-cloud"}
+      ]
+    },
+    "pen-tool": {
+      "title": "Pen tool",
+      "category": "actions",
+      "actions": ["draw","illustrate","trace","sketch","design","shape"],
+      "objects": ["nib","fountain pen","vector","bezier","path","anchor","curve","illustration","graphic"],
+      "intents": ["draw vector path","edit bezier curves","design artwork"],
+      "label": "Vector pen tool",
+      "avoid": [
+        {"when":"edit text or rename an item","use":"pencil"}
+      ]
+    },
+    "pencil": {
+      "title": "Edit",
+      "category": "actions",
+      "actions": ["edit","rename","modify","change","write","update","revise","annotate","draw"],
+      "objects": ["editor","note","text","draft","crayon"],
+      "intents": ["edit this item","rename title","modify text"],
+      "label": "Edit",
+      "avoid": [
+        {"when":"compose a new post or message","use":"square-pen"},
+        {"when":"draw vector bezier paths","use":"pen-tool"},
+        {"when":"edit or sign a document file","use":"file-pen"}
+      ]
+    },
+    "phone": {
+      "title": "Phone",
+      "category": "communication",
+      "actions": ["call","dial","ring","talk","contact","answer"],
+      "objects": ["telephone","handset","call","hotline","support","number","voice","dialler","dialer"],
+      "intents": ["make a phone call","call customer support","contact number"],
+      "label": "Call",
+      "avoid": [
+        {"when":"represent a mobile phone device or app","use":"smartphone"}
+      ]
+    },
+    "pin": {
+      "title": "Pin",
+      "category": "actions",
+      "actions": ["stick","keep on top","anchor","fix","tack"],
+      "objects": ["pushpin","thumbtack","tack","sticky","featured"],
+      "states": ["pinned","sticky"],
+      "intents": ["pin to top","keep item visible","stick note"],
+      "label": "Pin",
+      "variants": {"filled":"pin-filled","off":"pin-off"},
+      "avoid": [
+        {"when":"mark a geographic location on a map","use":"map-pin"},
+        {"when":"save an article to a reading list","use":"bookmark"}
+      ]
+    },
+    "pin-filled": {
+      "title": "Pinned",
+      "category": "actions",
+      "actions": ["unpin","keep pinned"],
+      "objects": ["pushpin","thumbtack","sticky"],
+      "states": ["pinned","active","selected","solid"],
+      "intents": ["item is currently pinned","pinned message indicator"],
+      "label": "Pinned",
+      "variants": {"outline":"pin","off":"pin-off"}
+    },
+    "pin-off": {
+      "title": "Unpin",
+      "category": "actions",
+      "actions": ["unpin","detach","release","unstick","remove pin"],
+      "objects": ["pushpin","thumbtack"],
+      "states": ["unpinned","detached"],
+      "intents": ["unpin item from top","remove pinned status"],
+      "label": "Unpin",
+      "variants": {"outline":"pin","filled":"pin-filled"}
+    },
+    "play": {
+      "title": "Play",
+      "category": "tools",
+      "actions": ["start","run","resume","execute","watch","listen","launch","begin"],
+      "objects": ["triangle","media","video","audio","playback","demo"],
+      "states": ["ready"],
+      "intents": ["play video or audio","run script or test","start playback"],
+      "label": "Play",
+      "avoid": [
+        {"when":"show a circled media play button","use":"play-circle"},
+        {"when":"expand a tree disclosure row","use":"disclosure-caret"}
+      ]
+    },
+    "play-circle": {
+      "title": "Play button",
+      "category": "tools",
+      "actions": ["watch","stream","preview","start video","run"],
+      "objects": ["video","tutorial","demo","player","media","podcast","trailer"],
+      "intents": ["watch demo video","play tutorial","start media player"],
+      "label": "Play video",
+      "avoid": [
+        {"when":"place a compact play icon inside a toolbar","use":"play"}
+      ]
+    },
+    "plus": {
+      "title": "Plus",
+      "category": "actions",
+      "actions": ["add","create","new","insert","append","increase","zoom in","increment","more"],
+      "objects": ["addition","item","positive","cross"],
+      "intents": ["add item","create new entry","zoom in","increase count"],
+      "label": "Add",
+      "avoid": [
+        {"when":"subtract or decrease","use":"minus"},
+        {"when":"show a framed create-new button","use":"square-plus"}
+      ]
+    },
+    "power": {
+      "title": "Power",
+      "category": "actions",
+      "actions": ["shut down","turn off","turn on","switch off","logout","log out","sign out","reboot","restart"],
+      "objects": ["standby","switch","energy","system","button"],
+      "states": ["off","on","standby"],
+      "intents": ["shut down system","turn off device","log out of session"],
+      "label": "Power",
+      "avoid": [
+        {"when":"disconnect a plugin or cable","use":"unplug"}
+      ]
+    },
+    "presentation": {
+      "title": "Presentation",
+      "category": "layout",
+      "actions": ["present","pitch","demo","showcase","teach","brief"],
+      "objects": ["slides","deck","projector","screen","chart","keynote","talk","board","briefing"],
+      "intents": ["present slide deck","start demo mode","share pitch"],
+      "label": "Presentation",
+      "avoid": [
+        {"when":"view analytics bar chart","use":"bar-chart-3"}
+      ]
+    },
+    "project-command": {
+      "title": "Command key",
+      "category": "tools",
+      "actions": ["run command","open palette","trigger shortcut"],
+      "objects": ["shortcut","hotkey","keyboard","cmd","looped square","palette","action","terminal","macro"],
+      "intents": ["open command palette","keyboard shortcuts","quick actions"],
+      "label": "Command"
+    },
+    "qr-code": {
+      "title": "QR code",
+      "category": "layout",
+      "actions": ["scan","pair","link device","share mobile"],
+      "objects": ["barcode","matrix","scanner","ticket","pass","mobile link","checkin"],
+      "intents": ["scan qr code","pair mobile device","show digital ticket"],
+      "label": "QR code"
+    },
+    "refresh-cw": {
+      "title": "Refresh",
+      "category": "actions",
+      "actions": ["reload","sync","synchronise","synchronize","retry","try again","update","renew","fetch again"],
+      "objects": ["cycle","loop","circular arrow","sync"],
+      "states": ["syncing"],
+      "intents": ["reload page","refresh data","sync now","retry failed request","try again"],
+      "label": "Refresh",
+      "avoid": [
+        {"when":"undo the last edit or revert","use":"rotate-ccw"},
+        {"when":"indicate background loading in progress","use":"loader-circle"}
+      ]
+    },
+    "rotate-ccw": {
+      "title": "Undo",
+      "category": "actions",
+      "actions": ["undo","revert","reset","rollback","restore","rewind","step back","turn back"],
+      "objects": ["counterclockwise","arrow","previous state"],
+      "intents": ["undo last change","reset to defaults","revert edit"],
+      "label": "Undo",
+      "avoid": [
+        {"when":"reload or refresh data","use":"refresh-cw"},
+        {"when":"reply to a message","use":"corner-up-left"},
+        {"when":"browse full version history","use":"history"}
+      ]
+    },
+    "route": {
+      "title": "Route pin",
+      "category": "navigation",
+      "actions": ["navigate","wayfind","track","plan route","commute"],
+      "objects": ["waypoint","destination","pin","location","marker","path","itinerary","trip","journey","directions"],
+      "intents": ["plan a route","mark destination waypoint","get travel directions"],
+      "label": "Route",
+      "avoid": [
+        {"when":"show a simple address pin without a base","use":"map-pin"}
+      ]
+    },
+    "rows-3": {
+      "title": "Rows",
+      "category": "layout",
+      "actions": ["switch to list","stack horizontally","view rows"],
+      "objects": ["list","lines","bars","horizontal","table rows","feed","stack"],
+      "intents": ["switch to list view","show horizontal rows"],
+      "label": "List view",
+      "avoid": [
+        {"when":"open the main site navigation menu","use":"menu"}
+      ]
+    },
+    "save": {
+      "title": "Save",
+      "category": "files",
+      "actions": ["store","write","commit","keep","preserve","persist","apply"],
+      "objects": ["floppy","disk","diskette","changes","draft"],
+      "states": ["saved"],
+      "intents": ["save changes","save document","keep edits"],
+      "label": "Save",
+      "avoid": [
+        {"when":"download a copy to your computer","use":"mac-app-download"}
+      ]
+    },
+    "search": {
+      "title": "Search",
+      "category": "navigation",
+      "actions": ["find","lookup","query","filter","discover","seek","explore","zoom","scan"],
+      "objects": ["magnifying glass","magnifier","loupe","lens","query","finder"],
+      "intents": ["search catalog","find an item","quick lookup"],
+      "label": "Search",
+      "avoid": [
+        {"when":"preview or reveal hidden text","use":"eye"}
+      ]
+    },
+    "settings": {
+      "title": "Settings",
+      "category": "tools",
+      "actions": ["configure","customise","customize","adjust","manage","setup","tune"],
+      "objects": ["gear","cog","cogwheel","preferences","options","config","configuration","system","admin","control panel"],
+      "intents": ["open settings","change preferences","configure application"],
+      "label": "Settings",
+      "avoid": [
+        {"when":"filter results or tune slider parameters","use":"sliders-horizontal"}
+      ]
+    },
+    "share": {
+      "title": "Share",
+      "category": "actions",
+      "actions": ["export","send out","publish","forward","distribute","post"],
+      "objects": ["share sheet","outbox","export","social","link"],
+      "intents": ["share with others","export document","open share sheet"],
+      "label": "Share",
+      "avoid": [
+        {"when":"send a chat message","use":"paper-plane"},
+        {"when":"open a link in a new tab","use":"external-link"}
+      ]
+    },
+    "shared-space": {
+      "title": "Shared space",
+      "category": "communication",
+      "actions": ["collaborate","co-edit","join room","focus","capture"],
+      "objects": ["room","workspace","hub","brackets","lens","group","co-working","session","lounge"],
+      "states": ["collaborative","multiplayer"],
+      "intents": ["open shared workspace","join collaborative room","team space"],
+      "label": "Shared space"
+    },
+    "shield-alert": {
+      "title": "Security alert",
+      "category": "status",
+      "actions": ["warn security","flag threat","protect"],
+      "objects": ["security","vulnerability","threat","risk","breach","exclamation","warning","firewall","safety"],
+      "states": ["vulnerable","untrusted","at risk","compromised","unsafe"],
+      "intents": ["security vulnerability warning","untrusted connection alert","risk detected"],
+      "label": "Security alert",
+      "avoid": [
+        {"when":"show a non-security caution warning","use":"triangle-alert"},
+        {"when":"show verified security protection","use":"shield-check"}
+      ]
+    },
+    "shield-check": {
+      "title": "Security verified",
+      "category": "status",
+      "actions": ["protect","verify","trust","secure","guard","certify"],
+      "objects": ["security","protection","safety","trust","compliance","antivirus","privacy","certificate","warranty"],
+      "states": ["verified","safe","protected","secure","trusted","compliant"],
+      "intents": ["verified secure","security check passed","protected account"],
+      "label": "Verified secure",
+      "avoid": [
+        {"when":"indicate a locked or private resource","use":"lock"},
+        {"when":"show general task completion","use":"circle-check"}
+      ]
+    },
+    "sign-in-door": {
+      "title": "Sign in",
+      "category": "navigation",
+      "actions": ["log in","login","enter","authenticate","join","access","connect","register","sign up"],
+      "objects": ["doorway","entrance","portal","login","session","account"],
+      "intents": ["sign in to account","log in","enter workspace"],
+      "label": "Sign in",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"log out or shut down","use":"power"}
+      ]
+    },
+    "sliders": {
+      "title": "Controls",
+      "category": "actions",
+      "actions": ["adjust","tune","toggle","balance","filter","tweak"],
+      "objects": ["controls","toggles","knobs","parameters","options","equalizer","equaliser"],
+      "intents": ["adjust quick controls","tune parameters","toggle filters"],
+      "label": "Controls",
+      "avoid": [
+        {"when":"open full application settings","use":"settings"}
+      ]
+    },
+    "sliders-horizontal": {
+      "title": "Filters and sliders",
+      "category": "actions",
+      "actions": ["filter","tune","adjust","customise","customize","refine","calibrate","equalise","equalize"],
+      "objects": ["filters","equalizer","mixer","controls","preferences","parameters","levels","facets"],
+      "intents": ["filter search results","open filter panel","adjust audio or display levels"],
+      "label": "Filters",
+      "avoid": [
+        {"when":"open general app settings","use":"settings"}
+      ]
+    },
+    "smartphone": {
+      "title": "Smartphone",
+      "category": "tools",
+      "actions": ["preview mobile","sync device"],
+      "objects": ["mobile","phone","cellphone","handset","device","app","screen","responsive","portable","touch"],
+      "intents": ["mobile view","connect mobile device","responsive phone preview"],
+      "label": "Mobile device",
+      "avoid": [
+        {"when":"place a voice phone call","use":"phone"}
+      ]
+    },
+    "smile": {
+      "title": "Emoji",
+      "category": "communication",
+      "actions": ["react","insert emoji","express"],
+      "objects": ["emoji","face","emoticon","happy","reaction","sentiment","mood","feedback","sticker"],
+      "states": ["happy","positive","satisfied"],
+      "intents": ["pick an emoji","positive sentiment","happy feedback"],
+      "label": "Emoji",
+      "avoid": [
+        {"when":"add a new reaction to a message","use":"smile-plus"}
+      ]
+    },
+    "smile-plus": {
+      "title": "Add reaction",
+      "category": "communication",
+      "actions": ["react","add emoji","respond"],
+      "objects": ["reaction","emoji","face","emoticon"],
+      "intents": ["add emoji reaction","react to message"],
+      "label": "Add reaction",
+      "avoid": [
+        {"when":"show a plain smiley face","use":"smile"}
+      ]
+    },
+    "source-app-artifact": {
+      "title": "Generated artifact",
+      "category": "files",
+      "actions": ["generate","preview output","open deliverable"],
+      "objects": ["document","file","sparkle","deliverable","ai output","report","build"],
+      "states": ["generated"],
+      "intents": ["open generated artifact","view ai document output"],
+      "label": "Artifact"
+    },
+    "source-app-doc": {
+      "title": "Source document",
+      "category": "files",
+      "actions": ["read","reference","cite"],
+      "objects": ["document","file","text","page","article","specification","spec","note"],
+      "intents": ["open referenced document","view source doc"],
+      "label": "Source document",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"show a general text file","use":"file-text"}
+      ]
+    },
+    "source-dashboard": {
+      "title": "Source dashboard",
+      "category": "layout",
+      "actions": ["monitor","summarise","summarize","inspect"],
+      "objects": ["panels","widgets","overview","cockpit","metrics","layout","bento"],
+      "intents": ["open monitoring dashboard","view data overview"],
+      "label": "Dashboard",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"split two panes generally","use":"columns-2"}
+      ]
+    },
+    "source-diff": {
+      "title": "Source diff",
+      "category": "files",
+      "actions": ["compare","inspect diff","review patch"],
+      "objects": ["code","file","changes","patch","comparison"],
+      "intents": ["compare code changes","inspect file diff"],
+      "label": "Source diff",
+      "sameAs": "file-code-2"
+    },
+    "source-experiment": {
+      "title": "Source experiment",
+      "category": "tools",
+      "actions": ["test","evaluate","run trial","compare variants"],
+      "objects": ["flask","lab","ab test","trial","benchmark","evaluation","science"],
+      "states": ["experimental"],
+      "intents": ["view experiment results","run evaluation trial"],
+      "label": "Experiment",
+      "avoid": [
+        {"when":"show general beta or lab tools","use":"flask-conical"}
+      ]
+    },
+    "source-link": {
+      "title": "Source link",
+      "category": "actions",
+      "actions": ["cite","connect","reference"],
+      "objects": ["url","hyperlink","chain","citation","permalink"],
+      "intents": ["link to source","copy citation url"],
+      "label": "Source link",
+      "sameAs": "link-2"
+    },
+    "source-visualization": {
+      "title": "Source visualization",
+      "category": "layout",
+      "actions": ["visualise","visualize","chart","plot"],
+      "objects": ["chart","graph","bars","metrics","analytics","data"],
+      "intents": ["view data visualization","open chart source"],
+      "label": "Visualization",
+      "sameAs": "bar-chart-3"
+    },
+    "source-wiki": {
+      "title": "Knowledge wiki",
+      "category": "files",
+      "actions": ["read","look up","browse wiki","reference"],
+      "objects": ["book","encyclopedia","knowledge base","documentation","docs","handbook","glossary"],
+      "intents": ["open team wiki","search knowledge base"],
+      "label": "Wiki",
+      "avoid": [
+        {"when":"open a general book or guide","use":"book-open"}
+      ]
+    },
+    "spacing-gap": {
+      "title": "Spacing gap",
+      "category": "foundation",
+      "actions": ["space","measure","pad","separate"],
+      "objects": ["padding","margin","distance","gutter","height","vertical","rhythm","token"],
+      "intents": ["adjust vertical spacing","measure gap between elements"],
+      "label": "Spacing"
+    },
+    "sparkles": {
+      "title": "Sparkles",
+      "category": "status",
+      "actions": ["generate","enhance","suggest","highlight","polish","create with ai"],
+      "objects": ["ai","magic","stars","smart","glitter","shine","assistant","auto"],
+      "states": ["new","featured","smart","generated","clean"],
+      "intents": ["ai powered feature","generate with ai","smart suggestion","what is new"],
+      "label": "AI features",
+      "avoid": [
+        {"when":"run an automatic magic wand transform or fix","use":"wand-2"},
+        {"when":"favorite or rate an item with one star","use":"star"}
+      ]
+    },
+    "square": {
+      "title": "Square",
+      "category": "layout",
+      "actions": ["stop","select","draw box"],
+      "objects": ["box","checkbox","unchecked","rectangle","shape","frame","placeholder","tile"],
+      "states": ["unchecked","empty","idle"],
+      "intents": ["unchecked checkbox","draw a square shape","placeholder box"],
+      "label": "Unchecked",
+      "avoid": [
+        {"when":"stop playback with a circled stop icon","use":"circle-stop"}
+      ]
+    },
+    "square-pen": {
+      "title": "Compose",
+      "category": "actions",
+      "actions": ["compose","write","create post","new message","draft","edit","author","note"],
+      "objects": ["post","note","message","composer","editor","pencil","pad"],
+      "intents": ["compose new message","write a new post","create note"],
+      "label": "Compose",
+      "avoid": [
+        {"when":"edit an existing inline label or field","use":"pencil"},
+        {"when":"edit a document file","use":"file-pen"}
+      ]
+    },
+    "square-plus": {
+      "title": "Create new",
+      "category": "actions",
+      "actions": ["create","add","new","insert","append"],
+      "objects": ["button","card","item","entry","post","widget"],
+      "intents": ["create new item","add a new entry","new post button"],
+      "label": "Create new",
+      "avoid": [
+        {"when":"use a lightweight inline plus sign","use":"plus"}
+      ]
+    },
+    "star": {
+      "title": "Star",
+      "category": "status",
+      "actions": ["favourite","favorite","rate","bookmark","feature","recommend"],
+      "objects": ["rating","review","favourite","favorite","award","highlight","score"],
+      "states": ["unstarred","featured","top"],
+      "intents": ["add to favorites","rate this item","star repository"],
+      "label": "Favorite",
+      "variants": {"filled":"star-filled"},
+      "avoid": [
+        {"when":"like or love with a heart","use":"heart"},
+        {"when":"save an article to read later","use":"bookmark"}
+      ]
+    },
+    "star-filled": {
+      "title": "Starred",
+      "category": "status",
+      "actions": ["unstar","remove favorite"],
+      "objects": ["rating","favourite","favorite","highlight"],
+      "states": ["starred","favorited","favourited","selected","featured","solid"],
+      "intents": ["item is starred","active favorite rating"],
+      "label": "Favorited",
+      "variants": {"outline":"star"}
+    },
+    "sun": {
+      "title": "Sun",
+      "category": "tools",
+      "actions": ["switch to light mode","brighten"],
+      "objects": ["light mode","light theme","day","daytime","brightness","weather","sunny","warm","solar"],
+      "states": ["light","bright","day"],
+      "intents": ["enable light mode","adjust screen brightness","day theme"],
+      "label": "Light mode",
+      "avoid": [
+        {"when":"switch to dark mode","use":"moon"}
+      ]
+    },
+    "system-appearance": {
+      "title": "System display",
+      "category": "tools",
+      "actions": ["match system","follow os theme","preview desktop"],
+      "objects": ["monitor","desktop","computer","screen","display","workstation","os","theme","hardware"],
+      "states": ["auto","automatic"],
+      "intents": ["use system theme","desktop display preview","auto appearance"],
+      "label": "System appearance",
+      "avoid": [
+        {"when":"preview on a mobile phone","use":"smartphone"}
+      ]
+    },
+    "table-2": {
+      "title": "Table",
+      "category": "layout",
+      "actions": ["tabulate","view data","compare rows"],
+      "objects": ["spreadsheet","grid","data","rows","columns","cells","csv","sheet","matrix","database","records"],
+      "intents": ["view data table","open spreadsheet","tabular layout"],
+      "label": "Table",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"show a 2x2 card or app grid","use":"overview-grid"}
+      ]
+    },
+    "target": {
+      "title": "Target",
+      "category": "tools",
+      "actions": ["aim","focus","locate","centre","center","track goal","pinpoint"],
+      "objects": ["goal","objective","bullseye","crosshair","aim","accuracy","precision","kpi","okr","gps"],
+      "intents": ["set a goal","center on current location","focus target"],
+      "label": "Target",
+      "avoid": [
+        {"when":"show a live status dot","use":"circle-dot"}
+      ]
+    },
+    "task-inline-check": {
+      "title": "Bold check",
+      "category": "actions",
+      "actions": ["complete","confirm","finish","tick off"],
+      "objects": ["checkmark","tick","done","todo"],
+      "states": ["completed","done","checked"],
+      "intents": ["mark inline task complete","bold completed checkmark"],
+      "label": "Completed",
+      "avoid": [
+        {"when":"use a standard lightweight checkmark","use":"check"}
+      ]
+    },
+    "task-selection-check": {
+      "title": "Selection check",
+      "category": "actions",
+      "actions": ["select","choose","pick","tick"],
+      "objects": ["checkmark","tick","option","choice"],
+      "states": ["selected","active","chosen"],
+      "intents": ["indicate selected menu item","selected task option"],
+      "label": "Selected",
+      "avoid": [
+        {"when":"confirm a general action button","use":"check"}
+      ]
+    },
+    "theme-contrast": {
+      "title": "Contrast",
+      "category": "foundation",
+      "actions": ["toggle theme","increase contrast","invert"],
+      "objects": ["appearance","dark mode","light mode","accessibility","a11y","high contrast","half circle","color scheme"],
+      "states": ["high contrast"],
+      "intents": ["toggle light and dark theme","adjust contrast","accessibility contrast"],
+      "label": "Theme contrast",
+      "avoid": [
+        {"when":"switch specifically to dark mode","use":"moon"},
+        {"when":"pick brand paint colours","use":"palette"}
+      ]
+    },
+    "thumbs-down": {
+      "title": "Thumbs down",
+      "category": "status",
+      "actions": ["dislike","reject","downvote","disapprove","disagree","veto","rate down"],
+      "objects": ["feedback","vote","rating","hand","no"],
+      "states": ["disliked","unhelpful","negative","bad","poor","rejected"],
+      "intents": ["mark answer unhelpful","give negative feedback","downvote item"],
+      "label": "Dislike",
+      "avoid": [
+        {"when":"report abuse or policy violation","use":"flag"},
+        {"when":"approve or like","use":"thumbs-up"}
+      ]
+    },
+    "thumbs-up": {
+      "title": "Thumbs up",
+      "category": "status",
+      "actions": ["like","approve","upvote","endorse","agree","recommend","rate up"],
+      "objects": ["feedback","vote","rating","approval","hand","yes"],
+      "states": ["liked","helpful","positive","good","great","approved"],
+      "intents": ["mark answer helpful","give positive feedback","upvote item","approve"],
+      "label": "Like",
+      "avoid": [
+        {"when":"add to wishlist or express love","use":"heart"},
+        {"when":"dislike or downvote","use":"thumbs-down"}
+      ]
+    },
+    "trash-2": {
+      "title": "Trash",
+      "category": "actions",
+      "actions": ["delete","remove","discard","erase","destroy","purge","wipe","dispose","throw away","get rid","clear","drop"],
+      "objects": ["bin","garbage","rubbish","wastebasket","trashcan","recycle bin","dump"],
+      "states": ["deleted"],
+      "intents": ["delete permanently","move to trash","remove item forever","get rid of item"],
+      "label": "Delete",
+      "avoid": [
+        {"when":"close a dialog or dismiss a notice","use":"x"},
+        {"when":"archive an item to keep it for later","use":"archive"}
+      ]
+    },
+    "triangle-alert": {
+      "title": "Warning",
+      "category": "status",
+      "actions": ["warn","caution","notify risk"],
+      "objects": ["warning","caution","hazard","danger","exclamation","risk","attention","problem"],
+      "states": ["warning","risky","caution","careful","degraded","unsafe"],
+      "intents": ["warn about a problem","be careful","show caution banner","destructive action warning"],
+      "label": "Warning",
+      "avoid": [
+        {"when":"show a critical error badge","use":"circle-alert"},
+        {"when":"warn about a security threat","use":"shield-alert"},
+        {"when":"show unread notifications","use":"bell"}
+      ]
+    },
+    "type-scale": {
+      "title": "Typography",
+      "category": "foundation",
+      "actions": ["format text","change font","resize text"],
+      "objects": ["font","typography","typeface","letters","aa","heading","text size","style"],
+      "intents": ["change font size","typography settings","pick typeface"],
+      "label": "Typography",
+      "avoid": [
+        {"when":"adjust interface caption or UI label size","use":"ui-text-scale"}
+      ]
+    },
+    "ui-text-scale": {
+      "title": "Interface text",
+      "category": "foundation",
+      "actions": ["resize ui text","toggle captions"],
+      "objects": ["caption","subtitle","label","textbox","interface","readability","density","copy"],
+      "intents": ["adjust interface text size","show captions or subtitles"],
+      "label": "UI text scale",
+      "direction": "mirror",
+      "avoid": [
+        {"when":"choose font family or heading typography","use":"type-scale"}
+      ]
+    },
+    "unplug": {
+      "title": "Disconnect",
+      "category": "actions",
+      "actions": ["disconnect","detach","unlink","revoke","disable","pull plug"],
+      "objects": ["plug","cable","connector","socket","integration","api","power"],
+      "states": ["disconnected","offline","unlinked","detached"],
+      "intents": ["disconnect integration","unplug device","unlink account"],
+      "label": "Disconnect",
+      "avoid": [
+        {"when":"shut down or turn off power","use":"power"},
+        {"when":"show no wireless internet signal","use":"wifi-off"}
+      ]
+    },
+    "upload-cloud": {
+      "title": "Cloud upload",
+      "category": "actions",
+      "actions": ["backup","sync","deploy","publish","push","transfer","import","send file"],
+      "objects": ["storage","backup","file","server","remote","bucket"],
+      "intents": ["upload files to cloud","back up to cloud storage","deploy files"],
+      "label": "Upload",
+      "avoid": [
+        {"when":"download a file to your device","use":"mac-app-download"},
+        {"when":"attach a file to a message","use":"paperclip"}
+      ]
+    },
+    "users": {
+      "title": "Users",
+      "category": "communication",
+      "actions": ["collaborate","manage team","share with group"],
+      "objects": ["team","people","group","members","community","audience","staff","contacts","accounts","organization","organisation"],
+      "intents": ["manage team members","view group permissions","shared with people"],
+      "label": "Team",
+      "avoid": [
+        {"when":"open a single user profile","use":"contact-round"},
+        {"when":"invite or add a new person","use":"invite-person"}
+      ]
+    },
+    "viewport-resize": {
+      "title": "Viewport resize",
+      "category": "foundation",
+      "actions": ["stretch","scale","adapt","test responsive","widen"],
+      "objects": ["responsive","breakpoint","width","screen","window","frame","container"],
+      "intents": ["test responsive breakpoints","resize viewport width"],
+      "label": "Resize viewport"
+    },
+    "wand-2": {
+      "title": "Magic wand",
+      "category": "actions",
+      "actions": ["auto-fix","autofix","enhance","generate","transform","beautify","retouch","clean up","magic"],
+      "objects": ["magic","ai","wizard","smart","sparkles","effect","filter"],
+      "intents": ["auto fix formatting","magic enhance","generate automatically with ai"],
+      "label": "Auto enhance",
+      "avoid": [
+        {"when":"indicate a general ai badge or highlight","use":"sparkles"}
+      ]
+    },
+    "wifi-off": {
+      "title": "Offline",
+      "category": "status",
+      "actions": ["work offline","reconnect"],
+      "objects": ["network","internet","wireless","signal","connection","wlan","airplane mode"],
+      "states": ["offline","disconnected","no internet","no wifi","no signal","unreachable"],
+      "intents": ["no internet connection","working offline","network disconnected","lost connection"],
+      "label": "Offline",
+      "avoid": [
+        {"when":"disconnect a wired cable or integration","use":"unplug"}
+      ]
+    },
+    "workspace-folder": {
+      "title": "Workspace folder",
+      "category": "files",
+      "actions": ["open workspace","manage project"],
+      "objects": ["directory","project","files","repository","collection"],
+      "intents": ["open project workspace","browse workspace folder"],
+      "label": "Workspace folder",
+      "sameAs": "folder"
+    },
+    "x": {
+      "title": "Close",
+      "category": "actions",
+      "actions": ["close","dismiss","cancel","exit","clear","reject","shut","abort","hide","remove"],
+      "objects": ["cross","multiply","close button","modal","dialog"],
+      "states": ["closed","dismissed"],
+      "intents": ["close modal or dialog","dismiss notification","cancel action"],
+      "label": "Close",
+      "avoid": [
+        {"when":"permanently delete an item to trash","use":"trash-2"},
+        {"when":"show a circled error or failed status","use":"circle-x"},
+        {"when":"stop media playback or generation","use":"circle-stop"}
+      ]
+    }
+  }
+}
