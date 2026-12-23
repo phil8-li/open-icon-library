@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import {
+  cpSync,
   existsSync,
   mkdtempSync,
   mkdirSync,
@@ -70,19 +71,82 @@ ${motionBody}
 `
     execFileSync(process.execPath, ["--input-type=module", "-e", runner], { cwd: appDir, stdio: "pipe" })
 
-    // Run the open-icons bin shipped inside the packed archive
+    // Run every README open-icons CLI command against the packed archive on the README React Icon app
     const binPath = join(pkgDir, "bin/open-icons.mjs")
     assert.ok(existsSync(binPath), "packed archive must ship bin/open-icons.mjs")
-    const spriteOut = execFileSync(process.execPath, [binPath, "sprite", "--names", "search,x,menu"], {
-      cwd: appDir,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    })
-    assert.match(spriteOut, /id="icon-search"/)
-    assert.match(spriteOut, /id="icon-menu"/)
-    assert.match(spriteOut, /id="icon-x"/)
+    const iconSnippet = readme.match(/```tsx\n(import \{ createElement as h \}[\s\S]*?)```/)?.[1]
+    assert.ok(iconSnippet, "README.md must include the React <use> Icon component")
+    const cliCommands = [...readme.matchAll(/npx --no open-icons (sprite [^\n]+)/g)].map((m) => m[1].trim())
+    assert.ok(cliCommands.length >= 1, "README.md must include an npx --no open-icons sprite command")
+
+    mkdirSync(join(appDir, "src"), { recursive: true })
+    mkdirSync(join(appDir, "public"), { recursive: true })
+    writeFileSync(join(appDir, "src/Icon.jsx"), iconSnippet)
+    writeFileSync(
+      join(appDir, "src/App.jsx"),
+      'import { Icon } from "./Icon.jsx"\nexport const App = () => <button aria-label="Search"><Icon name="search" /></button>\n',
+    )
+
+    for (const cmd of cliCommands) {
+      execFileSync(process.execPath, [binPath, ...cmd.split(/\s+/)], {
+        cwd: appDir,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      })
+      const spriteOut = readFileSync(join(appDir, "public/icons.svg"), "utf8")
+      assert.match(spriteOut, /id="icon-search"/, `README command "${cmd}" must produce #icon-search`)
+    }
   } finally {
     rmSync(appDir, { recursive: true, force: true })
+  }
+})
+
+test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving stale dates", () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil-pin-"))
+  try {
+    for (const rel of [
+      "README.md",
+      "icons.json",
+      "index.html",
+      "index.md",
+      "setup.md",
+      "llms.txt",
+      "compare",
+      "robots.txt",
+      "sitemap.xml",
+      "tools",
+      "site",
+      "docs",
+    ]) {
+      cpSync(join(ROOT, rel), join(dir, rel), { recursive: true })
+    }
+    const before = JSON.parse(readFileSync(join(dir, "tools/entity.json"), "utf8"))
+    const nextSha = "0123456789abcdef0123456789abcdef01234567"
+    execFileSync(process.execPath, ["tools/set-install-pin.mjs", nextSha], { cwd: dir, stdio: "pipe" })
+
+    const after = JSON.parse(readFileSync(join(dir, "tools/entity.json"), "utf8"))
+    assert.equal(after.pinnedSha, nextSha)
+    assert.equal(after.pinnedShortSha, nextSha.slice(0, 7))
+    assert.equal(after.pinnedDate, undefined)
+
+    for (const f of ["README.md", "index.html", "index.md", "setup.md", "llms.txt", "compare/index.html", "compare/index.md"]) {
+      const text = readFileSync(join(dir, f), "utf8")
+      assert.equal(text.includes(before.pinnedSha), false, `${f} still contains old pinned SHA`)
+    }
+    for (const f of ["index.md", "setup.md"]) {
+      for (const line of readFileSync(join(dir, f), "utf8").split("\n")) {
+        if (line.includes(after.pinnedShortSha) && !line.includes("codeload") && before.pinnedDate) {
+          assert.equal(line.includes(before.pinnedDate), false, `${f} still prints stale date: ${line}`)
+        }
+      }
+    }
+    assert.ok(
+      readFileSync(join(dir, "docs/MIGRATION.md"), "utf8").includes("7a5bd004d5d39de3ba06283eeafe904f64bfc40d"),
+      "0.1.0 downgrade command in docs/MIGRATION.md must remain intact",
+    )
+    execFileSync(process.execPath, ["tools/aeo-gen.mjs", "--check"], { cwd: dir, stdio: "pipe" })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })
 
@@ -105,7 +169,7 @@ test("README.md install pin matches tools/entity.json and is checked against git
       stdio: ["ignore", "pipe", "pipe"],
     })
   } catch {
-    t.diagnostic(`pinned commit ${sha.slice(0, 7)} is not present in this clone; skipping commit content check`)
+    t.skip(`pinned commit ${sha.slice(0, 7)} is not present in this clone`)
     return
   }
 

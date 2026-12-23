@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join, normalize, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 
@@ -104,6 +104,60 @@ const ctrl = createMotionController()
 ctrl.dispose()
 `
 
+function collectExportTargets(value, out) {
+  if (typeof value === "string") {
+    out.push(value.replace(/^\.\//, ""))
+  } else if (value && typeof value === "object") {
+    for (const v of Object.values(value)) collectExportTargets(v, out)
+  }
+}
+
+function findUnreachableArchiveFiles(pkg, packedPaths, pkgDir) {
+  const metadata = new Set(["package.json", "README.md", "LICENSE", "LICENSE-lucide.txt", "CHANGELOG.md"])
+  const patterns = []
+  collectExportTargets(pkg.exports ?? {}, patterns)
+  if (typeof pkg.bin === "string") patterns.push(pkg.bin.replace(/^\.\//, ""))
+  else if (pkg.bin && typeof pkg.bin === "object") {
+    for (const v of Object.values(pkg.bin)) patterns.push(String(v).replace(/^\.\//, ""))
+  }
+  if (typeof pkg.main === "string") patterns.push(pkg.main.replace(/^\.\//, ""))
+  if (typeof pkg.types === "string") patterns.push(pkg.types.replace(/^\.\//, ""))
+
+  const matchPattern = (filePath, pat) => {
+    if (!pat.includes("*")) return filePath === pat
+    const [prefix, suffix] = pat.split("*")
+    return filePath.startsWith(prefix) && filePath.endsWith(suffix) && filePath.length >= prefix.length + suffix.length
+  }
+
+  const reachable = new Set()
+  const queue = []
+  const mark = (rel) => {
+    if (!packedPaths.has(rel) || reachable.has(rel)) return
+    reachable.add(rel)
+    if (/\.(?:mjs|js|d\.mts|d\.ts)$/.test(rel)) queue.push(rel)
+  }
+
+  for (const rel of packedPaths) {
+    if (metadata.has(rel) || patterns.some((pat) => matchPattern(rel, pat))) {
+      mark(rel)
+    }
+  }
+
+  const relSpecRe = /["'](\.\.?\/[^"']+\.(?:mjs|js|d\.mts|d\.ts|json|svg))["']/g
+  while (queue.length > 0) {
+    const cur = queue.pop()
+    const abs = join(pkgDir, cur)
+    if (!existsSync(abs)) continue
+    const text = readFileSync(abs, "utf8")
+    for (const m of text.matchAll(relSpecRe)) {
+      const resolved = normalize(join(dirname(cur), m[1])).replaceAll("\\", "/")
+      mark(resolved)
+    }
+  }
+
+  return [...packedPaths].filter((p) => !reachable.has(p)).sort()
+}
+
 test("packed archive fulfills 100% of the 0.1.0 contract and ships zero unreachable files", () => {
   const appDir = mkdtempSync(join(tmpdir(), "oil-compat-"))
   try {
@@ -112,24 +166,30 @@ test("packed archive fulfills 100% of the 0.1.0 contract and ships zero unreacha
     writeFileSync(join(appDir, "package.json"), JSON.stringify({ type: "module" }) + "\n")
     writeFileSync(join(appDir, "check.mjs"), CONSUMER_010)
 
-    installPacked(appDir)
+    const pkgDir = installPacked(appDir)
     execFileSync(process.execPath, [join(appDir, "check.mjs"), join(ROOT, "test/fixtures/contract-0.1.0.json")], {
       cwd: appDir,
       stdio: "pipe",
     })
 
-    // Check archive has no unreachable files (like the removed drawings.mjs)
+    // Check archive has zero unreachable files relative to package.json#exports, bin, types, and imports
     const packed = JSON.parse(
       execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: ROOT, encoding: "utf8" }),
     )
     const { files } = Array.isArray(packed) ? packed[0] : packed
     const paths = new Set(files.map((f) => f.path))
-    assert.equal(paths.has("drawings.mjs"), false, "drawings.mjs must not be in the tarball")
-    assert.equal(paths.has("sprite.mjs"), true)
-    assert.equal(paths.has("sprite.d.mts"), true)
-    assert.equal(paths.has("history.json"), true)
-    assert.equal(paths.has("bin/open-icons.mjs"), true)
-    assert.equal(paths.has("bin/sprite.mjs"), true)
+    const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"))
+
+    assert.deepEqual(
+      findUnreachableArchiveFiles(pkg, paths, pkgDir),
+      [],
+      "every file in the npm archive must be reachable from exports, bin, types, or package metadata",
+    )
+    // Verify the reachability check catches stray files if added to the tarball
+    assert.deepEqual(
+      findUnreachableArchiveFiles(pkg, new Set([...paths, "DESIGN.md", "drawings.mjs"]), pkgDir),
+      ["DESIGN.md", "drawings.mjs"],
+    )
   } finally {
     rmSync(appDir, { recursive: true, force: true })
   }
@@ -156,7 +216,7 @@ test("upgrade and downgrade rehearsal (new -> 0.1.0 -> new) keeps a 0.1.0 consum
     execFileSync(process.execPath, [join(appDir, "check.mjs"), contractPath], { cwd: appDir, stdio: "pipe" })
 
     if (!hasStartCommit) {
-      t.diagnostic(`start commit ${contract.commit.slice(0, 7)} not in clone; skipping downgrade step`)
+      t.skip(`start commit ${contract.commit.slice(0, 7)} not in clone`)
       return
     }
 
@@ -193,7 +253,7 @@ test("TypeScript consumer compiles under bundler and nodenext when tsc is presen
     tscPath = null
   }
   if (!tscPath) {
-    t.diagnostic("tsc not installed on PATH; skipping TypeScript compilation check")
+    t.skip("tsc not installed on PATH")
     return
   }
 

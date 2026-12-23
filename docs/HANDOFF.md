@@ -6,7 +6,7 @@ The `/stroke` entry computes a stroke for the actual view box without React. The
 
 Read [AGENTS.md](../AGENTS.md), [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), and [API reference](API.md). Exercise `resolveIconStroke(size, strokeWidth, absolute, viewBoxWidth)` and `createSprite(icons, names, options)` before changing implementations.
 
-An icon appears in a compact toolbar, a large menu, and a static export. Its apparent stroke, layout footprint, and alignment stay consistent.
+An icon appears in a compact toolbar, a large menu, and a static export. In React, pass `absoluteStrokeWidth` when you need a constant rendered stroke width across numeric sizes; in subset sprites, pass `--css-stroke` and set `--icon-stroke`. Inlining `sprite.svg` adds 0 px of layout shift.
 
 ## Updating a glyph
 

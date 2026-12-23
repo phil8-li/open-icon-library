@@ -18,7 +18,6 @@
  *   node tools/aeo-gen.mjs --check  # exit 0 if all generated files are up to date, else 1
  */
 
-import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -100,41 +99,6 @@ function parseMetaContent(html, attrName, attrVal) {
 function parseTitle(html) {
   const m = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
   return m ? flat(decodeEntities(m[1])) : ""
-}
-
-function getLastModDate(targetPaths, fallbackDate) {
-  const list = Array.isArray(targetPaths) ? targetPaths : [targetPaths]
-  const dates = []
-  for (const targetPath of list) {
-    let found = null
-    try {
-      const rel = path.relative(ROOT, targetPath)
-      const status = execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--", rel], {
-        stdio: ["ignore", "pipe", "ignore"],
-        encoding: "utf8",
-      }).trim()
-      if (!status) {
-        const gitDate = execFileSync("git", ["-C", ROOT, "log", "-1", "--format=%cs", "--", rel], {
-          stdio: ["ignore", "pipe", "ignore"],
-          encoding: "utf8",
-        }).trim()
-        if (/^\d{4}-\d{2}-\d{2}$/.test(gitDate)) found = gitDate
-      }
-    } catch {
-      // Ignore git lookup errors outside a git checkout.
-    }
-    if (!found) {
-      try {
-        found = fs.statSync(targetPath).mtime.toISOString().slice(0, 10)
-      } catch {
-        found = fallbackDate
-      }
-    }
-    if (found) dates.push(found)
-  }
-  if (!dates.length) return fallbackDate
-  dates.sort()
-  return dates[dates.length - 1]
 }
 
 function formatLongDate(iso) {
@@ -329,7 +293,7 @@ function buildIndexMd(entity, icons, dateModified) {
     entity.installCommand,
     "```",
     "",
-    `Pinned commit: \`${entity.pinnedShortSha}\` (${entity.pinnedDate}).`,
+    `Pinned commit: \`${entity.pinnedShortSha}\` (\`${entity.pinnedSha}\`).`,
     "",
     "### React",
     "",
@@ -430,7 +394,7 @@ function buildSetupMd(entity, dateModified) {
     "",
     "## 2. Option A: Install the package into an existing project",
     "",
-    `Install the pinned GitHub commit tarball (\`${entity.pinnedShortSha}\`, ${entity.pinnedDate}):`,
+    `Install the pinned GitHub commit tarball (\`${entity.pinnedShortSha}\`):`,
     "",
     "```sh",
     entity.installCommand,
@@ -1520,21 +1484,18 @@ function buildRobotsTxt(entity) {
   ].join("\n")
 }
 
-function buildSitemapXml(entity, fallbackDate) {
+function buildSitemapXml(entity, lastmodDate) {
   const entries = [
-    { loc: entity.url, src: [INDEX_PATH] },
-    { loc: entity.compareUrl, src: [ENTITY_PATH] },
-    { loc: entity.animatedUrl, src: [path.join(ROOT, "site", "animated.html"), path.join(ROOT, "site", "animated.mjs")] },
-    { loc: entity.directionsUrl, src: [path.join(ROOT, "site", "directions.html"), path.join(ROOT, "site", "directions.mjs")] },
-    { loc: `${entity.url}index.md`, src: [INDEX_PATH, ICONS_PATH, ENTITY_PATH] },
-    { loc: `${entity.url}compare/index.md`, src: [ENTITY_PATH] },
-    { loc: `${entity.url}setup.md`, src: [ENTITY_PATH] },
-    { loc: `${entity.url}llms.txt`, src: [ENTITY_PATH, ICONS_PATH] },
+    entity.url,
+    entity.compareUrl,
+    entity.animatedUrl,
+    entity.directionsUrl,
+    `${entity.url}index.md`,
+    `${entity.url}compare/index.md`,
+    `${entity.url}setup.md`,
+    `${entity.url}llms.txt`,
   ]
-  const rows = entries.map(({ loc, src }) => {
-    const lastmod = getLastModDate(src, fallbackDate)
-    return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
-  })
+  const rows = entries.map((loc) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmodDate}</lastmod>\n  </url>`)
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

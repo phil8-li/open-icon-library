@@ -3,7 +3,7 @@
 // then regenerates AEO/site files via tools/aeo-gen.mjs.
 //
 // Usage:
-//   node tools/set-install-pin.mjs <40-char-commit-sha>
+//   node tools/set-install-pin.mjs <40-char-commit-sha> [YYYY-MM-DD]
 
 import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
@@ -17,8 +17,13 @@ const README_PATH = join(ROOT, "README.md")
 const AEO_GEN_PATH = join(HERE, "aeo-gen.mjs")
 
 const shaArg = process.argv[2]
+const dateArg = process.argv[3]
 if (!shaArg || !/^[0-9a-f]{40}$/i.test(shaArg)) {
-  console.error("Usage: node tools/set-install-pin.mjs <40-hex-commit-sha>")
+  console.error("Usage: node tools/set-install-pin.mjs <40-hex-commit-sha> [YYYY-MM-DD]")
+  process.exit(2)
+}
+if (dateArg !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) {
+  console.error(`set-install-pin: optional date must be YYYY-MM-DD (got "${dateArg}")`)
   process.exit(2)
 }
 
@@ -34,6 +39,12 @@ entity.pinnedSha = sha
 entity.pinnedShortSha = shortSha
 entity.downloadUrl = downloadUrl
 entity.installCommand = installCommand
+if (dateArg) {
+  entity.pinnedDate = dateArg
+  entity.updatedDate = dateArg
+} else {
+  delete entity.pinnedDate
+}
 
 let entityText = JSON.stringify(entity, null, 2) + "\n"
 entityText = entityText.replace(

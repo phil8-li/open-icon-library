@@ -40,3 +40,5 @@ node scripts/sync-assets.mjs
 node scripts/build-inventory.mjs
 node scripts/build-history.mjs
 ```
+
+This keeps the icon name intact and records `<name>@16` under `removed` in the open release of `history.json`. If you instead modify a Lucide icon's primary or 16 px drawing (rather than deleting the 16 px override), pass `--modified <name>` to `scripts/sync-assets.mjs`.
