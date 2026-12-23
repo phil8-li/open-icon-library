@@ -43,7 +43,14 @@ function inspect(master, sizes) {
   const findings = []
   const add = (rule, value, limit, advice, shown = typeof value === "number" ? two(value) : value) =>
     findings.push({ glyph: masterId(master), file: masterFile(master), rule, value, shown, limit, advice })
-  const m = measure(master.svg, master.name)
+  const drawable = (error) => add("drawable", error.message, "a plain stroked or filled drawing", "Use only shapes, groups, fills and round strokes.")
+  let m
+  try {
+    m = measure(master.svg, master.name)
+  } catch (error) {
+    drawable(error)
+    return { findings, row: { id: masterId(master), file: masterFile(master) }, picture: null }
+  }
 
   const width = m.strokeWidths.reduce((far, w) => Math.abs(w - LIMITS.stroke) > Math.abs(far - LIMITS.stroke) ? w : far, LIMITS.stroke)
   if (Math.abs(width - LIMITS.stroke) > LIMITS.strokeTolerance) add("stroke", width, `${LIMITS.stroke}u ± ${LIMITS.strokeTolerance}`, "Set one stroke width of 2u on the 24 grid.")
@@ -63,7 +70,7 @@ function inspect(master, sizes) {
     bits = rasterize(master.svg)
   } catch (error) {
     // Without a picture no optical rule can pass, so say it even when another rule already failed.
-    add("drawable", error.message, "a plain stroked or filled drawing", "Use only shapes, groups, fills and round strokes.")
+    drawable(error)
     return { findings, row, picture: null }
   }
   const ink = inkStats(bits)

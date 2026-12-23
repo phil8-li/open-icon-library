@@ -150,6 +150,7 @@ const mutants = [
   ["a second stroke width in a nested group", "stroke", every, plus(`<g stroke-width="1"><g><path d="M9 12h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></g></g>`)],
   ["a stroke thinned by a scaled group", "stroke", ["stroked"], moved("translate(1.2 1.2) scale(.9)")],
   ["half transparent ink", "drawable", every, plus(`<path opacity=".5" d="M9 12h6" ${paint}></path>`)],
+  ["a file without a drawing", "drawable", every, () => "not a drawing"],
   ["a mask", "drawable", every, plus('<mask id="m"></mask>')],
 ]
 
