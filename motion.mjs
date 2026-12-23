@@ -161,7 +161,7 @@ function renameReferencedIds(stage) {
   for (const { attributes } of nodes) {
     for (const attr of attributes) {
       if (attr.localName !== "href" && !attr.value.includes("url(")) continue;
-      attr.value = attr.value.replace(/#([^\s"')]+)/g, (ref, id) => {
+      attr.value = attr.value.replace(/(?:^|url\(["']?)#([^\s"')]+)/g, (ref, id) => {
         if (!byId.has(id)) return ref;
         used.add(id);
         return `${ref}-fx`;
