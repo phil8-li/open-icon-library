@@ -1,12 +1,14 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 import { measure, parseXml } from "../scripts/audit-icons.mjs"
 import {
   CANONICAL_RTL_ICONS,
+  buildInventory,
   parseReactDeclarationExports,
   parseReactModuleExports,
 } from "../scripts/build-inventory.mjs"
@@ -105,6 +107,12 @@ test("all SVGs declare width/height, do not clip viewBox, and fixed glyphs meet 
     assert.equal(icon.clipsViewBox, false, `${icon.name}: clipsViewBox should be false`)
   }
 
+  for (const { name, opticalCenter, boxCenter, inkCoverage, readableFrom } of inv.icons) {
+    for (const centre of [opticalCenter, boxCenter]) assert.ok([centre.dx, centre.dy].every((v) => Number.isFinite(v) && Math.abs(v) < 12), `${name}: centre ${JSON.stringify(centre)}`)
+    assert.ok(inkCoverage > 0 && inkCoverage < 1, `${name}: inkCoverage ${inkCoverage}`)
+    assert.ok([12, 16, 20, 24].includes(readableFrom), `${name}: readableFrom ${readableFrom}`)
+  }
+
   const pinOffSrc = read("svg/pin-off.svg")
   const pinOff = measure(pinOffSrc, "pin-off")
   assert.ok(pinOff.minGap === null || pinOff.minGap >= 1.2, `pin-off minGap ${pinOff.minGap} < 1.2`)
@@ -140,6 +148,60 @@ test("all SVGs declare width/height, do not clip viewBox, and fixed glyphs meet 
   assert.equal(cmdRoot.attrs.viewBox, "0 0 24 24")
   assert.equal(cmdRoot.attrs.width, "24")
   assert.equal(cmdRoot.attrs.height, "24")
+})
+
+test("boxCenter keeps the value that 0.1.0 published as opticalCenter, and opticalCenter follows the ink", () => {
+  // "dx,dy" in u: every icon whose ink box was not centred in 0.1.0. All others were 0,0.
+  const published = {
+    "assistant-monogram-g": "0,-0.01", "bell": "0,0.42", "bot": "0,-0.5", "brain-circuit": "-0.75,-0.01",
+    "briefcase": "0,-0.5", "check": "0,-0.56", "clipboard-check": "0,-0.25", "content-quote": "0.5,0", "copy": "-0.5,-0.5",
+    "corner-radius": "0.25,0.25", "disclosure-caret": "0.75,0", "download-chevron": "0.75,0", "file-pen": "0.36,0",
+    "flag": "0,0.5", "folder": "0,0.5", "folder-plus": "0,0.5", "gauge": "-0.02,0.02", "git-pull-request": "-0.25,0",
+    "hammer": "0.05,-0.05", "hand": "0,0.39", "heart": "0,0.27", "history": "0,0.02", "home": "0,-0.06",
+    "invite-person": "0,0.5", "lightbulb": "0,0.5", "list-checks": "-0.25,-0.75", "lock": "0,-0.25",
+    "mac-app-download": "0,-0.25", "map": "0,0.5", "map-pin": "0,-0.25", "message-circle": "-0.24,-0.24", "moon": "0.08,-0.08",
+    "music-2": "0,-0.25", "paper-plane": "0.16,-0.16", "paperclip": "-0.02,0", "pencil": "-0.2,0.2", "phone": "-0.46,-0.54",
+    "play": "2.1,0.2", "power": "0,-0.44", "presentation": "0,0.5", "refresh-cw": "0,0.02", "rotate-ccw": "0,0.02",
+    "search": "-0.25,-0.25", "shared-space": "0.02,0.01", "smile-plus": "0,-0.05", "source-experiment": "0,0.25",
+    "source-wiki": "0,0.25", "sparkles": "0,-0.5", "square-pen": "0.18,-0.18", "star": "0,-0.33", "star-filled": "0,-0.33",
+    "system-appearance": "0,0.6", "task-selection-check": "0,-0.5", "thumbs-down": "-0.01,0", "thumbs-up": "0.01,0",
+    "trash-2": "0,-0.5", "triangle-alert": "0,-0.07", "type-scale": "-0.25,0", "users": "-0.25,0.5", "wand-2": "0.25,0",
+    "workspace-folder": "0,0.5",
+  }
+  const redrawn = ["gauge", "pen-tool", "pin-off", "shared-space", "smartphone", "source-wiki"]
+  const inv = JSON.parse(read("inventory.json"))
+  for (const { name, boxCenter } of inv.icons) {
+    if (!redrawn.includes(name)) assert.equal(`${boxCenter.dx},${boxCenter.dy}`, published[name] ?? "0,0", name)
+  }
+  // The door is a frame with an arrow: its box is centred, its ink is not.
+  const door = inv.icons.find((i) => i.name === "sign-in-door")
+  assert.deepEqual(door.boxCenter, { dx: 0, dy: 0 })
+  assert.ok(door.opticalCenter.dx > 3 && door.opticalCenter.dx < 4, `sign-in-door ink centre ${door.opticalCenter.dx}`)
+})
+
+test("a broken drawing is an inventory error that names its own file", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "inventory-"))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const entry of ["package.json", "icons.json", "coverage.json", "excluded.json", "sprite.svg", "react.mjs", "react.d.mts", "create-icon.mjs", "stroke.mjs", "LICENSE-lucide.txt", "svg", "icons"]) {
+    cpSync(join(ROOT, entry), join(dir, entry), { recursive: true })
+  }
+  symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
+  const errorsOf = async () => {
+    const { ok, errors, inventory } = await buildInventory(dir)
+    assert.equal(ok, false)
+    assert.equal(inventory, null)
+    return errors
+  }
+  writeFileSync(join(dir, "svg/compact/gauge.svg"), "not a drawing")
+  writeFileSync(join(dir, "svg/compact/route.svg"), read("svg/compact/route.svg").replace("</svg>", '<mask id="m"></mask></svg>'))
+  assert.deepEqual(await errorsOf(), [
+    "svg/compact/gauge.svg: missing numeric width/height",
+    "svg/compact/gauge.svg: cannot measure the drawing (gauge: no <svg>)",
+    "svg/compact/route.svg: cannot measure the drawing (raster: <mask> is not supported; draw the shape itself)",
+  ])
+  cpSync(join(ROOT, "svg"), join(dir, "svg"), { recursive: true })
+  writeFileSync(join(dir, "svg/gauge.svg"), "not a drawing")
+  assert.deepEqual(await errorsOf(), ["svg/: cannot measure a drawing (gauge: no <svg>)"])
 })
 
 test("every Lucide-sourced icon has upstream icon and version metadata", () => {
