@@ -7,7 +7,7 @@
 //   node scripts/build-inventory.mjs           # generate inventory.json
 //   node scripts/build-inventory.mjs --check   # exit 1 if stale or inconsistent
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { audit, measure, parseXml } from "./audit-icons.mjs"
@@ -431,7 +431,8 @@ export async function buildInventory(rootDir = ROOT) {
   return { ok: true, errors: [], inventory }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too.
+if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes("--check")
   const result = await buildInventory(ROOT)
   if (!result.ok) {
