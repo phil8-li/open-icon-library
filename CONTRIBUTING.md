@@ -1,6 +1,6 @@
 # Contributing to Open Icon Library
 
-Thank you for helping improve `@phil8-li/open-icon-library`. This repository holds 175 monochrome interface glyphs (`svg/`), compact 16 px masters (`svg/compact/`), generated catalog/sprite/React assets, release digest history (`history.json`), an animation engine (`site/engine/`), four original inspired design-direction studies (`site/directions/`), and six agent skills (`skills/`).
+Thank you for helping improve `@phil8-li/open-icon-library`. This repository holds 175 monochrome interface glyphs (`svg/`), 19 compact 16 px masters (`svg/compact/`), generated catalog/sprite/React assets, release digest history (`history.json`), an animation engine (`site/engine/`), four original inspired design-direction studies (`site/directions/`), and six agent skills (`skills/`).
 
 Design rules live in [DESIGN.md](DESIGN.md) and invariants live in [AGENTS.md](AGENTS.md). Read both before editing.
 
@@ -30,7 +30,7 @@ Legacy alias paths (`/animated.html`, `/directions.html`, `/sticker-sheet.html`)
 
 1. Read `skills/open-icon-design/SKILL.md` for the 24-unit grid, 2-unit stroke, round caps/joins, `currentColor` paint, and squircle corner rules.
 2. Add or edit the source SVG in `svg/<name>.svg`. Do not embed `<script>`, comments, `<defs>`, or hard-coded colors. If adding a brand-new glyph, add its metadata row (`name`, `set`, `aliases`, `source`) to `icons.json` first.
-3. Optional: add a simplified 16 px master under `svg/compact/<name>.svg` when a glyph loses clarity at 12–16 px.
+3. Optional: add a simplified 16 px master under `svg/compact/<name>.svg` when the optics check reports a closed counter or merged parts at 12 or 16 px. [docs/OPTICS.md](docs/OPTICS.md) says how.
 4. Regenerate derived assets (`icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*`), inventory, and release history:
 
    ```sh
@@ -56,10 +56,11 @@ Legacy alias paths (`/animated.html`, `/directions.html`, `/sticker-sheet.html`)
 5. Check geometry and compare alongside peer glyphs at 16 px:
 
    ```sh
+   node scripts/check-optics.mjs
    node scripts/audit-icons.mjs
    ```
 
-Note: `package.json#files` is a strict 19-entry allowlist. Do not add site assets, scripts, docs, or skills to `package.json#files`.
+Note: `package.json#files` is a strict 23-entry allowlist. Do not add site assets, scripts, docs, or skills to `package.json#files`.
 
 ## Animation Stories & Direction Studies
 

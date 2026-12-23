@@ -26,7 +26,7 @@ Never edit generated modules (`sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*
 Run `npm run test:regression`, `node check.mjs --only static`, and `node tools/aeo-audit.mjs` on Node 22, 24, and 26. See [docs/TESTING.md](TESTING.md) for the full command map (`test:smoke`, `test:regression`, `test:integration`, `test:performance`, `test:stress`, `test:soak`, `test:compatibility`).
 
 - `test/readme.test.mjs` packs the archive, installs it in a clean temporary directory, links React, imports every specifier in `README.md`, runs the motion block, and verifies the pinned install SHA.
-- `test/compat.test.mjs` checks every `0.1.0` contract item (`test/fixtures/contract-0.1.0.json`), compiles a TypeScript consumer under `bundler` and `nodenext` when `tsc` is available (recording a skip otherwise), and rehearses upgrade/downgrade (`0.2.0` -> `0.1.0` -> `0.2.0`).
+- `test/compat.test.mjs` checks every `0.1.0` contract item (`test/fixtures/contract-0.1.0.json`), compiles a consumer of `0.1.0` and one of the new entries under `bundler` and `nodenext`, and rehearses upgrade/downgrade (`0.2.0` -> `0.1.0` -> `0.2.0`).
 - `test/sprite.test.mjs` checks `createSprite()` against `sprite.svg`, 500 fixed-seed random subsets, `compact` and `cssStroke` on 24-unit and non-24 grids, error codes, and the `open-icons sprite` CLI.
 - `test/history.test.mjs` checks `HISTORY_CLOSED`, `HISTORY_STALE`, `HISTORY_REMOVED`, `--release`, the history-backed Lucide provenance guard (in 1-commit clones and without `.git`), and byte-identical clean rebuilds.
 

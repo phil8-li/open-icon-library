@@ -55,6 +55,7 @@ jobs:
           rm -rf "$STAGE"
           mkdir -p "$STAGE"
           cp index.html icons.json sprite.svg coverage.json excluded.json \
+             semantics.json search.mjs \
              index.md setup.md llms.txt robots.txt sitemap.xml \
              LICENSE LICENSE-lucide.txt "$STAGE/"
           cp -R site svg compare "$STAGE/"

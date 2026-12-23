@@ -192,8 +192,33 @@
       "version": "0.2.0",
       "date": null,
       "commit": null,
-      "added": {},
-      "redrawn": {},
+      "added": {
+        "circle-check@16": "88eb4eb5e47fa560",
+        "contact-round@16": "dba9310a4c70e8d0",
+        "file-text@16": "cb715afcc52b3ace",
+        "gauge@16": "b54d5da64675c7b6",
+        "git-branch@16": "ecc1a4fe644a3872",
+        "git-fork@16": "1753b861fae73346",
+        "layers-3@16": "3066376b8b46e25b",
+        "microphone@16": "31fc81cda3fa3c33",
+        "music-2@16": "e224cb6dbe92d9ed",
+        "palette@16": "6c26a331f0670905",
+        "pen-tool@16": "53beea8b4b10b9b7",
+        "pin-off@16": "490236506a35627e",
+        "qr-code@16": "5006dc5d2ea11e7b",
+        "route@16": "5507e0689bb9e2e2",
+        "smartphone@16": "13be66fc28f42ab2",
+        "sparkles@16": "391ffdbde4fabcb0",
+        "triangle-alert@16": "95142de88d7660c8"
+      },
+      "redrawn": {
+        "gauge": "b5b8036a3b51c59d",
+        "pen-tool": "8bf823b61a676a1d",
+        "pin-off": "5b0de8de212fea14",
+        "shared-space": "4ac59726a0553ca9",
+        "smartphone": "a7200f66396b7fc9",
+        "source-wiki": "ccfc0f452d55940f"
+      },
       "deprecated": {},
       "removed": []
     }

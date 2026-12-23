@@ -4,7 +4,7 @@ Open-source monochrome SVG, subset sprite, and React interface icon library: 175
 
 - **Live browser:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
 - **Setup guide:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) · **LLM index:** [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) · **Compare & FAQ:** [compare/](https://phil8-li.github.io/open-icon-library/compare/)
-- **Docs:** [API](docs/API.md) · [Compatibility](docs/COMPATIBILITY.md) · [Migration](docs/MIGRATION.md) · [Accessibility & RTL](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+- **Docs:** [API](docs/API.md) · [Compatibility](docs/COMPATIBILITY.md) · [Migration](docs/MIGRATION.md) · [Search](docs/SEARCH.md) · [Optics](docs/OPTICS.md) · [Motion](docs/MOTION.md) · [Accessibility & RTL](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 ## Install
 
@@ -79,6 +79,7 @@ import { createMotionController } from "@phil8-li/open-icon-library/motion"
 
 const motion = createMotionController({
   loadStory: (name) => import(`./my-stories/${name}.mjs`).then((m) => m.default),
+  onError: ({ code, story, cause }) => console.error(code, story, cause),
 })
 const unbind = motion.bind(buttonEl, slotEl, "search")
 // Static by default, respects prefers-reduced-motion, pauses offscreen & on hidden tabs.
@@ -86,20 +87,23 @@ unbind()
 motion.dispose()
 ```
 
+The icon can be swapped, resized, moved or removed during a story: the story moves a copy beside your `<svg>`, and your own nodes stay in place. `onError` gets every story that fails to load, is not a story, or throws. See [the motion runtime](docs/MOTION.md) for node ownership, the error table and a React example.
+
 ## What ships
 
-The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 19 allowlisted entries (548 files, 108.4 kB packed, 583.9 kB unpacked):
+The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 23 allowlisted entries (570 files, 140.1 kB packed, 731.5 kB unpacked):
 
 | Surface | Entry / path | Notes |
 | --- | --- | --- |
-| Standalone SVGs | `./svg/*` | 175 primary masters + compact 16 px masters (`svg/compact/`); `currentColor`, round caps/joins |
+| Standalone SVGs | `./svg/*` | 175 primary masters + 19 compact 16 px masters (`svg/compact/`); `currentColor`, round caps/joins |
 | Subset sprite & CLI | `./sprite`, `open-icons sprite` | Pure `createSprite(icons, names, options)` + `--scan` / `--names` / `--compact` / `--css-stroke` / `--check` |
+| Semantic search | `./search`, `./semantics.json`, `open-icons find` | Offline: finds an icon id from plain words. 175 records ([docs/SEARCH.md](docs/SEARCH.md)) |
 | Combined sprite | `./sprite.svg` | All 175 primary `#icon-<name>` symbols, hidden root (0 px layout shift) |
 | React components | `./react`, `./icons/*` | 208 named exports (175 components + 33 aliases); `SearchIcon` is 1,063 B / 693 B gzip (esbuild 0.28.1) |
 | Stroke & motion | `./stroke`, `./motion` | Framework-free `resolveIconStroke()`; standalone reduced-motion-safe motion runtime |
 | Data manifests | `./icons.json`, `./inventory.json`, `./history.json`, `./coverage.json`, `./excluded.json` | Catalog, geometry/RTL inventory, per-release SHA-256 digests, concept map, exclusions |
 
-All 175 canonical names exist in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (at `<= 16 px`, React swaps icons with a compact master; sprites need `--compact`). Repository-only surfaces (excluded from the archive): 175 spring-physics stories (`site/engine/`, 9,273 lines), 137 original direction specimens (`site/directions/`, 4 families, no brand affiliation), and 6 MIT agent skills (`skills/`).
+All 175 canonical names exist in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (at `<= 16 px`, React swaps icons with a compact master; sprites need `--compact`). Repository-only surfaces (excluded from the archive): 175 spring-physics stories (`site/engine/`, 9,280 lines), 137 original direction specimens (`site/directions/`, 4 families, no brand affiliation), and 6 MIT agent skills (`skills/`).
 
 ## Local development and verification
 
