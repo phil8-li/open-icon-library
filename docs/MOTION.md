@@ -63,6 +63,7 @@ shows the new icon in the next frame.
 
 4. A story ends when it is complete, cancelled, or the pointer leaves a held story and it has played back. The copy is
    removed, your `<svg>` shows again, and then the `onDone` callbacks run. A callback may start the next story in the same slot.
+   To repeat a story, start it again only when the callback gets `"finished"`. After `"cancelled"` somebody stopped it.
 
 After a run the slot has only your nodes, and their attributes are as you left them.
 
