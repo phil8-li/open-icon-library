@@ -99,9 +99,9 @@ A `MotionStoryRun` that you create yourself is different: its constructor, `star
 - A listener on the `<svg>` itself does not fire on the copy. Put it on the control.
 - Use one controller for each slot. If a second one starts a story on the same icon, the first story ends.
 - Do not write `display: none !important` on the `<svg>` during a story. The runtime cannot tell it from its own value.
-- Ids inside the drawing that the drawing itself refers to, such as a gradient, get the suffix `-fx` in the copy after
-  `animate()` has run. Keep the element, not its id, when a later callback needs it. A `<style>` element inside the `<svg>` that selects such an id
-  does not match in the copy.
+- Ids inside the drawing that its own attributes refer to, such as `fill="url(#sky)"`, get the suffix `-fx` in the copy after
+  `animate()` has run. Keep the element, not its id, when a later callback needs it. The icons of this library have no ids.
+- A `<style>` element inside your `<svg>` that uses an id, as a selector or in `url(#id)`, does not work in the copy. Use attributes.
 - Someone who selects `slot > svg` during a story finds your hidden `<svg>` first, then the copy.
 
 ## Checks
