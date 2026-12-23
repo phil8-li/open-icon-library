@@ -1,0 +1,77 @@
+# Near-neighbour disambiguation pairs: query<TAB>right id<TAB>wrong id
+permanently delete item	trash-2	x
+close modal dialog	x	trash-2
+archive message for later	archive	trash-2
+delete forever to bin	trash-2	archive
+undo last edit	rotate-ccw	corner-up-left
+reply to comment	corner-up-left	rotate-ccw
+reload and sync data	refresh-cw	rotate-ccw
+undo previous step	rotate-ccw	refresh-cw
+browse version history	history	rotate-ccw
+undo single change	rotate-ccw	history
+show time and duration	clock	calendar
+pick a calendar date	calendar	clock
+view past revisions	history	clock
+copy internal link url	link-2	external-link
+open in new browser tab	external-link	link-2
+open share sheet	share	paper-plane
+send chat message	paper-plane	share
+open email inbox	mail	message-circle
+start live chat conversation	message-circle	mail
+edit inline title	pencil	square-pen
+compose a new post	square-pen	pencil
+draw vector bezier path	pen-tool	pencil
+rename short label	pencil	pen-tool
+sign and edit document	file-pen	pencil
+warn about a problem	triangle-alert	bell
+show unread notifications	bell	triangle-alert
+warn about caution hazard	triangle-alert	circle-alert
+critical validation error	circle-alert	triangle-alert
+show neutral details about item	info	circle-help
+get help and customer support	circle-help	info
+close this window	x	circle-x
+validation failed status	circle-x	x
+do not disturb status	minus-circle	circle-x
+verified security shield	shield-check	circle-check
+security vulnerability threat	shield-alert	triangle-alert
+rate with a star	star	heart
+like and love wishlist	heart	star
+save article to reading list	bookmark	star
+pin note to top	pin	bookmark
+geographic address on map	map-pin	pin
+pin message to top	pin	map-pin
+full folded street map	map	map-pin
+explore and discover direction	compass	map-pin
+copy text to clipboard	copy	clipboard-check
+copied confirmation badge	clipboard-check	copy
+save document changes	save	mac-app-download
+download file to computer	mac-app-download	upload-cloud
+upload files to cloud	upload-cloud	mac-app-download
+open app settings preferences	settings	sliders-horizontal
+filter search results with sliders	sliders-horizontal	settings
+main site navigation drawer	menu	ellipsis
+more contextual options	ellipsis	menu
+search and find items	search	eye
+show hidden password	eye	search
+enter fullscreen view	chat-expand	list-collapse
+exit fullscreen mode	list-collapse	chat-expand
+single user account profile	contact-round	users
+manage team members	users	contact-round
+invite new collaborator	invite-person	users
+switch to light mode	sun	moon
+switch to dark mode	moon	sun
+shut down power	power	unplug
+disconnect cable integration	unplug	power
+no wireless internet offline	wifi-off	unplug
+take a photo with camera	aperture	image
+browse photo gallery	image	aperture
+make a voice phone call	phone	smartphone
+mobile phone device	smartphone	phone
+compare analytics bar chart	bar-chart-3	gauge
+live speed quota meter	gauge	bar-chart-3
+present slide deck	presentation	bar-chart-3
+report abuse spam	flag	thumbs-down
+downvote unhelpful feedback	thumbs-down	flag
+drag handle to reorder list	grip	move
+move freely in four directions	move	grip
+stop recording playback	circle-stop	x
