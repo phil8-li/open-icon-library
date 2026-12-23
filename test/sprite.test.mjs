@@ -1,9 +1,12 @@
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import {
   chmodSync,
+  existsSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -290,6 +293,175 @@ test("open-icons sprite CLI handles --names, --scan, ignores, warnings, --check,
     assert.equal(await dispatch(["nope"], { cwd: dir, stdout: ioBadCmd.stdout, stderr: ioBadCmd.stderr }), 2)
   } finally {
     try { chmodSync(roDir, 0o755) } catch {}
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("createSprite rejects null, undefined, and empty names beside valid names and bounds near-name search", () => {
+  for (const bad of [
+    ["search", undefined],
+    ["search", null],
+    ["search", ""],
+    ["search", "   "],
+    [undefined],
+  ]) {
+    assert.throws(
+      () => createSprite(icons, bad),
+      (err) => err.code === "SPRITE_UNKNOWN_ICON" && Array.isArray(err.names) && err.names.length === 1,
+      `expected SPRITE_UNKNOWN_ICON for ${JSON.stringify(bad)}`,
+    )
+  }
+
+  for (const [label, input] of [
+    ["256 KB unknown name", ["a".repeat(1 << 18)]],
+    ["10,000 unknown names", Array.from({ length: 10000 }, (_, i) => `nope-${i}`)],
+  ]) {
+    const start = performance.now()
+    let caught = null
+    try {
+      createSprite(icons, input)
+    } catch (err) {
+      caught = err
+    }
+    const elapsed = performance.now() - start
+    assert.ok(caught && caught.code === "SPRITE_UNKNOWN_ICON", `${label}: expected SPRITE_UNKNOWN_ICON`)
+    assert.equal(caught.names.length, input.length, `${label}: err.names must list all unknown names`)
+    assert.ok(elapsed < 1000, `${label}: took ${elapsed.toFixed(0)} ms (must stay bounded)`)
+    assert.ok(caught.message.length < 2000, `${label}: message too long (${caught.message.length} chars)`)
+  }
+})
+
+test("open-icons sprite --scan reports all run-time name forms and missing -16 symbols", async () => {
+  const cases = [
+    ["c.js", 'const h = "/icons.svg#icon-" + name'],
+    ["d.jsx", "const h = `#icon-arrow-${dir}`"],
+    ["e.js", 'const h = "#icon-chevron-" + dir'],
+    ["f.svelte", '<use href="#icon-{name}" />'],
+    ["g.twig", '<use href="#icon-{{ name }}" />'],
+    ["h.php", '<use href="#icon-<?= $name ?>" />'],
+    ["i.php", "$h = '#icon-' . $name;"],
+    ["j.erb", '<use href="#icon-<%= name %>" />'],
+    ["k.js", 'const h = "#icon-"\n  + name'],
+  ]
+  for (const [file, text] of cases) {
+    const dir = mkdtempSync(join(tmpdir(), "oil-dyn-"))
+    try {
+      writeFileSync(join(dir, "s.html"), '<use href="#icon-search"/>\n')
+      writeFileSync(join(dir, file), text + "\n")
+      const io = captureIo()
+      const code = await runSpriteCli(["--scan", ".", "--out", "o.svg"], {
+        cwd: dir,
+        stdout: io.stdout,
+        stderr: io.stderr,
+      })
+      assert.equal(code, 0, `${file}: ${io.err}`)
+      assert.ok(io.err.includes(`${file}:1:`), `${file}: expected warning with file:line, got ${io.err}`)
+      const out = readFileSync(join(dir, "o.svg"), "utf8")
+      assert.ok(!out.includes('id="icon-arrow"'), `${file}: must not falsely scan partial prefix`)
+      assert.ok(!out.includes('id="icon-chevron"'), `${file}: must not falsely scan partial prefix`)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  // Missing -16 symbols must fail with file:line and actionable hint
+  for (const [id, flags, expectHint] of [
+    ["thumbs-up-16", [], /--compact/],
+    ["search-16", ["--compact"], /no 16 px compact master/],
+    ["search-16", [], /no 16 px compact master/],
+  ]) {
+    const dir = mkdtempSync(join(tmpdir(), "oil-c16-"))
+    try {
+      writeFileSync(join(dir, "p.html"), `<svg><use href="#icon-${id}"/></svg>\n`)
+      const io = captureIo()
+      const code = await runSpriteCli(["--scan", ".", "--out", "o.svg", ...flags], {
+        cwd: dir,
+        stdout: io.stdout,
+        stderr: io.stderr,
+      })
+      assert.equal(code, 1, `#icon-${id} [${flags}] must exit 1`)
+      assert.ok(io.err.includes("p.html:1"), `expected p.html:1 in stderr: ${io.err}`)
+      assert.match(io.err, expectHint)
+      assert.equal(existsSync(join(dir, "o.svg")), false, "must not write broken sprite")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+})
+
+test("open-icons sprite handles partial writes and filesystem faults without temp leftovers or stack traces", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil-fault-"))
+  const lockedDir = join(dir, "src/locked")
+  const lockedFile = join(dir, "src/secret.html")
+  try {
+    mkdirSync(lockedDir, { recursive: true })
+    mkdirSync(join(dir, "outdir"))
+    writeFileSync(join(dir, "src/a.html"), '<use href="#icon-search"/>\n')
+
+    // 1. --check when --out is a folder
+    const ioDir = captureIo()
+    const cDir = await runSpriteCli(["--names", "search", "--out", "outdir", "--check"], {
+      cwd: dir,
+      stdout: ioDir.stdout,
+      stderr: ioDir.stderr,
+    })
+    assert.equal(cDir, 1)
+    assert.doesNotMatch(ioDir.err, /\n\s+at |Node\.js v/)
+    assert.match(ioDir.err, /outdir/)
+
+    // 2. Unreadable directory during --scan
+    chmodSync(lockedDir, 0)
+    const ioLockDir = captureIo()
+    const cLockDir = await runSpriteCli(["--scan", "src"], {
+      cwd: dir,
+      stdout: ioLockDir.stdout,
+      stderr: ioLockDir.stderr,
+    })
+    chmodSync(lockedDir, 0o755)
+    assert.equal(cLockDir, 1)
+    assert.doesNotMatch(ioLockDir.err, /\n\s+at |Node\.js v/)
+    assert.match(ioLockDir.err, /locked/)
+
+    // 3. Unreadable file during --scan
+    writeFileSync(lockedFile, '<use href="#icon-menu"/>\n')
+    chmodSync(lockedFile, 0)
+    const ioLockFile = captureIo()
+    const cLockFile = await runSpriteCli(["--scan", "src"], {
+      cwd: dir,
+      stdout: ioLockFile.stdout,
+      stderr: ioLockFile.stderr,
+    })
+    chmodSync(lockedFile, 0o644)
+    assert.equal(cLockFile, 1)
+    assert.doesNotMatch(ioLockFile.err, /\n\s+at |Node\.js v/)
+    assert.match(ioLockFile.err, /secret\.html/)
+
+    // 4. Failed mid-write (ulimit -f 16) cleans up temp file and preserves old output
+    const limitDir = join(dir, "limit")
+    mkdirSync(limitDir)
+    writeFileSync(join(limitDir, "icons.svg"), "OLD\n")
+    const allNames = icons.map((i) => i.name).join(",")
+    const res = spawnSync(
+      "/bin/bash",
+      [
+        "-c",
+        'trap "" XFSZ; ulimit -f 16; exec "$0" "$@"',
+        process.execPath,
+        join(ROOT, "bin/open-icons.mjs"),
+        "sprite",
+        "--names",
+        allNames,
+        "--out",
+        "icons.svg",
+      ],
+      { cwd: limitDir, encoding: "utf8" },
+    )
+    assert.notEqual(res.status, 0)
+    assert.equal(readFileSync(join(limitDir, "icons.svg"), "utf8"), "OLD\n")
+    assert.deepEqual(readdirSync(limitDir), ["icons.svg"])
+  } finally {
+    try { chmodSync(lockedDir, 0o755) } catch {}
+    try { chmodSync(lockedFile, 0o644) } catch {}
     rmSync(dir, { recursive: true, force: true })
   }
 })
