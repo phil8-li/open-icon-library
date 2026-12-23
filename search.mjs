@@ -53,14 +53,16 @@ function stem(w) {
   return s.length >= 5 && s.endsWith("e") && s[s.length - 2] !== "e" ? s.slice(0, -1) : s;
 }
 
-function withinEdits(a, b, max) {
+function withinEdits(a, b, max, p1, p2, cur) {
   const la = a.length;
   const lb = b.length;
   if (Math.abs(la - lb) > max) return false;
   if (a === b) return true;
-  let p2 = null;
-  let p1 = new Uint8Array(lb + 1);
-  let cur = new Uint8Array(lb + 1);
+  if (lb >= p1.length) {
+    p1 = new Uint8Array(lb + 1);
+    p2 = new Uint8Array(lb + 1);
+    cur = new Uint8Array(lb + 1);
+  }
   for (let j = 0; j <= lb; j++) p1[j] = j;
   for (let i = 1; i <= la; i++) {
     cur[0] = i;
@@ -79,7 +81,7 @@ function withinEdits(a, b, max) {
     const tmp = p2;
     p2 = p1;
     p1 = cur;
-    cur = tmp || new Uint8Array(lb + 1);
+    cur = tmp;
   }
   return p1[lb] <= max;
 }
@@ -201,6 +203,9 @@ export function createIconSearch(semantics) {
   const wordBest = new Float64Array(N);
   const wordStamp = new Uint32Array(N);
   const docMatched = Array.from({ length: N }, () => []);
+  const eP1 = new Uint8Array(64);
+  const eP2 = new Uint8Array(64);
+  const eCur = new Uint8Array(64);
   let qStamp = 0;
   let wStamp = 0;
 
@@ -263,7 +268,7 @@ export function createIconSearch(semantics) {
         const fc = firstChar.get(q[0]);
         if (fc) {
           for (let i = 0; i < fc.length; i++) {
-            if (Math.abs(fc[i].length - q.length) <= 2 && withinEdits(q, fc[i], maxE)) {
+            if (Math.abs(fc[i].length - q.length) <= 2 && withinEdits(q, fc[i], maxE, eP1, eP2, eCur)) {
               apply(exactMap.get(fc[i]), 0.4);
             }
           }
