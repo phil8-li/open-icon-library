@@ -1,0 +1,191 @@
+import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import test from "node:test"
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+
+function packInto(appDir) {
+  const packDir = join(appDir, ".pack")
+  mkdirSync(packDir, { recursive: true })
+  execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", packDir], {
+    cwd: ROOT,
+    stdio: "pipe",
+  })
+  const tgz = readdirSync(packDir).find((f) => f.endsWith(".tgz"))
+  assert.ok(tgz, "npm pack must produce a .tgz archive")
+
+  const pkgDir = join(appDir, "node_modules/@phil8-li/open-icon-library")
+  mkdirSync(pkgDir, { recursive: true })
+  execFileSync("tar", ["-xzf", join(packDir, tgz), "--strip-components=1", "-C", pkgDir])
+  symlinkSync(join(ROOT, "node_modules/react"), join(appDir, "node_modules/react"))
+  writeFileSync(join(appDir, "package.json"), JSON.stringify({ type: "module" }) + "\n")
+  return pkgDir
+}
+
+test("packed archive satisfies every import, motion snippet, and CLI command in README.md", () => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+  const blocks = [...readme.matchAll(/```(?:tsx|ts|jsx|js|mjs)\n([\s\S]*?)```/g)].map((m) => m[1])
+  const specifiers = [
+    ...new Set(
+      blocks.flatMap((code) =>
+        [...code.matchAll(/from\s+["'](@phil8-li\/open-icon-library[^"']*)["']/g)].map((m) => m[1]),
+      ),
+    ),
+  ]
+  assert.ok(specifiers.length >= 3, `expected at least 3 README package imports, found ${specifiers.length}`)
+
+  const appDir = mkdtempSync(join(tmpdir(), "oil-readme-"))
+  try {
+    const pkgDir = packInto(appDir)
+
+    for (const spec of specifiers) {
+      execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(spec)})`], {
+        cwd: appDir,
+        stdio: "pipe",
+      })
+    }
+
+    // Run the README motion snippet against the packed package
+    const motionMatch = readme.match(/### Optional on-demand motion[\s\S]*?```js\n([\s\S]*?)```/)
+    assert.ok(motionMatch, "README.md must include a fenced js snippet under Optional on-demand motion")
+    const motionBody = motionMatch[1].replace(/^\s*import\s+[^\n]+\n/m, "")
+    const runner = `
+import { createMotionController } from "@phil8-li/open-icon-library/motion"
+const buttonEl = { addEventListener() {}, removeEventListener() {} }
+const slotEl = { isConnected: true, querySelector() { return null } }
+${motionBody}
+`
+    execFileSync(process.execPath, ["--input-type=module", "-e", runner], { cwd: appDir, stdio: "pipe" })
+
+    // Run every README open-icons CLI command against the packed archive on the README React Icon app
+    const binPath = join(pkgDir, "bin/open-icons.mjs")
+    assert.ok(existsSync(binPath), "packed archive must ship bin/open-icons.mjs")
+    const iconSnippet = readme.match(/```tsx\n(import \{ createElement as h \}[\s\S]*?)```/)?.[1]
+    assert.ok(iconSnippet, "README.md must include the React <use> Icon component")
+    const cliCommands = [...readme.matchAll(/npx --no open-icons (sprite [^\n]+)/g)].map((m) => m[1].trim())
+    assert.ok(cliCommands.length >= 1, "README.md must include an npx --no open-icons sprite command")
+
+    mkdirSync(join(appDir, "src"), { recursive: true })
+    mkdirSync(join(appDir, "public"), { recursive: true })
+    writeFileSync(join(appDir, "src/Icon.jsx"), iconSnippet)
+    writeFileSync(
+      join(appDir, "src/App.jsx"),
+      'import { Icon } from "./Icon.jsx"\nexport const App = () => <button aria-label="Search"><Icon name="search" /></button>\n',
+    )
+
+    for (const cmd of cliCommands) {
+      execFileSync(process.execPath, [binPath, ...cmd.split(/\s+/)], {
+        cwd: appDir,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      })
+      const spriteOut = readFileSync(join(appDir, "public/icons.svg"), "utf8")
+      assert.match(spriteOut, /id="icon-search"/, `README command "${cmd}" must produce #icon-search`)
+    }
+  } finally {
+    rmSync(appDir, { recursive: true, force: true })
+  }
+})
+
+test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving stale dates", () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil-pin-"))
+  try {
+    for (const rel of [
+      "README.md",
+      "icons.json",
+      "index.html",
+      "index.md",
+      "setup.md",
+      "llms.txt",
+      "compare",
+      "robots.txt",
+      "sitemap.xml",
+      "tools",
+      "site",
+      "docs",
+    ]) {
+      cpSync(join(ROOT, rel), join(dir, rel), { recursive: true })
+    }
+    const before = JSON.parse(readFileSync(join(dir, "tools/entity.json"), "utf8"))
+    const nextSha = "0123456789abcdef0123456789abcdef01234567"
+    execFileSync(process.execPath, ["tools/set-install-pin.mjs", nextSha], { cwd: dir, stdio: "pipe" })
+
+    const after = JSON.parse(readFileSync(join(dir, "tools/entity.json"), "utf8"))
+    assert.equal(after.pinnedSha, nextSha)
+    assert.equal(after.pinnedShortSha, nextSha.slice(0, 7))
+    assert.equal(after.pinnedDate, undefined)
+
+    for (const f of ["README.md", "index.html", "index.md", "setup.md", "llms.txt", "compare/index.html", "compare/index.md"]) {
+      const text = readFileSync(join(dir, f), "utf8")
+      assert.equal(text.includes(before.pinnedSha), false, `${f} still contains old pinned SHA`)
+    }
+    for (const f of ["index.md", "setup.md"]) {
+      for (const line of readFileSync(join(dir, f), "utf8").split("\n")) {
+        if (line.includes(after.pinnedShortSha) && !line.includes("codeload") && before.pinnedDate) {
+          assert.equal(line.includes(before.pinnedDate), false, `${f} still prints stale date: ${line}`)
+        }
+      }
+    }
+    assert.ok(
+      readFileSync(join(dir, "docs/MIGRATION.md"), "utf8").includes("7a5bd004d5d39de3ba06283eeafe904f64bfc40d"),
+      "0.1.0 downgrade command in docs/MIGRATION.md must remain intact",
+    )
+    execFileSync(process.execPath, ["tools/aeo-gen.mjs", "--check"], { cwd: dir, stdio: "pipe" })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("README.md install pin matches tools/entity.json and is checked against git when available", (t) => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+  const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
+
+  const match = readme.match(/npm install https:\/\/codeload\.github\.com\/phil8-li\/open-icon-library\/tar\.gz\/([0-9a-f]{40})/)
+  assert.ok(match, "README.md must pin a full 40-character commit SHA tarball URL")
+  const sha = match[1]
+  assert.equal(sha, entity.pinnedSha, "README.md pinned SHA must match tools/entity.json#pinnedSha")
+
+  // Verify pinned commit in git if present in this clone
+  let pinnedPkgRaw
+  try {
+    pinnedPkgRaw = execFileSync("git", ["show", `${sha}:package.json`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    })
+  } catch {
+    t.skip(`pinned commit ${sha.slice(0, 7)} is not present in this clone`)
+    return
+  }
+
+  const pinnedPkg = JSON.parse(pinnedPkgRaw)
+  if (pinnedPkg.version !== pkg.version) {
+    t.diagnostic(
+      `pinned commit ${sha.slice(0, 7)} is behind (${pinnedPkg.version} vs ${pkg.version}); release lead moves the pin last`,
+    )
+    return
+  }
+
+  // When pinned commit is on the current version, every documented entry and bin must exist in it
+  for (const key of Object.keys(pkg.exports)) {
+    assert.ok(pinnedPkg.exports?.[key], `pinned commit ${sha.slice(0, 7)} is missing export ${key}`)
+  }
+  for (const binName of Object.keys(pkg.bin ?? {})) {
+    assert.ok(pinnedPkg.bin?.[binName], `pinned commit ${sha.slice(0, 7)} is missing bin ${binName}`)
+  }
+})

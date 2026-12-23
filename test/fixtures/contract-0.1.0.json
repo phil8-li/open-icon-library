@@ -1,0 +1,1284 @@
+{
+  "version": "0.1.0",
+  "commit": "7a5bd004d5d39de3ba06283eeafe904f64bfc40d",
+  "subpaths": [
+    "./coverage.json",
+    "./icons.json",
+    "./icons/*",
+    "./inventory.json",
+    "./motion",
+    "./package.json",
+    "./react",
+    "./sprite.svg",
+    "./stroke",
+    "./svg/*"
+  ],
+  "iconCount": 175,
+  "exportCount": 208,
+  "ids": [
+    "aperture",
+    "archive",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-right",
+    "assistant-monogram-cc",
+    "assistant-monogram-g",
+    "assistant-monogram-m",
+    "at-sign",
+    "bar-chart-3",
+    "bell",
+    "blocks",
+    "book-open",
+    "bookmark",
+    "bot",
+    "brain-circuit",
+    "briefcase",
+    "bug",
+    "building-2",
+    "calendar",
+    "chat-collapse",
+    "chat-expand",
+    "check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevrons-up-down",
+    "circle-alert",
+    "circle-check",
+    "circle-dot",
+    "circle-help",
+    "circle-stop",
+    "circle-x",
+    "clapperboard",
+    "clipboard-check",
+    "clock",
+    "code-2",
+    "columns-2",
+    "compass",
+    "contact-round",
+    "content-quote",
+    "copy",
+    "corner-down-left",
+    "corner-radius",
+    "corner-up-left",
+    "disclosure-caret",
+    "download-chevron",
+    "download-shield",
+    "easing-curve",
+    "ellipsis",
+    "external-link",
+    "eye",
+    "file",
+    "file-code-2",
+    "file-pen",
+    "file-text",
+    "file-x-2",
+    "flag",
+    "flask-conical",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "gauge",
+    "git-branch",
+    "git-fork",
+    "git-pull-request",
+    "globe",
+    "grip",
+    "hammer",
+    "hand",
+    "heart",
+    "history",
+    "home",
+    "icon-keyline",
+    "image",
+    "info",
+    "invite-person",
+    "layers",
+    "layers-3",
+    "layout-template",
+    "lightbulb",
+    "link-2",
+    "list-checks",
+    "list-collapse",
+    "loader-circle",
+    "lock",
+    "mac-app-download",
+    "mail",
+    "map",
+    "map-pin",
+    "menu",
+    "message-circle",
+    "microphone",
+    "minus",
+    "minus-circle",
+    "moon",
+    "move",
+    "music-2",
+    "overview-grid",
+    "palette",
+    "panel-left",
+    "panel-left-open",
+    "panel-right",
+    "panel-right-open",
+    "panel-top-open",
+    "paper-plane",
+    "paper-plane-filled",
+    "paperclip",
+    "pen-tool",
+    "pencil",
+    "phone",
+    "pin",
+    "pin-filled",
+    "pin-off",
+    "play",
+    "play-circle",
+    "plus",
+    "power",
+    "presentation",
+    "project-command",
+    "qr-code",
+    "refresh-cw",
+    "rotate-ccw",
+    "route",
+    "rows-3",
+    "save",
+    "search",
+    "settings",
+    "share",
+    "shared-space",
+    "shield-alert",
+    "shield-check",
+    "sign-in-door",
+    "sliders",
+    "sliders-horizontal",
+    "smartphone",
+    "smile",
+    "smile-plus",
+    "source-app-artifact",
+    "source-app-doc",
+    "source-dashboard",
+    "source-diff",
+    "source-experiment",
+    "source-link",
+    "source-visualization",
+    "source-wiki",
+    "spacing-gap",
+    "sparkles",
+    "square",
+    "square-pen",
+    "square-plus",
+    "star",
+    "star-filled",
+    "sun",
+    "system-appearance",
+    "table-2",
+    "target",
+    "task-inline-check",
+    "task-selection-check",
+    "theme-contrast",
+    "thumbs-down",
+    "thumbs-up",
+    "trash-2",
+    "triangle-alert",
+    "type-scale",
+    "ui-text-scale",
+    "unplug",
+    "upload-cloud",
+    "users",
+    "viewport-resize",
+    "wand-2",
+    "wifi-off",
+    "workspace-folder",
+    "x"
+  ],
+  "aliases": {
+    "Aperture": {
+      "name": "aperture",
+      "primary": "Aperture"
+    },
+    "ArchiveIcon": {
+      "name": "archive",
+      "primary": "ArchiveIcon"
+    },
+    "ArrowLeft": {
+      "name": "arrow-left",
+      "primary": "ArrowLeft"
+    },
+    "ArrowRight": {
+      "name": "arrow-right",
+      "primary": "ArrowRight"
+    },
+    "ArrowRightIcon": {
+      "name": "arrow-right",
+      "primary": "ArrowRight"
+    },
+    "ArrowUp": {
+      "name": "arrow-up",
+      "primary": "ArrowUp"
+    },
+    "ArrowUpRight": {
+      "name": "arrow-up-right",
+      "primary": "ArrowUpRight"
+    },
+    "AssistantMonogramCcIcon": {
+      "name": "assistant-monogram-cc",
+      "primary": "AssistantMonogramCcIcon"
+    },
+    "AssistantMonogramGIcon": {
+      "name": "assistant-monogram-g",
+      "primary": "AssistantMonogramGIcon"
+    },
+    "AssistantMonogramMIcon": {
+      "name": "assistant-monogram-m",
+      "primary": "AssistantMonogramMIcon"
+    },
+    "AtSign": {
+      "name": "at-sign",
+      "primary": "AtSign"
+    },
+    "BarChart3": {
+      "name": "bar-chart-3",
+      "primary": "BarChart3"
+    },
+    "BarChart3Icon": {
+      "name": "bar-chart-3",
+      "primary": "BarChart3"
+    },
+    "Bell": {
+      "name": "bell",
+      "primary": "Bell"
+    },
+    "BlocksIcon": {
+      "name": "blocks",
+      "primary": "BlocksIcon"
+    },
+    "BookOpen": {
+      "name": "book-open",
+      "primary": "BookOpen"
+    },
+    "BookOpenIcon": {
+      "name": "book-open",
+      "primary": "BookOpen"
+    },
+    "Bookmark": {
+      "name": "bookmark",
+      "primary": "Bookmark"
+    },
+    "Bot": {
+      "name": "bot",
+      "primary": "Bot"
+    },
+    "BrainCircuitIcon": {
+      "name": "brain-circuit",
+      "primary": "BrainCircuitIcon"
+    },
+    "Briefcase": {
+      "name": "briefcase",
+      "primary": "Briefcase"
+    },
+    "Bug": {
+      "name": "bug",
+      "primary": "Bug"
+    },
+    "Building2Icon": {
+      "name": "building-2",
+      "primary": "Building2Icon"
+    },
+    "CalendarIcon": {
+      "name": "calendar",
+      "primary": "CalendarIcon"
+    },
+    "ChatCollapseIcon": {
+      "name": "chat-collapse",
+      "primary": "ChatCollapseIcon"
+    },
+    "ChatExpandIcon": {
+      "name": "chat-expand",
+      "primary": "ChatExpandIcon"
+    },
+    "Check": {
+      "name": "check",
+      "primary": "Check"
+    },
+    "CheckIcon": {
+      "name": "check",
+      "primary": "Check"
+    },
+    "ChevronDown": {
+      "name": "chevron-down",
+      "primary": "ChevronDown"
+    },
+    "ChevronDownIcon": {
+      "name": "chevron-down",
+      "primary": "ChevronDown"
+    },
+    "ChevronLeft": {
+      "name": "chevron-left",
+      "primary": "ChevronLeft"
+    },
+    "ChevronLeftIcon": {
+      "name": "chevron-left",
+      "primary": "ChevronLeft"
+    },
+    "ChevronRight": {
+      "name": "chevron-right",
+      "primary": "ChevronRight"
+    },
+    "ChevronRightIcon": {
+      "name": "chevron-right",
+      "primary": "ChevronRight"
+    },
+    "ChevronsUpDownIcon": {
+      "name": "chevrons-up-down",
+      "primary": "ChevronsUpDownIcon"
+    },
+    "CircleAlert": {
+      "name": "circle-alert",
+      "primary": "CircleAlert"
+    },
+    "CircleCheck": {
+      "name": "circle-check",
+      "primary": "CircleCheck"
+    },
+    "CircleDot": {
+      "name": "circle-dot",
+      "primary": "CircleDot"
+    },
+    "CircleHelp": {
+      "name": "circle-help",
+      "primary": "CircleHelp"
+    },
+    "CircleStop": {
+      "name": "circle-stop",
+      "primary": "CircleStop"
+    },
+    "CircleX": {
+      "name": "circle-x",
+      "primary": "CircleX"
+    },
+    "Clapperboard": {
+      "name": "clapperboard",
+      "primary": "Clapperboard"
+    },
+    "ClapperboardIcon": {
+      "name": "clapperboard",
+      "primary": "Clapperboard"
+    },
+    "ClipboardCheckIcon": {
+      "name": "clipboard-check",
+      "primary": "ClipboardCheckIcon"
+    },
+    "Clock": {
+      "name": "clock",
+      "primary": "Clock"
+    },
+    "ClockIcon": {
+      "name": "clock",
+      "primary": "Clock"
+    },
+    "Code2": {
+      "name": "code-2",
+      "primary": "Code2"
+    },
+    "Columns2": {
+      "name": "columns-2",
+      "primary": "Columns2"
+    },
+    "Compass": {
+      "name": "compass",
+      "primary": "Compass"
+    },
+    "CompassIcon": {
+      "name": "compass",
+      "primary": "Compass"
+    },
+    "ContactRound": {
+      "name": "contact-round",
+      "primary": "ContactRound"
+    },
+    "ContentQuoteIcon": {
+      "name": "content-quote",
+      "primary": "ContentQuoteIcon"
+    },
+    "Copy": {
+      "name": "copy",
+      "primary": "Copy"
+    },
+    "CopyIcon": {
+      "name": "copy",
+      "primary": "Copy"
+    },
+    "CornerDownLeft": {
+      "name": "corner-down-left",
+      "primary": "CornerDownLeft"
+    },
+    "CornerRadiusIcon": {
+      "name": "corner-radius",
+      "primary": "CornerRadiusIcon"
+    },
+    "CornerUpLeft": {
+      "name": "corner-up-left",
+      "primary": "CornerUpLeft"
+    },
+    "DisclosureCaretIcon": {
+      "name": "disclosure-caret",
+      "primary": "DisclosureCaretIcon"
+    },
+    "DownloadChevronIcon": {
+      "name": "download-chevron",
+      "primary": "DownloadChevronIcon"
+    },
+    "DownloadShieldIcon": {
+      "name": "download-shield",
+      "primary": "DownloadShieldIcon"
+    },
+    "EasingCurveIcon": {
+      "name": "easing-curve",
+      "primary": "EasingCurveIcon"
+    },
+    "Ellipsis": {
+      "name": "ellipsis",
+      "primary": "Ellipsis"
+    },
+    "ExternalLink": {
+      "name": "external-link",
+      "primary": "ExternalLink"
+    },
+    "ExternalLinkIcon": {
+      "name": "external-link",
+      "primary": "ExternalLink"
+    },
+    "EyeIcon": {
+      "name": "eye",
+      "primary": "EyeIcon"
+    },
+    "FileCode2Icon": {
+      "name": "file-code-2",
+      "primary": "FileCode2Icon"
+    },
+    "FileIcon": {
+      "name": "file",
+      "primary": "FileIcon"
+    },
+    "FilePen": {
+      "name": "file-pen",
+      "primary": "FilePen"
+    },
+    "FileText": {
+      "name": "file-text",
+      "primary": "FileText"
+    },
+    "FileTextIcon": {
+      "name": "file-text",
+      "primary": "FileText"
+    },
+    "FileX2": {
+      "name": "file-x-2",
+      "primary": "FileX2"
+    },
+    "FlagIcon": {
+      "name": "flag",
+      "primary": "FlagIcon"
+    },
+    "FlaskConicalIcon": {
+      "name": "flask-conical",
+      "primary": "FlaskConicalIcon"
+    },
+    "Folder": {
+      "name": "folder",
+      "primary": "Folder"
+    },
+    "FolderOpenIcon": {
+      "name": "folder-open",
+      "primary": "FolderOpenIcon"
+    },
+    "FolderPlusIcon": {
+      "name": "folder-plus",
+      "primary": "FolderPlusIcon"
+    },
+    "FolderTreeIcon": {
+      "name": "folder",
+      "primary": "Folder"
+    },
+    "Gauge": {
+      "name": "gauge",
+      "primary": "Gauge"
+    },
+    "GitBranch": {
+      "name": "git-branch",
+      "primary": "GitBranch"
+    },
+    "GitFork": {
+      "name": "git-fork",
+      "primary": "GitFork"
+    },
+    "GitForkIcon": {
+      "name": "git-fork",
+      "primary": "GitFork"
+    },
+    "GitPullRequest": {
+      "name": "git-pull-request",
+      "primary": "GitPullRequest"
+    },
+    "Globe": {
+      "name": "globe",
+      "primary": "Globe"
+    },
+    "GripIcon": {
+      "name": "grip",
+      "primary": "GripIcon"
+    },
+    "HammerIcon": {
+      "name": "hammer",
+      "primary": "HammerIcon"
+    },
+    "Hand": {
+      "name": "hand",
+      "primary": "Hand"
+    },
+    "Heart": {
+      "name": "heart",
+      "primary": "Heart"
+    },
+    "History": {
+      "name": "history",
+      "primary": "History"
+    },
+    "Home": {
+      "name": "home",
+      "primary": "Home"
+    },
+    "IconKeylineIcon": {
+      "name": "icon-keyline",
+      "primary": "IconKeylineIcon"
+    },
+    "Image": {
+      "name": "image",
+      "primary": "Image"
+    },
+    "Info": {
+      "name": "info",
+      "primary": "Info"
+    },
+    "InfoIcon": {
+      "name": "info",
+      "primary": "Info"
+    },
+    "InvitePersonIcon": {
+      "name": "invite-person",
+      "primary": "InvitePersonIcon"
+    },
+    "Layers3": {
+      "name": "layers-3",
+      "primary": "Layers3"
+    },
+    "LayersIcon": {
+      "name": "layers",
+      "primary": "LayersIcon"
+    },
+    "LayoutTemplate": {
+      "name": "layout-template",
+      "primary": "LayoutTemplate"
+    },
+    "Lightbulb": {
+      "name": "lightbulb",
+      "primary": "Lightbulb"
+    },
+    "Link2": {
+      "name": "link-2",
+      "primary": "Link2"
+    },
+    "Link2Icon": {
+      "name": "link-2",
+      "primary": "Link2"
+    },
+    "ListChecks": {
+      "name": "list-checks",
+      "primary": "ListChecks"
+    },
+    "ListChecksIcon": {
+      "name": "list-checks",
+      "primary": "ListChecks"
+    },
+    "ListCollapseIcon": {
+      "name": "list-collapse",
+      "primary": "ListCollapseIcon"
+    },
+    "LoaderCircle": {
+      "name": "loader-circle",
+      "primary": "LoaderCircle"
+    },
+    "LoaderCircleIcon": {
+      "name": "loader-circle",
+      "primary": "LoaderCircle"
+    },
+    "Lock": {
+      "name": "lock",
+      "primary": "Lock"
+    },
+    "MacAppDownloadIcon": {
+      "name": "mac-app-download",
+      "primary": "MacAppDownloadIcon"
+    },
+    "Mail": {
+      "name": "mail",
+      "primary": "Mail"
+    },
+    "MapIcon": {
+      "name": "map",
+      "primary": "MapIcon"
+    },
+    "MapPin": {
+      "name": "map-pin",
+      "primary": "MapPin"
+    },
+    "Menu": {
+      "name": "menu",
+      "primary": "Menu"
+    },
+    "MessageCircle": {
+      "name": "message-circle",
+      "primary": "MessageCircle"
+    },
+    "Minus": {
+      "name": "minus",
+      "primary": "Minus"
+    },
+    "MinusCircle": {
+      "name": "minus-circle",
+      "primary": "MinusCircle"
+    },
+    "Moon": {
+      "name": "moon",
+      "primary": "Moon"
+    },
+    "MoveIcon": {
+      "name": "move",
+      "primary": "MoveIcon"
+    },
+    "Music2": {
+      "name": "music-2",
+      "primary": "Music2"
+    },
+    "OverviewGridIcon": {
+      "name": "overview-grid",
+      "primary": "OverviewGridIcon"
+    },
+    "PaletteIcon": {
+      "name": "palette",
+      "primary": "PaletteIcon"
+    },
+    "PanelLeftIcon": {
+      "name": "panel-left",
+      "primary": "PanelLeftIcon"
+    },
+    "PanelLeftOpenIcon": {
+      "name": "panel-left-open",
+      "primary": "PanelLeftOpenIcon"
+    },
+    "PanelRight": {
+      "name": "panel-right",
+      "primary": "PanelRight"
+    },
+    "PanelRightIcon": {
+      "name": "panel-right",
+      "primary": "PanelRight"
+    },
+    "PanelRightOpenIcon": {
+      "name": "panel-right-open",
+      "primary": "PanelRightOpenIcon"
+    },
+    "PanelTopOpenIcon": {
+      "name": "panel-top-open",
+      "primary": "PanelTopOpenIcon"
+    },
+    "PaperPlaneFilledIcon": {
+      "name": "paper-plane-filled",
+      "primary": "PaperPlaneFilledIcon"
+    },
+    "PaperPlaneIcon": {
+      "name": "paper-plane",
+      "primary": "PaperPlaneIcon"
+    },
+    "Paperclip": {
+      "name": "paperclip",
+      "primary": "Paperclip"
+    },
+    "PenToolIcon": {
+      "name": "pen-tool",
+      "primary": "PenToolIcon"
+    },
+    "Pencil": {
+      "name": "pencil",
+      "primary": "Pencil"
+    },
+    "PencilIcon": {
+      "name": "pencil",
+      "primary": "Pencil"
+    },
+    "Phone": {
+      "name": "phone",
+      "primary": "Phone"
+    },
+    "PinFilledIcon": {
+      "name": "pin-filled",
+      "primary": "PinFilledIcon"
+    },
+    "PinIcon": {
+      "name": "pin",
+      "primary": "PinIcon"
+    },
+    "PinOffIcon": {
+      "name": "pin-off",
+      "primary": "PinOffIcon"
+    },
+    "Play": {
+      "name": "play",
+      "primary": "Play"
+    },
+    "PlayCircle": {
+      "name": "play-circle",
+      "primary": "PlayCircle"
+    },
+    "PlayIcon": {
+      "name": "play",
+      "primary": "Play"
+    },
+    "Plus": {
+      "name": "plus",
+      "primary": "Plus"
+    },
+    "PlusIcon": {
+      "name": "plus",
+      "primary": "Plus"
+    },
+    "Power": {
+      "name": "power",
+      "primary": "Power"
+    },
+    "PresentationIcon": {
+      "name": "presentation",
+      "primary": "PresentationIcon"
+    },
+    "ProjectCommandIcon": {
+      "name": "project-command",
+      "primary": "ProjectCommandIcon"
+    },
+    "QrCode": {
+      "name": "qr-code",
+      "primary": "QrCode"
+    },
+    "QrCodeIcon": {
+      "name": "qr-code",
+      "primary": "QrCode"
+    },
+    "RefreshCw": {
+      "name": "refresh-cw",
+      "primary": "RefreshCw"
+    },
+    "RotateCcw": {
+      "name": "rotate-ccw",
+      "primary": "RotateCcw"
+    },
+    "RotateCcwIcon": {
+      "name": "rotate-ccw",
+      "primary": "RotateCcw"
+    },
+    "Route": {
+      "name": "route",
+      "primary": "Route"
+    },
+    "Rows3": {
+      "name": "rows-3",
+      "primary": "Rows3"
+    },
+    "Save": {
+      "name": "save",
+      "primary": "Save"
+    },
+    "Search": {
+      "name": "search",
+      "primary": "Search"
+    },
+    "SearchIcon": {
+      "name": "search",
+      "primary": "Search"
+    },
+    "Settings": {
+      "name": "settings",
+      "primary": "Settings"
+    },
+    "SettingsIcon": {
+      "name": "settings",
+      "primary": "Settings"
+    },
+    "Share": {
+      "name": "share",
+      "primary": "Share"
+    },
+    "SharedSpaceIcon": {
+      "name": "shared-space",
+      "primary": "SharedSpaceIcon"
+    },
+    "ShieldAlert": {
+      "name": "shield-alert",
+      "primary": "ShieldAlert"
+    },
+    "ShieldCheck": {
+      "name": "shield-check",
+      "primary": "ShieldCheck"
+    },
+    "ShieldCheckIcon": {
+      "name": "shield-check",
+      "primary": "ShieldCheck"
+    },
+    "SignInDoorIcon": {
+      "name": "sign-in-door",
+      "primary": "SignInDoorIcon"
+    },
+    "SlidersHorizontal": {
+      "name": "sliders-horizontal",
+      "primary": "SlidersHorizontal"
+    },
+    "SlidersIcon": {
+      "name": "sliders",
+      "primary": "SlidersIcon"
+    },
+    "Smartphone": {
+      "name": "smartphone",
+      "primary": "Smartphone"
+    },
+    "SmartphoneIcon": {
+      "name": "smartphone",
+      "primary": "Smartphone"
+    },
+    "Smile": {
+      "name": "smile",
+      "primary": "Smile"
+    },
+    "SmilePlus": {
+      "name": "smile-plus",
+      "primary": "SmilePlus"
+    },
+    "SourceAppArtifactIcon": {
+      "name": "source-app-artifact",
+      "primary": "SourceAppArtifactIcon"
+    },
+    "SourceAppDocIcon": {
+      "name": "source-app-doc",
+      "primary": "SourceAppDocIcon"
+    },
+    "SourceDashboardIcon": {
+      "name": "source-dashboard",
+      "primary": "SourceDashboardIcon"
+    },
+    "SourceDiffIcon": {
+      "name": "source-diff",
+      "primary": "SourceDiffIcon"
+    },
+    "SourceExperimentIcon": {
+      "name": "source-experiment",
+      "primary": "SourceExperimentIcon"
+    },
+    "SourceLinkIcon": {
+      "name": "source-link",
+      "primary": "SourceLinkIcon"
+    },
+    "SourceVisualizationIcon": {
+      "name": "source-visualization",
+      "primary": "SourceVisualizationIcon"
+    },
+    "SourceWikiIcon": {
+      "name": "source-wiki",
+      "primary": "SourceWikiIcon"
+    },
+    "SpacingGapIcon": {
+      "name": "spacing-gap",
+      "primary": "SpacingGapIcon"
+    },
+    "Sparkles": {
+      "name": "sparkles",
+      "primary": "Sparkles"
+    },
+    "SparklesIcon": {
+      "name": "sparkles",
+      "primary": "Sparkles"
+    },
+    "Square": {
+      "name": "square",
+      "primary": "Square"
+    },
+    "SquarePen": {
+      "name": "square-pen",
+      "primary": "SquarePen"
+    },
+    "SquarePlusIcon": {
+      "name": "square-plus",
+      "primary": "SquarePlusIcon"
+    },
+    "StarFilledIcon": {
+      "name": "star-filled",
+      "primary": "StarFilledIcon"
+    },
+    "StarIcon": {
+      "name": "star",
+      "primary": "StarIcon"
+    },
+    "Sun": {
+      "name": "sun",
+      "primary": "Sun"
+    },
+    "SystemAppearanceIcon": {
+      "name": "system-appearance",
+      "primary": "SystemAppearanceIcon"
+    },
+    "Table2Icon": {
+      "name": "table-2",
+      "primary": "Table2Icon"
+    },
+    "TargetIcon": {
+      "name": "target",
+      "primary": "TargetIcon"
+    },
+    "TaskInlineCheckIcon": {
+      "name": "task-inline-check",
+      "primary": "TaskInlineCheckIcon"
+    },
+    "TaskSelectionCheckIcon": {
+      "name": "task-selection-check",
+      "primary": "TaskSelectionCheckIcon"
+    },
+    "ThemeContrastIcon": {
+      "name": "theme-contrast",
+      "primary": "ThemeContrastIcon"
+    },
+    "ThumbsDown": {
+      "name": "thumbs-down",
+      "primary": "ThumbsDown"
+    },
+    "ThumbsUp": {
+      "name": "thumbs-up",
+      "primary": "ThumbsUp"
+    },
+    "Trash2": {
+      "name": "trash-2",
+      "primary": "Trash2"
+    },
+    "Trash2Icon": {
+      "name": "trash-2",
+      "primary": "Trash2"
+    },
+    "TriangleAlert": {
+      "name": "triangle-alert",
+      "primary": "TriangleAlert"
+    },
+    "TypeScaleIcon": {
+      "name": "type-scale",
+      "primary": "TypeScaleIcon"
+    },
+    "UiTextScaleIcon": {
+      "name": "ui-text-scale",
+      "primary": "UiTextScaleIcon"
+    },
+    "Unplug": {
+      "name": "unplug",
+      "primary": "Unplug"
+    },
+    "UploadCloudIcon": {
+      "name": "upload-cloud",
+      "primary": "UploadCloudIcon"
+    },
+    "Users": {
+      "name": "users",
+      "primary": "Users"
+    },
+    "UsersIcon": {
+      "name": "users",
+      "primary": "Users"
+    },
+    "ViewportResizeIcon": {
+      "name": "viewport-resize",
+      "primary": "ViewportResizeIcon"
+    },
+    "VoiceIcon": {
+      "name": "microphone",
+      "primary": "VoiceIcon"
+    },
+    "Wand2": {
+      "name": "wand-2",
+      "primary": "Wand2"
+    },
+    "WifiOff": {
+      "name": "wifi-off",
+      "primary": "WifiOff"
+    },
+    "WorkspaceFolderIcon": {
+      "name": "workspace-folder",
+      "primary": "WorkspaceFolderIcon"
+    },
+    "X": {
+      "name": "x",
+      "primary": "X"
+    },
+    "XIcon": {
+      "name": "x",
+      "primary": "X"
+    }
+  },
+  "spriteIds": [
+    "icon-aperture",
+    "icon-archive",
+    "icon-arrow-left",
+    "icon-arrow-right",
+    "icon-arrow-up",
+    "icon-arrow-up-right",
+    "icon-assistant-monogram-cc",
+    "icon-assistant-monogram-g",
+    "icon-assistant-monogram-m",
+    "icon-at-sign",
+    "icon-bar-chart-3",
+    "icon-bell",
+    "icon-blocks",
+    "icon-book-open",
+    "icon-bookmark",
+    "icon-bot",
+    "icon-brain-circuit",
+    "icon-briefcase",
+    "icon-bug",
+    "icon-building-2",
+    "icon-calendar",
+    "icon-chat-collapse",
+    "icon-chat-expand",
+    "icon-check",
+    "icon-chevron-down",
+    "icon-chevron-left",
+    "icon-chevron-right",
+    "icon-chevrons-up-down",
+    "icon-circle-alert",
+    "icon-circle-check",
+    "icon-circle-dot",
+    "icon-circle-help",
+    "icon-circle-stop",
+    "icon-circle-x",
+    "icon-clapperboard",
+    "icon-clipboard-check",
+    "icon-clock",
+    "icon-code-2",
+    "icon-columns-2",
+    "icon-compass",
+    "icon-contact-round",
+    "icon-content-quote",
+    "icon-copy",
+    "icon-corner-down-left",
+    "icon-corner-radius",
+    "icon-corner-up-left",
+    "icon-disclosure-caret",
+    "icon-download-chevron",
+    "icon-download-shield",
+    "icon-easing-curve",
+    "icon-ellipsis",
+    "icon-external-link",
+    "icon-eye",
+    "icon-file",
+    "icon-file-code-2",
+    "icon-file-pen",
+    "icon-file-text",
+    "icon-file-x-2",
+    "icon-flag",
+    "icon-flask-conical",
+    "icon-folder",
+    "icon-folder-open",
+    "icon-folder-plus",
+    "icon-gauge",
+    "icon-git-branch",
+    "icon-git-fork",
+    "icon-git-pull-request",
+    "icon-globe",
+    "icon-grip",
+    "icon-hammer",
+    "icon-hand",
+    "icon-heart",
+    "icon-history",
+    "icon-home",
+    "icon-icon-keyline",
+    "icon-image",
+    "icon-info",
+    "icon-invite-person",
+    "icon-layers",
+    "icon-layers-3",
+    "icon-layout-template",
+    "icon-lightbulb",
+    "icon-link-2",
+    "icon-list-checks",
+    "icon-list-collapse",
+    "icon-loader-circle",
+    "icon-lock",
+    "icon-mac-app-download",
+    "icon-mail",
+    "icon-map",
+    "icon-map-pin",
+    "icon-menu",
+    "icon-message-circle",
+    "icon-microphone",
+    "icon-minus",
+    "icon-minus-circle",
+    "icon-moon",
+    "icon-move",
+    "icon-music-2",
+    "icon-overview-grid",
+    "icon-palette",
+    "icon-panel-left",
+    "icon-panel-left-open",
+    "icon-panel-right",
+    "icon-panel-right-open",
+    "icon-panel-top-open",
+    "icon-paper-plane",
+    "icon-paper-plane-filled",
+    "icon-paperclip",
+    "icon-pen-tool",
+    "icon-pencil",
+    "icon-phone",
+    "icon-pin",
+    "icon-pin-filled",
+    "icon-pin-off",
+    "icon-play",
+    "icon-play-circle",
+    "icon-plus",
+    "icon-power",
+    "icon-presentation",
+    "icon-project-command",
+    "icon-qr-code",
+    "icon-refresh-cw",
+    "icon-rotate-ccw",
+    "icon-route",
+    "icon-rows-3",
+    "icon-save",
+    "icon-search",
+    "icon-settings",
+    "icon-share",
+    "icon-shared-space",
+    "icon-shield-alert",
+    "icon-shield-check",
+    "icon-sign-in-door",
+    "icon-sliders",
+    "icon-sliders-horizontal",
+    "icon-smartphone",
+    "icon-smile",
+    "icon-smile-plus",
+    "icon-source-app-artifact",
+    "icon-source-app-doc",
+    "icon-source-dashboard",
+    "icon-source-diff",
+    "icon-source-experiment",
+    "icon-source-link",
+    "icon-source-visualization",
+    "icon-source-wiki",
+    "icon-spacing-gap",
+    "icon-sparkles",
+    "icon-square",
+    "icon-square-pen",
+    "icon-square-plus",
+    "icon-star",
+    "icon-star-filled",
+    "icon-sun",
+    "icon-system-appearance",
+    "icon-table-2",
+    "icon-target",
+    "icon-task-inline-check",
+    "icon-task-selection-check",
+    "icon-theme-contrast",
+    "icon-thumbs-down",
+    "icon-thumbs-up",
+    "icon-trash-2",
+    "icon-triangle-alert",
+    "icon-type-scale",
+    "icon-ui-text-scale",
+    "icon-unplug",
+    "icon-upload-cloud",
+    "icon-users",
+    "icon-viewport-resize",
+    "icon-wand-2",
+    "icon-wifi-off",
+    "icon-workspace-folder",
+    "icon-x"
+  ],
+  "rtlMirrored": [
+    "arrow-left",
+    "arrow-right",
+    "arrow-up-right",
+    "chat-collapse",
+    "chat-expand",
+    "chevron-left",
+    "chevron-right",
+    "columns-2",
+    "content-quote",
+    "corner-down-left",
+    "corner-up-left",
+    "disclosure-caret",
+    "download-chevron",
+    "external-link",
+    "file-text",
+    "layout-template",
+    "panel-left",
+    "panel-left-open",
+    "panel-right",
+    "panel-right-open",
+    "paper-plane",
+    "paper-plane-filled",
+    "sign-in-door",
+    "source-app-doc",
+    "source-dashboard",
+    "table-2",
+    "ui-text-scale"
+  ],
+  "jsonKeys": {
+    "iconsRequired": [
+      "aliases",
+      "name",
+      "set",
+      "source",
+      "svg"
+    ],
+    "iconsAll": [
+      "aliases",
+      "compactSvg",
+      "name",
+      "rtl",
+      "set",
+      "source",
+      "svg",
+      "upstream"
+    ],
+    "inventoryTop": [
+      "aliases",
+      "excluded",
+      "icons",
+      "rtlMirrored",
+      "schemaVersion",
+      "summary"
+    ],
+    "inventoryIconRequired": [
+      "clipsViewBox",
+      "compactSvgPath",
+      "hairlineRiskAt12px1x",
+      "height",
+      "license",
+      "minGap",
+      "name",
+      "opticalCenter",
+      "paintMode",
+      "reactExports",
+      "rtl",
+      "set",
+      "source",
+      "spriteId",
+      "strokeLinecap",
+      "strokeLinejoin",
+      "strokeWidth",
+      "svgPath",
+      "viewBox",
+      "width"
+    ]
+  }
+}

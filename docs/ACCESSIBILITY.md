@@ -55,15 +55,13 @@ import { CircleCheck } from "@phil8-li/open-icon-library/react"
 
 ## SVG sprite `<use>` accessibility
 
-When inlining `sprite.svg` once in the document, hide the sprite container from assistive technology and layout while keeping its symbols referenceable:
+Both `sprite.svg` and subset sprites from `open-icons sprite` / `createSprite()` emit a hidden root element (`width="0" height="0" display="none" style="display:none" aria-hidden="true"`), so inlining the sprite once in the document body adds 0 px of layout shift under plain HTML, `svg { display: block }`, and CSP policies that block inline styles:
 
 ```html
-<div hidden aria-hidden="true">
-  <!-- contents of sprite.svg -->
-</div>
+<!-- Contents of public/icons.svg (from npx --no open-icons sprite --scan src --out public/icons.svg) -->
 ```
 
-Note: avoid `display: none` if your host relies on `<defs>` gradients/masks inside the same `<svg>` in older browsers; visually hiding with `position: absolute; width: 0; height: 0; overflow: hidden;` and `aria-hidden="true"` is universally safe.
+For icons with a 16 px compact master (listed via `compactSvg` in [icons.json](../icons.json)), pass `--compact` (or `compact: true`) and reference `#icon-<name>-16` at 16 px and below.
 
 Reference a symbol with `aria-hidden="true"` and `focusable="false"` when decorative:
 
