@@ -18,7 +18,6 @@
  *   node tools/aeo-gen.mjs --check  # exit 0 if all generated files are up to date, else 1
  */
 
-import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -100,41 +99,6 @@ function parseMetaContent(html, attrName, attrVal) {
 function parseTitle(html) {
   const m = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
   return m ? flat(decodeEntities(m[1])) : ""
-}
-
-function getLastModDate(targetPaths, fallbackDate) {
-  const list = Array.isArray(targetPaths) ? targetPaths : [targetPaths]
-  const dates = []
-  for (const targetPath of list) {
-    let found = null
-    try {
-      const rel = path.relative(ROOT, targetPath)
-      const status = execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--", rel], {
-        stdio: ["ignore", "pipe", "ignore"],
-        encoding: "utf8",
-      }).trim()
-      if (!status) {
-        const gitDate = execFileSync("git", ["-C", ROOT, "log", "-1", "--format=%cs", "--", rel], {
-          stdio: ["ignore", "pipe", "ignore"],
-          encoding: "utf8",
-        }).trim()
-        if (/^\d{4}-\d{2}-\d{2}$/.test(gitDate)) found = gitDate
-      }
-    } catch {
-      // Ignore git lookup errors outside a git checkout.
-    }
-    if (!found) {
-      try {
-        found = fs.statSync(targetPath).mtime.toISOString().slice(0, 10)
-      } catch {
-        found = fallbackDate
-      }
-    }
-    if (found) dates.push(found)
-  }
-  if (!dates.length) return fallbackDate
-  dates.sort()
-  return dates[dates.length - 1]
 }
 
 function formatLongDate(iso) {
@@ -257,6 +221,19 @@ function injectHomeJsonLd(html, entity, dateModified) {
   return replaceMarkedBlock(html, JSONLD_START, JSONLD_END, block)
 }
 
+function injectHomeInstallPin(html, entity) {
+  const urlRe = new RegExp(`https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/[0-9a-f]{7,40}`, "g")
+  let next = html.replace(urlRe, entity.downloadUrl)
+  const sha = entity.pinnedSha
+  if (/^[0-9a-f]{40}$/.test(sha)) {
+    next = next.replace(
+      /(<span class="seg">tar\.gz\/<\/span><wbr><span class="seg">)[0-9a-f]{20}(<\/span><wbr><span class="seg">)[0-9a-f]{20}(<\/span>)/,
+      `$1${sha.slice(0, 20)}$2${sha.slice(20)}$3`,
+    )
+  }
+  return next
+}
+
 function injectHomeCatalog(html, icons) {
   if (!html.includes(CATALOG_START) || !html.includes(CATALOG_END)) return html
   const groups = groupIconNamesBySet(icons)
@@ -291,18 +268,18 @@ function buildIndexMd(entity, icons, dateModified) {
     "",
     "## Verified library facts",
     "",
-    `- **Master SVGs:** ${c.masterSvgs} standalone monochrome (\`currentColor\`) glyphs in \`svg/\`, plus ${c.compactMasters} compact 16 px masters (${entity.compactMasterNames.map((n) => `\`${n}\``).join(" and ")}) in \`svg/compact/\` (${c.totalSvgFiles} SVG files total).`,
+    `- **Master SVGs:** ${c.masterSvgs} standalone monochrome (\`currentColor\`) glyphs in \`svg/\`, plus ${c.compactMasters} compact 16 px masters in \`svg/compact/\` (${c.totalSvgFiles} SVG files total; listed via \`compactSvg\` in \`icons.json\`).`,
     `- **Geometry:** ${c.viewBox24} of ${c.masterSvgs} glyphs on a \`0 0 24 24\` viewBox; ${c.stroked2u} of ${c.strokedGlyphs} stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.`,
-    `- **Sets and provenance (on main, \`${entity.headShortSha}\`):** ${c.sets.core} core, ${c.sets.product} product, ${c.sets.lucide} lucide, ${c.sets.foundation} foundation (${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived, including ${c.featherDerived} Feather-derived).`,
-    `- **Combined SVG sprite:** ${c.spriteSymbols} \`<symbol id="icon-...">\` entries in \`sprite.svg\` (primary masters only).`,
-    `- **React entry point:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components and ${c.reactAliases} legacy alias re-exports) plus \`react.d.mts\` and ${c.masterSvgs} direct per-icon subpath modules (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG and sprite only.` : " 100% 3-way parity across SVG, sprite, and React."}`,
+    `- **Sets and provenance:** ${c.sets.core} core, ${c.sets.product} product, ${c.sets.lucide} lucide, ${c.sets.foundation} foundation (${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived, including ${c.featherDerived} Feather-derived).`,
+    `- **SVG sprite & subset CLI:** ${c.spriteSymbols} \`<symbol id="icon-...">\` entries in \`sprite.svg\` (hidden root, 0 px layout shift), plus pure \`./sprite\` (\`createSprite\`) and \`open-icons sprite\` to emit only used symbols with optional \`--compact\` and \`--css-stroke\`.`,
+    `- **React entry point:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components and ${c.reactAliases} legacy alias re-exports) plus \`react.d.mts\` and ${c.masterSvgs} direct per-icon subpath modules (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG and sprite only.` : " All 175 names match across `svg/`, `sprite.svg`, and React."}`,
     `- **Tree-shaken bundle size:** Single \`SearchIcon\` minified ESM import is ${c.singleIconBytes} versus ${c.fullBundleBytes} for \`export *\` (${c.singleIconShare}, measured with esbuild 0.28.1, \`react\` external).`,
     `- **Package archive:** ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,
     `- **Tests:** ${entity.testCount} tests across ${entity.testFileCount} files (\`npm test\`).`,
     "",
     "## Motion stories, directions, and agent skills (repository-only)",
     "",
-    `The following assets live in the GitHub repository and are excluded from the strict ${c.packageFilesEntries ?? 16}-entry \`package.json#files\` allowlist:`,
+    `The following assets live in the GitHub repository and are excluded from the strict ${c.packageFilesEntries ?? 19}-entry \`package.json#files\` allowlist:`,
     "",
     `- **Animated icon laboratory (\`site/engine/\`):** ${c.engineLines}-line dependency-free engine with ${c.animatedStories} spring-physics stories (1:1 parity with \`icons.json\`), ${c.rung1} Rung 1, ${c.rung2} Rung 2, and ${c.rung3} Rung 3 across ${c.motionClasses} motion classes (${c.durationMinMs} to ${c.durationMaxMs} ms, median ${c.durationMedianMs} ms; ${c.holdsOnHover} hold on hover and reverse at 1.4x on leave, ${c.playsOnce} play once). Supports \`prefers-reduced-motion: reduce\`.`,
     `- **Design-direction studies (\`site/directions/\`):** ${c.directionSpecimens} original SVG specimens across ${c.directionRows} comparison rows and ${c.directionFamilies} families: ${entity.directions.map((d) => `${d.label} (${d.count}, ${d.stroke})`).join(", ")}. Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.`,
@@ -310,13 +287,13 @@ function buildIndexMd(entity, icons, dateModified) {
     "",
     "## Install with React, SVG, or locally",
     "",
-    "`@phil8-li/open-icon-library` is not published on the public npm registry. Install it from the pinned GitHub tarball:",
+    "`@phil8-li/open-icon-library` is not published on the public npm registry. Install it from the pinned GitHub commit tarball:",
     "",
     "```sh",
     entity.installCommand,
     "```",
     "",
-    `Note: Commit \`${entity.pinnedShortSha}\` (${entity.pinnedDate}) is the pinned tarball release (${c.masterSvgs} glyphs, ${c.reactExportsOnPinned ?? 200} React exports; ${c.authoredOnPinned} authored / ${c.lucideOnPinned} Lucide). Commit \`${entity.headShortSha}\` (${entity.headDate}, \`main\`) includes refined glyphs (${c.authoredOnMain} authored / ${c.lucideOnMain} Lucide), ${c.reactExports} React exports, per-icon subpaths, on-demand motion, the interactive site, and the agent skills. See [setup.md](${entity.url}setup.md) for the \`${entity.headShortSha}\` URL.`,
+    `Pinned commit: \`${entity.pinnedShortSha}\` (\`${entity.pinnedSha}\`).`,
     "",
     "### React",
     "",
@@ -411,22 +388,16 @@ function buildSetupMd(entity, dateModified) {
     "git --version",
     "```",
     "",
-    "- **Node.js 24** (recommended for local dev server, CLI scripts, and tests).",
+    "- **Node.js 22, 24, or 26** (Node 24 recommended for local dev server, CLI scripts, and tests).",
     "- **React 18 or newer** (optional peer dependency; required only when importing `@phil8-li/open-icon-library/react`).",
     "- **Git** (required only for Option B: cloning the repository locally).",
     "",
     "## 2. Option A: Install the package into an existing project",
     "",
-    `Install the pinned GitHub tarball (commit \`${entity.pinnedShortSha}\`, ${entity.pinnedDate}):`,
+    `Install the pinned GitHub commit tarball (\`${entity.pinnedShortSha}\`):`,
     "",
     "```sh",
     entity.installCommand,
-    "```",
-    "",
-    `If you specifically want the latest \`main\` glyph refinements (commit \`${entity.headShortSha}\`, ${entity.headDate}, ${c.authoredOnMain} authored / ${c.lucideOnMain} Lucide instead of ${c.authoredOnPinned} / ${c.lucideOnPinned}), install:`,
-    "",
-    "```sh",
-    entity.headInstallCommand,
     "```",
     "",
     "### Use in React 18+",
@@ -439,9 +410,15 @@ function buildSetupMd(entity, dateModified) {
     "}",
     "```",
     "",
-    "### Use in plain HTML (zero JavaScript)",
+    "### Use in plain HTML, Vue, or Svelte (subset sprite)",
     "",
-    "Inline `node_modules/@phil8-li/open-icon-library/sprite.svg` once in your document body, then reference any glyph by `#icon-<name>`:",
+    "Generate a sprite with only the icons your pages reference:",
+    "",
+    "```sh",
+    "npx --no open-icons sprite --scan src --out public/icons.svg",
+    "```",
+    "",
+    "Inline `public/icons.svg` (or `sprite.svg`, whose root is hidden with 0 px layout shift) once in the document, then reference each glyph by `#icon-<name>`:",
     "",
     "```html",
     '<svg width="16" height="16" aria-hidden="true">',
@@ -461,8 +438,8 @@ function buildSetupMd(entity, dateModified) {
     "",
     "### Key package caveats",
     "",
-    `- \`thumbs-up\` and \`thumbs-down\` automatically swap to compact 16 px masters in React when \`size <= 16\`. In raw HTML, copy from \`svg/compact/\` directly; \`sprite.svg\` holds primary masters only.`,
-    `- ${c.reactExports} named React exports cover ${c.reactUniqueComponents} unique components plus ${c.reactAliases} legacy aliases${c.svgOnlyIcons > 0 ? `. The ${c.svgOnlyIcons} \`source-*\` icons (${entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ")}) are SVG and sprite only.` : " (100% 3-way parity across SVG, sprite, and React), and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`."}`,
+    `- Dense glyphs with 16 px masters in \`svg/compact/\` (marked by \`compactSvg\` in \`icons.json\`) automatically swap in React when \`0 < size <= 16\`. For sprites, pass \`--compact\` to \`open-icons sprite\` to include \`#icon-<name>-16\` symbols.`,
+    `- ${c.reactExports} named React exports cover ${c.reactUniqueComponents} unique components plus ${c.reactAliases} legacy aliases${c.svgOnlyIcons > 0 ? `. The ${c.svgOnlyIcons} \`source-*\` icons (${entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ")}) are SVG and sprite only.` : " across all 175 names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`."}`,
     `- The animation engine (\`site/engine/\`), direction specimens (\`site/directions/\`), and agent skills (\`skills/\`) are **not** included in the npm tarball; clone the repository to inspect or use them.`,
     "- Keep decorative icons hidden from assistive technology (`aria-hidden=\"true\"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.",
     "",
@@ -474,6 +451,8 @@ function buildSetupMd(entity, dateModified) {
     "npm ci",
     "npm test",
     "node scripts/sync-assets.mjs --check",
+    "node scripts/build-inventory.mjs --check",
+    "node scripts/build-history.mjs --check",
     "node check.mjs --only static",
     "node tools/aeo-gen.mjs --check",
     "node tools/aeo-audit.mjs",
@@ -496,10 +475,12 @@ function buildSetupMd(entity, dateModified) {
     "| Entry point | Location | Notes |",
     "| --- | --- | --- |",
     ...entity.exports.map((e) => `| \`${entity.packageName}${e.subpath.slice(1)}\` | \`${e.target}\` | ${e.purpose} |`),
+    "| `open-icons` | `bin/open-icons.mjs` | Package CLI (`open-icons sprite`, `open-icons find`). |",
     "| `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |",
     "| `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |",
     "| `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (33 files) for drawing and animating glyphs. |",
-    "| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `drawings.mjs` from `svg/`. |",
+    "| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |",
+    "| `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |",
     "| `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |",
     "",
     "## 5. If a step fails",
@@ -542,10 +523,10 @@ function buildLlmsTxt(entity) {
     "",
     `- **Owner & repository:** ${entity.owner.name} (\`${entity.owner.alternateName}\`) — ${entity.codeRepository}`,
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npm; install via \`${entity.installCommand}\`).`,
-    `- **Static assets:** ${c.masterSvgs} master SVGs + ${c.compactMasters} compact 16 px masters (\`thumbs-up\`, \`thumbs-down\`), ${c.spriteSymbols} sprite symbols, ${c.viewBox24}/${c.masterSvgs} on \`0 0 24 24\` viewBox, ${c.stroked2u}/${c.strokedGlyphs} stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.`,
-    `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " 100% 3-way parity across SVG, sprite, and React."}`,
+    `- **Static assets:** ${c.masterSvgs} master SVGs + ${c.compactMasters} compact 16 px masters, ${c.spriteSymbols} sprite symbols (\`sprite.svg\` + \`./sprite\` / \`open-icons sprite\`), ${c.viewBox24}/${c.masterSvgs} on \`0 0 24 24\` viewBox, ${c.stroked2u}/${c.strokedGlyphs} stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.`,
+    `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " All 175 names match across SVG, sprite, and React."}`,
     `- **Bundle & archive:** \`SearchIcon\` minified ESM = ${c.singleIconBytes} vs ${c.fullBundleBytes} full (${c.singleIconShare}, esbuild 0.28.1, \`react\` external). Packed tarball = ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,
-    `- **Provenance (main \`${entity.headShortSha}\`):** ${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived (${c.featherDerived} Feather-derived). Pinned tarball \`${entity.pinnedShortSha}\` has ${c.authoredOnPinned} authored / ${c.lucideOnPinned} Lucide.`,
+    `- **Provenance (pinned \`${entity.pinnedShortSha}\`):** ${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived (${c.featherDerived} Feather-derived).`,
     `- **Repository-only extras:** ${c.animatedStories} spring-physics animated stories (\`site/engine/\`, ${c.engineLines} lines, excluded from tarball), ${c.directionSpecimens} original direction specimens across ${c.directionFamilies} inspired families (\`site/directions/\`, no brand affiliation), and ${c.skills} MIT agent skills (${c.skillFiles} files under \`skills/\`).`,
     `- **Licenses:** MIT (\`LICENSE\`) for original work; ISC (Lucide) and MIT (Feather) in \`LICENSE-lucide.txt\`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.`,
     "",
@@ -1300,7 +1281,7 @@ ${compRows}
       <div class="wrap">
         <div class="section-head">
           <h2 id="h-formats">Which delivery format fits your project</h2>
-          <p class="section-summary">The packed archive keeps a strict ${c.packageFilesEntries ?? 16}-entry allowlist (${c.tarballFiles} files, ${c.tarballPacked} packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
+          <p class="section-summary">The packed archive keeps a strict ${c.packageFilesEntries ?? 19}-entry allowlist (${c.tarballFiles} files, ${c.tarballPacked} packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
         </div>
         <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Delivery formats comparison table">
@@ -1503,21 +1484,18 @@ function buildRobotsTxt(entity) {
   ].join("\n")
 }
 
-function buildSitemapXml(entity, fallbackDate) {
+function buildSitemapXml(entity, lastmodDate) {
   const entries = [
-    { loc: entity.url, src: [INDEX_PATH] },
-    { loc: entity.compareUrl, src: [ENTITY_PATH] },
-    { loc: entity.animatedUrl, src: [path.join(ROOT, "site", "animated.html"), path.join(ROOT, "site", "animated.mjs")] },
-    { loc: entity.directionsUrl, src: [path.join(ROOT, "site", "directions.html"), path.join(ROOT, "site", "directions.mjs")] },
-    { loc: `${entity.url}index.md`, src: [INDEX_PATH, ICONS_PATH, ENTITY_PATH] },
-    { loc: `${entity.url}compare/index.md`, src: [ENTITY_PATH] },
-    { loc: `${entity.url}setup.md`, src: [ENTITY_PATH] },
-    { loc: `${entity.url}llms.txt`, src: [ENTITY_PATH, ICONS_PATH] },
+    entity.url,
+    entity.compareUrl,
+    entity.animatedUrl,
+    entity.directionsUrl,
+    `${entity.url}index.md`,
+    `${entity.url}compare/index.md`,
+    `${entity.url}setup.md`,
+    `${entity.url}llms.txt`,
   ]
-  const rows = entries.map(({ loc, src }) => {
-    const lastmod = getLastModDate(src, fallbackDate)
-    return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
-  })
+  const rows = entries.map((loc) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmodDate}</lastmod>\n  </url>`)
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -1534,6 +1512,7 @@ function run() {
   const dateModified = entity.updatedDate
 
   let nextIndex = injectHomeJsonLd(rawIndex, entity, dateModified)
+  nextIndex = injectHomeInstallPin(nextIndex, entity)
   nextIndex = injectHomeCatalog(nextIndex, icons)
 
   const outputs = [
