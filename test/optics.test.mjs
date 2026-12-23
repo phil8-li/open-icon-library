@@ -29,6 +29,16 @@ test("every master passes every optics rule, or has a written exception", () => 
   }
 })
 
+test("all 16 px masters share one root, and each belongs to a primary", () => {
+  const root = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+  const small = masters.filter((m) => m.compact)
+  assert.equal(small.length, 19)
+  for (const { name, svg } of small) {
+    assert.ok(svg.startsWith(root), `${name}: root of the 16 px master`)
+    assert.ok(masters.some((m) => m.name === name && !m.compact), `${name}: no primary drawing`)
+  }
+})
+
 // ---------------------------------------------------------------- rasteriser
 test("the rasteriser draws known shapes to within 0.2% of their exact area", () => {
   const solid = 'fill="currentColor"'
