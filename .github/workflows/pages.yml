@@ -37,6 +37,9 @@ jobs:
       - name: Check derived icon assets
         run: node scripts/sync-assets.mjs --check
 
+      - name: Check release history
+        run: node scripts/build-history.mjs --check
+
       - name: Run static site checks
         run: node check.mjs --only static
 
