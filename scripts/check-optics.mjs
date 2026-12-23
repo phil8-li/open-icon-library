@@ -52,8 +52,8 @@ function inspect(master, sizes) {
     return { findings, row: { id: masterId(master), file: masterFile(master) }, picture: null }
   }
 
-  const width = m.strokeWidths.reduce((far, w) => Math.abs(w - LIMITS.stroke) > Math.abs(far - LIMITS.stroke) ? w : far, LIMITS.stroke)
-  if (Math.abs(width - LIMITS.stroke) > LIMITS.strokeTolerance) add("stroke", width, `${LIMITS.stroke}u ± ${LIMITS.strokeTolerance}`, "Set one stroke width of 2u on the 24 grid.")
+  // One finding per width, so that an exception for one of them cannot hide another.
+  for (const width of m.strokeWidths) if (!(Math.abs(width - LIMITS.stroke) <= LIMITS.strokeTolerance)) add("stroke", width, `${LIMITS.stroke}u ± ${LIMITS.strokeTolerance}`, "Set one stroke width of 2u on the 24 grid.")
   const ends = [...new Set([...m.caps, ...m.joins])].filter((end) => end !== "round")
   if (ends.length) add("cap-join", ends.join(" "), "round", "Use round caps and round joins.")
   if (m.colours.length) add("colour", m.colours.join(" "), "currentColor or none", "Paint with currentColor, so that the icon follows the text.")
@@ -99,8 +99,12 @@ const samePicture = (a, b) => {
   return true
 }
 
+const hasReason = (row) => typeof row.reason === "string" && row.reason.trim() !== ""
+const fits = (row, finding) => row.glyph === finding.glyph && row.rule === finding.rule && hasReason(row) && typeof row.value === typeof finding.value &&
+  (typeof finding.value === "number" ? Math.abs(row.value - finding.value) <= EXCEPTION_TOLERANCE + 1e-9 : row.value === finding.value)
+
 /**
- * masters: [{ name, compact, svg }]. exceptions: [{ glyph, rule, value, reason }].
+ * masters: [{ name, compact, svg }]. exceptions: [{ glyph, rule, value, reason }]. One row excuses one finding.
  * A 16 px master is judged at 12 and 16 px and takes those sizes over from its primary; every other rule applies to both.
  * Returns { findings, excused, rows }. The check passed when findings is empty.
  */
@@ -124,15 +128,15 @@ export function checkOptics({ masters, exceptions = [] }) {
   const excused = []
   const findings = []
   for (const finding of found) {
-    const row = exceptions.find((e) => e.glyph === finding.glyph && e.rule === finding.rule && e.reason?.trim() &&
-      (typeof finding.value === "number" ? Math.abs(e.value - finding.value) <= EXCEPTION_TOLERANCE + 1e-9 : e.value === finding.value))
+    // A drawing reports the values of one rule from low to high, so the lowest row that fits leaves the others for the next finding.
+    const row = exceptions.filter((e) => !used.has(e) && fits(e, finding)).sort((a, b) => a.value - b.value)[0]
     if (row) used.add(row)
     ;(row ? excused : findings).push(row ? { ...finding, reason: row.reason } : finding)
   }
   const ids = new Set(masters.map(masterId))
   for (const row of exceptions) {
     if (used.has(row)) continue
-    const why = !ids.has(row.glyph) ? "there is no such master" : !RULES.includes(row.rule) ? "there is no such rule" : !row.reason?.trim() ? "it has no reason" : "no finding has this value"
+    const why = !ids.has(row.glyph) ? "there is no such master" : !RULES.includes(row.rule) ? "there is no such rule" : !hasReason(row) ? "it has no reason" : !["number", "string"].includes(typeof row.value) ? "it has no value" : "no finding is left with this value"
     findings.push({ glyph: row.glyph, file: "scripts/optics-exceptions.json", rule: "stale-exception", value: row.value, shown: `${row.glyph} ${row.rule} ${row.value}`, limit: `within ${EXCEPTION_TOLERANCE} of a real finding`, advice: `Remove or correct the row: ${why}.` })
   }
   return { findings, excused, rows }

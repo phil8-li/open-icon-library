@@ -203,6 +203,35 @@ test("an exception excuses one measured value of one glyph and nothing else", ()
   assert.deepEqual(rules([{ ...row, reason: " " }]), ["centre", "stale-exception"])
 })
 
+test("one exception row excuses one finding, and a second fault of the same kind still fails", () => {
+  const plusPart = (name, part) => [{ name, compact: false, svg: plus(part)(svgOf(name)) }]
+  const rows = (name) => exceptions.filter((e) => e.glyph === name)
+  const seen = (masters, exceptions) => {
+    const { findings, excused } = checkOptics({ masters, exceptions })
+    return [findings.map((f) => `${f.rule} ${f.shown}`), excused.length]
+  }
+  for (const [name, width, shown] of [["task-inline-check", ".5", "1.00"], ["download-chevron", "1", "1.50"], ["system-appearance", "1.6", "1.92"]]) {
+    const hairline = plusPart(name, `<path d="M6 5h1" ${paint.replace('width="2"', `width="${width}"`)}></path>`)
+    assert.deepEqual(seen(hairline, rows(name)), [[`stroke ${shown}`], 1], `${name}: the row for the known width must not hide the new one`)
+  }
+  const pinhole = `<circle cx="19" cy="5" r="1.53" ${paint}></circle>`
+  assert.deepEqual(seen(plusPart("type-scale", pinhole), rows("type-scale")), [["pinhole 0.89"], 1])
+  // Holes of 0.873 and 0.893. The row 0.9 fits both and 0.83 only the first, so the order of the rows must not matter.
+  const two = [0.83, 0.9].map((value) => ({ glyph: "type-scale", rule: "pinhole", value, reason: "test" }))
+  assert.deepEqual(seen(plusPart("type-scale", pinhole), two), [[], 2])
+  assert.deepEqual(seen(plusPart("type-scale", pinhole), two.toReversed()), [[], 2])
+})
+
+test("a row without a usable value excuses nothing", () => {
+  const hole = [{ name: "bookmark", compact: false, svg: plus(`<circle cx="12" cy="10" r="1.1" ${paint}></circle>`)(svgOf("bookmark")) }]
+  for (const value of [null, undefined, "", "0.03", [0.03], NaN]) {
+    const { findings, excused } = checkOptics({ masters: hole, exceptions: [{ glyph: "bookmark", rule: "pinhole", value, reason: "test" }] })
+    assert.deepEqual([findings.map((f) => f.rule), excused], [["pinhole", "stale-exception"], []], `value ${JSON.stringify(value)}`)
+  }
+  assert.equal(checkOptics({ masters: hole, exceptions: [{ glyph: "bookmark", rule: "pinhole", value: 0.03, reason: "test" }] }).findings.length, 0)
+  assert.equal(checkOptics({ masters: hole, exceptions: [{ glyph: "bookmark", rule: "pinhole", value: 0.03, reason: 5 }] }).findings.length, 2)
+})
+
 test("the command prints one line per finding and exits 1 only when there is one", () => {
   const script = join(ROOT, "scripts/check-optics.mjs")
   const output = execFileSync(process.execPath, [script, "--glyph", "gauge", "--timing"], { encoding: "utf8" })
