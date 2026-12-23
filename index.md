@@ -12,7 +12,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-23
+- **Last updated:** 2026-12-24
 
 ## Verified library facts
 
