@@ -88,7 +88,7 @@ motion.dispose()
 
 ## What ships
 
-The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 19 allowlisted entries (548 files, 109.1 kB packed, 585.0 kB unpacked):
+The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 19 allowlisted entries (548 files, 107.3 kB packed, 580.1 kB unpacked):
 
 | Surface | Entry / path | Notes |
 | --- | --- | --- |
