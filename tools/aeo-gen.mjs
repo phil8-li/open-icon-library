@@ -377,6 +377,7 @@ function buildIndexMd(entity, icons, dateModified) {
     `- [Issue tracker](${entity.issuesUrl})`,
     "- [Open Design System](https://github.com/phil8-li/open-design-system)",
     "- [Open Illustration](https://github.com/phil8-li/open-illustration)",
+    "- [Open Note Editor](https://github.com/phil8-li/open-note-editor)",
     "",
   ]
   return lines.join("\n")
