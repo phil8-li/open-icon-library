@@ -449,7 +449,8 @@ export function collect(node, ctx, out, info) {
 const round = (v, p = 2) => (v === null || v === undefined || !Number.isFinite(v) ? v : Math.round(v * 10 ** p) / 10 ** p)
 const onGrid = (v, q) => Math.abs(v / q - Math.round(v / q)) < 1e-3
 
-export function measure(svgText, name = "") {
+/** `gaps: false` skips the search for the smallest gap, the slowest part; minGap is then null. */
+export function measure(svgText, name = "", { gaps = true } = {}) {
   const svg = parseXml(svgText)
   if (!svg) throw new Error(`${name}: no <svg>`)
   const vb = (svg.attrs.viewBox || "0 0 24 24").trim().split(/[\s,]+/).map(Number)
@@ -603,7 +604,7 @@ export function measure(svgText, name = "") {
   // that are separated by paper. A candidate pair (sample a, sample b) counts
   // only if the midpoint between them is not itself covered by ink, which
   // rejects the two legs of a corner and stroke crossings.
-  const { minGap, minGapAt } = smallestGap(parts, fills)
+  const { minGap, minGapAt } = gaps ? smallestGap(parts, fills) : { minGap: null, minGapAt: null }
 
   const W = ink.x1 - ink.x0
   const H = ink.y1 - ink.y0
