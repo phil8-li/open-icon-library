@@ -164,6 +164,12 @@ for (const icon of icons) {
     delete icon.upstream
   }
 
+  // A 16 px master that is gone cannot be a changed part.
+  if (!icon.compactSvg && icon.upstream?.changes?.includes("compact")) {
+    icon.upstream.changes = icon.upstream.changes.filter((part) => part !== "compact")
+    if (!icon.upstream.changes.length) delete icon.upstream.changes
+  }
+
   if (icon.source === "lucide" && closed) {
     const closedPrimary = closed.state.get(icon.name)
     if (closedPrimary !== undefined) {
