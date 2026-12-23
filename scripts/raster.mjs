@@ -3,6 +3,8 @@
 // The canvas is 960 x 960 for the 24-unit grid (1u = 40 cells), because 960 divides by every size we check.
 // All masters use round caps and joins, so a stroke is a chain of capsules and a fill is a scan-line polygon.
 // Anything this file cannot draw exactly throws: a wrong picture would give a wrong verdict without a warning.
+// A cell is ink when its centre is inside the shape. That puts the area of a curve within 0.2%, and of a 2u line at 45 degrees
+// within 0.5%, because every row of such a line rounds the same way.
 //
 // "Ink" here is area, not perception. docs/OPTICS.md says what the numbers mean and what they do not.
 import { collect, parseXml, sampleSub } from "./audit-icons.mjs"
@@ -12,6 +14,7 @@ export const GRID = 960
 export const SIZES = Object.freeze([12, 16, 20, 24, 32, 48, 64])
 const U = GRID / 24
 const CURVE_STEP = 0.1 // u between samples on a curve; the chord error on a 1u radius is about 0.001u
+const FARTHEST = 100 * GRID // cells from the canvas corner; a point beyond this is a mistake, and rounding would move the picture
 
 /**
  * Limits for one size. `light`: the least paper a counter must show in its best pixel. `join`: the ink level at which
@@ -32,16 +35,21 @@ const ATTRIBUTES = new Set([
 ])
 const OPACITY = new Set(["opacity", "fill-opacity", "stroke-opacity"])
 
-function assertDrawable(node) {
-  if (!TAGS.has(node.tag)) throw new Error(`raster: <${node.tag}> is not supported; draw the shape itself`)
+function assertDrawable(node, root = false) {
+  if (!TAGS.has(node.tag) || (node.tag === "svg") !== root) throw new Error(`raster: <${node.tag}> is not supported; draw the shape itself`)
   for (const [key, value] of Object.entries(node.attrs)) {
     if (OPACITY.has(key) && Number(value) === 1) continue
     if (!ATTRIBUTES.has(key) && !key.startsWith("data-")) throw new Error(`raster: ${key}="${value}" on <${node.tag}> is not supported; express it in the geometry`)
   }
-  node.children.forEach(assertDrawable)
+  if (root && node.attrs.transform) throw new Error("raster: transform on <svg> is not supported; put it on a <g>")
+  for (const child of node.children) assertDrawable(child)
 }
 
-const apply = (m, [x, y]) => [(m[0] * x + m[2] * y + m[4]) * U, (m[1] * x + m[3] * y + m[5]) * U]
+function apply(m, [x, y]) {
+  const point = [(m[0] * x + m[2] * y + m[4]) * U, (m[1] * x + m[3] * y + m[5]) * U]
+  if (!point.every((v) => Math.abs(v) <= FARTHEST)) throw new RangeError(`raster: the point ${x},${y} is too far from the canvas`)
+  return point
+}
 
 function fillRow(bits, y, x0, x1) {
   // A cell is ink when its centre is inside [x0, x1).
@@ -80,6 +88,18 @@ function capsule(bits, a, b, r) {
   }
 }
 
+// A fill that is thinner than one cell can fall between the cell centres and vanish.
+function assertThick(points, tag) {
+  const low = [Infinity, Infinity]
+  const high = [-Infinity, -Infinity]
+  for (const point of points) for (const axis of [0, 1]) {
+    low[axis] = Math.min(low[axis], point[axis])
+    high[axis] = Math.max(high[axis], point[axis])
+  }
+  const thin = Math.min(high[0] - low[0], high[1] - low[1])
+  if (thin > 0 && thin < 1) throw new Error(`raster: the fill of <${tag}> is ${(thin / U).toFixed(3)}u thin; draw a stroke or a fill of ${1 / U}u or more`)
+}
+
 function polygon(bits, outlines, evenodd) {
   const rows = new Map()
   for (const points of outlines) points.forEach((b, k) => {
@@ -106,7 +126,7 @@ function polygon(bits, outlines, evenodd) {
 export function rasterize(svgText) {
   const svg = parseXml(svgText)
   if (!svg) throw new Error("raster: no <svg>")
-  assertDrawable(svg)
+  assertDrawable(svg, true)
   const box = (svg.attrs.viewBox ?? "0 0 24 24").trim().split(/[\s,]+/).map(Number)
   if (box.length !== 4 || !box.every(Number.isFinite) || !(box[2] > 0) || box[2] !== box[3]) throw new Error(`raster: viewBox "${svg.attrs.viewBox}" is not a square`)
   const unit = 24 / box[2]
@@ -118,10 +138,14 @@ export function rasterize(svgText) {
 
   const bits = new Uint8Array(GRID * GRID)
   for (const { subs, style: paint, m, tag } of shapes) {
-    const scale = Math.hypot(m[0], m[1])
-    const even = Math.abs(scale - Math.hypot(m[2], m[3])) < 1e-6 && Math.abs(m[0] * m[2] + m[1] * m[3]) < 1e-6
-    const outlines = subs.map((sub) => (sub.segs.length ? sub.segs : [{ type: "L", p0: sub.start, p1: sub.start }]).map((segment) =>
+    const [across, down] = [Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])]
+    const scale = Math.max(across, down) // the finer step wins when a transform stretches one axis
+    const even = Math.abs(across - down) < 1e-6 && Math.abs(m[0] * m[2] + m[1] * m[3]) < 1e-6
+    // A move without a line draws nothing. A closed one (M4 4Z) is a dot when it has a round cap.
+    const drawn = subs.filter((sub) => sub.segs.length || sub.closed)
+    const outlines = drawn.map((sub) => (sub.segs.length ? sub.segs : [{ type: "L", p0: sub.start, p1: sub.start }]).map((segment) =>
       (segment.type === "L" ? [segment.p0, segment.p1] : sampleSub({ segs: [segment], closed: false }, CURVE_STEP / scale).pts.map((s) => s.p)).map((p) => apply(m, p))))
+    if (paint.fill !== "none" && paint.stroke === "none") assertThick(outlines.flat(2), tag)
     if (paint.fill !== "none") polygon(bits, outlines.map((segments) => segments.flat()), paint["fill-rule"] === "evenodd")
     if (paint.stroke === "none") continue
     if (!even) throw new Error(`raster: <${tag}> has a stroke under a transform that does not keep its shape`)
@@ -138,7 +162,7 @@ export function rasterize(svgText) {
 // kept for all sizes. The cache holds a bitmap only as long as the caller does; do not change a bitmap after a measurement.
 const cache = new WeakMap()
 function regions(bits) {
-  if (bits.length !== GRID * GRID) throw new RangeError(`raster: expected ${GRID * GRID} cells, got ${bits.length}`)
+  if (!(bits instanceof Uint8Array) || bits.length !== GRID * GRID) throw new RangeError(`raster: expected a Uint8Array of ${GRID * GRID} cells, got ${bits?.length}`)
   const known = cache.get(bits)
   if (known) return known
   const runs = []
@@ -147,8 +171,9 @@ function regions(bits) {
     while (parent[i] !== i) i = parent[i] = parent[parent[i]]
     return i
   }
-  // Four cells at a time: most of a drawing is long runs.
-  const words = new Uint32Array(bits.buffer, bits.byteOffset, bits.length / 4)
+  // Four cells at a time: most of a drawing is long runs. A view that starts between two words needs a copy first.
+  const aligned = bits.byteOffset % 4 ? new Uint8Array(bits) : bits
+  const words = new Uint32Array(aligned.buffer, aligned.byteOffset, bits.length / 4)
   let start = 0 // first run of the row above
   for (let y = 0; y < GRID; y++) {
     const row = y * GRID

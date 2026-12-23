@@ -16,7 +16,7 @@ One unit (`u`) is 1/24 of the canvas. At 12 px one unit is half a pixel; at 16 p
 
 | Rule | Limit | Why |
 | --- | --- | --- |
-| `drawable` | plain shapes, groups, fills and round strokes | What cannot be drawn cannot be checked. Masks, clip paths, `<use>`, dashes and transparency stop here |
+| `drawable` | plain shapes, groups, fills and round strokes | What cannot be drawn cannot be checked. Masks, clip paths, `<use>`, dashes and transparency stop here, and so does a file that is broken: an open tag, an attribute without a value, a path that is cut off |
 | `stroke` | every stroke 2u, give or take 0.05 | One weight for the family. Each other width in a drawing is its own finding |
 | `cap-join` | round | One kind of line end |
 | `colour` | `currentColor` and `none` only | The icon takes the colour of the text. A part with no fill set is black, and that counts too |
@@ -40,6 +40,10 @@ drawing, aim for less than 0.45.
 
 A 16 px master is judged at 12 and 16 px. Its primary is then judged from 20 px up, because the React components switch at 16 px. The sprite and the
 files in `svg/` do not switch: at 16 px or less, take the file from `svg/compact/` when there is one.
+
+The grid has 40 cells to one unit, and a cell is ink when its centre is inside the shape. The area of a curve is right to within 0.2%, and of a 2u line at 45
+degrees to within 0.5%, because every row of such a line rounds the same way. A fill thinner than one cell stops with `drawable`, because it could
+fall between the centres.
 
 The report from `--json` also holds the share of solid pixels at 16 and 24 px, the share of points off the half-unit grid, and the corner radii.
 These have no limit, because we have no proof that a limit would make icons better.
