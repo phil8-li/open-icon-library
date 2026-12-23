@@ -79,6 +79,24 @@ export type MotionStoryLoader = (
   signal: AbortSignal
 ) => MotionStory | null | undefined | Promise<MotionStory | null | undefined>;
 
+/**
+ * - `story-load-failed`: `loadStory()` threw or rejected.
+ * - `story-invalid`: `loadStory()` gave a value that is not a story. `null` and `undefined` are legal: no story.
+ * - `story-threw`: `animate()`, a morph, an `onTime`, `onHeld` or `onDone` callback, or a clean-up threw.
+ * - `stage-failed`: the moving copy cannot be placed beside the `<svg>`.
+ */
+export type MotionErrorCode = "story-load-failed" | "story-invalid" | "story-threw" | "stage-failed";
+
+export interface MotionError {
+  code: MotionErrorCode;
+  /** The name given to `bind()` or `preload()`, or `null` for an inline story. */
+  story: string | null;
+  /** The slot that stays at rest, or `null` when `preload()` failed. */
+  slot: Element | null;
+  /** The value that was thrown, or for `story-invalid` the value that `loadStory()` gave. */
+  cause: unknown;
+}
+
 export interface MotionControllerOptions {
   stories?: Record<string, MotionStory> | Map<string, MotionStory>;
   loadStory?: MotionStoryLoader;
@@ -89,6 +107,11 @@ export interface MotionControllerOptions {
   hiddenPolicy?: MotionPolicy;
   respectReducedMotion?: boolean;
   observerOptions?: IntersectionObserverInit;
+  /**
+   * Called for every story failure. The icon is already back at rest. Without it, the controller prints
+   * one `console.warn` for each code and story name, and at most 50 in total.
+   */
+  onError?: (error: MotionError) => void;
 }
 
 export interface MotionBindOptions {
@@ -115,7 +138,9 @@ export declare function prefersReducedMotion(): boolean;
 
 export declare class MotionStoryRun {
   slot: Element | null;
+  /** The host's own node. A run hides it, and never removes, moves or re-inserts it. */
   originalSvg: SVGSVGElement | null;
+  /** The moving copy: the next sibling of `originalSvg` while the run lives. */
   stageSvg: SVGSVGElement | null;
   story: MotionStory;
   duration: number;
