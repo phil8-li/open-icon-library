@@ -12,7 +12,7 @@ import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: 
 
 const search = createIconSearch(semantics)
 const matches = search("warn about a problem", { limit: 5 })
-// [{ id: "triangle-alert", score: 1, matched: ["warn", "about", "problem"], record: { ... } }, ...]
+// [{ id: "triangle-alert", score: 0.789718, matched: ["warn", "about", "problem"], record: { ... } }, ...]
 ```
 
 `createIconSearch` takes the data as an argument rather than bundling it. Apps that only import `./react`, `./icons/*`, or `./motion` never load `search.mjs` or `semantics.json`, and hosts can merge their own icons or terminology into the catalog before building an index.
@@ -30,7 +30,7 @@ Default output prints one match per line (`id`, `score`, `title`, and matched qu
 - `svg`: `svg/<id>.svg`
 - `sprite`: `#icon-<id>`
 
-Exit codes: `0` when one or more icons match (or `--help`), `1` when no icon matches or a category is unknown, and `2` for invalid arguments.
+Exit codes: `0` when one or more icons match (or `--help`), `1` when no icon matches or a category is unknown, and `2` for invalid arguments. With `--json`, a no-match run writes `[]` to stdout while still printing the hint to stderr and exiting `1`.
 
 ## Data format (`semantics.json`)
 
@@ -105,7 +105,7 @@ Every thrown `Error` sets `err.code` and starts `err.message` with `${code}:` fo
 
 ## Ranking model
 
-1. **Normalization and stemming.** Text is NFKD-normalized with combining marks stripped, lowercased, and split on non-alphanumeric characters. Short grammatical stop words (`a`, `an`, `the`, `to`, `of`, `for`, `my`, `this`, `that`, `please`, `icon`, etc.) are dropped while meaningful short words (`on`, `off`, `up`, `down`, `in`, `out`, `back`, `no`, `not`, `at`) are kept. Both index and query tokens pass through the same lightweight English stemmer (`ies`/`ied` -> `y`, plural `s`/`es`, `-ing`/`-ed`, and silent `-e` on words of 5+ letters).
+1. **Normalization and stemming.** Text is NFKD-normalized with combining marks stripped, lowercased, and split on characters other than Unicode letters, numbers, and marks. Short grammatical stop words (`a`, `an`, `the`, `to`, `of`, `for`, `my`, `this`, `that`, `please`, `icon`, etc.) are dropped while meaningful short words (`on`, `off`, `up`, `down`, `in`, `out`, `back`, `no`, `not`, `at`) are kept. Both index and query tokens pass through the same lightweight English stemmer (`ies`/`ied` -> `y`, plural `s`/`es`, `-ing`/`-ed`, and silent `-e` on words of 5+ letters).
 2. **Field weights.** `id` and `title` (`3.4`), `actions` (`3.0`), `objects` (`2.5`), `states` (`2.5`), `label` (`2.0`), incoming `avoid.when` (`2.0`), `intents` (`1.5`), and `category` (`0.5`). Multi-word entries in `actions`, `objects`, and `states` discount individual words (`0.8x`) so a standalone primary action outranks an incidental compound word until the full phrase matches.
 3. **Match kinds.** Exact token (`1.0`), stem (`0.9`), 3+ letter prefix (`0.6`), and Damerau-Levenshtein edit-distance fallback (`0.4`, 1 edit up to 7 letters and 2 edits from 8 letters). The edit-distance check runs only when a query word has no exact, stem, or prefix match, and only against tokens sharing the same first character within length ±2.
 4. **Score.** Each query word contributes its best field match multiplied by `log(1 + N / df)`, divided by the sum of query word rarities, scaled into `[0, 0.85]`. Matching the full normalized `id`/`title` or a multi-word field phrase adds up to `+0.2`, and the final score is clamped to `[0, 1]`.

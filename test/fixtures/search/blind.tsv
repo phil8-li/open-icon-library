@@ -1,0 +1,170 @@
+# Blind queries for semantic icon search: kind<TAB>query<TAB>ids
+# Written from the drawings and ids only, before anyone tuned against them. First run: 95.24% Top 5 (160/168).
+action	take a photo	aperture
+action	snap a picture	aperture
+action	put away old conversations	archive
+action	go to previous page	arrow-left,chevron-left
+action	proceed to next step	arrow-right,chevron-right
+action	scroll to top	arrow-up
+action	mention someone	at-sign
+action	compare sales figures	bar-chart-3,source-visualization
+action	turn on reminders	bell
+action	install an extension	blocks
+action	read the manual	book-open,source-wiki
+action	save for later	bookmark
+action	talk to the assistant	bot
+action	report a defect	bug
+action	schedule a meeting	calendar
+action	exit full screen	list-collapse,chat-collapse
+action	enlarge the window	chat-expand
+action	confirm	check,circle-check
+action	show more options in a dropdown	chevron-down
+action	reorder by sorting	chevrons-up-down
+action	contact support	circle-help
+action	halt the recording	circle-stop
+action	dismiss	x,circle-x
+action	watch a movie	clapperboard,play,play-circle
+action	duplicate	copy
+action	submit with the return key	corner-down-left
+action	round the corners	corner-radius
+action	answer a comment	corner-up-left
+action	open in new tab	external-link,arrow-up-right
+action	preview	eye
+action	rename a document	file-pen,pencil,square-pen
+action	flag inappropriate content	flag
+action	run an experiment	flask-conical,source-experiment
+action	make a new directory	folder-plus
+action	create a branch	git-branch
+action	merge code changes	git-pull-request
+action	translate language	globe
+action	drag to reorder	grip
+action	build the project	hammer
+action	raise your hand	hand
+action	like this post	heart,thumbs-up
+action	view past versions	history
+action	insert a picture	image
+action	add a teammate	invite-person
+action	copy the url	link-2,source-link,copy
+action	encrypt	lock,shield-check
+action	download	mac-app-download
+action	write an email	mail
+action	find nearby places	map-pin,map,route
+action	open the navigation drawer	menu,rows-3,panel-left
+action	start a chat	message-circle
+action	dictate	microphone
+action	zoom out	minus,minus-circle,chat-collapse
+action	enable night theme	moon
+action	pan the canvas	move,hand
+action	listen to a song	music-2
+action	pick a colour	palette
+action	hide the sidebar	panel-left,panel-left-open
+action	draw a vector path	pen-tool
+action	call a customer	phone
+action	unpin	pin-off
+action	keep at the top of the list	pin,pin-filled
+action	begin playback	play,play-circle
+action	shut down	power
+action	give a talk with slides	presentation
+action	scan a code with the camera	qr-code
+action	reload	refresh-cw
+action	revert the last change	rotate-ccw
+action	get directions	route,map,map-pin
+action	look up a word	search
+action	change preferences	settings,sliders,sliders-horizontal
+action	log in	sign-in-door
+action	adjust filters	sliders,sliders-horizontal
+action	react with an emoji	smile-plus,smile
+action	generate with AI	sparkles,wand-2,source-app-artifact
+action	compose a new message	square-pen
+action	aim	target
+action	vote against	thumbs-down
+action	throw away	trash-2
+action	change font size	type-scale,ui-text-scale
+action	send a file to the cloud	upload-cloud
+action	make it wider	viewport-resize
+action	auto-fix	wand-2,sparkles
+object	robot	bot
+object	brain	brain-circuit
+object	suitcase	briefcase
+object	insect	bug
+object	office	building-2,briefcase
+object	corporation	building-2
+object	lifebuoy	circle-help
+object	film	clapperboard
+object	wristwatch	clock
+object	source code	code-2,file-code-2,source-diff
+object	command key	project-command
+object	user profile	contact-round
+object	blockquote	content-quote
+object	bezier	easing-curve,pen-tool
+object	speedometer	gauge
+object	planet earth	globe
+object	house	home
+object	stack	layers-3,layers
+object	webpage layout	layout-template,columns-2,source-dashboard
+object	idea	lightbulb
+object	checklist	list-checks,clipboard-check
+object	padlock	lock
+object	envelope	mail
+object	gps position	map-pin,route
+object	night	moon
+object	audio recorder	microphone
+object	paint	palette
+object	fountain pen	pen-tool
+object	thumbtack	pin,pin-filled
+object	floppy disk	save
+object	magnifying glass	search
+object	cog	settings
+object	mobile device	smartphone
+object	spreadsheet	table-2
+object	desktop monitor	system-appearance
+object	crosshair	target
+object	rubbish bin	trash-2
+object	electrical plug	unplug
+object	team members	users
+object	magic	wand-2,sparkles
+object	laboratory	flask-conical,source-experiment
+object	compass	compass
+object	rating	star,star-filled
+object	sunshine	sun
+object	three dots	ellipsis
+state	completed	circle-check,check,task-inline-check,task-selection-check,clipboard-check
+state	failed	circle-x,x,circle-alert,triangle-alert,file-x-2
+state	no internet	wifi-off
+state	in progress	loader-circle
+state	spinner	loader-circle
+state	disconnected	unplug,wifi-off
+state	danger	triangle-alert,shield-alert,circle-alert,download-shield
+state	verified and safe	shield-check
+state	unsafe download	download-shield,shield-alert
+state	favourited	star-filled,star,heart
+state	selected radio option	circle-dot
+state	dark	moon,theme-contrast
+state	already sent	paper-plane-filled,paper-plane
+state	pinned	pin-filled,pin
+state	overdue	clock,calendar,circle-alert,triangle-alert
+state	private	lock
+state	unread notification	bell
+state	empty checkbox	square
+state	right sidebar is showing	panel-right-open
+state	high contrast	theme-contrast
+sentence	I want to get rid of this file	trash-2,file-x-2
+sentence	where do I change my account options	settings,contact-round,sliders,sliders-horizontal
+sentence	something went wrong	triangle-alert,circle-alert,circle-x
+sentence	let people join my workspace	invite-person,users,shared-space
+sentence	let me see who is in the group	users
+sentence	put a document on this message	paperclip
+sentence	the user needs help	circle-help,info
+sentence	tell me more about this	info
+sentence	make the text bigger	type-scale,ui-text-scale
+sentence	go back to the main screen	home,arrow-left,chevron-left
+sentence	wait while it finishes	loader-circle,clock
+sentence	button that sends my message	paper-plane,paper-plane-filled,arrow-up
+sentence	show how fast it runs	gauge
+sentence	remove one from the cart	minus,minus-circle,trash-2
+sentence	add another row	plus,square-plus
+sentence	set the space between two items	spacing-gap
+sentence	a private key that keeps data secure	lock,shield-check
+sentence	open the folder to see files	folder-open,folder,workspace-folder
+sentence	copy of someone else's repository	git-fork
+sentence	time this happened	clock,history

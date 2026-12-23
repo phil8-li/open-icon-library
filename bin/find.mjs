@@ -110,6 +110,7 @@ export async function run(argv = [], io = {}) {
   }
 
   if (matches.length === 0) {
+    if (parsed.json) stdout.write("[]\n");
     stderr.write(
       `No icons matched "${parsed.query}". Try a plain object (bell, folder, lock) or action (delete, edit, send).\n`
     );
