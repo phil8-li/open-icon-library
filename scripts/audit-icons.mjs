@@ -274,7 +274,7 @@ const approxLen = (s) => {
 }
 
 // Sample a subpath every ~step units; each sample carries arc-length position.
-function sampleSub(sub, step) {
+export function sampleSub(sub, step) {
   const out = []
   let pos = 0
   for (const s of sub.segs) {
@@ -413,7 +413,7 @@ const SHAPES = new Set(["path", "line", "polyline", "polygon", "circle", "ellips
 const INHERITED = ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "opacity", "fill-rule"]
 
 // Walk the tree, inheriting paint and composing transforms.
-function collect(node, ctx, out, info) {
+export function collect(node, ctx, out, info) {
   for (const child of node.children) {
     if (child.tag === "defs" || child.tag === "clipPath" || child.tag === "mask" || child.tag === "title" || child.tag === "desc") {
       info.defs.add(child.tag)
@@ -500,6 +500,8 @@ export function measure(svgText, name = "") {
     const st = sh.style
     const stroked = st.stroke && st.stroke !== "none"
     const filled = st.fill && st.fill !== "none"
+    // The paint a shape ends up with: a missing fill is black, not currentColor.
+    for (const paint of [st.fill, st.stroke]) if (paint && paint !== "none" && paint !== "currentColor") info.colours.add(paint)
     const sc = scaleOf(sh.m)
     const sw = stroked ? parseFloat(st["stroke-width"]) * sc : 0
     if (stroked) {
