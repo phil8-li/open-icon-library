@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | Node.js 22, 24, 26 | Supported | macOS arm64 (Node 22, 24, 26) | Pure ESM (`"type": "module"`). Zero runtime dependencies. |
 | React 18+, React 19 | Optional peer (`react >= 18`) | React 19.2.4 (tests), React 18.3.1 (hydration check) | Required only for `./react` and `./icons/*`. |
-| TypeScript `bundler`, `node16`, `nodenext` | Supported | Verified with `tsc` when installed | Uses package `exports` map with `.d.mts` declarations. |
+| TypeScript `bundler`, `node16`, `nodenext` | Supported | `tsc` 5.9.3, `strict` (`bundler` and `nodenext`) | Uses package `exports` map with `.d.mts` declarations. |
 | TypeScript `node` (`node10`) | Not supported | Known limit | Classic `node10` resolution ignores `package.json#exports`. |
 | Plain HTML | Supported via SVG & subset sprite | Chromium headless | Run `open-icons sprite --scan <dir> --out <file>` or import `./svg/*`. |
 | Vue, Svelte, Solid, Angular, Astro | Supported via SVG & subset sprite | Not verified (only plain HTML and React ran) | Uses standard `<svg><use>`; `--scan` reads `.vue`, `.svelte`, `.astro` templates. |
