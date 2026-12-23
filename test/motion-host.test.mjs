@@ -692,6 +692,80 @@ test("ids that the drawing refers to are renamed in the copy, after the story ha
   }
 })
 
+test("a story that the caller asks for wins over the one that an onDone callback starts", async () => {
+  const other = story({ duration: 200 })
+  // The callback's own story is there already, or has to load first.
+  for (const loaded of [true, false]) {
+    const dom = createDom()
+    try {
+      const slot = dom.el("span", {}, [dom.el("svg")])
+      dom.body.insertBefore(slot, null)
+      const own = story()
+      const motion = createMotionController(loaded ? { stories: { s: own } } : { loadStory: async () => own })
+      motion.bind(slot, slot, "s")
+      const inner = []
+      const repeat = (run) => run.onDone(() => inner.push(motion.play(slot)))
+      repeat(motion.play(slot, { story: story() }))
+      const run = motion.play(slot, { story: other })
+      assert.equal(run.story, other)
+      assert.deepEqual(inner, [null])
+      assert.equal(motion.getStats().pendingLoads, 0)
+      await null
+      assert.equal(run.state, "running")
+      assert.equal(slot.children.length, 2)
+      // Without a story of its own, the caller gets the one that the callback started, as before.
+      if (loaded) {
+        repeat(run)
+        assert.equal(motion.play(slot), inner[1])
+        assert.equal(inner[1].state, "running")
+      }
+      motion.dispose()
+      assert.deepEqual(dom.leaks(), NO_LEAKS)
+    } finally {
+      dom.restore()
+    }
+  }
+})
+
+test("play() starts nothing when an onDone callback has removed the binding", () => {
+  for (const end of ["unbind", "dispose"]) {
+    const scene = hoverScene()
+    const { dom, slot, icon, motion, unbind } = scene
+    try {
+      motion.play(slot).onDone(() => (end === "unbind" ? unbind() : motion.dispose()))
+      assert.equal(motion.play(slot), null, end)
+      assert.deepEqual(slot.children, [icon])
+      scene.finish()
+    } finally {
+      dom.restore()
+    }
+  }
+})
+
+test("a second controller never takes the copy of the first one for the host's icon", () => {
+  for (const swapped of [true, false]) {
+    const scene = hoverScene()
+    const { dom, slot, icon, host, motion } = scene
+    const other = createMotionController({ stories: { s: story() } })
+    try {
+      other.bind(host, slot, "s")
+      const next = dom.el("svg")
+      slot.removeChild(icon)
+      if (swapped) slot.insertBefore(next, null)
+      const run = other.play(slot) // before any mutation record arrives
+      assert.equal(run?.originalSvg, swapped ? next : undefined)
+      dom.settle()
+      assert.equal(other.getStats().activeRuns, swapped ? 1 : 0)
+      assert.equal(motion.getStats().activeRuns, 0)
+      other.dispose()
+      assert.deepEqual(slot.children, swapped ? [next] : [])
+    } finally {
+      motion.dispose()
+      dom.restore()
+    }
+  }
+})
+
 /** One random session. `model` holds the host's nodes in order; the host never looks at the DOM. */
 function playSequence(random, observers) {
   const dom = createDom({ observers })
@@ -1046,6 +1120,15 @@ test("an abort, a dispose, a pause, reduced motion or an empty answer is not an 
     } finally {
       dom.restore()
     }
+  }
+  {
+    // The load fails, and the controller goes away before `preload()` hears of it.
+    const errors = []
+    const motion = createMotionController({ onError: (error) => errors.push(error), loadStory: async () => fail() })
+    const loaded = motion.preload("s")
+    await Promise.resolve().then(() => motion.dispose())
+    assert.equal(await loaded, null)
+    assert.deepEqual(errors, [])
   }
   for (const empty of [null, undefined]) {
     const errors = []

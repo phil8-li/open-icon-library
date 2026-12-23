@@ -146,8 +146,8 @@ const ERROR_HELP = {
   "stage-failed": "has no place. Check that the <svg> has a parent element.",
 };
 
-/** @type {WeakMap<Element, MotionStoryRun>} The run that shows each host `<svg>`, across controllers. */
-const runsByIcon = new WeakMap();
+/** @type {WeakMap<Element, MotionStoryRun>} The run of each host `<svg>` and of each copy, across controllers. */
+const runsBySvg = new WeakMap();
 
 /**
  * `url(#a)` and `href="#a"` find the first `a` in the document. That one is inside the hidden
@@ -322,9 +322,9 @@ export class MotionStoryRun {
     this._idsRenamed = false;
     this._tick = this._tick.bind(this);
 
-    runsByIcon.get(originalSvg)?.cancel();
+    runsBySvg.get(originalSvg)?.cancel();
     // Two copies of one icon would push each other away from its side without end.
-    if (runsByIcon.has(originalSvg)) throw new Error("A callback started another story here.");
+    if (runsBySvg.has(originalSvg)) throw new Error("A callback started another story here.");
     this.stageSvg = originalSvg.cloneNode(true);
     if (this.stageSvg.dataset) {
       this.stageSvg.dataset.fxActive = "true";
@@ -332,7 +332,8 @@ export class MotionStoryRun {
       this.stageSvg.setAttribute("data-fx-active", "true");
     }
     this._stage = placeStage(slot, originalSvg, this.stageSvg, () => this.cancel());
-    runsByIcon.set(originalSvg, this);
+    runsBySvg.set(originalSvg, this);
+    runsBySvg.set(this.stageSvg, this);
   }
 
   _isTerminal() {
@@ -739,7 +740,7 @@ export class MotionStoryRun {
     const waapis = this.waapis;
     const cleanups = this.cleanups;
     const doneCallbacks = this.doneCallbacks;
-    const originalSvg = this.originalSvg;
+    const { originalSvg, stageSvg } = this;
     const errors = [];
 
     this.waapis = [];
@@ -765,7 +766,8 @@ export class MotionStoryRun {
       }
     }
     this._stage.remove();
-    if (runsByIcon.get(originalSvg) === this) runsByIcon.delete(originalSvg);
+    runsBySvg.delete(originalSvg);
+    runsBySvg.delete(stageSvg);
     for (const cb of doneCallbacks) {
       try {
         cb(finalState);
@@ -1158,7 +1160,7 @@ export function createMotionController(options = {}) {
     return { promise: entry.promise, token };
   }
 
-  function startRunSync(binding, story, { name, restart, releaseAfterHold, seekMs }) {
+  function startRunSync(binding, story, { name, restart, releaseAfterHold, seekMs, isOverride }) {
     const { slot } = binding;
     const isSeek = seekMs !== null;
     let existing = binding.run;
@@ -1184,13 +1186,23 @@ export function createMotionController(options = {}) {
           return existing;
         }
       }
+      // An `onDone` callback may start the next story itself. That one stays, unless the caller
+      // asked for a story by hand: then `play()` in a callback gives `null`.
+      binding.replacing = Boolean(isOverride);
       existing.cancel();
-      // An `onDone` callback has started the next story already.
+      binding.replacing = false;
       if (binding.run) return binding.run;
     }
 
+    // A callback may also have removed this binding.
+    if (bindings.get(slot) !== binding) return null;
     if (!isSeek && !isSlotConnected(slot)) return null;
-    const originalSvg = slot.querySelector?.("svg");
+    let originalSvg = slot.querySelector?.("svg");
+    // A copy comes first only when its original has just left, and the observer has not told its run.
+    for (let run; (run = runsBySvg.get(originalSvg)) && run.stageSvg === originalSvg; ) {
+      run.cancel();
+      originalSvg = slot.querySelector("svg");
+    }
     if (!originalSvg) return null;
 
     let run;
@@ -1282,6 +1294,7 @@ export function createMotionController(options = {}) {
       pauseMask: 0,
       pausedByMask: false,
       releaseAfterHold: false,
+      replacing: false,
       intentTimer: null,
       clickHoldTimer: null,
       pendingLoad: null,
@@ -1387,7 +1400,7 @@ export function createMotionController(options = {}) {
   function play(slot, playOptions = {}) {
     if (disposed) return null;
     const binding = bindings.get(slot);
-    if (!binding) return null;
+    if (!binding || binding.replacing) return null;
 
     const { restart = true, releaseAfterHold = false, seekMs = null, story: overrideStory } =
       playOptions ?? {};
@@ -1413,6 +1426,7 @@ export function createMotionController(options = {}) {
         restart,
         releaseAfterHold,
         seekMs: normalizedSeek,
+        isOverride: override !== null,
       });
     }
 
@@ -1513,7 +1527,7 @@ export function createMotionController(options = {}) {
     const { promise, token } = acquireStoryLoad(name);
     return promise.then(({ story, code, cause }) => {
       releaseWaiter(name, token);
-      if (code) report(code, cause, name);
+      if (code && !disposed) report(code, cause, name);
       return story;
     });
   }
