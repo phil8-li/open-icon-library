@@ -23,7 +23,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 43,718 B for `export *` (2.43%, measured with esbuild 0.28.1, `react` external).
 - **Package archive:** 570 files (140.1 kB packed, 731.5 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 161 tests across 16 files (`npm test`).
+- **Tests:** 162 tests across 16 files (`npm test`).
 
 ## Motion stories, directions, and agent skills (repository-only)
 
@@ -126,3 +126,4 @@ All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` 
 - [Issue tracker](https://github.com/phil8-li/open-icon-library/issues)
 - [Open Design System](https://github.com/phil8-li/open-design-system)
 - [Open Illustration](https://github.com/phil8-li/open-illustration)
+- [Open Note Editor](https://github.com/phil8-li/open-note-editor)
