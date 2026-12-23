@@ -33,6 +33,7 @@
 | Subset sprite (./sprite & open-icons) | Only used icons | Yes | Opt-in via --compact (#icon-<name>-16) | Smallest wire payload in HTML, Vue, Svelte, or React apps |
 | Combined sprite (sprite.svg) | 175 symbols | Yes | No (master only) | Quick zero-JS prototypes using inline <use href> |
 | React entry (./react & ./icons/*) | 208 exports (175 icons) | Yes (1,063 B single ESM) | Automatic at 0 < size <= 16 | Tree-shaken & per-icon React 18+ and TypeScript apps |
+| Search (./search & open-icons find) | 175 records | Yes (3.1 kB min gzip, data 21 kB) | N/A | Pickers, design tools and coding agents that need an icon for a purpose |
 | On-demand motion (./motion) | Zero-dep runtime | Yes (7.6 kB min gzip) | N/A (static by default) | Opt-in reduced-motion and offscreen-safe micro-interactions |
 | JSON catalog (icons.json) | 175 entries | Yes | Includes compactSvg field | Custom pickers, docs generators, and tooling |
 | Animation engine (site/engine/) | 175 stories | No (repo only) | Via specimen sheets | Inspecting or adopting spring-physics hover stories |
@@ -61,7 +62,7 @@
 | --- | --- | --- | --- |
 | React 18+ (Next.js, Vite, Remix) | `@phil8-li/open-icon-library/react or /icons/*` | Optional peer react >= 18 | 208 tree-shakable named exports (175 unique forwardRef components + 33 legacy aliases) plus 175 direct per-icon subpath modules, opt-in directional RTL mirroring, and automatic compact 16 px swap for 0 < size <= 16. |
 | Plain HTML and static sites | `open-icons sprite, ./sprite, or svg/*.svg` | Zero JS, zero runtime deps | Build a subset sprite with npx --no open-icons sprite --scan src --out public/icons.svg, or inline sprite.svg once (hidden root takes 0 px of layout) and reference <svg aria-hidden="true"><use href="#icon-search"></use></svg>. |
-| Vue, Svelte, Solid, Angular | `open-icons sprite, ./sprite, or svg/*.svg` | Zero runtime deps | Use a subset sprite with <use href="#icon-..."> (supports --compact and --css-stroke) or import raw SVGs from svg/ and icons.json. |
+| Vue, Svelte, Solid, Angular | `open-icons sprite, ./sprite, or svg/*.svg` | Zero runtime deps | Use a subset sprite with <use href="#icon-..."> (supports --compact and --css-stroke) or import raw SVGs from svg/ and icons.json. Plain SVG markup, not tested inside an app of these frameworks. |
 | Node.js 22, 24, 26 (CLI and local dev) | `open-icons, npm run dev, npm test, scripts/*.mjs` | Node.js 22, 24, or 26; devDeps esbuild 0.28.1, react 19.2.4 and typescript 5.9.3 for full tests | Local server runs on http://localhost:4190/. scripts/sync-assets.mjs, scripts/build-history.mjs, and scripts/audit-icons.mjs need zero extra packages; render-sheet.mjs and render-frames.mjs require headless Chrome. |
 | AI coding agents | `setup.md, llms.txt, AGENTS.md, skills/*/SKILL.md` | Any agent able to read Markdown and run shell commands | Use setup.md for deterministic installation and verification, and follow skills/open-icon-design/ or skills/open-icon-animation/ when authoring or animating glyphs. |
 
@@ -83,6 +84,10 @@ Open Icon Library is not published to the public npm registry, so running npm in
 
 Run npx --no open-icons sprite --scan src --out public/icons.svg (or pass --names search,x,menu) to emit a subset sprite containing only the symbols your pages reference. Pass --compact to include #icon-<name>-16 symbols and --css-stroke to vary stroke width per <use> with --icon-stroke. You can also call createSprite(icons, names, options) from @phil8-li/open-icon-library/sprite in Node or a browser.
 
+### How do I find the right icon by meaning?
+
+Run npx --no open-icons find delete item in a project that has the package, or call createIconSearch(semantics) from @phil8-li/open-icon-library/search with ./semantics.json. Both work offline and return icon ids, best first; the id gives the React module icons/<id>, the file svg/<id>.svg and the sprite symbol #icon-<id>. On 229 short English requests that were written before the search existed, a right icon was in the first five results for 228. The data is English only, and an app can add its own words.
+
 ### Which frameworks and runtimes does Open Icon Library support?
 
 The package exports tree-shakable components and per-icon subpaths for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts and icons/*.d.mts, plus framework-agnostic standalone SVGs (svg/*), a subset sprite builder (./sprite and open-icons CLI), combined sprite (sprite.svg), JSON catalog (icons.json), consistency manifest (inventory.json), release history (history.json), stroke helper (./stroke), and on-demand motion controller (./motion) for plain HTML, Vue, Svelte, Solid, or Angular. CLI scripts and the test suite run on Node.js 22, 24, and 26.
@@ -101,7 +106,7 @@ Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIco
 
 ### Are the 175 animated icon stories included in the npm package?
 
-No. The 175 spring-physics stories live under site/engine/ and stay excluded from the strict 23-entry package.json#files allowlist so static icon users never pay for story payloads. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.
+They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 23-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.
 
 ### What are the four design-direction studies, and are they affiliated with those brands?
 
@@ -113,4 +118,4 @@ Under skills/, the repository ships 6 MIT-licensed skill directories (33 files t
 
 ### How do I contribute a new icon or verify the repository locally?
 
-Clone the repository, add or edit a monochrome currentColor SVG under svg/ (and add a metadata row in icons.json for brand-new glyphs), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, and node scripts/build-history.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.
+Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.

@@ -2,7 +2,7 @@
 
 > Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, subset sprites, 208 React exports, and 175 animated stories. MIT licensed.
 
-Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 19 compact 16 px masters, a 175-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 208 tree-shakable React 18+ exports (175 unique forwardRef components and 33 legacy aliases), 175 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
+Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 19 compact 16 px masters, a 175-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 208 tree-shakable React 18+ exports (175 unique forwardRef components and 33 legacy aliases), 175 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
 
 - **Canonical website:** https://phil8-li.github.io/open-icon-library/
 - **Source repository (MIT):** https://github.com/phil8-li/open-icon-library
@@ -22,8 +22,8 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **SVG sprite & subset CLI:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 43,718 B for `export *` (2.43%, measured with esbuild 0.28.1, `react` external).
-- **Package archive:** 570 files (140.1 kB packed, 731.5 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 162 tests across 16 files (`npm test`).
+- **Package archive:** 570 files (139.9 kB packed, 731.0 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Tests:** 163 tests across 16 files (`npm test`).
 
 ## Motion stories, directions, and agent skills (repository-only)
 
@@ -106,7 +106,7 @@ All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` 
 | `./coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
 | `./excluded.json` | `./excluded.json` | 10 excluded concepts (2 unresolved provenance originals and 8 third-party service marks). |
 | `./stroke` | `./stroke.mjs (+ ./stroke.d.mts)` | Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke. |
-| `./motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, zero leaks. |
+| `./motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, and reports failed stories to onError. |
 | `./package.json` | `./package.json` | Package manifest. |
 
 ## License and attributions

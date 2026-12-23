@@ -1,29 +1,29 @@
-# Compatibility Matrix
+# Compatibility matrix
 
-## Runtimes and tooling
+"Tested" means that somebody ran it for 0.2.0 on macOS 27.2 with an Apple M5 Pro. "Expected" means that it uses only standard features, and nobody ran it.
 
-| Environment | Support | Verified on | Notes |
-| --- | --- | --- | --- |
-| Node.js 22, 24, 26 | Supported | macOS arm64 (Node 22, 24, 26) | Pure ESM (`"type": "module"`). Zero runtime dependencies. |
-| React 18+, React 19 | Optional peer (`react >= 18`) | React 19.2.4 (tests), React 18.3.1 (hydration check) | Required only for `./react` and `./icons/*`. |
-| TypeScript `bundler`, `node16`, `nodenext` | Supported | `tsc` 5.9.3, `strict` (`bundler` and `nodenext`) | Uses package `exports` map with `.d.mts` declarations. |
-| TypeScript `node` (`node10`) | Not supported | Known limit | Classic `node10` resolution ignores `package.json#exports`. |
-| Plain HTML | Supported via SVG & subset sprite | Chromium headless | Run `open-icons sprite --scan <dir> --out <file>` or import `./svg/*`. |
-| Vue, Svelte, Solid, Angular, Astro | Supported via SVG & subset sprite | Not verified (only plain HTML and React ran) | Uses standard `<svg><use>`; `--scan` reads `.vue`, `.svelte`, `.astro` templates. |
+| Environment | State | What ran |
+| --- | --- | --- |
+| Node.js 22.24, 24.24, 26.8 | Tested | The whole test suite, all generators and checks, and the installed archive with every entry |
+| Other Node.js versions | Expected from 22 | JSON imports with `with { type: "json" }` and the test runner decide the lower limit |
+| React 19.2.4 | Tested | Server rendering and hydration of all 208 exports, all props, and buttons that swap icons during a story, in Chromium and WebKit |
+| React 18.3.1 | Tested | The same hydration and the same buttons, in Chromium |
+| React 17 and older, Preact | Not supported | |
+| TypeScript 5.9.3 with `moduleResolution` `bundler`, `node16` or `nodenext` | Tested | A strict project that uses every entry |
+| TypeScript with `node` (`node10`) | Does not work | It ignores `exports`. See [Troubleshooting](TROUBLESHOOTING.md) |
+| esbuild 0.28.1 | Tested | Tree shaking for one icon, for many icons and for each optional entry |
+| Vite, webpack, Rollup, Parcel | Expected | |
+| Chromium 153, headless | Tested | Sprites inline and from a file, `--icon-stroke`, forced colours, mirroring, stories, a background tab |
+| WebKit in a `WKWebView` | Tested in part | Stories and icon swaps only. This is the engine of Safari, not Safari |
+| Safari, Firefox, iOS and Android browsers | Not tested | |
+| Screen readers | Not tested | The accessibility tree of Chrome was read; nobody listened to a screen reader |
+| Vue, Svelte, Solid, Angular, Astro | Expected | `<svg><use>` is plain HTML. `--scan` reads `.vue`, `.svelte` and `.astro` files. No app was built |
+| Windows, Linux | Expected | CI runs on Linux. Windows and its high-contrast themes never ran |
 
-## Native platforms (evaluation)
+## Browser features
 
-No SwiftUI, UIKit, Jetpack Compose, or Flutter wrapper package is shipped.
+React components and sprites need inline SVG. `sprite.mjs` and `search.mjs` need ES modules, and `search.mjs` also needs Unicode classes in regular expressions. `motion.mjs` uses Web Animations and `requestAnimationFrame`. It uses `IntersectionObserver`, `MutationObserver` and `matchMedia` when they exist. Without a `MutationObserver`, a change to your icon during a story shows when the story ends.
 
-- **Apple platforms (iOS / macOS / SwiftUI):** Standalone files in `svg/` can be added directly to an Xcode Asset Catalog (`.xcassets`) as template images (`Preserve Vector Data` enabled) and tinted via `.foregroundStyle()`. Stroke-to-path conversion for SF Symbols custom templates requires an external stroke-outlining tool and Xcode to verify; neither is part of this zero-dependency repository, so native Apple rendering is **not verified**.
-- **Android / Compose / Flutter:** Convert `svg/*.svg` through Vector Asset Studio or `flutter_svg` in the host build; not verified here.
+## Native platforms
 
-## Browser verification and known limits
-
-- **Verified:** Headless Chromium with plain HTML and React (layout shift, external `<use>`, `--icon-stroke` CSS variables, forced-colors emulation, React mount/hydration).
-- **Not verified:** Vue, Svelte, Solid, Angular, and Astro runtime apps, real mobile devices, Safari, Firefox, screen readers (VoiceOver, NVDA, JAWS), webpack, Rollup, and Windows high-contrast themes outside Chromium emulation.
-- **External `<use href="/icons.svg#icon-search">`:** Must be served from the same origin (or with CORS headers matching browser SVG `<use>` rules).
-- **CSS `--icon-stroke` on `<use>`:** Requires `cssStroke: true` / `--css-stroke` when generating the subset sprite. The prebuilt `sprite.svg` keeps literal `stroke-width` values.
-- **No multi-color or layered icons:** All 175 glyphs are monochrome (`currentColor`).
-- **No third-party brand logos:** Service identities are intentionally excluded (see `excluded.json`).
-- **TypeScript types for React:** `.d.mts` files reference `react` types; install `@types/react` in TypeScript projects that import `./react` or `./icons/*`.
+There is no package for SwiftUI, UIKit, Compose or Flutter. The files in `svg/` are plain SVG with lines, so an Xcode asset catalog or a vector import tool may take them. We did not test that. SF Symbols need filled outlines, and this repository has no tool that converts lines to outlines.

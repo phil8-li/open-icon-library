@@ -3,6 +3,8 @@
 `@phil8-li/open-icon-library/motion` plays a short story on an icon, for example when the pointer enters its button.
 The host may change, move or remove its icon at any moment of a story. The runtime follows.
 
+The options and methods are in the [API reference](API.md#motion).
+
 ## Example: a button that swaps its icon on click
 
 ```jsx
@@ -77,14 +79,7 @@ instead. Changes to attributes and to the drawing then show when the story ends.
 ## Errors
 
 A failure never throws into your page. The run ends, the icon goes back to rest, and `play()` gives `null` when the story
-could not start.
-
-| `code` | When | What to check |
-| --- | --- | --- |
-| `story-load-failed` | `loadStory()` threw or rejected | The path it uses, and the network |
-| `story-invalid` | `loadStory()` gave a value without `animate()` | The export. A dynamic `import()` gives a module: return `module.default` |
-| `story-threw` | `animate()`, a morph, `onTime`, `onHeld`, `onDone` or a clean-up threw | The story, or the callback you added |
-| `stage-failed` | The copy cannot be placed. The page is then as it was before | The `<svg>` must have a parent element |
+could not start. [LIMITS.md](LIMITS.md#errors) has the four codes and what to do about each.
 
 `onError({ code, story, slot, cause })` gets every failure. `story` is `null` for an inline story, and `slot` is `null` for
 `preload()`. When several icons wait for one file, each of them reports. If `onError` itself throws, that error goes to

@@ -1,35 +1,42 @@
-# Verification
+# Tests
 
-Run from the repository root with Node 22, 24, or 26 (Node 24 is the primary CI baseline). Headless Chromium is required only for `scripts/render-sheet.mjs`, `scripts/render-frames.mjs`, and browser harnesses.
+Use Node.js 22, 24 or 26. Run `npm ci` once, then run the commands from the root of the repository.
 
-## Standard commands
+| Command | What it runs | What it proves |
+| --- | --- | --- |
+| `npm test` | All files in `test/` | Everything below that needs no browser, with the type check and the downgrade rehearsal |
+| `npm run test:smoke` | Icons, stroke, sprite, search | The parts work. The fastest check |
+| `npm run test:regression` | `npm test`, all `--check` gates, the optics check | Generated files are current and every drawing passes. Run it before a pull request |
+| `npm run test:integration` | The packed archive, the README, the 0.1.0 contract, the borders between parts | A user gets what the documents say |
+| `npm run test:compatibility` | `test/compat.test.mjs` | Old code runs and compiles. New, 0.1.0, new again in one project |
+| `npm run test:performance` | `search-eval.mjs --timing`, `check-optics.mjs --timing` | Prints the times. It has no time limit that can fail on a busy machine |
+| `npm run test:stress` | 20,000 story starts and stops | No timer, frame, observer or listener stays |
+| `npm run test:soak` | 400,000 of them | The same for longer. It is a fast loop, not hours of real time |
 
-| Script | What it runs |
+The site has two checks of its own: `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
+
+The downgrade rehearsal needs commit `7a5bd00` in your clone. In a shallow clone it is skipped, and the test output says so.
+
+## Which test guards what
+
+| Area | File |
 | --- | --- |
-| `npm run test:smoke` | Fast core unit checks (`test/icons.test.mjs`, `test/stroke.test.mjs`, `test/sprite.test.mjs`) |
-| `npm test` | Complete Node test suite across all `test/*.test.mjs` files |
-| `npm run test:regression` | `npm test` plus `--check` for `sync-assets.mjs`, `build-inventory.mjs`, `build-history.mjs`, and `tools/aeo-gen.mjs` |
-| `npm run test:integration` | Packed-archive README verification and `0.1.0` contract tests (`test/readme.test.mjs`, `test/compat.test.mjs`) |
-| `npm run test:compatibility` | `0.1.0` contract, TypeScript resolution (`bundler` and `nodenext`), and upgrade/downgrade rehearsal |
-| `npm run test:performance` | Timing runs for search and optics gates (available after full 0.2.0 integration) |
-| `npm run test:stress` | `scripts/stress-motion.mjs --cycles 100 --icons 200 --json` (20,000 ops/engine) |
-| `npm run test:soak` | `scripts/stress-motion.mjs --cycles 2000 --icons 200 --json` (400,000 ops/engine) |
+| Ids, React names, sprite and SVG say the same | `test/icons.test.mjs`, `test/consistency.test.mjs` |
+| Drawing rules and the rasteriser | `test/optics.test.mjs`, [rules](OPTICS.md) |
+| Props, sizes, line widths, ARIA, mirroring | `test/react-runtime.test.mjs`, `test/hardening.test.mjs`, `test/stroke.test.mjs` |
+| Sprite builder and command | `test/sprite.test.mjs` |
+| Search quality, limits, hostile input | `test/search.test.mjs` |
+| Stories: clock, pause, errors, clean-up | `test/motion.test.mjs` |
+| Stories: what your app changes in the meantime | `test/motion-host.test.mjs` |
+| Release record, Lucide credit, same bytes from a clean build | `test/history.test.mjs` |
+| Bundle sizes | `test/tree-shaking.test.mjs` |
+| README, install pin, names and links in the documents | `test/readme.test.mjs` |
+| Old code, types, downgrade | `test/compat.test.mjs` |
+| Site stories | `test/animation.test.mjs` |
+| Borders between parts, numbers on the landing page | `test/integration.test.mjs` |
 
-**Note on `test:stress` and `test:soak`:** Both run accelerated synchronous/tight-loop lifecycle cycles to catch listener, timer, and observer leaks quickly. They are **not** a real-time wall-clock soak test.
+## Outside the test suite
 
-## Full static and metadata verification
+`scripts/render-sheet.mjs` and `scripts/render-frames.mjs` make pictures for a person to look at. They need `google-chrome` on your `PATH`. `render-frames.mjs` also takes the path in `CHROME`, and its `--sheet` needs ImageMagick.
 
-```sh
-npm ci
-npm run test:regression
-node check.mjs --only static
-node tools/aeo-audit.mjs
-npm pack --dry-run
-```
-
-## Acceptance coverage
-
-- **Geometry and stroke:** 8, 12, 16, 20, and 24 unit grids, invalid sizes and viewBox widths, compact 16 px variants, and CSS custom property strokes.
-- **Subset sprites and CLI:** deterministic catalog ordering, `compact` (`#icon-<name>-16`), `cssStroke` (`var(--icon-stroke, N)` and non-24 `calc(...)`), zero layout shift on hidden root, source scanning with runtime-name warnings, atomic `--out`, and `--check`.
-- **Release history and reproducibility:** `HISTORY_CLOSED`, `HISTORY_STALE`, `HISTORY_REMOVED`, Lucide provenance guard against closed releases without git, and identical bytes across clean rebuilds on Node 22, 24, and 26.
-- **Distribution and compatibility:** packed `.tgz` install in an empty directory, README code block execution, 100% `0.1.0` contract parity, and upgrade/downgrade rehearsal. Record skips (for example a start commit that is not in the clone) separately from passing checks.
+Browser checks with real React, a real pointer and WebKit ran for 0.2.0 with a harness that is not in this repository. [COMPATIBILITY.md](COMPATIBILITY.md) says what ran and what did not.
