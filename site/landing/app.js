@@ -592,13 +592,31 @@ function getFilteredIcons() {
   });
   if (!q || !semanticSearch) return substringMatches;
 
-  const opts = { limit: 50 };
-  if (browserState.groupBy === "category" && browserState.groupId !== "all") {
-    opts.category = browserState.groupId;
+  let matches;
+  if (browserState.groupBy === "set" && browserState.groupId !== "all") {
+    matches = [];
+    for (const cat of CATEGORY_ORDER) {
+      for (const match of semanticSearch(raw, { limit: 50, category: cat.id })) {
+        const icon = iconByName.get(match.id);
+        if (icon && matchesGroupFilter(icon)) matches.push(match);
+      }
+    }
+    matches.sort(
+      (a, b) =>
+        b.score - a.score ||
+        (a.record.sameAs ? 1 : 0) - (b.record.sameAs ? 1 : 0) ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    );
+  } else {
+    const opts = { limit: 50 };
+    if (browserState.groupBy === "category" && browserState.groupId !== "all") {
+      opts.category = browserState.groupId;
+    }
+    matches = semanticSearch(raw, opts);
   }
   const seen = new Set();
   const combined = [];
-  for (const match of semanticSearch(raw, opts)) {
+  for (const match of matches) {
     const icon = iconByName.get(match.id);
     if (icon && matchesGroupFilter(icon) && !seen.has(icon.name)) {
       seen.add(icon.name);
@@ -692,6 +710,10 @@ function updateInspector() {
 }
 
 function renderBrowser() {
+  const focusedIcon =
+    document.activeElement instanceof Element && bEls.groups.contains(document.activeElement)
+      ? document.activeElement.closest(".icon-tile")?.dataset.icon ?? null
+      : null;
   clearBrowserAnim();
   const filtered = getFilteredIcons();
   const groups = groupIcons(filtered);
@@ -710,6 +732,7 @@ function renderBrowser() {
     return;
   }
 
+  let restoreFocus = null;
   const frag = document.createDocumentFragment();
   for (const group of groups) {
     const wrap = document.createElement("div");
@@ -774,6 +797,7 @@ function renderBrowser() {
         }
       });
 
+      if (focusedIcon && icon.name === focusedIcon) restoreFocus = btn;
       grid.append(btn);
     }
 
@@ -781,6 +805,7 @@ function renderBrowser() {
     frag.append(wrap);
   }
   bEls.groups.append(frag);
+  restoreFocus?.focus({ preventScroll: true });
 }
 
 bEls.search?.addEventListener("focus", () => {

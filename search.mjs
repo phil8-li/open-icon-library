@@ -21,7 +21,7 @@ const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 function rawTokens(s) {
   const str = /[^\x00-\x7f]/.test(s) ? s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "") : s;
-  return str.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  return str.toLowerCase().split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
 }
 
 function filterTokens(toks, cap) {
@@ -215,8 +215,8 @@ export function createIconSearch(semantics) {
       throw fail("ICON_CATEGORY_UNKNOWN", `Unknown category "${catFilter}"; use one of: ${catNames}.`);
     }
     const nLim = options?.limit !== undefined ? Number(options.limit) : NaN;
-    const limit = Number.isFinite(nLim) ? Math.min(50, Math.max(1, Math.trunc(nLim))) : 10;
-    if (typeof query !== "string" || !query.trim() || N === 0) return [];
+    const limit = !Number.isNaN(nLim) ? Math.min(50, Math.max(1, Math.trunc(nLim))) : 10;
+    if (typeof query !== "string" || N === 0) return [];
 
     const raw = rawTokens(query.slice(0, 200));
     const filtered = filterTokens(raw, 16);

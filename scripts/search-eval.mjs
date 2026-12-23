@@ -23,7 +23,7 @@ function rawTokens(s) {
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
+    .split(/[^\p{L}\p{N}\p{M}]+/u)
     .filter(Boolean);
 }
 
@@ -437,13 +437,13 @@ async function main() {
       singleMetric(
         {
           id: "search-blind-top5",
-          title: "Top 5 hit rate on reviewer blind set",
+          title: "Top 5 hit rate on blind set",
           unit: "%",
           better: "higher",
           scope: "algorithm",
           input: blindRows ? `${blindRows.length} blind queries` : "blind.tsv absent",
           target: ">= 95",
-          notes: blindRes ? `${blindRes.hits}/${blindRes.total} hits` : "blind.tsv not yet written by reviewer",
+          notes: blindRes ? `${blindRes.hits}/${blindRes.total} hits` : "blind.tsv absent",
         },
         blindRes ? blindRes.pct : null
       ),

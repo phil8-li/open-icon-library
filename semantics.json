@@ -15,7 +15,7 @@
       "title": "Camera",
       "category": "tools",
       "actions": ["capture","photograph","snap","shoot","record"],
-      "objects": ["camera","lens","photo","picture","shutter","webcam","screenshot","selfie"],
+      "objects": ["camera","lens","photo","picture","shutter","webcam","screenshot","selfie","photocamera","snapshot","digicam"],
       "intents": ["take a photo","take picture","open camera","capture snapshot","take screenshot"],
       "label": "Camera",
       "avoid": [
@@ -26,8 +26,8 @@
       "title": "Archive",
       "category": "files",
       "actions": ["store","stash","shelve","file away","backup"],
-      "objects": ["box","storage","vault","tray","cabinet","old items"],
-      "states": ["archived","stored"],
+      "objects": ["box","storage","vault","tray","cabinet","old items","banker box","file box","carton"],
+      "states": ["archived","stored","hidden","inactive","shelved"],
       "intents": ["move to archive","hide without deleting","save old messages"],
       "label": "Archive",
       "avoid": [
@@ -143,8 +143,8 @@
       "title": "Bell",
       "category": "status",
       "actions": ["notify","alert","remind","subscribe","ring","ping"],
-      "objects": ["notifications","alerts","reminder","alarm","updates","chime","inbox","announcement"],
-      "states": ["unread","subscribed"],
+      "objects": ["notifications","alerts","reminder","alarm","updates","chime","inbox","announcement","ringer","gong","doorbell"],
+      "states": ["unread","subscribed","notified","alerted","ringing","active"],
       "intents": ["show notifications","alert me","manage alerts","turn on reminders"],
       "label": "Notifications",
       "avoid": [
@@ -166,7 +166,7 @@
       "title": "Open book",
       "category": "files",
       "actions": ["read","learn","study","browse docs"],
-      "objects": ["documentation","docs","guide","manual","handbook","knowledge","wiki","reference","library","tutorial"],
+      "objects": ["documentation","docs","guide","manual","handbook","knowledge","wiki","reference","library","tutorial","textbook","dictionary","encyclopedia","ebook","novel","volume"],
       "intents": ["read documentation","open user guide","browse knowledge base"],
       "label": "Documentation",
       "avoid": [
@@ -177,8 +177,8 @@
       "title": "Bookmark",
       "category": "files",
       "actions": ["save for later","keep","collect","remember"],
-      "objects": ["ribbon","reading list","saved","collection","favourite","favorite"],
-      "states": ["saved","bookmarked"],
+      "objects": ["ribbon","reading list","saved","collection","favourite","favorite","placeholder","tab"],
+      "states": ["saved","bookmarked","kept","pinned"],
       "intents": ["save to reading list","bookmark this page"],
       "label": "Bookmark",
       "avoid": [
@@ -214,7 +214,7 @@
       "title": "Briefcase",
       "category": "tools",
       "actions": ["work","hire","manage career"],
-      "objects": ["work","job","business","portfolio","career","bag","professional","project"],
+      "objects": ["work","job","business","portfolio","career","bag","professional","project","suitcase","luggage","satchel","attaché","attache","carryall"],
       "intents": ["view jobs or careers","open work mode","manage business account"],
       "label": "Work",
       "avoid": [
@@ -237,7 +237,7 @@
       "title": "Building",
       "category": "tools",
       "actions": ["manage organization","switch workspace"],
-      "objects": ["company","office","organization","organisation","enterprise","headquarters","agency","tower","city"],
+      "objects": ["company","office","organization","organisation","enterprise","headquarters","agency","tower","city","corporation","firm","skyscraper","workplace","business","campus"],
       "intents": ["open organization settings","view company profile","enterprise workspace"],
       "label": "Organization",
       "avoid": [
@@ -248,8 +248,8 @@
       "title": "Calendar",
       "category": "layout",
       "actions": ["schedule","book","plan","pick date"],
-      "objects": ["date","event","appointment","deadline","agenda","day","month","year","planner"],
-      "states": ["scheduled","upcoming"],
+      "objects": ["date","event","appointment","deadline","agenda","day","month","year","planner","schedule","timetable","diary","almanac","due date"],
+      "states": ["scheduled","upcoming","overdue","due","planned","booked","past due"],
       "intents": ["pick a date","schedule a meeting","view upcoming events"],
       "label": "Calendar",
       "avoid": [
@@ -288,7 +288,7 @@
       "category": "actions",
       "actions": ["confirm","accept","approve","select","complete","finish","apply","agree"],
       "objects": ["checkmark","tick","yes","ok"],
-      "states": ["done","selected","valid","completed","checked"],
+      "states": ["done","selected","valid","completed","checked","finished","resolved","accepted","confirmed"],
       "intents": ["confirm selection","mark as done","save inline change"],
       "label": "Confirm",
       "avoid": [
@@ -348,7 +348,7 @@
       "category": "status",
       "actions": ["warn","flag error","notify problem"],
       "objects": ["exclamation","error","problem","notice","issue","important"],
-      "states": ["error","invalid","critical","attention","failed"],
+      "states": ["error","invalid","critical","attention","failed","overdue","expired","broken","urgent"],
       "intents": ["show error alert","indicate validation error","require attention"],
       "label": "Error",
       "avoid": [
@@ -361,7 +361,7 @@
       "category": "status",
       "actions": ["verify","confirm","complete","pass"],
       "objects": ["success","badge","checkmark","approval","tick"],
-      "states": ["success","verified","completed","passed","approved","ready","ok"],
+      "states": ["success","verified","completed","passed","approved","ready","ok","finished","resolved","delivered","valid","synced"],
       "intents": ["show success status","task completed","validation passed"],
       "label": "Success",
       "avoid": [
@@ -397,7 +397,7 @@
       "category": "status",
       "actions": ["halt","abort","cancel","terminate","end","finish"],
       "objects": ["square","media","playback","recording","generation"],
-      "states": ["stopped","halted"],
+      "states": ["stopped","halted","ended","aborted","terminated","paused"],
       "intents": ["stop generation","end recording","halt running task","stop playback"],
       "label": "Stop",
       "avoid": [
@@ -409,7 +409,7 @@
       "category": "status",
       "actions": ["clear","cancel","reject","fail","clear input","dismiss","deny"],
       "objects": ["cross","error","failure","close"],
-      "states": ["failed","error","rejected","invalid","wrong","incorrect","denied","cancelled","canceled"],
+      "states": ["failed","error","rejected","invalid","wrong","incorrect","denied","cancelled","canceled","declined","blocked","expired","broken","unsent"],
       "intents": ["clear search field","show failed state","reject request","something went wrong"],
       "label": "Clear",
       "avoid": [
@@ -444,8 +444,8 @@
       "title": "Clock",
       "category": "tools",
       "actions": ["schedule","wait","track time","remind","delay","snooze"],
-      "objects": ["time","watch","timer","hours","duration","alarm","recent","timezone","stopwatch"],
-      "states": ["pending","recent","late","scheduled","waiting"],
+      "objects": ["time","watch","timer","hours","duration","alarm","recent","timezone","stopwatch","wristwatch","timepiece","wall clock","countdown","deadline","schedule"],
+      "states": ["pending","recent","late","scheduled","waiting","overdue","expired","delayed","past due","in progress","timed out"],
       "intents": ["show time or duration","view recent items","set reminder"],
       "label": "Time",
       "avoid": [
@@ -480,7 +480,7 @@
       "title": "Compass",
       "category": "navigation",
       "actions": ["explore","discover","navigate","browse","orient","guide"],
-      "objects": ["direction","north","needle","safari","travel","adventure","discovery"],
+      "objects": ["direction","north","needle","safari","travel","adventure","discovery","navigator","orientation","wayfinder"],
       "intents": ["explore catalog","discover new content","find direction"],
       "label": "Explore",
       "avoid": [
@@ -491,7 +491,7 @@
       "title": "User profile",
       "category": "communication",
       "actions": ["view profile","manage account","sign in"],
-      "objects": ["user","person","profile","account","avatar","member","customer","identity","me"],
+      "objects": ["user","person","profile","account","avatar","member","customer","identity","me","portrait","headshot","individual"],
       "intents": ["open user profile","account settings","view personal details"],
       "label": "Profile",
       "avoid": [
@@ -583,7 +583,7 @@
       "category": "status",
       "actions": ["warn","protect","verify download","quarantine"],
       "objects": ["security","exclamation","warning","guard","safety","antivirus","scan"],
-      "states": ["unverified","unsafe","warning"],
+      "states": ["unverified","unsafe","warning","quarantined","suspicious","flagged"],
       "intents": ["download security warning","unverified installer alert"],
       "label": "Security warning",
       "avoid": [
@@ -627,7 +627,7 @@
       "category": "tools",
       "actions": ["view","preview","show","reveal","watch","inspect","look","see"],
       "objects": ["visibility","preview","sight","vision","password","views"],
-      "states": ["visible","shown","public","watched"],
+      "states": ["visible","shown","public","watched","revealed","unhidden","readable"],
       "intents": ["show password","preview document","toggle visibility","view details"],
       "label": "Preview",
       "avoid": [
@@ -638,7 +638,8 @@
       "title": "File",
       "category": "files",
       "actions": ["create file","open file","store document"],
-      "objects": ["document","page","sheet","blank","item","paper","record"],
+      "objects": ["document","page","sheet","blank","item","paper","record","manuscript","handout","leaflet"],
+      "states": ["empty","blank","new","untitled"],
       "intents": ["blank file","generic document","new empty file"],
       "label": "File",
       "avoid": [
@@ -662,7 +663,7 @@
       "category": "files",
       "actions": ["edit document","sign","draft","revise","annotate","rename","write"],
       "objects": ["document","draft","contract","form","note","pencil"],
-      "states": ["draft","editable"],
+      "states": ["draft","editable","modified","unsaved","in review","editing"],
       "intents": ["edit document","sign contract","write a draft"],
       "label": "Edit file",
       "avoid": [
@@ -674,7 +675,7 @@
       "title": "Text document",
       "category": "files",
       "actions": ["read","view report","open note"],
-      "objects": ["document","article","note","page","report","paper","log","invoice","pdf","transcript","summary","memo"],
+      "objects": ["document","article","note","page","report","paper","log","invoice","pdf","transcript","summary","memo","essay","letter","contract","receipt","resume","cv"],
       "intents": ["open text document","read article or report","view notes"],
       "label": "Document",
       "direction": "mirror",
@@ -712,7 +713,7 @@
       "title": "Experiment flask",
       "category": "tools",
       "actions": ["test","experiment","prototype","try beta"],
-      "objects": ["lab","laboratory","science","chemistry","beaker","potion","beta","preview","sandbox","research"],
+      "objects": ["lab","laboratory","science","chemistry","beaker","potion","beta","preview","sandbox","research","test tube","vial","erlenmeyer"],
       "states": ["experimental","beta"],
       "intents": ["enable experimental features","open lab or sandbox","run a test"],
       "label": "Experiments"
@@ -721,14 +722,15 @@
       "title": "Folder",
       "category": "files",
       "actions": ["organise","organize","browse","group","categorise","categorize"],
-      "objects": ["directory","collection","project","workspace","files","drawer","binder","path"],
+      "objects": ["directory","collection","project","workspace","files","drawer","binder","path","manila folder","filing","brief","portfolio"],
+      "states": ["closed","collapsed"],
       "intents": ["open folder","browse files and directories","organize projects"],
       "label": "Folder",
-      "variants": {"open":"folder-open"},
       "avoid": [
         {"when":"create a brand new folder","use":"folder-plus"},
         {"when":"show a currently open folder","use":"folder-open"}
-      ]
+      ],
+      "variants": {"open":"folder-open"}
     },
     "folder-open": {
       "title": "Open folder",
@@ -738,10 +740,10 @@
       "states": ["expanded","active","opened"],
       "intents": ["currently open directory","open local folder"],
       "label": "Open folder",
-      "variants": {"closed":"folder"},
       "avoid": [
         {"when":"represent a closed or generic folder","use":"folder"}
-      ]
+      ],
+      "variants": {"closed":"folder"}
     },
     "folder-plus": {
       "title": "New folder",
@@ -794,7 +796,7 @@
       "category": "layout",
       "actions": ["merge","review code","propose change","compare","diff"],
       "objects": ["pr","merge request","code review","change","patch","contribution"],
-      "states": ["open","review"],
+      "states": ["open","review","pending","merged","in review"],
       "intents": ["open pull request","review proposed changes","merge branch"],
       "label": "Pull request",
       "avoid": [
@@ -805,7 +807,7 @@
       "title": "Globe",
       "category": "navigation",
       "actions": ["translate","localise","localize","publish","browse web"],
-      "objects": ["world","earth","web","internet","language","locale","region","i18n","international","domain","network","website"],
+      "objects": ["world","earth","web","internet","language","locale","region","i18n","international","domain","network","website","planet","sphere","atlas","worldwide"],
       "states": ["public","global","online"],
       "intents": ["change language","select region or locale","publish publicly to web"],
       "label": "Language and web",
@@ -828,7 +830,7 @@
       "title": "Hammer",
       "category": "tools",
       "actions": ["build","construct","compile","repair","fix","craft","forge","assemble"],
-      "objects": ["tool","mallet","workbench","builder","maintenance","carpentry"],
+      "objects": ["tool","mallet","workbench","builder","maintenance","carpentry","gavel","sledge","hardware"],
       "intents": ["run build","open developer tools","repair or fix"],
       "label": "Build",
       "avoid": [
@@ -852,7 +854,7 @@
       "category": "status",
       "actions": ["like","love","appreciate","save","wishlist","react"],
       "objects": ["favourite","favorite","love","health","wellness","wishlist","affection","sponsor"],
-      "states": ["liked","loved","saved"],
+      "states": ["liked","loved","saved","favorited","favourited","appreciated"],
       "intents": ["like post","add to wishlist","show appreciation"],
       "label": "Like",
       "avoid": [
@@ -877,7 +879,7 @@
       "title": "Home",
       "category": "navigation",
       "actions": ["go home","return to start","open dashboard"],
-      "objects": ["house","start","main","landing","dashboard","lobby","overview","root"],
+      "objects": ["house","start","main","landing","dashboard","lobby","overview","root","residence","dwelling","homepage","shelter"],
       "intents": ["go to home page","return to main dashboard"],
       "label": "Home"
     },
@@ -893,7 +895,7 @@
       "title": "Image",
       "category": "tools",
       "actions": ["insert picture","upload photo","browse gallery"],
-      "objects": ["photo","picture","gallery","media","thumbnail","illustration","artwork","graphic","landscape","jpg","png"],
+      "objects": ["photo","picture","gallery","media","thumbnail","illustration","artwork","graphic","landscape","jpg","png","photograph","snapshot","bitmap","canvas","poster"],
       "intents": ["add an image","open photo gallery","upload picture"],
       "label": "Image",
       "avoid": [
@@ -963,7 +965,7 @@
       "title": "Lightbulb",
       "category": "tools",
       "actions": ["suggest","brainstorm","inspire","advise","illuminate"],
-      "objects": ["idea","tip","hint","insight","suggestion","solution","lamp","inspiration","knowledge","creative"],
+      "objects": ["idea","tip","hint","insight","suggestion","solution","lamp","inspiration","knowledge","creative","bulb","light","filament","incandescent","torch"],
       "intents": ["show helpful tip","share an idea","view smart insights"],
       "label": "Tips and ideas"
     },
@@ -1020,8 +1022,8 @@
       "title": "Lock",
       "category": "actions",
       "actions": ["secure","protect","encrypt","restrict","freeze","authenticate","authorise","authorize"],
-      "objects": ["padlock","security","password","privacy","permission","access","vault","auth","key","secret","credentials"],
-      "states": ["locked","private","secure","protected","readonly","restricted","encrypted","confidential"],
+      "objects": ["padlock","security","password","privacy","permission","access","vault","auth","key","secret","credentials","combination lock","deadbolt","latch","safe"],
+      "states": ["locked","private","secure","protected","readonly","restricted","encrypted","confidential","secured","closed","sealed","frozen"],
       "intents": ["lock item","private access only","security and password settings","keep secret"],
       "label": "Locked",
       "avoid": [
@@ -1033,6 +1035,7 @@
       "category": "actions",
       "actions": ["export","save locally","install","fetch","get"],
       "objects": ["installer","desktop app","tray","file","package","export"],
+      "states": ["downloaded","installed","available","ready"],
       "intents": ["download file","save to computer","download desktop app","export artifact"],
       "label": "Download",
       "avoid": [
@@ -1044,8 +1047,8 @@
       "title": "Mail",
       "category": "communication",
       "actions": ["email","contact","subscribe","send email","compose"],
-      "objects": ["envelope","email","inbox","letter","message","newsletter","correspondence","post"],
-      "states": ["unread"],
+      "objects": ["envelope","email","inbox","letter","message","newsletter","correspondence","post","postal","parcel","postcard","outbox","mailbox"],
+      "states": ["unread","received","sent","delivered","unopened"],
       "intents": ["open email inbox","send an email","contact by email"],
       "label": "Email",
       "avoid": [
@@ -1057,7 +1060,7 @@
       "title": "Map",
       "category": "navigation",
       "actions": ["navigate","locate","plan trip","browse area"],
-      "objects": ["geography","atlas","directions","travel","region","area","street","terrain","folded map"],
+      "objects": ["geography","atlas","directions","travel","region","area","street","terrain","folded map","roadmap","chart","blueprint","floorplan"],
       "intents": ["open map view","get directions","explore nearby places"],
       "label": "Map",
       "avoid": [
@@ -1069,7 +1072,7 @@
       "title": "Location pin",
       "category": "navigation",
       "actions": ["locate","drop pin","check in","mark place"],
-      "objects": ["location","place","address","marker","gps","destination","store","venue","coordinates","nearby"],
+      "objects": ["location","place","address","marker","gps","destination","store","venue","coordinates","nearby","pinpoint","geotag","spot","landmark","waypoint"],
       "intents": ["pick a location","show address on map","find nearby store"],
       "label": "Location",
       "avoid": [
@@ -1104,7 +1107,7 @@
       "title": "Microphone",
       "category": "communication",
       "actions": ["speak","record","dictate","talk","transcribe","listen"],
-      "objects": ["voice","mic","audio","podcast","speech","input","recording"],
+      "objects": ["voice","mic","audio","podcast","speech","input","recording","dictation","recorder","studio mic"],
       "states": ["listening","recording"],
       "intents": ["voice input","start audio recording","dictate message"],
       "label": "Voice input",
@@ -1141,7 +1144,7 @@
       "title": "Moon",
       "category": "tools",
       "actions": ["switch to dark mode","sleep","snooze","dim"],
-      "objects": ["crescent","night","dark mode","dark theme","sleep","quiet"],
+      "objects": ["crescent","night","dark mode","dark theme","sleep","quiet","nighttime","evening","lunar","bedtime"],
       "states": ["dark","night","asleep","quiet"],
       "intents": ["enable dark mode","switch to night theme","quiet hours"],
       "label": "Dark mode",
@@ -1165,7 +1168,7 @@
       "title": "Music note",
       "category": "tools",
       "actions": ["listen","play audio","compose"],
-      "objects": ["audio","song","sound","track","note","melody","playlist","soundtrack","podcast","media"],
+      "objects": ["audio","song","sound","track","note","melody","playlist","soundtrack","podcast","media","music","tune","musical note","eighth note","mp3"],
       "intents": ["play music","browse audio tracks","sound settings"],
       "label": "Music",
       "avoid": [
@@ -1258,7 +1261,8 @@
       "title": "Send",
       "category": "communication",
       "actions": ["send","submit","dispatch","deliver","publish","post","broadcast","fly"],
-      "objects": ["message","airplane","aeroplane","telegram","reply","direct message"],
+      "objects": ["message","airplane","aeroplane","telegram","reply","direct message","paper airplane","outbox","courier"],
+      "states": ["sent","delivered","dispatched","submitted"],
       "intents": ["send message","submit chat prompt","deliver email"],
       "label": "Send",
       "direction": "mirror",
@@ -1273,7 +1277,7 @@
       "category": "communication",
       "actions": ["send","submit","dispatch","deliver","post"],
       "objects": ["message","airplane","aeroplane","prompt"],
-      "states": ["active","ready","solid"],
+      "states": ["active","ready","solid","sent","delivered","submitted"],
       "intents": ["active send button","send chat message"],
       "label": "Send",
       "direction": "mirror",
@@ -1283,7 +1287,7 @@
       "title": "Attachment",
       "category": "files",
       "actions": ["attach","append","include","add file","clip"],
-      "objects": ["attachment","clip","file","document","enclosure"],
+      "objects": ["attachment","clip","file","document","enclosure","paper clip","binder clip","fastener"],
       "intents": ["attach a file","add attachment to message","include document"],
       "label": "Attach file",
       "avoid": [
@@ -1305,7 +1309,7 @@
       "title": "Edit",
       "category": "actions",
       "actions": ["edit","rename","modify","change","write","update","revise","annotate","draw"],
-      "objects": ["editor","note","text","draft","crayon"],
+      "objects": ["editor","note","text","draft","crayon","pen","stylus","ballpoint","marker","writing"],
       "intents": ["edit this item","rename title","modify text"],
       "label": "Edit",
       "avoid": [
@@ -1318,7 +1322,7 @@
       "title": "Phone",
       "category": "communication",
       "actions": ["call","dial","ring","talk","contact","answer"],
-      "objects": ["telephone","handset","call","hotline","support","number","voice","dialler","dialer"],
+      "objects": ["telephone","handset","call","hotline","support","number","voice","dialler","dialer","landline","receiver","dialtone","ringtone"],
       "intents": ["make a phone call","call customer support","contact number"],
       "label": "Call",
       "avoid": [
@@ -1333,11 +1337,11 @@
       "states": ["pinned","sticky"],
       "intents": ["pin to top","keep item visible","stick note"],
       "label": "Pin",
-      "variants": {"filled":"pin-filled","off":"pin-off"},
       "avoid": [
         {"when":"mark a geographic location on a map","use":"map-pin"},
         {"when":"save an article to a reading list","use":"bookmark"}
-      ]
+      ],
+      "variants": {"filled":"pin-filled","off":"pin-off"}
     },
     "pin-filled": {
       "title": "Pinned",
@@ -1364,7 +1368,7 @@
       "category": "tools",
       "actions": ["start","run","resume","execute","watch","listen","launch","begin"],
       "objects": ["triangle","media","video","audio","playback","demo"],
-      "states": ["ready"],
+      "states": ["ready","playing","running","started","resumed"],
       "intents": ["play video or audio","run script or test","start playback"],
       "label": "Play",
       "avoid": [
@@ -1377,6 +1381,7 @@
       "category": "tools",
       "actions": ["watch","stream","preview","start video","run"],
       "objects": ["video","tutorial","demo","player","media","podcast","trailer"],
+      "states": ["playable","playing","ready"],
       "intents": ["watch demo video","play tutorial","start media player"],
       "label": "Play video",
       "avoid": [
@@ -1411,7 +1416,7 @@
       "title": "Presentation",
       "category": "layout",
       "actions": ["present","pitch","demo","showcase","teach","brief"],
-      "objects": ["slides","deck","projector","screen","chart","keynote","talk","board","briefing"],
+      "objects": ["slides","deck","projector","screen","chart","keynote","talk","board","briefing","whiteboard","easel","chart board","slideshow"],
       "intents": ["present slide deck","start demo mode","share pitch"],
       "label": "Presentation",
       "avoid": [
@@ -1439,7 +1444,7 @@
       "category": "actions",
       "actions": ["reload","sync","synchronise","synchronize","retry","try again","update","renew","fetch again"],
       "objects": ["cycle","loop","circular arrow","sync"],
-      "states": ["syncing"],
+      "states": ["syncing","refreshing","reloading","updating","outdated","stale"],
       "intents": ["reload page","refresh data","sync now","retry failed request","try again"],
       "label": "Refresh",
       "avoid": [
@@ -1486,8 +1491,8 @@
       "title": "Save",
       "category": "files",
       "actions": ["store","write","commit","keep","preserve","persist","apply"],
-      "objects": ["floppy","disk","diskette","changes","draft"],
-      "states": ["saved"],
+      "objects": ["floppy","disk","diskette","changes","draft","floppy disk","storage","memory"],
+      "states": ["saved","stored","unchanged","committed","backed up"],
       "intents": ["save changes","save document","keep edits"],
       "label": "Save",
       "avoid": [
@@ -1497,9 +1502,9 @@
     "search": {
       "title": "Search",
       "category": "navigation",
-      "actions": ["find","lookup","query","filter","discover","seek","explore","zoom","scan"],
-      "objects": ["magnifying glass","magnifier","loupe","lens","query","finder"],
-      "intents": ["search catalog","find an item","quick lookup"],
+      "actions": ["find","lookup","query","filter","discover","seek","explore","zoom","scan","look up","search for"],
+      "objects": ["magnifying glass","magnifier","loupe","lens","query","finder","glass","spyglass","search bar"],
+      "intents": ["search catalog","find an item","quick lookup","look up term","find text"],
       "label": "Search",
       "avoid": [
         {"when":"preview or reveal hidden text","use":"eye"}
@@ -1509,7 +1514,7 @@
       "title": "Settings",
       "category": "tools",
       "actions": ["configure","customise","customize","adjust","manage","setup","tune"],
-      "objects": ["gear","cog","cogwheel","preferences","options","config","configuration","system","admin","control panel"],
+      "objects": ["gear","cog","cogwheel","preferences","options","config","configuration","system","admin","control panel","sprocket","wrench","control","toolbox"],
       "intents": ["open settings","change preferences","configure application"],
       "label": "Settings",
       "avoid": [
@@ -1521,6 +1526,7 @@
       "category": "actions",
       "actions": ["export","send out","publish","forward","distribute","post"],
       "objects": ["share sheet","outbox","export","social","link"],
+      "states": ["shared","public","exported","published"],
       "intents": ["share with others","export document","open share sheet"],
       "label": "Share",
       "avoid": [
@@ -1554,7 +1560,7 @@
       "title": "Security verified",
       "category": "status",
       "actions": ["protect","verify","trust","secure","guard","certify"],
-      "objects": ["security","protection","safety","trust","compliance","antivirus","privacy","certificate","warranty"],
+      "objects": ["security","protection","safety","trust","compliance","antivirus","privacy","certificate","warranty","emblem","crest","armor","armour"],
       "states": ["verified","safe","protected","secure","trusted","compliant"],
       "intents": ["verified secure","security check passed","protected account"],
       "label": "Verified secure",
@@ -1568,6 +1574,7 @@
       "category": "navigation",
       "actions": ["log in","login","enter","authenticate","join","access","connect","register","sign up"],
       "objects": ["doorway","entrance","portal","login","session","account"],
+      "states": ["signed out","logged out","authenticated"],
       "intents": ["sign in to account","log in","enter workspace"],
       "label": "Sign in",
       "direction": "mirror",
@@ -1601,7 +1608,7 @@
       "title": "Smartphone",
       "category": "tools",
       "actions": ["preview mobile","sync device"],
-      "objects": ["mobile","phone","cellphone","handset","device","app","screen","responsive","portable","touch"],
+      "objects": ["mobile","phone","cellphone","handset","device","app","screen","responsive","portable","touch","handheld","cell","cellular","pocket device"],
       "intents": ["mobile view","connect mobile device","responsive phone preview"],
       "label": "Mobile device",
       "avoid": [
@@ -1740,7 +1747,7 @@
       "category": "layout",
       "actions": ["stop","select","draw box"],
       "objects": ["box","checkbox","unchecked","rectangle","shape","frame","placeholder","tile"],
-      "states": ["unchecked","empty","idle"],
+      "states": ["unchecked","empty","idle","unselected","open","todo","incomplete"],
       "intents": ["unchecked checkbox","draw a square shape","placeholder box"],
       "label": "Unchecked",
       "avoid": [
@@ -1778,11 +1785,11 @@
       "states": ["unstarred","featured","top"],
       "intents": ["add to favorites","rate this item","star repository"],
       "label": "Favorite",
-      "variants": {"filled":"star-filled"},
       "avoid": [
         {"when":"like or love with a heart","use":"heart"},
         {"when":"save an article to read later","use":"bookmark"}
-      ]
+      ],
+      "variants": {"filled":"star-filled"}
     },
     "star-filled": {
       "title": "Starred",
@@ -1798,7 +1805,7 @@
       "title": "Sun",
       "category": "tools",
       "actions": ["switch to light mode","brighten"],
-      "objects": ["light mode","light theme","day","daytime","brightness","weather","sunny","warm","solar"],
+      "objects": ["light mode","light theme","day","daytime","brightness","weather","sunny","warm","solar","sunshine","sunlight","daylight","morning"],
       "states": ["light","bright","day"],
       "intents": ["enable light mode","adjust screen brightness","day theme"],
       "label": "Light mode",
@@ -1810,7 +1817,7 @@
       "title": "System display",
       "category": "tools",
       "actions": ["match system","follow os theme","preview desktop"],
-      "objects": ["monitor","desktop","computer","screen","display","workstation","os","theme","hardware"],
+      "objects": ["monitor","desktop","computer","screen","display","workstation","os","theme","hardware","pc","television","tv"],
       "states": ["auto","automatic"],
       "intents": ["use system theme","desktop display preview","auto appearance"],
       "label": "System appearance",
@@ -1822,7 +1829,7 @@
       "title": "Table",
       "category": "layout",
       "actions": ["tabulate","view data","compare rows"],
-      "objects": ["spreadsheet","grid","data","rows","columns","cells","csv","sheet","matrix","database","records"],
+      "objects": ["spreadsheet","grid","data","rows","columns","cells","csv","sheet","matrix","database","records","workbook","ledger","schedule","timetable"],
       "intents": ["view data table","open spreadsheet","tabular layout"],
       "label": "Table",
       "direction": "mirror",
@@ -1908,7 +1915,7 @@
       "title": "Trash",
       "category": "actions",
       "actions": ["delete","remove","discard","erase","destroy","purge","wipe","dispose","throw away","get rid","clear","drop"],
-      "objects": ["bin","garbage","rubbish","wastebasket","trashcan","recycle bin","dump"],
+      "objects": ["bin","garbage","rubbish","wastebasket","trashcan","recycle bin","dump","dustbin","trash bin","waste","can"],
       "states": ["deleted"],
       "intents": ["delete permanently","move to trash","remove item forever","get rid of item"],
       "label": "Delete",
@@ -1922,7 +1929,7 @@
       "category": "status",
       "actions": ["warn","caution","notify risk"],
       "objects": ["warning","caution","hazard","danger","exclamation","risk","attention","problem"],
-      "states": ["warning","risky","caution","careful","degraded","unsafe"],
+      "states": ["warning","risky","caution","careful","degraded","unsafe","overdue","urgent","expired","attention"],
       "intents": ["warn about a problem","be careful","show caution banner","destructive action warning"],
       "label": "Warning",
       "avoid": [
@@ -1972,6 +1979,7 @@
       "category": "actions",
       "actions": ["backup","sync","deploy","publish","push","transfer","import","send file"],
       "objects": ["storage","backup","file","server","remote","bucket"],
+      "states": ["uploaded","synced","backed up","remote"],
       "intents": ["upload files to cloud","back up to cloud storage","deploy files"],
       "label": "Upload",
       "avoid": [
@@ -1983,8 +1991,8 @@
       "title": "Users",
       "category": "communication",
       "actions": ["collaborate","manage team","share with group"],
-      "objects": ["team","people","group","members","community","audience","staff","contacts","accounts","organization","organisation"],
-      "intents": ["manage team members","view group permissions","shared with people"],
+      "objects": ["team","people","group","members","community","audience","staff","contacts","accounts","organization","organisation","crowd","roster","directory","squad","crew","participants"],
+      "intents": ["manage team members","view group permissions","shared with people","view group members","list group members","view participants"],
       "label": "Team",
       "avoid": [
         {"when":"open a single user profile","use":"contact-round"},
