@@ -35,6 +35,9 @@ that pixel shows, from 0 to 1. The worst counter decides. `join` is the ink leve
 Both are measured on a 1x screen, with the canvas on a whole pixel. A 2x screen at 12 px behaves like 24 px here. 16 and 20 px carry a margin, because
 a browser flattens curves in its own way and can move one pixel past 50%.
 
+At the other sizes a `join` of exactly 0.50 passes, because a gap of half a pixel is common there and a browser may round it either way. When you change a
+drawing, aim for less than 0.45.
+
 A 16 px master is judged at 12 and 16 px. Its primary is then judged from 20 px up, because the React components switch at 16 px. The sprite and the
 files in `svg/` do not switch: at 16 px or less, take the file from `svg/compact/` when there is one.
 
