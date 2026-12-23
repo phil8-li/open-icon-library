@@ -299,15 +299,71 @@ export function getSvgMeta(svgMarkup) {
 }
 
 let uidCounter = 0;
+const SVG_TEMPLATE_CACHE = new Map();
+const MAX_SVG_TEMPLATE_CACHE = 512;
+
+export function parseViewBoxWidth(viewBox) {
+  if (typeof viewBox !== "string") return 24;
+  const parts = viewBox.trim().split(/[\s,]+/).map(Number);
+  return parts.length === 4 && Number.isFinite(parts[2]) && parts[2] > 0 ? parts[2] : 24;
+}
+
+/**
+ * Scales a requested stroke width to the glyph's viewBox width so non-24 grids
+ * (e.g. 12x12, 16x16, 20x20) match React's viewBox-aware stroke calculation.
+ */
+export function resolvePreviewStroke(size, strokeWidth, viewBoxWidth = 24, absoluteStrokeWidth = false) {
+  const sw = Number(strokeWidth);
+  const vbW = Number(viewBoxWidth);
+  if (!Number.isFinite(sw) || sw <= 0 || !Number.isFinite(vbW) || vbW <= 0) {
+    return strokeWidth;
+  }
+  if (absoluteStrokeWidth) {
+    const sz = Number(size);
+    if (Number.isFinite(sz) && sz > 0) {
+      return sw * vbW / sz;
+    }
+    return sw;
+  }
+  return vbW === 24 ? sw : sw * vbW / 24;
+}
+
+function getCachedSvgEntry(trimmedMarkup) {
+  let entry = SVG_TEMPLATE_CACHE.get(trimmedMarkup);
+  if (entry) return entry;
+  const tpl = document.createElement("template");
+  tpl.innerHTML = trimmedMarkup;
+  const svg = tpl.content.firstElementChild;
+  if (!svg) return null;
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.overflow = "visible";
+  const vbWidth = parseViewBoxWidth(svg.getAttribute("viewBox") || "0 0 24 24");
+  const origAttr = svg.getAttribute("stroke-width");
+  const origStroke = origAttr ? Number(origAttr) : null;
+  const hasChildStroke = svg.querySelector("[stroke-width]") !== null;
+  entry = { svg, vbWidth, origStroke, hasChildStroke };
+  if (SVG_TEMPLATE_CACHE.size >= MAX_SVG_TEMPLATE_CACHE) {
+    SVG_TEMPLATE_CACHE.clear();
+  }
+  SVG_TEMPLATE_CACHE.set(trimmedMarkup, entry);
+  return entry;
+}
 
 /**
  * Parses an SVG markup string into an SVGElement and scopes any internal `id="..."` and `url(#...)`
  * references so multiple rendered instances on one page never collide (e.g. panel-left-open).
  */
-export function parseIconSvg(svgMarkup, { size = 24, strokeWidth = null } = {}) {
-  const tpl = document.createElement("template");
-  let markup = svgMarkup.trim();
+export function parseIconSvg(svgMarkup, { size = 24, strokeWidth = null, absoluteStrokeWidth = false } = {}) {
+  let markup = String(svgMarkup || "").trim();
+  if (!markup) return null;
+
+  let svg;
+  let vbWidth;
+  let origStroke;
+  let hasChildStroke;
+
   if (markup.includes('id="')) {
+    const tpl = document.createElement("template");
     const suffix = `_${++uidCounter}`;
     const ids = [];
     markup = markup.replace(/\bid="([^"]+)"/g, (_, id) => {
@@ -317,24 +373,40 @@ export function parseIconSvg(svgMarkup, { size = 24, strokeWidth = null } = {}) 
     for (const id of ids) {
       markup = markup.replaceAll(`url(#${id})`, `url(#${id}${suffix})`);
     }
+    tpl.innerHTML = markup;
+    svg = tpl.content.firstElementChild;
+    if (!svg) return null;
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.overflow = "visible";
+    vbWidth = parseViewBoxWidth(svg.getAttribute("viewBox") || "0 0 24 24");
+    const origAttr = svg.getAttribute("stroke-width");
+    origStroke = origAttr ? Number(origAttr) : null;
+    hasChildStroke = svg.querySelector("[stroke-width]") !== null;
+  } else {
+    const entry = getCachedSvgEntry(markup);
+    if (!entry) return null;
+    svg = entry.svg.cloneNode(true);
+    vbWidth = entry.vbWidth;
+    origStroke = entry.origStroke;
+    hasChildStroke = entry.hasChildStroke;
   }
-  tpl.innerHTML = markup;
-  const svg = tpl.content.firstElementChild;
-  if (!svg) return null;
+
   svg.setAttribute("width", String(size));
   svg.setAttribute("height", String(size));
-  svg.setAttribute("aria-hidden", "true");
-  svg.style.overflow = "visible";
 
-  if (strokeWidth !== null && svg.getAttribute("stroke-width")) {
-    const orig = Number(svg.getAttribute("stroke-width"));
-    if (orig > 0) {
-      const ratio = Number(strokeWidth) / orig;
-      svg.setAttribute("stroke-width", String(strokeWidth));
-      svg.querySelectorAll("[stroke-width]").forEach((el) => {
-        const w = Number(el.getAttribute("stroke-width"));
-        if (w > 0) el.setAttribute("stroke-width", String(Math.round(w * ratio * 1000) / 1000));
-      });
+  if ((strokeWidth !== null || absoluteStrokeWidth) && origStroke > 0) {
+    const baseStroke = strokeWidth !== null ? strokeWidth : origStroke;
+    const effective = resolvePreviewStroke(size, baseStroke, vbWidth, absoluteStrokeWidth);
+    const effNum = Number(effective);
+    if (Number.isFinite(effNum) && effNum > 0) {
+      const ratio = effNum / origStroke;
+      svg.setAttribute("stroke-width", String(effNum));
+      if (hasChildStroke) {
+        svg.querySelectorAll("[stroke-width]").forEach((el) => {
+          const w = Number(el.getAttribute("stroke-width"));
+          if (w > 0) el.setAttribute("stroke-width", String(w * ratio));
+        });
+      }
     }
   }
   return svg;

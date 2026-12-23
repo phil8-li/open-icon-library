@@ -709,6 +709,8 @@ export function createMotionController(options = {}) {
 
   /** @type {Map<Element, any>} */
   const bindings = new Map();
+  /** @type {Set<any>} Bindings with an active run, pending load, or timer (O(active) control ops). */
+  const busyBindings = new Set();
   /** @type {Map<Element, MotionStoryRun>} */
   const activeRuns = new Map();
   /** @type {Map<string, { promise: Promise<any>, abortController: AbortController, waiters: Set<symbol>, aborted: boolean }>} */
@@ -730,6 +732,19 @@ export function createMotionController(options = {}) {
     return globalPauseMask | binding.pauseMask;
   }
 
+  function syncBusy(binding) {
+    if (
+      binding.run !== null ||
+      binding.pendingLoad !== null ||
+      binding.intentTimer !== null ||
+      binding.clickHoldTimer !== null
+    ) {
+      busyBindings.add(binding);
+    } else {
+      busyBindings.delete(binding);
+    }
+  }
+
   function clearBindingTimers(binding) {
     if (binding.intentTimer !== null) {
       clearTimer(binding.intentTimer);
@@ -739,6 +754,7 @@ export function createMotionController(options = {}) {
       clearTimer(binding.clickHoldTimer);
       binding.clickHoldTimer = null;
     }
+    syncBusy(binding);
   }
 
   function releaseWaiter(name, token) {
@@ -755,6 +771,7 @@ export function createMotionController(options = {}) {
     if (!binding.pendingLoad) return;
     const { name, token } = binding.pendingLoad;
     binding.pendingLoad = null;
+    syncBusy(binding);
     releaseWaiter(name, token);
   }
 
@@ -774,6 +791,7 @@ export function createMotionController(options = {}) {
         }
       }
     }
+    busyBindings.delete(binding);
   }
 
   function scheduleClickHold(binding, run) {
@@ -783,6 +801,7 @@ export function createMotionController(options = {}) {
     }
     binding.clickHoldTimer = setTimer(() => {
       binding.clickHoldTimer = null;
+      syncBusy(binding);
       if (
         !disposed &&
         !binding.hovered &&
@@ -793,6 +812,7 @@ export function createMotionController(options = {}) {
         run.release();
       }
     }, binding.clickHoldMs);
+    busyBindings.add(binding);
   }
 
   function applyPauseState(binding, policy) {
@@ -875,13 +895,13 @@ export function createMotionController(options = {}) {
         if (document.hidden === true) {
           if (!(globalPauseMask & PAUSE_HIDDEN)) {
             globalPauseMask |= PAUSE_HIDDEN;
-            for (const binding of [...bindings.values()]) {
+            for (const binding of [...busyBindings]) {
               applyPauseState(binding, hiddenPolicy);
             }
           }
         } else if (globalPauseMask & PAUSE_HIDDEN) {
           globalPauseMask &= ~PAUSE_HIDDEN;
-          for (const binding of [...bindings.values()]) {
+          for (const binding of [...busyBindings]) {
             applyResumeIfUnblocked(binding);
           }
         }
@@ -1033,6 +1053,7 @@ export function createMotionController(options = {}) {
     binding.pausedByMask = false;
     binding.releaseAfterHold = Boolean(!isSeek && releaseAfterHold && run.holds);
     activeRuns.set(slot, run);
+    busyBindings.add(binding);
 
     run.onDone(() => {
       if (binding.run === run) {
@@ -1046,6 +1067,7 @@ export function createMotionController(options = {}) {
         if (activeRuns.get(slot) === run) {
           activeRuns.delete(slot);
         }
+        syncBusy(binding);
       }
     });
 
@@ -1096,9 +1118,6 @@ export function createMotionController(options = {}) {
       : baseClickHoldMs;
     const enableHover = bindOptions?.hover !== false;
 
-    const ac = new AbortController();
-    const { signal } = ac;
-
     let bindingDisposed = false;
     const binding = {
       host,
@@ -1135,52 +1154,57 @@ export function createMotionController(options = {}) {
       }
     };
 
+    let handleEnter = null;
     if (enableHover && typeof host.addEventListener === "function") {
-      host.addEventListener(
-        "pointerenter",
-        (e) => {
-          if (disposed || e?.pointerType === "touch") return;
-          binding.hovered = true;
-          clearBindingTimers(binding);
-          if (isReducedMotion() || getPauseMask(binding) !== 0) return;
+      handleEnter = (e) => {
+        if (disposed || e?.pointerType === "touch") return;
+        binding.hovered = true;
+        clearBindingTimers(binding);
+        if (isReducedMotion() || getPauseMask(binding) !== 0) return;
 
-          const existing = binding.run;
-          if (existing && existing.holds && existing.state === "reversing") {
-            existing.resumeForward();
+        const existing = binding.run;
+        if (existing && existing.holds && existing.state === "reversing") {
+          existing.resumeForward();
+          return;
+        }
+
+        const epoch = binding.epoch;
+        if (binding.intentMs <= 0) {
+          play(slot, { restart: false });
+          return;
+        }
+        binding.intentTimer = setTimer(() => {
+          binding.intentTimer = null;
+          syncBusy(binding);
+          if (
+            disposed ||
+            bindings.get(slot) !== binding ||
+            binding.epoch !== epoch ||
+            !binding.hovered ||
+            isReducedMotion() ||
+            getPauseMask(binding) !== 0
+          ) {
             return;
           }
-
-          const epoch = binding.epoch;
-          if (binding.intentMs <= 0) {
-            play(slot, { restart: false });
-            return;
-          }
-          binding.intentTimer = setTimer(() => {
-            binding.intentTimer = null;
-            if (
-              disposed ||
-              bindings.get(slot) !== binding ||
-              binding.epoch !== epoch ||
-              !binding.hovered ||
-              isReducedMotion() ||
-              getPauseMask(binding) !== 0
-            ) {
-              return;
-            }
-            play(slot, { restart: false });
-          }, binding.intentMs);
-        },
-        { signal }
-      );
-      host.addEventListener("pointerleave", handleLeave, { signal });
-      host.addEventListener("pointercancel", handleLeave, { signal });
-      host.addEventListener("blur", handleLeave, { signal });
+          play(slot, { restart: false });
+        }, binding.intentMs);
+        busyBindings.add(binding);
+      };
+      host.addEventListener("pointerenter", handleEnter);
+      host.addEventListener("pointerleave", handleLeave);
+      host.addEventListener("pointercancel", handleLeave);
+      host.addEventListener("blur", handleLeave);
     }
 
     const disposeBinding = () => {
       if (bindingDisposed) return;
       bindingDisposed = true;
-      ac.abort();
+      if (handleEnter && typeof host.removeEventListener === "function") {
+        host.removeEventListener("pointerenter", handleEnter);
+        host.removeEventListener("pointerleave", handleLeave);
+        host.removeEventListener("pointercancel", handleLeave);
+        host.removeEventListener("blur", handleLeave);
+      }
       binding.hovered = false;
       stopBinding(binding);
       if (bindings.get(slot) === binding) {
@@ -1247,6 +1271,7 @@ export function createMotionController(options = {}) {
     const epoch = ++binding.epoch;
     const { promise, token } = acquireStoryLoad(name);
     binding.pendingLoad = { name, token };
+    busyBindings.add(binding);
     if (prevLoad) {
       releaseWaiter(prevLoad.name, prevLoad.token);
     }
@@ -1255,6 +1280,7 @@ export function createMotionController(options = {}) {
       .then((loaded) => {
         if (binding.pendingLoad?.token === token) {
           binding.pendingLoad = null;
+          syncBusy(binding);
         }
         releaseWaiter(name, token);
 
@@ -1296,7 +1322,7 @@ export function createMotionController(options = {}) {
   }
 
   function stopAll() {
-    for (const binding of [...bindings.values()]) {
+    for (const binding of [...busyBindings]) {
       stopBinding(binding);
     }
   }
@@ -1304,7 +1330,7 @@ export function createMotionController(options = {}) {
   function pauseAll() {
     if (disposed || globalPauseMask & PAUSE_MANUAL) return;
     globalPauseMask |= PAUSE_MANUAL;
-    for (const binding of [...bindings.values()]) {
+    for (const binding of [...busyBindings]) {
       applyPauseState(binding, "pause");
     }
   }
@@ -1312,7 +1338,7 @@ export function createMotionController(options = {}) {
   function resumeAll() {
     if (disposed || !(globalPauseMask & PAUSE_MANUAL)) return;
     globalPauseMask &= ~PAUSE_MANUAL;
-    for (const binding of [...bindings.values()]) {
+    for (const binding of [...busyBindings]) {
       applyResumeIfUnblocked(binding);
     }
   }
@@ -1361,6 +1387,7 @@ export function createMotionController(options = {}) {
       binding.dispose();
     }
     bindings.clear();
+    busyBindings.clear();
     activeRuns.clear();
     for (const entry of pendingLoads.values()) {
       if (!entry.aborted) {

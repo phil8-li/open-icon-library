@@ -11,7 +11,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-22
+- Last updated: 2026-12-23
 
 ## 1. Check prerequisites
 
@@ -35,10 +35,10 @@ Install the pinned GitHub tarball (commit `81779ac`, 2026-12-09):
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
 ```
 
-If you specifically want the latest `main` glyph refinements (commit `7725695`, 2026-12-21, 146 authored / 29 Lucide instead of 109 / 66), install:
+If you specifically want the latest `main` glyph refinements (commit `8e54741`, 2026-12-22, 146 authored / 29 Lucide instead of 109 / 66), install:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7725695917285eaaa8186affae3a73a7ecfb2f91
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/8e547416868d021670768634d8f8152872330df0
 ```
 
 ### Use in React 18+

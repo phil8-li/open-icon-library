@@ -10,7 +10,7 @@ Open-source monochrome SVG, combined sprite, and React interface icon library: 1
 
 ## What it includes
 
-The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ships 544 files (`109.6 kB` packed, `599.5 kB` unpacked) through a strict 16-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
+The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ships 544 files (`110.1 kB` packed, `601.6 kB` unpacked) through a strict 16-entry `package.json#files` allowlist with zero runtime dependencies and an optional peer dependency on `react >= 18`:
 
 | Surface | Count | In tarball | Notes |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ The package (`@phil8-li/open-icon-library`, v0.1.0, `"sideEffects": false`) ship
 
 The 175 glyphs span 4 sets (`core`: 112, `product`: 28, `lucide`: 26, `foundation`: 9) with 146 authored and 29 Lucide-derived icons (all 29 carrying `upstream` metadata, 7 Feather-derived). Of the 175 glyphs, 170 use a `0 0 24 24` viewBox, 27 carry directional `rtl: true` metadata, and 0 have sub-1u tight gaps or viewBox clipping.
 
-Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,071 B** (`680 B` gzip) via `./react` or **1,079 B** (`684 B` gzip) via `./icons/search`, versus **42,860 B** (`13,586 B` gzip) for `export *` across all 208 exports (2.50% of the full bundle). All 175 glyphs now have 100% 3-way parity across `svg/`, `sprite.svg`, and React (see [docs/ALIASES.md](docs/ALIASES.md) and [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
+Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `SearchIcon` alone outputs **1,078 B** (`691 B` gzip) via `./react` or **1,086 B** (`693 B` gzip) via `./icons/search`, versus **43,414 B** (`13,925 B` gzip) for `export *` across all 208 exports (2.48% of the full bundle). All 175 glyphs now have 100% 3-way parity across `svg/`, `sprite.svg`, and React (see [docs/ALIASES.md](docs/ALIASES.md) and [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
 
 ## Who it is for
 
@@ -45,7 +45,7 @@ Measured with `esbuild` 0.28.1 (minified ESM, `react` external), importing `Sear
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
 ```
 
-> **Pin note:** Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored and 66 Lucide-derived). If you want the 90 refined glyphs added on `main` (`7725695`, 2026-12-21; 146 authored and 29 Lucide-derived), use the `7725695` tarball URL documented in [setup.md](https://phil8-li.github.io/open-icon-library/setup.md).
+> **Pin note:** Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored and 66 Lucide-derived). If you want the 90 refined glyphs added on `main` (`8e54741`, 2026-12-22; 146 authored and 29 Lucide-derived), use the `8e54741` tarball URL documented in [setup.md](https://phil8-li.github.io/open-icon-library/setup.md).
 
 ### React (barrel or direct per-icon subpath)
 
@@ -68,10 +68,10 @@ import { createMotionController } from "@phil8-li/open-icon-library/motion"
 const motion = createMotionController({
   loadStory: (name) => import(`./my-stories/${name}.mjs`).then((m) => m.default),
 })
-const binding = motion.bind(buttonEl, slotEl, "search")
+const unbind = motion.bind(buttonEl, slotEl, "search")
 // Static by default, respects prefers-reduced-motion, pauses offscreen & on hidden tabs.
 // Clean up on unmount:
-binding.dispose()
+unbind()
 motion.dispose()
 ```
 
