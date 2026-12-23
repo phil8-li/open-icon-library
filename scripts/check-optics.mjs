@@ -46,7 +46,7 @@ function inspect(master, sizes) {
   const drawable = (error) => add("drawable", error.message, "a plain stroked or filled drawing", "Use only shapes, groups, fills and round strokes.")
   let m
   try {
-    m = measure(master.svg, master.name)
+    m = measure(master.svg, master.name, { gaps: false })
   } catch (error) {
     drawable(error)
     return { findings, row: { id: masterId(master), file: masterFile(master) }, picture: null }
