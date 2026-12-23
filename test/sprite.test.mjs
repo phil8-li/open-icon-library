@@ -1,0 +1,295 @@
+import assert from "node:assert/strict"
+import {
+  chmodSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import test from "node:test"
+import { createSprite, SPRITE_ROOT, spriteSymbol } from "../sprite.mjs"
+import { dispatch } from "../bin/open-icons.mjs"
+import { run as runSpriteCli } from "../bin/sprite.mjs"
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const icons = JSON.parse(readFileSync(join(ROOT, "icons.json"), "utf8"))
+
+function mulberry32(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function captureIo() {
+  let out = ""
+  let err = ""
+  return {
+    stdout: { write(chunk) { out += String(chunk) } },
+    stderr: { write(chunk) { err += String(chunk) } },
+    get out() { return out },
+    get err() { return err },
+  }
+}
+
+test("sprite.mjs has zero Node built-in imports and no icon name ends in -16", () => {
+  const src = readFileSync(join(ROOT, "sprite.mjs"), "utf8")
+  assert.doesNotMatch(src, /from\s+["']node:/, "sprite.mjs must stay browser-safe with no node: imports")
+  assert.deepEqual(
+    icons.filter((i) => i.name.endsWith("-16")).map((i) => i.name),
+    [],
+    "no icon name may end in -16 (reserved for compact sprite ids)",
+  )
+})
+
+test("createSprite with all names equals sprite.svg byte-for-byte", () => {
+  const spriteSvg = readFileSync(join(ROOT, "sprite.svg"), "utf8")
+  const generated = createSprite(icons, icons.map((i) => i.name))
+  assert.equal(generated, spriteSvg)
+  assert.equal(generated.split("\n")[0], SPRITE_ROOT)
+})
+
+test("createSprite matches full sprite across 500 fixed-seed random subsets with shuffles and repeats", () => {
+  const full = createSprite(icons, icons.map((i) => i.name))
+  const fullByName = new Map(
+    full
+      .split("\n")
+      .filter((line) => line.includes('<symbol id="icon-'))
+      .map((line) => [line.match(/id="icon-([^"]+)"/)[1], line]),
+  )
+  const indexByName = new Map(icons.map((icon, idx) => [icon.name, idx]))
+  const allNames = icons.map((i) => i.name)
+  const rand = mulberry32(20261223)
+
+  for (let round = 0; round < 500; round += 1) {
+    const pickCount = 1 + Math.floor(rand() * 25)
+    const input = []
+    for (let k = 0; k < pickCount; k += 1) {
+      const name = allNames[Math.floor(rand() * allNames.length)]
+      input.push(name)
+      if (rand() < 0.25) input.push(name) // deliberate repeats
+    }
+    const subset = createSprite(icons, input)
+    const lines = subset.split("\n")
+    assert.equal(lines[0], SPRITE_ROOT)
+    assert.equal(lines.at(-2), "</svg>")
+    assert.equal(lines.at(-1), "")
+
+    const symbolLines = lines.slice(1, -2)
+    const uniqueExpected = [...new Set(input)].sort((a, b) => indexByName.get(a) - indexByName.get(b))
+    assert.equal(symbolLines.length, uniqueExpected.length)
+    for (let i = 0; i < uniqueExpected.length; i += 1) {
+      assert.equal(symbolLines[i], fullByName.get(uniqueExpected[i]))
+    }
+  }
+})
+
+test("createSprite compact option emits #icon-<name>-16 only for icons with compactSvg", () => {
+  const withCompact = icons.find((i) => i.compactSvg)
+  const withoutCompact = icons.find((i) => !i.compactSvg)
+  assert.ok(withCompact && withoutCompact)
+
+  const out = createSprite(icons, [withCompact.name, withoutCompact.name], { compact: true })
+  assert.ok(out.includes(`id="icon-${withCompact.name}"`))
+  assert.ok(out.includes(`id="icon-${withCompact.name}-16"`))
+  assert.ok(out.includes(`id="icon-${withoutCompact.name}"`))
+  assert.ok(!out.includes(`id="icon-${withoutCompact.name}-16"`))
+})
+
+test("createSprite cssStroke rewrites root stroke-width on 24 and five non-24 grids without touching children", () => {
+  const synthetic = [
+    ...icons,
+    {
+      name: "grid-8",
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 4h6" stroke-width="0.5"/></svg>',
+    },
+    {
+      name: "grid-48",
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 24h40"/></svg>',
+    },
+  ]
+  const names = [
+    "search",
+    "task-inline-check", // 12
+    "download-chevron", // 16
+    "system-appearance", // 20
+    "grid-8", // 8
+    "grid-48", // 48
+    "disclosure-caret", // 8 fill-only
+    "shared-space", // 910 no root stroke
+  ]
+  const out = createSprite(synthetic, names, { cssStroke: true })
+  const sym = (id) => out.split("\n").find((l) => l.includes(`id="icon-${id}"`))
+
+  // 24-unit grid: plain var(--icon-stroke, N)
+  assert.match(sym("search"), /stroke-width="var\(--icon-stroke, 2\)"/)
+
+  // 5 non-24 grids: calc(var(--icon-stroke, M) * f) where M * f == N
+  const expectedNon24 = [
+    ["task-inline-check", 12, 1.8],
+    ["download-chevron", 16, 1.7],
+    ["system-appearance", 20, 1.75],
+    ["grid-8", 8, 1],
+    ["grid-48", 48, 4],
+  ]
+  for (const [name, w, n] of expectedNon24) {
+    const line = sym(name)
+    const m = line.match(/<symbol[^>]*stroke-width="calc\(var\(--icon-stroke,\s*([\d.]+)\)\s*\*\s*([\d.]+)\)"/)
+    assert.ok(m, `${name}: expected calc() stroke-width on symbol, got ${line}`)
+    const M = Number(m[1])
+    const f = Number(m[2])
+    assert.ok(Math.abs(f - w / 24) < 1e-5, `${name}: f=${f} vs ${w / 24}`)
+    assert.ok(Math.abs(M * f - n) < 1e-4, `${name}: M*f=${M * f} vs ${n}`)
+  }
+
+  // Child stroke-width untouched
+  assert.match(sym("grid-8"), /<path d="M1 4h6" stroke-width="0\.5"\/>/)
+  // Fill-only / non-stroked roots stay without stroke-width
+  assert.doesNotMatch(sym("disclosure-caret"), /--icon-stroke/)
+  assert.doesNotMatch(sym("shared-space"), /--icon-stroke/)
+
+  // Direct internal helper check
+  assert.match(
+    spriteSymbol("icon-search", icons.find((i) => i.name === "search").svg),
+    /^<symbol id="icon-search" /,
+  )
+})
+
+test("createSprite throws SPRITE_EMPTY and SPRITE_UNKNOWN_ICON with error.names and near-name hints", () => {
+  assert.throws(
+    () => createSprite(icons, []),
+    (err) => err.code === "SPRITE_EMPTY" && Array.isArray(err.names) && err.names.length === 0 && err.message.startsWith("SPRITE_EMPTY:"),
+  )
+  assert.throws(
+    () => createSprite(icons, ["  ", ""]),
+    (err) => err.code === "SPRITE_EMPTY",
+  )
+  assert.throws(
+    () => createSprite(icons, ["search", "serch", "arow-left"]),
+    (err) => {
+      assert.equal(err.code, "SPRITE_UNKNOWN_ICON")
+      assert.deepEqual(err.names, ["serch", "arow-left"])
+      assert.ok(err.message.startsWith("SPRITE_UNKNOWN_ICON:"))
+      assert.match(err.message, /search/)
+      assert.match(err.message, /arrow-left/)
+      return true
+    },
+  )
+})
+
+test("open-icons sprite CLI handles --names, --scan, ignores, warnings, --check, unknown names, and unwritable dir", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil-sprite-cli-"))
+  const roDir = join(dir, "readonly")
+  try {
+    // 1. --names to stdout
+    const io1 = captureIo()
+    const code1 = await dispatch(["sprite", "--names", "search,x,menu"], { cwd: dir, stdout: io1.stdout, stderr: io1.stderr })
+    assert.equal(code1, 0)
+    assert.equal(io1.out, createSprite(icons, ["search", "x", "menu"]))
+    assert.match(io1.err, /3 icons/)
+    assert.match(io1.err, /vs full sprite/)
+
+    // 2. Fixture folder for --scan
+    const src = join(dir, "src")
+    mkdirSync(join(src, "node_modules/pkg"), { recursive: true })
+    mkdirSync(join(src, ".hidden"), { recursive: true })
+    writeFileSync(
+      join(src, "page.html"),
+      '<svg><use href="#icon-search"/></svg>\n<svg><use href="#icon-thumbs-up-16"/></svg>\n',
+    )
+    writeFileSync(join(src, "App.vue"), '<template><use href="#icon-menu" /></template>\n')
+    writeFileSync(
+      join(src, "Nav.jsx"),
+      'const a = "#icon-x"\nconst b = `#icon-${name}`\nconst c = "#icon-" + id\n',
+    )
+    writeFileSync(join(src, "node_modules/pkg/ignored.js"), 'const x = "#icon-bell"\n')
+    writeFileSync(join(src, ".hidden/ignored.html"), '<use href="#icon-star"/>\n')
+    writeFileSync(join(dir, "linked.html"), '<use href="#icon-heart"/>\n')
+    symlinkSync(join(dir, "linked.html"), join(src, "sym.html"))
+    writeFileSync(join(src, "huge.html"), `<use href="#icon-clock"/>\n${"a".repeat(3 * 1024 * 1024)}`)
+
+    const outPath = join(dir, "icons.svg")
+    const io2 = captureIo()
+    const code2 = await runSpriteCli(["--scan", "src", "--out", "icons.svg", "--compact"], {
+      cwd: dir,
+      stdout: io2.stdout,
+      stderr: io2.stderr,
+    })
+    assert.equal(code2, 0)
+    const written = readFileSync(outPath, "utf8")
+    assert.equal(written, createSprite(icons, ["search", "thumbs-up", "menu", "x"], { compact: true }))
+    assert.ok(!written.includes("icon-bell"), "node_modules must be skipped")
+    assert.ok(!written.includes("icon-star"), "dot folders must be skipped")
+    assert.ok(!written.includes("icon-heart"), "symlinks must be skipped")
+    assert.ok(!written.includes("icon-clock"), "files over 2 MB must be skipped")
+    assert.match(io2.err, /Nav\.jsx:2:.*run time/)
+    assert.match(io2.err, /Nav\.jsx:3:.*run time/)
+
+    // 3. --check fresh & stale
+    const io3 = captureIo()
+    assert.equal(
+      await runSpriteCli(["--scan", "src", "--out", "icons.svg", "--compact", "--check"], {
+        cwd: dir,
+        stdout: io3.stdout,
+        stderr: io3.stderr,
+      }),
+      0,
+    )
+    writeFileSync(outPath, "stale\n")
+    const io4 = captureIo()
+    assert.equal(
+      await runSpriteCli(["--scan", "src", "--out", "icons.svg", "--compact", "--check"], {
+        cwd: dir,
+        stdout: io4.stdout,
+        stderr: io4.stderr,
+      }),
+      1,
+    )
+    assert.match(io4.err, /stale/)
+
+    // 4. Unknown name reports file and line
+    writeFileSync(join(src, "bad.html"), 'line1\n<use href="#icon-not-a-real-glyph"/>\n')
+    const io5 = captureIo()
+    assert.equal(
+      await runSpriteCli(["--scan", "src"], { cwd: dir, stdout: io5.stdout, stderr: io5.stderr }),
+      1,
+    )
+    assert.match(io5.err, /SPRITE_UNKNOWN_ICON/)
+    assert.match(io5.err, /bad\.html:2/)
+
+    // 5. Unwritable folder leaves existing file intact
+    mkdirSync(roDir)
+    const protectedFile = join(roDir, "keep.svg")
+    writeFileSync(protectedFile, "ORIGINAL_SPRITE_CONTENT\n")
+    chmodSync(roDir, 0o555)
+    const io6 = captureIo()
+    const code6 = await runSpriteCli(["--names", "search", "--out", "readonly/keep.svg"], {
+      cwd: dir,
+      stdout: io6.stdout,
+      stderr: io6.stderr,
+    })
+    chmodSync(roDir, 0o755)
+    assert.equal(code6, 1)
+    assert.equal(readFileSync(protectedFile, "utf8"), "ORIGINAL_SPRITE_CONTENT\n")
+
+    // 6. Dispatcher usage and exit codes
+    const ioHelp = captureIo()
+    assert.equal(await dispatch(["--help"], { cwd: dir, stdout: ioHelp.stdout, stderr: ioHelp.stderr }), 0)
+    assert.match(ioHelp.out, /open-icons sprite/)
+    const ioNoCmd = captureIo()
+    assert.equal(await dispatch([], { cwd: dir, stdout: ioNoCmd.stdout, stderr: ioNoCmd.stderr }), 2)
+    const ioBadCmd = captureIo()
+    assert.equal(await dispatch(["nope"], { cwd: dir, stdout: ioBadCmd.stdout, stderr: ioBadCmd.stderr }), 2)
+  } finally {
+    try { chmodSync(roDir, 0o755) } catch {}
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
