@@ -20,8 +20,9 @@ const SCAN_EXTS = new Set([
   ".js", ".mjs", ".jsx", ".ts", ".tsx",
   ".php", ".erb", ".twig",
 ])
-const DYNAMIC_RE = /#icon-\$\{|["'`]#icon-["'`]\s*\+/
-const STATIC_RE = /#icon-([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)(?![a-zA-Z0-9_$-])/g
+const ICON_PREFIX_RE = /#icon-/g
+const LITERAL_ID_RE = /^([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)/
+const DYNAMIC_AFTER_RE = /^(?:-|\$\{|\{|<\?|<%|\$|["'`]\s*(?:\+|\.\s*\$))/
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 
 const USAGE = `Usage:
@@ -111,36 +112,58 @@ function parseArgs(argv) {
   return { names, scanPaths, out, compact, cssStroke, check, help }
 }
 
-function collectFiles(targetPath, outFiles) {
-  const stat = lstatSync(targetPath)
-  if (stat.isSymbolicLink()) return
+function addLocation(map, key, loc) {
+  let list = map.get(key)
+  if (!list) {
+    list = []
+    map.set(key, list)
+  }
+  list.push(loc)
+}
+
+function collectFiles(targetPath, cwd, outFiles) {
+  const rel = relative(cwd, targetPath) || targetPath
+  let stat
+  try {
+    stat = lstatSync(targetPath)
+  } catch (err) {
+    return { error: `failed to read ${rel}: ${err.message}` }
+  }
+  if (stat.isSymbolicLink()) return null
   if (stat.isFile()) {
     if (SCAN_EXTS.has(extname(targetPath).toLowerCase()) && stat.size <= MAX_SCAN_BYTES) {
       outFiles.push(targetPath)
     }
-    return
+    return null
   }
-  if (!stat.isDirectory()) return
+  if (!stat.isDirectory()) return null
 
-  const entries = readdirSync(targetPath).sort(cmp)
+  let entries
+  try {
+    entries = readdirSync(targetPath).sort(cmp)
+  } catch (err) {
+    return { error: `failed to read ${rel}: ${err.message}` }
+  }
   for (const name of entries) {
     if (name === "node_modules" || name.startsWith(".")) continue
     const full = join(targetPath, name)
     let childStat
     try {
       childStat = lstatSync(full)
-    } catch {
-      continue
+    } catch (err) {
+      return { error: `failed to read ${relative(cwd, full) || full}: ${err.message}` }
     }
     if (childStat.isSymbolicLink()) continue
     if (childStat.isDirectory()) {
-      collectFiles(full, outFiles)
+      const err = collectFiles(full, cwd, outFiles)
+      if (err) return err
     } else if (childStat.isFile()) {
       if (SCAN_EXTS.has(extname(name).toLowerCase()) && childStat.size <= MAX_SCAN_BYTES) {
         outFiles.push(full)
       }
     }
   }
+  return null
 }
 
 function scanSources(scanPaths, cwd, stderr) {
@@ -150,55 +173,82 @@ function scanSources(scanPaths, cwd, stderr) {
     if (!existsSync(abs)) {
       return { error: `scan path does not exist: ${p}` }
     }
-    collectFiles(abs, files)
+    const err = collectFiles(abs, cwd, files)
+    if (err) return err
   }
 
   const found = []
   const locations = new Map()
+  const compactRefs = new Map()
   for (const file of files) {
     const rel = relative(cwd, file) || basename(file)
-    const lines = readFileSync(file, "utf8").split("\n")
-    for (let idx = 0; idx < lines.length; idx += 1) {
-      const line = lines[idx]
-      const lineNo = idx + 1
-      if (DYNAMIC_RE.test(line)) {
+    let content
+    try {
+      content = readFileSync(file, "utf8")
+    } catch (err) {
+      return { error: `failed to read ${rel}: ${err.message}` }
+    }
+
+    let lineNo = 1
+    let lastIdx = 0
+    ICON_PREFIX_RE.lastIndex = 0
+    for (const m of content.matchAll(ICON_PREFIX_RE)) {
+      for (let k = lastIdx; k < m.index; k += 1) {
+        if (content.charCodeAt(k) === 10) lineNo += 1
+      }
+      lastIdx = m.index
+
+      const after = content.slice(m.index + 6)
+      const idMatch = LITERAL_ID_RE.exec(after)
+      if (!idMatch) {
         stderr.write(
           `open-icons sprite: warning: ${rel}:${lineNo}: icon name built at run time; add static names with --names\n`,
         )
+        continue
       }
-      STATIC_RE.lastIndex = 0
-      for (const m of line.matchAll(STATIC_RE)) {
-        const raw = m[1]
-        const name = raw.endsWith("-16") && raw.length > 3 ? raw.slice(0, -3) : raw
-        found.push(name)
-        let locs = locations.get(name)
-        if (!locs) {
-          locs = []
-          locations.set(name, locs)
-        }
-        locs.push(`${rel}:${lineNo}`)
+      const raw = idMatch[1]
+      const rest = after.slice(raw.length)
+      if (DYNAMIC_AFTER_RE.test(rest)) {
+        stderr.write(
+          `open-icons sprite: warning: ${rel}:${lineNo}: icon name built at run time; add static names with --names\n`,
+        )
+        continue
+      }
+
+      const loc = `${rel}:${lineNo}`
+      if (/^[a-zA-Z0-9_]/.test(rest)) {
+        const badToken = after.match(/^([a-zA-Z0-9_-]+)/)[1]
+        found.push(badToken)
+        addLocation(locations, badToken, loc)
+        continue
+      }
+
+      if (raw.endsWith("-16") && raw.length > 3) {
+        const base = raw.slice(0, -3)
+        found.push(base)
+        addLocation(locations, base, loc)
+        addLocation(compactRefs, base, loc)
+      } else {
+        found.push(raw)
+        addLocation(locations, raw, loc)
       }
     }
   }
 
-  return { found, locations }
+  return { found, locations, compactRefs }
 }
 
 function writeAtomic(filePath, content) {
   const dir = dirname(filePath)
   const tmp = join(dir, `.${basename(filePath)}.tmp-${process.pid}-${randomBytes(4).toString("hex")}`)
-  let written = false
   try {
     writeFileSync(tmp, content, "utf8")
-    written = true
     renameSync(tmp, filePath)
   } catch (err) {
-    if (written) {
-      try {
-        unlinkSync(tmp)
-      } catch {
-        // Ignore cleanup failure when directory is not writable.
-      }
+    try {
+      unlinkSync(tmp)
+    } catch {
+      // Ignore cleanup failure when the temporary file was never created or cannot be unlinked.
     }
     throw err
   }
@@ -225,6 +275,7 @@ export async function run(argv, { cwd = process.cwd(), stdout = process.stdout, 
 
   const allNames = [...parsed.names]
   let locations = new Map()
+  let compactRefs = new Map()
   if (parsed.scanPaths.length > 0) {
     const scan = scanSources(parsed.scanPaths, cwd, stderr)
     if (scan.error) {
@@ -233,6 +284,7 @@ export async function run(argv, { cwd = process.cwd(), stdout = process.stdout, 
     }
     allNames.push(...scan.found)
     locations = scan.locations
+    compactRefs = scan.compactRefs
   }
 
   const icons = JSON.parse(readFileSync(join(PKG_ROOT, "icons.json"), "utf8"))
@@ -257,6 +309,26 @@ export async function run(argv, { cwd = process.cwd(), stdout = process.stdout, 
     return 1
   }
 
+  if (compactRefs.size > 0) {
+    const byName = new Map(icons.map((icon) => [icon.name, icon]))
+    const missingCompact = []
+    for (const [name, locs] of compactRefs.entries()) {
+      if (!sprite.includes(`id="icon-${name}-16"`)) {
+        const icon = byName.get(name)
+        const hint = icon?.compactSvg
+          ? "pass --compact to include 16 px compact symbols"
+          : `"${name}" has no 16 px compact master; use #icon-${name} instead`
+        missingCompact.push(`  "#icon-${name}-16" at ${locs.join(", ")} (${hint})`)
+      }
+    }
+    if (missingCompact.length > 0) {
+      stderr.write(
+        `open-icons sprite: scanned compact symbol${missingCompact.length === 1 ? "" : "s"} missing from sprite:\n${missingCompact.join("\n")}\n`,
+      )
+      return 1
+    }
+  }
+
   const uniqueCount = new Set(allNames).size
   const rawBytes = Buffer.byteLength(sprite)
   const gzipBytes = gzBytes(sprite)
@@ -269,7 +341,15 @@ export async function run(argv, { cwd = process.cwd(), stdout = process.stdout, 
 
   if (parsed.check) {
     const outPath = resolve(cwd, parsed.out)
-    const current = existsSync(outPath) ? readFileSync(outPath, "utf8") : null
+    let current = null
+    if (existsSync(outPath)) {
+      try {
+        current = readFileSync(outPath, "utf8")
+      } catch (err) {
+        stderr.write(`open-icons sprite: failed to read ${parsed.out}: ${err.message}\n`)
+        return 1
+      }
+    }
     if (current !== sprite) {
       stderr.write(`open-icons sprite: stale ${parsed.out} (${summary}). Re-run without --check to update.\n`)
       return 1

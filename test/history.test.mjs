@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -16,19 +17,41 @@ import { buildHistory, drawingDigest, drawingOf } from "../scripts/build-history
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
-function copyRepo(label, { includeGit = false } = {}) {
+function copyRepo(label, { includeGit = false, includeAeo = false, includeInventory = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), `oil-hist-${label}-`))
-  for (const rel of [
+  const items = [
     "package.json",
     "icons.json",
     "coverage.json",
+    "excluded.json",
     "history.json",
     "sprite.svg",
     "sprite.mjs",
     "svg",
     "scripts",
-  ]) {
+  ]
+  if (includeInventory) {
+    items.push("create-icon.mjs", "stroke.mjs")
+  }
+  if (includeAeo) {
+    items.push(
+      "tools",
+      "site",
+      "index.html",
+      "index.md",
+      "setup.md",
+      "llms.txt",
+      "compare",
+      "robots.txt",
+      "sitemap.xml",
+      "inventory.json",
+    )
+  }
+  for (const rel of items) {
     cpSync(join(ROOT, rel), join(dir, rel), { recursive: true })
+  }
+  if (includeInventory && existsSync(join(ROOT, "node_modules"))) {
+    symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
   }
   if (includeGit) {
     execFileSync("git", ["init", "-q"], { cwd: dir })
@@ -191,6 +214,78 @@ test("two clean rebuilds without git or prior generated outputs give identical b
     const second = cleanBuild()
     assert.deepEqual(first, second)
     assert.equal(existsSync(join(dir, "drawings.mjs")), false, "drawings.mjs must not be generated")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("sync-assets preserves upstream.changes after a release closes and merges later --modified parts", () => {
+  const dir = copyRepo("preserve-changes", { includeGit: false })
+  try {
+    const file = join(dir, "svg/compass.svg")
+    const catalogPath = join(dir, "icons.json")
+    const pkgPath = join(dir, "package.json")
+
+    writeFileSync(file, readFileSync(file, "utf8").replace('r="10"', 'r="9"'))
+    assert.equal(runNode(["scripts/sync-assets.mjs", "--modified", "compass"], dir).ok, true)
+    assert.equal(runNode(["scripts/build-history.mjs"], dir).ok, true)
+    assert.equal(runNode(["scripts/build-history.mjs", "--release", "2026-12-24"], dir).ok, true)
+
+    // Plain sync-assets after release closes must keep upstream.changes intact
+    assert.equal(runNode(["scripts/sync-assets.mjs", "--check"], dir).ok, true)
+    assert.equal(runNode(["scripts/sync-assets.mjs"], dir).ok, true)
+    const afterClose = JSON.parse(readFileSync(catalogPath, "utf8")).find((i) => i.name === "compass")
+    assert.deepEqual(afterClose.upstream.changes, ["primary"])
+
+    // Later compact modification in 0.3.0 must merge into ["primary", "compact"] rather than overwrite
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8"))
+    writeFileSync(pkgPath, JSON.stringify({ ...pkg, version: "0.3.0" }, null, 2) + "\n")
+    writeFileSync(join(dir, "svg/compact/compass.svg"), readFileSync(file, "utf8"))
+    assert.equal(runNode(["scripts/sync-assets.mjs", "--modified", "compass"], dir).ok, true)
+    const afterCompact = JSON.parse(readFileSync(catalogPath, "utf8")).find((i) => i.name === "compass")
+    assert.deepEqual(afterCompact.upstream.changes, ["primary", "compact"])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("rolling back a 16 px compact master succeeds and records <name>@16 in removed", () => {
+  const dir = copyRepo("compact-rollback", { includeGit: false, includeInventory: true })
+  try {
+    rmSync(join(dir, "svg/compact/thumbs-up.svg"))
+    const syncRes = runNode(["scripts/sync-assets.mjs"], dir)
+    assert.equal(syncRes.ok, true, syncRes.out)
+    const invRes = runNode(["scripts/build-inventory.mjs"], dir)
+    assert.equal(invRes.ok, true, invRes.out)
+    const histRes = runNode(["scripts/build-history.mjs"], dir)
+    assert.equal(histRes.ok, true, histRes.out)
+
+    const hist = JSON.parse(readFileSync(join(dir, "history.json"), "utf8"))
+    assert.ok(hist.releases[1].removed.includes("thumbs-up@16"))
+
+    // Removing the primary icon without deprecation still fails with HISTORY_REMOVED
+    rmSync(join(dir, "svg/thumbs-up.svg"))
+    assert.throws(
+      () => buildHistory(dir),
+      (err) => err.code === "HISTORY_REMOVED" && err.message.includes("thumbs-up"),
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("aeo-gen --check passes without git history (shallow clone and no .git)", () => {
+  const dir = copyRepo("aeo-nogit", { includeGit: false, includeAeo: true })
+  try {
+    assert.equal(existsSync(join(dir, ".git")), false)
+    // Generate once to ensure checkout's generated files match source-only output
+    const gen = runNode(["tools/aeo-gen.mjs"], dir)
+    assert.equal(gen.ok, true, gen.out)
+    const chk = runNode(["tools/aeo-gen.mjs", "--check"], dir)
+    assert.equal(chk.ok, true, chk.out)
+    const sitemap = readFileSync(join(dir, "sitemap.xml"), "utf8")
+    const entity = JSON.parse(readFileSync(join(dir, "tools/entity.json"), "utf8"))
+    assert.ok(sitemap.includes(`<lastmod>${entity.updatedDate}</lastmod>`))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

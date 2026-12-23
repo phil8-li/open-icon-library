@@ -172,8 +172,10 @@ export function buildHistory(rootDir = ROOT, { check = false, releaseDate = null
 
   for (const key of [...prior.keys()].sort(cmp)) {
     if (!current.has(key)) {
-      const base = key.endsWith("@16") ? key.slice(0, -3) : key
-      if (!deprecatedBefore.has(base) && !deprecatedBefore.has(key)) {
+      const isCompact = key.endsWith("@16")
+      const base = isCompact ? key.slice(0, -3) : key
+      const compactOnlyRollback = isCompact && current.has(base)
+      if (!compactOnlyRollback && !deprecatedBefore.has(base) && !deprecatedBefore.has(key)) {
         undeprecated.push(key)
       }
       removed.push(key)

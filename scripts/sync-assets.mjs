@@ -172,14 +172,17 @@ for (const icon of icons) {
       const currentCompact = icon.compactSvg ? drawingDigest(icon.compactSvg) : undefined
       const changedParts = []
       if (currentPrimary !== closedPrimary) changedParts.push("primary")
-      if (currentCompact !== closedCompact) changedParts.push("compact")
+      if (currentCompact !== undefined && currentCompact !== closedCompact) changedParts.push("compact")
 
       if (changedParts.length > 0) {
         if (modified.has(icon.name) && !check) {
           if (!icon.upstream || typeof icon.upstream !== "object") {
             fail(`${icon.name}: missing upstream metadata for --modified`)
           }
-          icon.upstream.changes = changedParts
+          const prev = Array.isArray(icon.upstream.changes) ? icon.upstream.changes : []
+          icon.upstream.changes = ["primary", "compact"].filter(
+            (part) => prev.includes(part) || changedParts.includes(part),
+          )
         } else {
           const declared = Array.isArray(icon.upstream?.changes) ? icon.upstream.changes : []
           const missing = changedParts.filter((part) => !declared.includes(part))
@@ -190,8 +193,6 @@ for (const icon of icons) {
             )
           }
         }
-      } else if (icon.upstream?.changes && !check) {
-        delete icon.upstream.changes
       }
     }
   }

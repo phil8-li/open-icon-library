@@ -44,19 +44,30 @@ function editDistance(a, b) {
   return prev[n]
 }
 
-function nearNames(query, candidates, max = 3) {
+const MAX_HINT_NAMES = 5
+const MAX_DISPLAY_NAMES = 10
+const MAX_DISPLAY_LEN = 64
+
+function nearNames(query, candidates, max = 3, maxCatalogLen = 64) {
   const q = String(query).toLowerCase()
+  if (!q || q.length > maxCatalogLen + 16 || q.length > 128) return []
   const limit = Math.max(2, Math.floor(q.length / 2) + 1)
   const scored = []
   for (const name of candidates) {
-    const d = editDistance(q, name)
     const contains = q.length >= 2 && (name.includes(q) || q.includes(name))
+    if (!contains && Math.abs(q.length - name.length) > limit) continue
+    const d = editDistance(q, name)
     if (d <= limit || contains) {
       scored.push([contains ? Math.min(d, 1.5) : d, name])
     }
   }
   scored.sort((x, y) => (x[0] - y[0]) || cmp(x[1], y[1]))
   return scored.slice(0, max).map(([, name]) => name)
+}
+
+function formatDisplayName(name) {
+  const s = String(name)
+  return s.length > MAX_DISPLAY_LEN ? `${s.slice(0, MAX_DISPLAY_LEN - 3)}...` : s
 }
 
 function makeError(code, message, names) {
@@ -93,13 +104,20 @@ export function spriteSymbol(id, svg, options = {}) {
 export function createSprite(icons, names, options = {}) {
   const { compact = false, cssStroke = false } = options ?? {}
   const requested = new Set()
+  const invalid = new Set()
+  let hasEmpty = false
   if (names != null) {
     for (const raw of names) {
-      const name = typeof raw === "string" ? raw.trim() : ""
+      if (typeof raw !== "string") {
+        invalid.add(String(raw))
+        continue
+      }
+      const name = raw.trim()
       if (name) requested.add(name)
+      else hasEmpty = true
     }
   }
-  if (requested.size === 0) {
+  if (requested.size === 0 && invalid.size === 0) {
     throw makeError(
       "SPRITE_EMPTY",
       "no icon names provided. Pass at least one icon name from icons.json.",
@@ -115,19 +133,25 @@ export function createSprite(icons, names, options = {}) {
     }
   }
 
-  const unknown = []
+  const unknown = [...invalid]
+  if (hasEmpty) unknown.push("")
   for (const name of requested) {
     if (!byName.has(name)) unknown.push(name)
   }
   if (unknown.length > 0) {
     const catalogNames = [...byName.keys()]
-    const details = unknown.map((name) => {
-      const hints = nearNames(name, catalogNames, 3)
-      return hints.length ? `"${name}" (did you mean ${hints.join(", ")}?)` : `"${name}"`
+    const maxCatalogLen = catalogNames.reduce((m, s) => (s.length > m ? s.length : m), 0)
+    const shown = unknown.slice(0, MAX_DISPLAY_NAMES)
+    const details = shown.map((name, idx) => {
+      const label = `"${formatDisplayName(name)}"`
+      if (idx >= MAX_HINT_NAMES) return label
+      const hints = nearNames(name, catalogNames, 3, maxCatalogLen)
+      return hints.length ? `${label} (did you mean ${hints.join(", ")}?)` : label
     })
+    const more = unknown.length > MAX_DISPLAY_NAMES ? `; and ${unknown.length - MAX_DISPLAY_NAMES} more` : ""
     throw makeError(
       "SPRITE_UNKNOWN_ICON",
-      `unknown icon${unknown.length === 1 ? "" : "s"}: ${details.join("; ")}. Check icon names against icons.json.`,
+      `unknown icon${unknown.length === 1 ? "" : "s"}: ${details.join("; ")}${more}. Check icon names against icons.json.`,
       unknown,
     )
   }
