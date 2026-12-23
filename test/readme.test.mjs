@@ -176,7 +176,7 @@ test("README.md install pin matches tools/entity.json and is checked against git
   const pinnedPkg = JSON.parse(pinnedPkgRaw)
   if (pinnedPkg.version !== pkg.version) {
     t.diagnostic(
-      `pinned commit ${sha.slice(0, 7)} is behind (${pinnedPkg.version} vs ${pkg.version}); release lead moves the pin last`,
+      `pinned commit ${sha.slice(0, 7)} is behind (${pinnedPkg.version} vs ${pkg.version}); move the pin with tools/set-install-pin.mjs after the last change`,
     )
     return
   }
