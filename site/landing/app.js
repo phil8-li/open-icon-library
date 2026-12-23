@@ -360,10 +360,15 @@ function loadEngine() {
     enginePromise = Promise.all([
       import("../engine/player.mjs"),
       import("../engine/stories.mjs"),
-    ]).then(([playerMod, storiesMod]) => ({
-      player: new playerMod.IconMotionPlayer(storiesMod.ICON_STORIES),
-      stories: storiesMod.ICON_STORIES,
-    }));
+    ])
+      .then(([playerMod, storiesMod]) => ({
+        player: new playerMod.IconMotionPlayer(storiesMod.ICON_STORIES),
+        stories: storiesMod.ICON_STORIES,
+      }))
+      .catch((err) => {
+        enginePromise = null;
+        throw err;
+      });
   }
   return enginePromise;
 }
@@ -416,7 +421,13 @@ let heroDispose = null;
 
 async function playHeroGlyph() {
   if (!stageEls.glyph || !stageEls.board) return;
-  const { player, stories } = await loadEngine();
+  let engine;
+  try {
+    engine = await loadEngine();
+  } catch {
+    return;
+  }
+  const { player, stories } = engine;
   if (!heroDispose) {
     heroDispose = player.bindHost(stageEls.board, stageEls.glyph, activeHeroIcon);
   }
@@ -756,7 +767,17 @@ bEls.animateToggle?.addEventListener("click", async () => {
   browserState.animateHover = next;
   bEls.animateToggle.setAttribute("aria-checked", String(next));
   if (next && !loadedEngine) {
-    loadedEngine = await loadEngine();
+    try {
+      loadedEngine = await loadEngine();
+    } catch {
+      if (browserState.animateHover === next) {
+        browserState.animateHover = false;
+        bEls.animateToggle.setAttribute("aria-checked", "false");
+        announce("Could not load animation engine");
+      }
+      return;
+    }
+    if (browserState.animateHover !== next) return;
   }
   renderBrowser();
   updateInspector();
@@ -765,7 +786,13 @@ bEls.animateToggle?.addEventListener("click", async () => {
 
 bEls.inspPreview?.addEventListener("click", async () => {
   if (!browserState.selected || reducedMq.matches) return;
-  if (!loadedEngine) loadedEngine = await loadEngine();
+  if (!loadedEngine) {
+    try {
+      loadedEngine = await loadEngine();
+    } catch {
+      return;
+    }
+  }
   if (!inspDispose) {
     inspDispose = loadedEngine.player.bindHost(bEls.inspPreview, bEls.inspPreview, browserState.selected.name);
   }
@@ -825,7 +852,13 @@ function hydrateShowcaseSamples() {
   const bindAll = async () => {
     if (bound) return;
     bound = true;
-    const eng = loadedEngine || (await loadEngine());
+    let eng;
+    try {
+      eng = loadedEngine || (await loadEngine());
+    } catch {
+      bound = false;
+      return;
+    }
     loadedEngine = eng;
     for (const btn of root.querySelectorAll(".anim-sample")) {
       const name = btn.dataset.sampleIcon;
@@ -842,7 +875,7 @@ function hydrateShowcaseSamples() {
       const svg = parseIconSvg(icon.svg, { size: 24, strokeWidth: 2 });
       if (svg) slot.replaceChildren(svg);
     }
-    btn.addEventListener("pointerenter", () => void bindAll(), { once: true });
+    btn.addEventListener("pointerenter", () => void bindAll());
     btn.addEventListener("click", async () => {
       await bindAll();
       if (!reducedMq.matches && slot && loadedEngine) {
@@ -920,7 +953,12 @@ function renderFooterGlyph() {
 
 async function playFooterGlyph() {
   if (!ftEls.glyph || !ftEls.sel || reducedMq.matches) return;
-  const eng = loadedEngine || (await loadEngine());
+  let eng;
+  try {
+    eng = loadedEngine || (await loadEngine());
+  } catch {
+    return;
+  }
   loadedEngine = eng;
   if (!ftDispose) {
     ftDispose = eng.player.bindHost(ftEls.sel, ftEls.glyph, ftState.icon);

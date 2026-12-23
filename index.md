@@ -12,18 +12,18 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-22
+- **Last updated:** 2026-12-23
 
 ## Verified library facts
 
 - **Master SVGs:** 175 standalone monochrome (`currentColor`) glyphs in `svg/`, plus 2 compact 16 px masters (`thumbs-up` and `thumbs-down`) in `svg/compact/` (177 SVG files total).
 - **Geometry:** 170 of 175 glyphs on a `0 0 24 24` viewBox; 166 of 169 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
-- **Sets and provenance (on main, `7725695`):** 112 core, 28 product, 26 lucide, 9 foundation (146 authored, 29 Lucide-derived, including 7 Feather-derived).
+- **Sets and provenance (on main, `8e54741`):** 112 core, 28 product, 26 lucide, 9 foundation (146 authored, 29 Lucide-derived, including 7 Feather-derived).
 - **Combined SVG sprite:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (primary masters only).
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). 100% 3-way parity across SVG, sprite, and React.
-- **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,071 B versus 42,860 B for `export *` (2.50%, measured with esbuild 0.28.1, `react` external).
-- **Package archive:** 544 files (109.6 kB packed, 599.5 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 37 tests across 7 files (`npm test`).
+- **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,078 B versus 43,414 B for `export *` (2.48%, measured with esbuild 0.28.1, `react` external).
+- **Package archive:** 544 files (110.1 kB packed, 601.6 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Tests:** 47 tests across 8 files (`npm test`).
 
 ## Motion stories, directions, and agent skills (repository-only)
 
@@ -41,7 +41,7 @@ The following assets live in the GitHub repository and are excluded from the str
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
 ```
 
-Note: Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored / 66 Lucide). Commit `7725695` (2026-12-21, `main`) includes refined glyphs (146 authored / 29 Lucide), 208 React exports, per-icon subpaths, on-demand motion, the interactive site, and the agent skills. See [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) for the `7725695` URL.
+Note: Commit `81779ac` (2026-12-09) is the pinned tarball release (175 glyphs, 200 React exports; 109 authored / 66 Lucide). Commit `8e54741` (2026-12-22, `main`) includes refined glyphs (146 authored / 29 Lucide), 208 React exports, per-icon subpaths, on-demand motion, the interactive site, and the agent skills. See [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) for the `8e54741` URL.
 
 ### React
 
