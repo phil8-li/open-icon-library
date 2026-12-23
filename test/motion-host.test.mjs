@@ -145,6 +145,11 @@ function createDom({ observers: withObservers = true } = {}) {
       record("childList", this)
       return node
     }
+    getRootNode() {
+      let at = this
+      while (at.parentNode) at = at.parentNode
+      return at === body ? globalThis.document : at
+    }
     after(node) {
       this.parentNode.insertBefore(node, this.nextSibling)
     }
@@ -238,6 +243,7 @@ function createDom({ observers: withObservers = true } = {}) {
   }
   globalThis.document = {
     hidden: false,
+    getElementById: (id) => body.querySelector(`#${id}`),
     addEventListener: (_, fn) => visibility.add(fn),
     removeEventListener: (_, fn) => visibility.delete(fn),
   }
@@ -657,6 +663,107 @@ test("inline styles that the host writes during a story show at once and stay af
   }
 })
 
+test("a display that the host writes during a story is the one after it", () => {
+  const styles = [null, "display: block;", "color: red; display: block;", "color: red;", ""]
+  const writes = {
+    "hides the icon": (at) => at.style.setProperty("display", "none"),
+    "shows it another way": (at) => at.style.setProperty("display", "inline-block", "important"),
+    "clears its display": (at) => at.style.setProperty("display", ""),
+    "removes the attribute": (at) => at.removeAttribute("style"),
+    "writes a new text": (at) => at.setAttribute("style", "display:none"),
+    "writes two at once": (at) => (at.style.setProperty("display", "none"), at.style.setProperty("color", "blue")),
+    "hides, then changes a colour": [(at) => at.style.setProperty("display", "none"), (at) => at.style.setProperty("color", "blue")],
+    "changes a colour, then removes the attribute": [(at) => at.style.setProperty("color", "blue"), (at) => at.removeAttribute("style")],
+    "hides it, then shows it again": [(at) => at.style.setProperty("display", "none"), (at) => at.style.setProperty("display", "")],
+  }
+  for (const observers of [true, false]) {
+    for (const style of styles) {
+      for (const [name, write] of Object.entries(writes)) {
+        const scene = hoverScene({ observers }, { attrs: style === null ? {} : { style } })
+        const { dom, slot, icon, motion } = scene
+        const twin = dom.el("svg", style === null ? {} : { style })
+        try {
+          for (const step of [write].flat()) {
+            step(icon)
+            step(twin)
+            dom.settle()
+            const hidden = twin.style.getPropertyValue("display") === "none"
+            if (observers) assert.equal(shown(slot).length, hidden ? 0 : 1, `${style}, ${name}: during the story`)
+          }
+          assert.equal(motion.getStats().activeRuns, 1)
+          motion.stop(slot)
+          // Without an observer nobody sees that a value came and went, and an empty attribute may be missing.
+          const rest = (at) => (observers ? at.getAttribute("style") : at.getAttribute("style") || null)
+          assert.equal(rest(icon), rest(twin), `${style}, ${name}: after it`)
+          scene.finish()
+        } finally {
+          dom.restore()
+        }
+      }
+    }
+  }
+})
+
+test("a copy that cannot be placed leaves the page as it was", () => {
+  const broken = new Error("broken")
+  const faults = {
+    "no style object methods": ({ icon }) => void (icon.style = {}),
+    "the insert throws": ({ icon }) => void (icon.after = () => { throw broken }),
+    "the first observe() throws": () => void (globalThis.MutationObserver.prototype.observe = () => { throw broken }),
+    "the second observe() throws": () => {
+      const { observe } = globalThis.MutationObserver.prototype
+      let calls = 0
+      globalThis.MutationObserver.prototype.observe = function (...args) {
+        if (++calls === 2) throw broken
+        observe.apply(this, args)
+      }
+    },
+  }
+  for (const [name, breakIt] of Object.entries(faults)) {
+    const dom = createDom()
+    try {
+      const icon = dom.el("svg", { style: "display:block" })
+      const slot = dom.el("span", {}, [icon])
+      dom.body.insertBefore(slot, null)
+      const before = slot.html
+      const errors = []
+      const motion = createMotionController({ stories: { s: story() }, onError: (error) => errors.push(error.code) })
+      motion.bind(slot, slot, "s")
+      breakIt({ icon })
+      assert.equal(motion.play(slot), null, name)
+      assert.deepEqual(errors, ["stage-failed"], name)
+      assert.equal(slot.html, before, name)
+      motion.dispose()
+      assert.deepEqual(dom.leaks(), NO_LEAKS, name)
+    } finally {
+      dom.restore()
+    }
+  }
+})
+
+test("either after() or insertBefore() is enough to place the copy", () => {
+  for (const missing of ["after", "insertBefore"]) {
+    const dom = createDom()
+    try {
+      const icon = dom.el("svg")
+      const slot = dom.el("span", {}, [icon])
+      dom.body.insertBefore(slot, null)
+      const insert = slot.insertBefore.bind(slot)
+      if (missing === "after") icon.after = undefined
+      else {
+        slot.insertBefore = undefined
+        icon.after = (node) => insert(node, icon.nextSibling)
+      }
+      const run = new MotionStoryRun(slot, icon, story())
+      assert.deepEqual(slot.children, [icon, run.stageSvg], `without ${missing}()`)
+      run.cancel()
+      assert.deepEqual(slot.children, [icon])
+    } finally {
+      dom.restore()
+    }
+  }
+})
+
 test("ids that the drawing refers to are renamed in the copy, after the story has set up", () => {
   const dom = createDom()
   try {
@@ -687,6 +794,73 @@ test("ids that the drawing refers to are renamed in the copy, after the story ha
     assert.equal(title.id, "title")
     run.cancel()
     assert.equal(icon.html, before)
+  } finally {
+    dom.restore()
+  }
+})
+
+test("a new id in the copy is free in the whole page, and the host's later references get it too", () => {
+  const dom = createDom()
+  try {
+    const make = () => dom.el("svg", { style: "filter: url(#f); color: red;" }, [
+      dom.el("filter", { id: "f" }),
+      dom.el("linearGradient", { id: "g", n: "first" }),
+      dom.el("linearGradient", { id: "g", n: "second" }),
+      dom.el("linearGradient", { id: "g-fx" }),
+      dom.el("linearGradient", { id: "late" }),
+      dom.el("path", { fill: "url(#g)", stroke: "URL(#g-fx)", style: "fill: url( #g );" }),
+    ])
+    const icons = [make(), make()]
+    const slots = icons.map((icon) => dom.el("span", {}, [icon]))
+    for (const slot of slots) dom.body.insertBefore(slot, null)
+    const before = dom.body.html
+    const motion = createMotionController({ stories: { s: story() } })
+    const runs = slots.map((slot) => (motion.bind(slot, slot, "s"), motion.play(slot)))
+    const target = (run, value) => {
+      const [, id] = /url\(\s*#([^\s)]+)/i.exec(value)
+      const found = dom.body.querySelectorAll(`#${id}`)
+      assert.ok(found.length && found.every((node) => run.stageSvg.contains(node)), `${value} finds only parts of its own copy`)
+      return found
+    }
+    const check = () => {
+      for (const run of runs) {
+        const path = run.stageSvg.children[5]
+        const [filter, first, second, suffixed] = run.stageSvg.children
+        // Of two equal ids one browser uses the first and another the last, so both get the new one.
+        assert.deepEqual(target(run, path.getAttribute("fill")), [first, second])
+        assert.deepEqual(target(run, path.getAttribute("stroke")), [suffixed])
+        assert.deepEqual(target(run, path.getAttribute("style")), [first, second])
+        assert.deepEqual(target(run, run.stageSvg.style.getPropertyValue("filter")), [filter])
+      }
+    }
+    check()
+    icons[0].style.setProperty("color", "blue")
+    icons[1].setAttribute("mask", "url(#late)")
+    icons[1].setAttribute("fill", "#late")
+    dom.settle()
+    check()
+    assert.equal(runs[0].stageSvg.style.getPropertyValue("color"), "blue")
+    assert.deepEqual(target(runs[1], runs[1].stageSvg.getAttribute("mask")), [runs[1].stageSvg.children[4]])
+    assert.equal(runs[1].stageSvg.getAttribute("fill"), "#late")
+    motion.stopAll()
+    icons[0].style.setProperty("color", "red")
+    icons[1].removeAttribute("mask")
+    icons[1].removeAttribute("fill")
+    assert.equal(dom.body.html, before)
+    motion.dispose()
+  } finally {
+    dom.restore()
+  }
+})
+
+test("an svg stand-in without querySelector() still plays", () => {
+  const scene = hoverScene()
+  const { slot, icon, motion, dom } = scene
+  try {
+    const cloneNode = icon.cloneNode.bind(icon)
+    icon.cloneNode = () => Object.assign(cloneNode(), { querySelector: undefined })
+    assert.equal(motion.play(slot).state, "running")
+    scene.finish()
   } finally {
     dom.restore()
   }
@@ -742,6 +916,28 @@ test("play() starts nothing when an onDone callback has removed the binding", ()
   }
 })
 
+test("a held story ends when an element that holds the icon moves inside the slot and then leaves", () => {
+  const scene = hoverScene({}, { wrap: true, holds: true })
+  const { dom, slot, holder, icon, motion } = scene
+  try {
+    dom.frame(500)
+    const other = dom.el("div")
+    slot.insertBefore(other, null)
+    other.insertBefore(holder, null)
+    dom.settle()
+    assert.equal(motion.getStats().activeRuns, 1, "a move inside the slot does not end the story")
+    assert.equal(shown(slot).length, 1)
+    other.removeChild(holder)
+    dom.settle()
+    assert.equal(motion.getStats().activeRuns, 0)
+    assert.deepEqual(holder.children, [icon])
+    assert.equal(icon.getAttribute("style"), null)
+    scene.finish()
+  } finally {
+    dom.restore()
+  }
+})
+
 test("a second controller never takes the copy of the first one for the host's icon", () => {
   for (const swapped of [true, false]) {
     const scene = hoverScene()
@@ -781,6 +977,15 @@ function playSequence(random, observers) {
   const host = dom.el("button", {}, [slot])
   dom.body.insertBefore(host, null)
   const model = []
+  // Icons whose `display` the host wrote. Ours stands in the same place of the text, so the order can differ, and only that.
+  const reordered = new Set()
+  // Attributes are a set. Declarations have an order, which counts for every icon that is not in `reordered`.
+  const inOrder = (node, html) => {
+    const [, tag, rest] = /^<svg([^>]*)>(.*)$/.exec(html) ?? [html, "", html]
+    const sorted = (text) => `style="${text.split(/;\s*/).sort().join("; ")}"`
+    const attrs = (tag.match(/[\w-]+="[^"]*"/g) ?? []).sort().join(" ")
+    return (reordered.has(node) ? attrs.replace(/style="([^"]*)"/, (_, text) => sorted(text)) : attrs) + rest
+  }
   // The host's record of each node, written only by the host.
   const want = new Map()
   const place = (node, index) => {
@@ -803,6 +1008,7 @@ function playSequence(random, observers) {
   }
   const records = new Map()
   const icons = () => model.filter((node) => node.tagName === "svg")
+  const wantShown = () => icons().filter((node) => records.get(node).style.getPropertyValue("display") !== "none")
   place(makeIcon(), 0)
   records.set(model[0], model[0].cloneNode())
 
@@ -859,6 +1065,17 @@ function playSequence(random, observers) {
       const value = pick(["red", "blue", ""])
       if (node) change(node, (at) => at.style.setProperty("color", value))
     },
+    display() {
+      const node = pick(icons())
+      const value = pick(["none", "block", "inline-block", ""])
+      reordered.add(node)
+      if (node) change(node, (at) => at.style.setProperty("display", value))
+    },
+    styleText() {
+      const node = pick(icons())
+      const value = pick([null, "color: green;", "display: block; color: green;"])
+      if (node) change(node, (at) => (value === null ? at.removeAttribute("style") : at.setAttribute("style", value)))
+    },
     drawing() {
       const node = pick(icons())
       const d = `M${++made} 1`
@@ -901,7 +1118,7 @@ function playSequence(random, observers) {
       // Order of the host's own nodes, at every step and in both modes.
       assert.deepEqual(slot.children.filter((node) => model.includes(node)), model, "order of the host's nodes")
       if (!observers) continue
-      assert.equal(shown(slot).length, icons().length, "each icon shows exactly once")
+      assert.equal(shown(slot).length, wantShown().length, "each icon that the host shows is there exactly once")
       for (const copy of slot.querySelectorAll("[data-fx-active]")) {
         const original = slot.children[slot.children.indexOf(copy) - 1]
         assert.equal(original?.style.getPropertyValue("display"), "none", "the copy follows its original")
@@ -915,7 +1132,7 @@ function playSequence(random, observers) {
     motion.dispose()
     dom.settle()
     assert.deepEqual(slot.children, model, "after dispose the slot holds the host's nodes")
-    for (const node of model) assert.equal(node.html, want.get(node), "attribute by attribute")
+    for (const node of model) assert.equal(inOrder(node, node.html), inOrder(node, want.get(node)), "attribute by attribute")
     for (const node of want.keys()) assert.notEqual(node.style.getPropertyPriority("display"), "important", "a removed node is not left hidden")
     assert.deepEqual(dom.leaks(), NO_LEAKS)
     return changesDuringStory
