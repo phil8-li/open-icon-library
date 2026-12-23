@@ -149,32 +149,54 @@ const ERROR_HELP = {
 /** @type {WeakMap<Element, MotionStoryRun>} The run of each host `<svg>` and of each copy, across controllers. */
 const runsBySvg = new WeakMap();
 
+const ID_REFERENCE = /(^|url\()\s*["']?#([^\s"')]+)/gi;
+let copyIds = 0;
+
 /**
- * `url(#a)` and `href="#a"` find the first `a` in the document. That one is inside the hidden
- * original, where gradients, clips and masks do not work, so the copy gets ids of its own.
+ * `url(#a)` and `href="#a"` in the copy can find the `a` inside the hidden original, where
+ * gradients, clips and masks do not work. So the parts of the copy that are used get ids of their own.
+ * Returns the function that rewrites one value, for what the host writes on its `<svg>` later.
  */
 function renameReferencedIds(stage) {
-  if (!stage.querySelector("[id]")) return;
+  if (!stage.querySelector?.("[id]")) return (value) => value;
   const nodes = [stage, ...stage.querySelectorAll("*")];
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const used = new Set();
-  for (const { attributes } of nodes) {
-    for (const attr of attributes) {
-      if (attr.localName !== "href" && !attr.value.includes("url(")) continue;
-      attr.value = attr.value.replace(/(?:^|url\(["']?)#([^\s"')]+)/g, (ref, id) => {
-        if (!byId.has(id)) return ref;
-        used.add(id);
-        return `${ref}-fx`;
-      });
+  const root = stage.getRootNode?.();
+  // All nodes with one id: Chromium uses the first of them and WebKit the last, so they stay together.
+  const byId = new Map();
+  for (const node of nodes) {
+    if (!byId.has(node.id)) byId.set(node.id, []);
+    byId.get(node.id).push(node);
+  }
+  const names = new Map();
+  const rename = (id) => {
+    let name = `${id}-fx`;
+    while (byId.has(name) || root?.getElementById?.(name)) name = `${id}-fx${++copyIds}`;
+    for (const node of byId.get(id)) node.id = name;
+    names.set(id, name);
+  };
+  const rewrite = (value, isHref) =>
+    value.replace(ID_REFERENCE, (ref, start, id) => {
+      // Without `url(` it is a reference in an `href` only. In a `fill`, `#abc` is a colour.
+      if (!byId.has(id) || !(start || isHref)) return ref;
+      if (!names.has(id)) rename(id);
+      return ref.slice(0, -id.length) + names.get(id);
+    });
+  for (const node of nodes) {
+    for (const attr of node.attributes) {
+      const value = rewrite(attr.value, attr.localName === "href");
+      if (value === attr.value) continue;
+      // A content security policy can block the attribute, but not `cssText`.
+      if (attr.localName === "style") node.style.cssText = value;
+      else attr.value = value;
     }
   }
-  for (const id of used) byId.get(id).id += "-fx";
+  return rewrite;
 }
 
 /**
  * Shows `stage` in the place of the host's `<svg>`, as its next sibling, and hides the original.
  * Follows what the host does to its own nodes, and calls `onLost` when the picture is no longer
- * the one that the story moves.
+ * the one that the story moves. Throws with the page unchanged when any step fails.
  */
 function placeStage(slot, original, stage, onLost) {
   const parent = original.parentNode;
@@ -186,28 +208,40 @@ function placeStage(slot, original, stage, onLost) {
   ];
   const isHidden = () => read("display").join() === "none,important";
   const isPlaced = () => original.parentNode === parent && slot.contains(original);
+  const place = () => {
+    if (typeof original.after === "function") original.after(stage);
+    else parent.insertBefore(stage, original.nextSibling);
+  };
 
+  // The host's own style: its text, and its `display` under ours. `hiddenText` is the text with ours
+  // in it. Both texts are undefined after the host wrote another property: then the browser's form is right.
+  let text;
   let display;
+  let hiddenText;
   const hide = () => {
+    const now = original.getAttribute("style");
+    // An empty text is what is left of ours when the host clears a `display` that it never had.
+    if (now || text !== null) text = now;
     display = read("display");
     style.setProperty("display", "none", "important");
+    hiddenText = original.getAttribute("style");
   };
 
   let names = Array.from(style);
-  const text = original.getAttribute("style");
-  parent.insertBefore(stage, original.nextSibling);
-  hide();
-  const hiddenText = original.getAttribute("style");
+  let rewrite = (value) => value;
 
   // As one text, because a shorthand with var() has no value to copy property by property.
   // Then put back the styles that only the story wrote.
   const followStyle = () => {
+    // Our own write, which the observer reports too.
+    if (original.getAttribute("style") === hiddenText) return;
     const own = Array.from(stage.style)
       .filter((name) => !names.includes(name))
       .map((name) => [name, ...read(name, stage)]);
     names = Array.from(style);
-    stage.style.cssText = style.cssText;
-    if (!isHidden()) hide();
+    stage.style.cssText = rewrite(style.cssText);
+    if (isHidden()) hiddenText = text = undefined;
+    else hide();
     for (const args of [...own, ["display", ...display]]) stage.style.setProperty(...args);
   };
 
@@ -221,42 +255,55 @@ function placeStage(slot, original, stage, onLost) {
         const value = original.getAttribute(attributeName);
         if (attributeName === "style") followStyle();
         else if (value === null) stage.removeAttribute(attributeName);
-        else stage.setAttribute(attributeName, value);
+        else stage.setAttribute(attributeName, rewrite(value));
       } else if (original.contains(target)) {
         // The host drew another picture, and the tracks point at the old parts.
         return onLost();
       }
     }
-    if (original.nextSibling !== stage) parent.insertBefore(stage, original.nextSibling);
+    if (original.nextSibling !== stage) place();
   };
 
   const observer = typeof MutationObserver === "function" ? new MutationObserver(follow) : null;
-  observer?.observe(original, {
-    attributes: true,
-    childList: true,
-    characterData: true,
-    subtree: true,
-  });
-  // One node in the usual case; more when the slot wraps the <svg> in other elements.
-  for (let node = parent; observer && node; node = node === slot ? null : node.parentNode) {
-    observer.observe(node, { childList: true });
+
+  /** Stop, remove the copy and give the original its `display` back, unless the host wrote another. */
+  const remove = () => {
+    observer?.disconnect();
+    stage.remove();
+    if (isHidden()) {
+      const untouched = original.getAttribute("style") === hiddenText;
+      style.setProperty("display", ...display);
+      // The browser writes the text in its own form, and leaves an empty attribute behind.
+      if (untouched && text && original.getAttribute("style") !== text) {
+        original.setAttribute("style", text);
+      }
+    }
+    if (text === null && original.getAttribute("style") === "") original.removeAttribute("style");
+  };
+
+  hide();
+  try {
+    place();
+    observer?.observe(original, {
+      attributes: true,
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    // The whole slot, because the host can move an element between the slot and the <svg>.
+    observer?.observe(slot, { childList: true, subtree: true });
+  } catch (error) {
+    remove();
+    throw error;
   }
 
   return {
     isPlaced,
     follow,
+    remove,
     observed: Boolean(observer),
-    /** Stop, remove the copy and give the original its `display` back, unless the host wrote another. */
-    remove() {
-      observer?.disconnect();
-      stage.remove();
-      if (!isHidden()) return;
-      const untouched = original.getAttribute("style") === hiddenText;
-      style.setProperty("display", ...display);
-      // The browser writes the text in its own form, and leaves an empty attribute behind.
-      if (!untouched || original.getAttribute("style") === text) return;
-      if (text === null) original.removeAttribute("style");
-      else original.setAttribute("style", text);
+    renameIds() {
+      rewrite = renameReferencedIds(stage);
     },
   };
 }
@@ -494,7 +541,7 @@ export class MotionStoryRun {
     if (!this._idsRenamed) {
       // Not in the constructor: a story may look up its parts by id while it sets up.
       this._idsRenamed = true;
-      renameReferencedIds(this.stageSvg);
+      this._stage.renameIds();
     }
     const t = Math.max(0, Math.min(this.duration, ms));
     this.currentTime = t;

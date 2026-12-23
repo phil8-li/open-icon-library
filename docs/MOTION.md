@@ -59,6 +59,7 @@ shows the new icon in the next frame.
    | A sibling, or the order of siblings | Goes on. The copy stays next to its original. |
    | Anything inside the `<svg>` | Ends. Your new drawing shows. |
    | The `<svg>` or a parent inside the slot is removed or replaced | Ends. What you rendered stays. |
+   | An element that holds the `<svg>` moves inside the slot | Goes on. |
    | The slot leaves the document | Ends at the next frame, or when you unbind if no frame is due. |
 
 4. A story ends when it is complete, cancelled, or the pointer leaves a held story and it has played back. The copy is
@@ -67,7 +68,8 @@ shows the new icon in the next frame.
    When `play()` replaces a story whose callback starts the next one, `play()` gives that next story. Only `play(slot, { story })`
    wins over the callback: the callback's own `play()` then gives `null`.
 
-After a run the slot has only your nodes, and their attributes are as you left them.
+After a run the slot has only your nodes, and their attributes are as you left them. That includes a `display` that you write
+during the story: the icon that you hide is hidden at once, and stays hidden.
 
 If the story runs in an environment without `MutationObserver`, the clock checks the position of the icon before each frame
 instead. Changes to attributes and to the drawing then show when the story ends.
@@ -82,7 +84,7 @@ could not start.
 | `story-load-failed` | `loadStory()` threw or rejected | The path it uses, and the network |
 | `story-invalid` | `loadStory()` gave a value without `animate()` | The export. A dynamic `import()` gives a module: return `module.default` |
 | `story-threw` | `animate()`, a morph, `onTime`, `onHeld`, `onDone` or a clean-up threw | The story, or the callback you added |
-| `stage-failed` | The copy cannot be placed | The `<svg>` must have a parent element |
+| `stage-failed` | The copy cannot be placed. The page is then as it was before | The `<svg>` must have a parent element |
 
 `onError({ code, story, slot, cause })` gets every failure. `story` is `null` for an inline story, and `slot` is `null` for
 `preload()`. When several icons wait for one file, each of them reports. If `onError` itself throws, that error goes to
@@ -101,8 +103,10 @@ A `MotionStoryRun` that you create yourself is different: its constructor, `star
 - A listener on the `<svg>` itself does not fire on the copy. Put it on the control.
 - Use one controller for each slot. If a second one starts a story on the same icon, the first story ends.
 - Do not write `display: none !important` on the `<svg>` during a story. The runtime cannot tell it from its own value.
-- Ids inside the drawing that its own attributes refer to, such as `fill="url(#sky)"`, get the suffix `-fx` in the copy after
-  `animate()` has run. Keep the element, not its id, when a later callback needs it. The icons of this library have no ids.
+- If your `<svg>` has no `style` attribute and you set an empty one during a story, it is gone after the story.
+- Ids inside the drawing that its own attributes refer to, such as `fill="url(#sky)"`, get a new name in the copy after
+  `animate()` has run: `sky-fx`, or with a number when the page already has that id. Keep the element, not its id, when a later
+  callback needs it. A reference that you write on the `<svg>` during the story is renamed too. The icons of this library have no ids.
 - A `<style>` element inside your `<svg>` that uses an id, as a selector or in `url(#id)`, does not work in the copy. Use attributes.
 - Someone who selects `slot > svg` during a story finds your hidden `<svg>` first, then the copy.
 
@@ -114,4 +118,4 @@ node scripts/stress-motion.mjs --cycles 100 --icons 200 --json
 ```
 
 `test/motion-host.test.mjs` plays 2,000 random sessions of host changes and stories against a plain model of the slot, with a
-fixed seed. The stress run counts timers, frames, observers and listeners that stay after 20,000 mounts. Both use a mock DOM.
+fixed seed, and checks each case in this file. The stress run counts timers, frames, observers and listeners that stay after 20,000 mounts. Both use a mock DOM.
