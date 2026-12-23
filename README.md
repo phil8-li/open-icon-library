@@ -1,55 +1,84 @@
 # Open Icon Library
 
-Open-source monochrome SVG, subset sprite, and React interface icon library: 175 glyphs on a 24-unit grid, 208 tree-shakable React exports, 175 per-icon subpaths, a pure subset sprite builder and CLI, release digest history, and an optional on-demand motion runtime. Zero runtime dependencies, MIT licensed. Maintained by Haoyang (Phil) Li (`phil8-li`).
+175 monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, no runtime dependency.
 
-- **Live browser:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
-- **Setup guide:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) · **LLM index:** [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) · **Compare & FAQ:** [compare/](https://phil8-li.github.io/open-icon-library/compare/)
-- **Docs:** [API](docs/API.md) · [Compatibility](docs/COMPATIBILITY.md) · [Migration](docs/MIGRATION.md) · [Search](docs/SEARCH.md) · [Optics](docs/OPTICS.md) · [Motion](docs/MOTION.md) · [Accessibility & RTL](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+- **Browse the icons:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
+- **For coding agents:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) to install and check, [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) for the facts, [AGENTS.md](AGENTS.md) to change the library
+
+It is for product interfaces: toolbars, menus, buttons, status rows. It has no brand logos, no two-colour or layered icons, and no wrapper for Vue, Svelte, Angular, SwiftUI or Android. You label your controls; the library draws the icon.
 
 ## Install
 
-`@phil8-li/open-icon-library` is not on the public npm registry (`npm install @phil8-li/open-icon-library` returns HTTP 404). Install from the pinned GitHub commit tarball:
+`@phil8-li/open-icon-library` is not on the npm registry. Install it from a pinned commit:
 
 ```sh
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d
 ```
 
+You need Node.js 22, 24 or 26 for the command, and React 18 or newer only for the React components.
+
 ## Quick start
 
-### React (barrel or per-icon subpath)
+### 1. Find the icon
 
-```tsx
-import { SearchIcon } from "@phil8-li/open-icon-library/react"
-import ArrowRight from "@phil8-li/open-icon-library/icons/arrow-right"
-
-<button aria-label="Search"><SearchIcon size={16} /></button>
-<button aria-label="Next"><ArrowRight size={16} rtl={isRtl} /></button>
+```sh
+npx --no open-icons find delete item --limit 3
 ```
 
-Components forward refs, default to `size = 24`, scale strokes proportionally when `absoluteStrokeWidth` is true, swap icons with a 16 px master in `svg/compact/` (marked by `compactSvg` in [icons.json](icons.json)) for positive numeric `size <= 16`, mirror the 27 directional glyphs when `rtl={true}`, hide decorative icons (`aria-hidden="true"`, `focusable="false"`), and set `role="img"` when `aria-label` or `aria-labelledby` is provided.
+```text
+trash-2   0.67  Trash        delete, item
+file-x-2  0.40  Remove file  delete
+archive   0.39  Archive      delete, item
+```
 
-### Subset SVG sprite (HTML, Vue, Svelte, or React)
+The first column is the icon id. It gives you every address: `icons/trash-2`, `svg/trash-2.svg` and `#icon-trash-2`. `--no` stops npx from downloading another package with the same command name.
 
-Ship only the symbols your pages reference with the `open-icons` command (`--no` prevents npm from fetching an unrelated package when this package is not installed):
+### 2. Use it in React
+
+```tsx
+import Trash from "@phil8-li/open-icon-library/icons/trash-2"
+import { ArrowRight, Search } from "@phil8-li/open-icon-library/react"
+
+export function Toolbar({ isRtl = false }) {
+  return (
+    <div>
+      <button type="button" aria-label="Delete"><Trash size={16} /></button>
+      <button type="button" aria-label="Search"><Search size={16} /></button>
+      <button type="button" aria-label="Next"><ArrowRight size={16} rtl={isRtl} /></button>
+    </div>
+  )
+}
+```
+
+Both import forms give the same component. One icon costs 693 B after minify and gzip.
+
+### Or use it in HTML, Vue, Svelte or a template
+
+Write `#icon-<id>` in your page:
+
+```html
+<button type="button" aria-label="Search">
+  <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="/icons.svg#icon-search"></use></svg>
+</button>
+```
+
+Then build a sprite with only the icons that your files name. Run this in a project that has the folders `src` and `public`:
 
 ```sh
 npx --no open-icons sprite --scan src --names search,menu,x --out public/icons.svg
 ```
 
-`--scan src` collects literal `#icon-<name>` references from HTML, Vue, Svelte, JSX, and templates (and warns on run-time expressions). List icons rendered through a wrapper component (such as `<Icon name="search" />` below) with `--names`, or omit `--names` when every reference is a literal `#icon-<name>`. Pass `--compact` to add `#icon-<name>-16` symbols and `--css-stroke` to vary stroke weight per `<use>` with `--icon-stroke`. You can also build a subset in code with `createSprite(icons, names, options)` from `@phil8-li/open-icon-library/sprite`.
+`--scan` finds each literal `#icon-<id>`. It cannot read a name that your code builds at run time, so it prints a warning and you add that name with `--names`. Serve the file from the same origin, or paste it once into the page and write `href="#icon-search"`. The sprite itself takes no space.
 
-For plain HTML, inline `public/icons.svg` (or the full `sprite.svg`, whose root is hidden with 0 px layout shift) once and reference symbols by id:
-
-```html
-<svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
-```
-
-In React apps with many icons, a subset sprite paired with a small `<use>` component cuts gzipped wire bytes compared to per-icon JS modules (raw bytes are larger; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). Pass the names used by `<Icon name="..." />` through `--names`:
+In a React app with many icons, such a sprite with this component is smaller after gzip than one module per icon ([sizes](docs/PERFORMANCE.md)). Paste the sprite into your HTML once:
 
 ```tsx
 import { createElement as h } from "react"
+import type { SVGProps } from "react"
 
-export function Icon({ name, size = 24, ...props }) {
+type Props = SVGProps<SVGSVGElement> & { name: string; size?: number | string }
+
+export function Icon({ name, size = 24, ...props }: Props) {
   const labeled = Boolean(props["aria-label"] || props["aria-labelledby"])
   return h(
     "svg",
@@ -66,61 +95,65 @@ export function Icon({ name, size = 24, ...props }) {
 }
 ```
 
-Flip only the 27 directional icons (`inventory.json#rtlMirrored`) in RTL layouts:
-
-```css
-[dir="rtl"] .icon-mirror { transform: scaleX(-1); }
-```
-
 ### Optional on-demand motion
+
+`slotEl` is the element around your `<svg>`, and `buttonEl` is the control. The story is yours; the package ships none.
 
 ```js
 import { createMotionController } from "@phil8-li/open-icon-library/motion"
 
 const motion = createMotionController({
-  loadStory: (name) => import(`./my-stories/${name}.mjs`).then((m) => m.default),
+  stories: {
+    search: {
+      duration: 400,
+      animate(svg, run) {
+        run.track(svg, { rotate: (ms) => Math.sin((ms / 400) * Math.PI) * 12 })
+      },
+    },
+  },
   onError: ({ code, story, cause }) => console.error(code, story, cause),
 })
 const unbind = motion.bind(buttonEl, slotEl, "search")
-// Static by default, respects prefers-reduced-motion, pauses offscreen & on hidden tabs.
+// The icon turns when the pointer enters the button. Clean up:
 unbind()
 motion.dispose()
 ```
 
-The icon can be swapped, resized, moved or removed during a story: the story moves a copy beside your `<svg>`, and your own nodes stay in place. `onError` gets every story that fails to load, is not a story, or throws. See [the motion runtime](docs/MOTION.md) for node ownership, the error table and a React example.
+Your own nodes stay in place, also when React changes the icon in the middle of a story. [Motion](docs/MOTION.md) has a full React example.
 
-## What ships
+## Main ideas
 
-The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 23 allowlisted entries (570 files, 140.1 kB packed, 731.5 kB unpacked):
+| Word | Meaning |
+| --- | --- |
+| **id** | The name of an icon, for example `arrow-right`. It never changes. One id gives the module, the SVG file and the sprite symbol |
+| **master** | The hand-drawn SVG file on a grid of 24 units. Everything else is generated from it |
+| **16 px master** | A simpler drawing for 16 px and below. 19 dense icons have one. React switches by itself; a sprite needs `--compact` |
+| **alias** | A second React name for the same component, such as `SearchIcon` for `Search` |
+| **meaning** | The words that search uses, in `semantics.json`: actions, objects, states, a suggested label, and "use that icon instead" hints |
+| **mirror rule** | 27 icons point in the reading direction. Only these flip in a right-to-left layout, and only when you ask |
+| **story** | One short movement for one icon. It plays on a copy, never on your node |
 
-| Surface | Entry / path | Notes |
-| --- | --- | --- |
-| Standalone SVGs | `./svg/*` | 175 primary masters + 19 compact 16 px masters (`svg/compact/`); `currentColor`, round caps/joins |
-| Subset sprite & CLI | `./sprite`, `open-icons sprite` | Pure `createSprite(icons, names, options)` + `--scan` / `--names` / `--compact` / `--css-stroke` / `--check` |
-| Semantic search | `./search`, `./semantics.json`, `open-icons find` | Offline: finds an icon id from plain words. 175 records ([docs/SEARCH.md](docs/SEARCH.md)) |
-| Combined sprite | `./sprite.svg` | All 175 primary `#icon-<name>` symbols, hidden root (0 px layout shift) |
-| React components | `./react`, `./icons/*` | 208 named exports (175 components + 33 aliases); `SearchIcon` is 1,063 B / 693 B gzip (esbuild 0.28.1) |
-| Stroke & motion | `./stroke`, `./motion` | Framework-free `resolveIconStroke()`; standalone reduced-motion-safe motion runtime |
-| Data manifests | `./icons.json`, `./inventory.json`, `./history.json`, `./coverage.json`, `./excluded.json` | Catalog, geometry/RTL inventory, per-release SHA-256 digests, concept map, exclusions |
+## Limits
 
-All 175 canonical names exist in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (at `<= 16 px`, React swaps icons with a compact master; sprites need `--compact`). Repository-only surfaces (excluded from the archive): 175 spring-physics stories (`site/engine/`, 9,280 lines), 137 original direction specimens (`site/directions/`, 4 families, no brand affiliation), and 6 MIT agent skills (`skills/`).
+- An icon is one colour, the colour of the text around it.
+- Search knows English words only. You can add your own words.
+- A sprite in another file must come from the same origin.
+- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 570 files, 139.9 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- Not tested: Safari, Firefox, phones, screen readers, webpack, Rollup and Windows. The [compatibility matrix](docs/COMPATIBILITY.md) says what was.
 
-## Local development and verification
+## Documents
 
-Requires Node.js 22, 24, or 26 (Node 24 recommended):
-
-```sh
-git clone https://github.com/phil8-li/open-icon-library.git
-cd open-icon-library && npm ci
-npm run dev                 # http://localhost:4190/
-npm run test:regression     # full test suite + sync/inventory/history/AEO checks
-node check.mjs --only static && node tools/aeo-audit.mjs
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/HANDOFF.md](docs/HANDOFF.md).
+| You want to | Read |
+| --- | --- |
+| look up a name, an option or a type | [API](docs/API.md) |
+| know what fails, and what to do then | [Limits and errors](docs/LIMITS.md), [Troubleshooting](docs/TROUBLESHOOTING.md) |
+| use one part well | [Search](docs/SEARCH.md), [Motion](docs/MOTION.md), [Accessibility and RTL](docs/ACCESSIBILITY.md), [React names](docs/ALIASES.md) |
+| upgrade, or go back to 0.1.0 | [Migration](docs/MIGRATION.md), [Changelog](CHANGELOG.md) |
+| judge it | [Compatibility](docs/COMPATIBILITY.md), [Performance](docs/PERFORMANCE.md), [Compare with other libraries](https://phil8-li.github.io/open-icon-library/compare/) |
+| change it | [Contributing](CONTRIBUTING.md), [Architecture](docs/ARCHITECTURE.md), [Optics rules](docs/OPTICS.md), [Tests](docs/TESTING.md), [Handoff](docs/HANDOFF.md) |
 
 ## License
 
-- Original glyphs, code, skills, and site: [MIT License](LICENSE).
-- 29 Lucide-derived glyphs (including 7 from Feather): [LICENSE-lucide.txt](LICENSE-lucide.txt) (ISC / MIT).
-- Self-hosted fonts under `site/fonts/`: SIL Open Font License 1.1.
+- Original icons, code, skills and site: [MIT](LICENSE).
+- 29 icons come from Lucide, 7 of them from Feather before that: [LICENSE-lucide.txt](LICENSE-lucide.txt) (ISC and MIT).
+- The fonts of the site, in `site/fonts/`: SIL Open Font License 1.1.

@@ -1,37 +1,34 @@
-# Open Icon Library handoff
+# Maintenance handoff
 
-The `/stroke` entry computes a stroke for the actual view box without React. The React renderer shares that computation. Non-numeric CSS sizes keep their original stroke.
+For the next maintainer. The rules are in [AGENTS.md](../AGENTS.md), the reasons in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Start here
+## State
 
-Read [AGENTS.md](../AGENTS.md), [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), and [API reference](API.md). Exercise `resolveIconStroke(size, strokeWidth, absolute, viewBoxWidth)` and `createSprite(icons, names, options)` before changing implementations.
+- `package.json` says 0.2.0, and its release is closed in `history.json`. The next change of a drawing needs a higher version.
+- Nothing is on the npm registry and there is no release tag for 0.2.0. Users install a commit.
+- The site deploys from `main` with `.github/workflows/pages.yml`. `.github/workflows/test.yml` runs the checks on Node.js 22, 24 and 26.
 
-An icon appears in a compact toolbar, a large menu, and a static export. In React, pass `absoluteStrokeWidth` when you need a constant rendered stroke width across numeric sizes; in subset sprites, pass `--css-stroke` and set `--icon-stroke`. Inlining `sprite.svg` adds 0 px of layout shift.
+## Release
 
-## Updating a glyph
+1. Raise `version` in `package.json`, run `npm install --package-lock-only`, and set `softwareVersion` in `tools/entity.json`. Do this before the first change of a drawing.
+2. Make the changes. After each one, run the four generators (see [AGENTS.md](../AGENTS.md#commands)).
+3. Write [CHANGELOG.md](../CHANGELOG.md). Update the numbers that moved: `npm pack --dry-run` gives the archive, and the tests print the sizes. They stand in `tools/entity.json`, `README.md`, `DESIGN.md` and `index.html`.
+4. Run `npm run test:regression`, `npm run test:stress`, `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
+5. Close the record: `node scripts/build-history.mjs --release YYYY-MM-DD`. Use the same date in `CHANGELOG.md` and as `updatedDate` in `tools/entity.json`. Commit.
+6. Move the install pin to that commit: `node tools/set-install-pin.mjs <40-character-sha> YYYY-MM-DD`. Commit this alone, as the last commit. It changes `tools/entity.json`, `README.md` and the generated pages, and nothing else.
+7. Push `main`, and wait for both workflows. Then install from the address in the README in an empty project.
 
-Edit `svg/` (and optionally `svg/compact/`) for geometry, and `icons.json` for aliases and RTL eligibility. Run the generators in order:
+A commit cannot hold its own SHA, so the pin always names the commit before it. `commit` in the closed release stays `null` until a later commit writes the SHA there.
 
-```sh
-node scripts/sync-assets.mjs           # --authored <names> to re-attribute or --modified <names> for Lucide adjustments
-node scripts/build-inventory.mjs
-node scripts/build-history.mjs
-node tools/aeo-gen.mjs
-```
+If a release is wrong, do not edit its record. Move the pin back to the last good commit, and fix forward with a new version.
 
-Never edit generated modules (`sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*`, `inventory.json`, or generated AEO files) by hand. `history.json` is a source record: never rebuild it from scratch. When closing a release, run `node scripts/build-history.mjs --release YYYY-MM-DD`. When updating the pinned install commit SHA in `tools/entity.json`, `README.md`, and AEO files, run `node tools/set-install-pin.mjs <40-char-sha>`.
+## Known gaps
 
-## Verification
+- No Safari, Firefox, phone, screen reader or Windows run. No Vue, Svelte or Angular app. See [COMPATIBILITY.md](COMPATIBILITY.md).
+- `./motion` is larger than its goal, and 1,000 stories at once have no time to spare in a frame. See [PERFORMANCE.md](PERFORMANCE.md).
+- Nobody outside the project has judged the 17 new small drawings.
+- 18 drawings have a written exception in `scripts/optics-exceptions.json`. Each one is a candidate for a better drawing.
+- `test/fixtures/search/blind.tsv` was used to widen the words, so it guards against a loss but proves no new quality.
+- The search boxes of the site still say "name, alias, or set", although they also understand a need such as "throw this away".
 
-Run `npm run test:regression`, `node check.mjs --only static`, and `node tools/aeo-audit.mjs` on Node 22, 24, and 26. See [docs/TESTING.md](TESTING.md) for the full command map (`test:smoke`, `test:regression`, `test:integration`, `test:performance`, `test:stress`, `test:soak`, `test:compatibility`).
-
-- `test/readme.test.mjs` packs the archive, installs it in a clean temporary directory, links React, imports every specifier in `README.md`, runs the motion block, and verifies the pinned install SHA.
-- `test/compat.test.mjs` checks every `0.1.0` contract item (`test/fixtures/contract-0.1.0.json`), compiles a consumer of `0.1.0` and one of the new entries under `bundler` and `nodenext`, and rehearses upgrade/downgrade (`0.2.0` -> `0.1.0` -> `0.2.0`).
-- `test/sprite.test.mjs` checks `createSprite()` against `sprite.svg`, 500 fixed-seed random subsets, `compact` and `cssStroke` on 24-unit and non-24 grids, error codes, and the `open-icons sprite` CLI.
-- `test/history.test.mjs` checks `HISTORY_CLOSED`, `HISTORY_STALE`, `HISTORY_REMOVED`, `--release`, the history-backed Lucide provenance guard (in 1-commit clones and without `.git`), and byte-identical clean rebuilds.
-
-Record the commit, operating system, exact command, and any unverified case (such as Safari, Firefox, real mobile devices, screen readers, or native Xcode builds) when handing work to the next maintainer. Pass only public, reproducible examples between projects.
-
-## Related library
-
-[Open Design System](https://github.com/phil8-li/open-design-system) — Use semantic size roles while preserving each source view box.
+When you hand over a change, write down the commit, the system, the exact commands and what you did not test.

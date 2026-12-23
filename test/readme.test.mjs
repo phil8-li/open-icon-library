@@ -194,3 +194,39 @@ test("README.md install pin matches tools/entity.json and is checked against git
     assert.ok(pinnedPkg.bin?.[binName], `pinned commit ${sha.slice(0, 7)} is missing bin ${binName}`)
   }
 })
+
+test("the documents name every entry, public name and error code, and every link between them works", () => {
+  const read = (file) => readFileSync(join(ROOT, file), "utf8")
+  const files = ["README.md", "AGENTS.md", "CHANGELOG.md", "CONTRIBUTING.md", "DESIGN.md", ...readdirSync(join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)]
+
+  // GitHub makes a heading's anchor from its text: lower case, no punctuation, hyphens for spaces.
+  const prose = (file) => read(file).replace(/^ *```[\s\S]*?^ *```$/gm, "")
+  const anchors = (file) => [...prose(file).matchAll(/^#+ (.+)$/gm)].map(([, text]) => text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-"))
+  const broken = []
+  for (const file of files) {
+    for (const [, target] of prose(file).matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^[a-z]+:/.test(target)) continue
+      const [path, anchor] = target.split("#")
+      const at = path ? join(dirname(file), path) : file
+      if (!existsSync(join(ROOT, at)) || (anchor && !anchors(at).includes(anchor))) broken.push(`${file}: ${target}`)
+    }
+  }
+  assert.deepEqual(broken, [])
+
+  const api = read("docs/API.md")
+  const missing = []
+  for (const entry of Object.keys(JSON.parse(read("package.json")).exports)) {
+    if (!api.includes(`…${entry.slice(1).replace("*", "<id>")}`)) missing.push(`docs/API.md: ${entry}`)
+  }
+  for (const file of ["sprite.d.mts", "search.d.mts", "motion.d.mts", "stroke.d.mts"]) {
+    for (const [, name] of read(file).matchAll(/^export (?:declare )?(?:interface|type|class|function|const) (\w+)/gm)) {
+      if (!new RegExp(`\\b${name}\\b`).test(api)) missing.push(`docs/API.md: ${name}`)
+    }
+  }
+  const limits = read("docs/LIMITS.md")
+  const codes = ["sprite.mjs", "search.mjs"].flatMap((file) => [...read(file).matchAll(/"((?:SPRITE|ICON)_[A-Z_]+)"/g)].map((m) => m[1]))
+  codes.push(...read("motion.d.mts").match(/MotionErrorCode = ([^;]+)/)[1].match(/[a-z-]+/g))
+  assert.ok(new Set(codes).size >= 9)
+  for (const code of new Set(codes)) if (!limits.includes(`\`${code}\``)) missing.push(`docs/LIMITS.md: ${code}`)
+  assert.deepEqual(missing, [])
+})

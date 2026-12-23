@@ -1,6 +1,6 @@
-# Semantic Icon Search
+# Search
 
-Open Icon Library ships a machine-readable semantic catalog (`./semantics.json`) and a zero-dependency offline search engine (`./search`) so pickers, design tools, and coding agents can find icons from plain English words without a network call or language model.
+`./search` finds an icon from plain English words, and `./semantics.json` holds the words. Pickers, design tools and coding agents can use it without a network call.
 
 ## Quick start
 
@@ -20,17 +20,10 @@ const matches = search("warn about a problem", { limit: 5 })
 ### Command line
 
 ```sh
-open-icons find warn about a problem --limit 5
-open-icons find delete item --category actions --json
+npx --no open-icons find warn about a problem
 ```
 
-Default output prints one match per line (`id`, `score`, `title`, and matched query words). `--json` prints a JSON array that includes deterministic package addresses for each match:
-
-- `module`: `icons/<id>`
-- `svg`: `svg/<id>.svg`
-- `sprite`: `#icon-<id>`
-
-Exit codes: `0` when one or more icons match (or `--help`), `1` when no icon matches or a category is unknown, and `2` for invalid arguments. With `--json`, a no-match run writes `[]` to stdout while still printing the hint to stderr and exiting `1`.
+It prints one icon on each line: id, score, title and the words that matched. [The command](API.md#the-open-icons-command) has the options.
 
 ## Data format (`semantics.json`)
 
@@ -85,23 +78,11 @@ export type IconSearch = (
 export declare function createIconSearch(semantics: IconSemantics): IconSearch
 ```
 
-### Limits and invariants
+### Order
 
-- Queries are truncated to the first **200 characters** and **16 non-stop words**.
-- `options.limit` defaults to **10** and is clamped to **1..50** (`NaN` falls back to `10`).
-- Empty, whitespace-only, stop-word-only, or non-string queries return `[]`.
-- Results are ordered by `score` descending, then records without `sameAs` first, then `id` by UTF-16 code point (never `localeCompare`), so output is identical across Node versions and locales.
-- `search.mjs` has zero imports and reads no network, clock, filesystem, or shared global state.
+Results come by `score`, highest first. With equal scores, an icon without `sameAs` comes first, then the ids in code point order. The order is the same on every Node.js version and in every locale. `score` is from 0 to 1 and is good for the order within one query. Do not compare scores of two queries.
 
-### Error codes
-
-Every thrown `Error` sets `err.code` and starts `err.message` with `${code}:` followed by the cause and the fix:
-
-| Code | Thrown by | Cause |
-| --- | --- | --- |
-| `ICON_SEMANTICS_VERSION` | `createIconSearch` | `semantics` is not an object or `schemaVersion` is not `1` |
-| `ICON_SEMANTICS_INVALID` | `createIconSearch` | Missing `categories`/`icons`, empty `title`, unknown `category`, invalid field type, or dangling `avoid.use`, `variants`, or `sameAs` id |
-| `ICON_CATEGORY_UNKNOWN` | `search` | `options.category` is not an own key of `semantics.categories` |
+An empty query, a query of only small words such as "the", and a value that is not text give `[]`. [LIMITS.md](LIMITS.md) has the limits and the error codes.
 
 ## Ranking model
 
@@ -139,18 +120,15 @@ const search = createIconSearch({
 })
 ```
 
-## Evaluation and known limitations
-
-Run the evaluation and latency harness locally:
+## Measure it
 
 ```sh
 node scripts/search-eval.mjs
 node --test test/search.test.mjs
 ```
 
-`scripts/search-eval.mjs` measures Top 5 hit rate on `test/fixtures/search/tuning.tsv` (both coverage and BM25F control), disambiguation order on `test/fixtures/search/confusions.tsv`, blind-set Top 5 when `test/fixtures/search/blind.tsv` is present, index build latency (30 rounds), query latency at 175 icons and at 1,750 icons (1,000 queries after 100 warm-up), and minified+gzip asset sizes.
+The first command scores the three sets in `test/fixtures/search/` and times the engine. The second one fails when a set falls below its limit: 95% in the first five for `tuning.tsv` and `blind.tsv`, 90% in the right order for `confusions.tsv`. The results are in [PERFORMANCE.md](PERFORMANCE.md#search-quality).
 
-**Known limitations:**
+After you change words in `semantics.json`, add the request that made you do it to `tuning.tsv`, not to `blind.tsv`.
 
-- Vocabulary is English only (American and British spellings). Hosts that need other languages can merge localized terms into `semantics.json` at runtime.
-- No neural embeddings or third-party brand names are included.
+There are no brand names in the data, and the engine uses no language model.

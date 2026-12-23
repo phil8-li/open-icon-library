@@ -27,7 +27,7 @@ With plain inline SVG:
 
 ## Small sizes
 
-19 dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG or the sprite, use the compact file at 16 px or less. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
+19 dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
 
 ## Icon-only controls (host-owned `<button aria-label>`)
 
@@ -59,15 +59,7 @@ import { CircleCheck } from "@phil8-li/open-icon-library/react"
 
 ## SVG sprite `<use>` accessibility
 
-Both `sprite.svg` and subset sprites from `open-icons sprite` / `createSprite()` emit a hidden root element (`width="0" height="0" display="none" style="display:none" aria-hidden="true"`), so inlining the sprite once in the document body adds 0 px of layout shift under plain HTML, `svg { display: block }`, and CSP policies that block inline styles:
-
-```html
-<!-- Contents of public/icons.svg (from npx --no open-icons sprite --scan src --out public/icons.svg) -->
-```
-
-For icons with a 16 px compact master (listed via `compactSvg` in [icons.json](../icons.json)), pass `--compact` (or `compact: true`) and reference `#icon-<name>-16` at 16 px and below.
-
-Reference a symbol with `aria-hidden="true"` and `focusable="false"` when decorative:
+The sprite itself is hidden from assistive technology and takes no space. Reference a symbol with `aria-hidden="true"` and `focusable="false"` when decorative:
 
 ```html
 <button type="button" aria-label="Close dialog">
@@ -116,9 +108,13 @@ Do **not** blindly apply `transform: scaleX(-1)` to every icon in `[dir="rtl"]`.
 
 ### Visual verification
 
-Use `scripts/render-sheet.mjs --rtl` to inspect LTR vs RTL rendering across 12–32 px on light and dark surfaces:
+`scripts/render-sheet.mjs --rtl` draws both directions from 12 to 32 px on light and dark. It needs `google-chrome` or `chromium` on your `PATH`:
 
 ```sh
-node scripts/render-sheet.mjs --out /tmp/rtl.png --sizes 12,16,20,24,32 --zoom 0 --dpr 2 --rtl \
+node scripts/render-sheet.mjs --out rtl.png --sizes 12,16,20,24,32 --zoom 0 --dpr 2 --rtl \
   svg/arrow-right.svg svg/disclosure-caret.svg svg/panel-left-open.svg svg/paper-plane.svg
 ```
+
+## Not tested
+
+No screen reader and no phone ran these icons. The rules above are checked in the markup, in the accessibility tree of Chrome, and in forced colours of headless Chromium.
