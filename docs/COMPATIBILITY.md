@@ -8,7 +8,8 @@
 | React 18+, React 19 | Optional peer (`react >= 18`) | React 19.2.4 (tests), React 18.3.1 (hydration check) | Required only for `./react` and `./icons/*`. |
 | TypeScript `bundler`, `node16`, `nodenext` | Supported | Verified with `tsc` when installed | Uses package `exports` map with `.d.mts` declarations. |
 | TypeScript `node` (`node10`) | Not supported | Known limit | Classic `node10` resolution ignores `package.json#exports`. |
-| Plain HTML, Vue, Svelte, Solid, Angular, Astro | Supported via SVG & subset sprite | Chromium headless | Run `open-icons sprite --scan <dir> --out <file>` or import `./svg/*`. |
+| Plain HTML | Supported via SVG & subset sprite | Chromium headless | Run `open-icons sprite --scan <dir> --out <file>` or import `./svg/*`. |
+| Vue, Svelte, Solid, Angular, Astro | Supported via SVG & subset sprite | Not verified (only plain HTML and React ran) | Uses standard `<svg><use>`; `--scan` reads `.vue`, `.svelte`, `.astro` templates. |
 
 ## Native platforms (evaluation)
 
@@ -19,8 +20,8 @@ No SwiftUI, UIKit, Jetpack Compose, or Flutter wrapper package is shipped.
 
 ## Browser verification and known limits
 
-- **Verified:** Headless Chromium (layout shift, external `<use>`, `--icon-stroke` CSS variables, forced-colors emulation, React mount/hydration).
-- **Not verified:** Real mobile devices, Safari, Firefox, screen readers (VoiceOver, NVDA, JAWS), webpack, Rollup, and Windows high-contrast themes outside Chromium emulation.
+- **Verified:** Headless Chromium with plain HTML and React (layout shift, external `<use>`, `--icon-stroke` CSS variables, forced-colors emulation, React mount/hydration).
+- **Not verified:** Vue, Svelte, Solid, Angular, and Astro runtime apps, real mobile devices, Safari, Firefox, screen readers (VoiceOver, NVDA, JAWS), webpack, Rollup, and Windows high-contrast themes outside Chromium emulation.
 - **External `<use href="/icons.svg#icon-search">`:** Must be served from the same origin (or with CORS headers matching browser SVG `<use>` rules).
 - **CSS `--icon-stroke` on `<use>`:** Requires `cssStroke: true` / `--css-stroke` when generating the subset sprite. The prebuilt `sprite.svg` keeps literal `stroke-width` values.
 - **No multi-color or layered icons:** All 175 glyphs are monochrome (`currentColor`).

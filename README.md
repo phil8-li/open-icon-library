@@ -33,10 +33,10 @@ Components forward refs, default to `size = 24`, scale strokes proportionally wh
 Ship only the symbols your pages reference with the `open-icons` command (`--no` prevents npm from fetching an unrelated package when this package is not installed):
 
 ```sh
-npx --no open-icons sprite --scan src --out public/icons.svg
+npx --no open-icons sprite --scan src --names search,menu,x --out public/icons.svg
 ```
 
-Pass `--compact` to add `#icon-<name>-16` symbols and `--css-stroke` to vary stroke weight per `<use>` with `--icon-stroke`. You can also build a subset in code with `createSprite(icons, names, options)` from `@phil8-li/open-icon-library/sprite`.
+`--scan src` collects literal `#icon-<name>` references from HTML, Vue, Svelte, JSX, and templates (and warns on run-time expressions). List icons rendered through a wrapper component (such as `<Icon name="search" />` below) with `--names`, or omit `--names` when every reference is a literal `#icon-<name>`. Pass `--compact` to add `#icon-<name>-16` symbols and `--css-stroke` to vary stroke weight per `<use>` with `--icon-stroke`. You can also build a subset in code with `createSprite(icons, names, options)` from `@phil8-li/open-icon-library/sprite`.
 
 For plain HTML, inline `public/icons.svg` (or the full `sprite.svg`, whose root is hidden with 0 px layout shift) once and reference symbols by id:
 
@@ -44,7 +44,7 @@ For plain HTML, inline `public/icons.svg` (or the full `sprite.svg`, whose root 
 <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
 ```
 
-In React apps with many icons, a subset sprite paired with a small `<use>` component cuts gzipped wire bytes compared to per-icon JS modules (raw bytes are larger; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)):
+In React apps with many icons, a subset sprite paired with a small `<use>` component cuts gzipped wire bytes compared to per-icon JS modules (raw bytes are larger; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). Pass the names used by `<Icon name="..." />` through `--names`:
 
 ```tsx
 import { createElement as h } from "react"
@@ -88,7 +88,7 @@ motion.dispose()
 
 ## What ships
 
-The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 19 allowlisted entries (548 files, 107.3 kB packed, 580.1 kB unpacked):
+The package (`v0.2.0`, `"sideEffects": false`, optional peer `react >= 18`) ships 19 allowlisted entries (548 files, 108.4 kB packed, 583.9 kB unpacked):
 
 | Surface | Entry / path | Notes |
 | --- | --- | --- |
