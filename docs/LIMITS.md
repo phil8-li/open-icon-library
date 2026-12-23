@@ -36,7 +36,7 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | Part | Limit |
 | --- | --- |
 | Search query | The first 200 characters and 16 words count. The rest is ignored. A query without a word gives `[]` |
-| Search `limit` | 1 to 50, default 10. A larger number gives 50, and `NaN` gives 10 |
+| Search `limit` | 1 to 50, default 10. A larger number gives 50, and `NaN` gives 10. The command refuses other numbers with exit code 2 |
 | Search language | English words, British and American. Words in other scripts work when you add them |
 | Sprite scan | Files up to 2 MB. Larger ones are skipped without a message, so pass their names with `--names` |
 | Sprite in another file | Same origin, as browsers ask for `<use>`. `--icon-stroke` needs `--css-stroke` |

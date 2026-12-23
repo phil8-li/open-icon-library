@@ -25,6 +25,7 @@ If a release is wrong, do not edit its record. Move the pin back to the last goo
 ## Known gaps
 
 - No Safari, Firefox, phone, screen reader or Windows run. No Vue, Svelte or Angular app. See [COMPATIBILITY.md](COMPATIBILITY.md).
+- The pinned address installs the whole repository, about 850 files, and not only the package. A release on the npm registry would solve it. See [Troubleshooting](TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - `./motion` is larger than its goal, and 1,000 stories at once have no time to spare in a frame. See [PERFORMANCE.md](PERFORMANCE.md).
 - Nobody outside the project has judged the 17 new small drawings.
 - 18 drawings have a written exception in `scripts/optics-exceptions.json`. Each one is a candidate for a better drawing.

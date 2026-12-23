@@ -94,7 +94,7 @@ console.log(search("throw this away", { limit: 1 })[0].id) // trash-2
 | `intentMs` | `50` | How long the pointer must stay before a story starts |
 | `clickHoldMs` | `500` | How long a story with `holds` stays when you play it with `releaseAfterHold` |
 | `offscreenPolicy`, `hiddenPolicy` | `"pause"` | `MotionPolicy`: `"pause"` or `"stop"`, for an icon that is off screen or a tab that is hidden |
-| `respectReducedMotion` | `true` | With reduced motion, `play()` gives `null` and no story file loads |
+| `respectReducedMotion` | `true` | With reduced motion, `play()` gives `null`, and `play()` and `preload()` load no file |
 | `observerOptions` | none | Options for the `IntersectionObserver` |
 | `onError` | one `console.warn` for each code and name | Gets a `MotionError`: `{ code, story, slot, cause }`. `code` is a `MotionErrorCode` |
 
