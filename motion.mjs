@@ -141,7 +141,7 @@ function isValidStory(value) {
 
 const ERROR_HELP = {
   "story-load-failed": "did not load. Check its path and the network.",
-  "story-invalid": "is not an object with animate(). Check the export, such as module.default.",
+  "story-invalid": "has no animate(). Check the export, such as module.default.",
   "story-threw": "threw. Check the story and its callbacks.",
   "stage-failed": "has no place. Check that the <svg> has a parent element.",
 };
@@ -250,13 +250,10 @@ function placeStage(slot, original, stage, onLost) {
       if (!isHidden()) return;
       const untouched = original.getAttribute("style") === hiddenText;
       style.setProperty("display", ...display);
-      const now = original.getAttribute("style");
-      if (text === null) {
-        if (!now) original.removeAttribute("style");
-      } else if (untouched && now !== text) {
-        // The browser rewrote the host's text in its own form, so the text came from markup.
-        original.setAttribute("style", text);
-      }
+      // The browser writes the text in its own form, and leaves an empty attribute behind.
+      if (!untouched || original.getAttribute("style") === text) return;
+      if (text === null) original.removeAttribute("style");
+      else original.setAttribute("style", text);
     },
   };
 }
@@ -303,7 +300,7 @@ export class MotionStoryRun {
     this._respectReducedMotion = options?.respectReducedMotion !== false;
     this._isReducedMotionFn =
       typeof options?.isReducedMotion === "function" ? options.isReducedMotion : null;
-    this._report = typeof options?.report === "function" ? options.report : () => {};
+    this._report = options?.report ?? (() => {});
 
     this.waapis = [];
     this.morphs = [];
@@ -846,7 +843,7 @@ export function createMotionController(options = {}) {
       }
       return;
     }
-    const key = `${code}: ${story === null ? "an inline story" : `story "${story}"`}`;
+    const key = `${code}: ${story === null ? "inline story" : `story "${story}"`}`;
     if (warned.has(key) || warned.size >= MAX_WARNINGS) return;
     warned.add(key);
     console.warn(`${key} ${ERROR_HELP[code]}`, cause);
