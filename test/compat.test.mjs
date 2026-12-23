@@ -58,7 +58,7 @@ import inventory from "@phil8-li/open-icon-library/inventory.json" with { type: 
 import coverage from "@phil8-li/open-icon-library/coverage.json" with { type: "json" }
 import pkg from "@phil8-li/open-icon-library/package.json" with { type: "json" }
 
-const contract = JSON.parse(readFileSync(process.argv[1], "utf8"))
+const contract = JSON.parse(readFileSync(process.argv[2], "utf8"))
 const pkgDir = join(process.cwd(), "node_modules/@phil8-li/open-icon-library")
 
 // All 0.1.0 subpaths exist
