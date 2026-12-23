@@ -542,27 +542,82 @@ const bEls = {
 let browserDisposers = [];
 let inspDispose = null;
 let loadedEngine = null;
+let semanticSearch = null;
+let searchPromise = null;
+
+function loadSemanticSearch() {
+  if (semanticSearch) return Promise.resolve(semanticSearch);
+  if (!searchPromise) {
+    searchPromise = Promise.all([
+      import("../../search.mjs"),
+      fetch(new URL("../../semantics.json", import.meta.url)).then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }),
+    ])
+      .then(([mod, data]) => {
+        semanticSearch = mod.createIconSearch(data);
+        if (browserState.query.trim()) renderBrowser();
+        return semanticSearch;
+      })
+      .catch(() => {
+        searchPromise = null;
+        return null;
+      });
+  }
+  return searchPromise;
+}
 
 function clearBrowserAnim() {
   for (const d of browserDisposers) d();
   browserDisposers = [];
 }
 
+function matchesGroupFilter(icon) {
+  if (browserState.groupId === "all") return true;
+  if (browserState.groupBy === "set") return icon.set === browserState.groupId;
+  if (browserState.groupBy === "category") return categoryOf(icon) === browserState.groupId;
+  return true;
+}
+
 function getFilteredIcons() {
-  const q = browserState.query.trim().toLowerCase();
-  return browserState.icons.filter((icon) => {
-    if (browserState.groupId !== "all") {
-      if (browserState.groupBy === "set" && icon.set !== browserState.groupId) return false;
-      if (browserState.groupBy === "category" && categoryOf(icon) !== browserState.groupId) return false;
-    }
+  const raw = browserState.query.trim();
+  const q = raw.toLowerCase();
+  const substringMatches = browserState.icons.filter((icon) => {
+    if (!matchesGroupFilter(icon)) return false;
     if (!q) return true;
     if (icon.name.toLowerCase().includes(q)) return true;
     if (icon.set.toLowerCase().includes(q)) return true;
     return (icon.aliases || []).some((a) => a.toLowerCase().includes(q));
   });
+  if (!q || !semanticSearch) return substringMatches;
+
+  const opts = { limit: 50 };
+  if (browserState.groupBy === "category" && browserState.groupId !== "all") {
+    opts.category = browserState.groupId;
+  }
+  const seen = new Set();
+  const combined = [];
+  for (const match of semanticSearch(raw, opts)) {
+    const icon = iconByName.get(match.id);
+    if (icon && matchesGroupFilter(icon) && !seen.has(icon.name)) {
+      seen.add(icon.name);
+      combined.push(icon);
+    }
+  }
+  for (const icon of substringMatches) {
+    if (!seen.has(icon.name)) {
+      seen.add(icon.name);
+      combined.push(icon);
+    }
+  }
+  return combined;
 }
 
 function groupIcons(list) {
+  if (browserState.query.trim() && semanticSearch) {
+    return list.length ? [{ id: "matches", title: "Best matches", items: list }] : [];
+  }
   if (browserState.groupBy === "alpha") {
     return list.length ? [{ id: "all", title: "All icons (A–Z)", items: list }] : [];
   }
@@ -728,8 +783,13 @@ function renderBrowser() {
   bEls.groups.append(frag);
 }
 
+bEls.search?.addEventListener("focus", () => {
+  void loadSemanticSearch();
+});
+
 bEls.search?.addEventListener("input", () => {
   browserState.query = bEls.search.value;
+  if (browserState.query.trim()) void loadSemanticSearch();
   renderBrowser();
 });
 
