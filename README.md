@@ -95,6 +95,14 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
+**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. 19 dense icons have such a [16 px master](svg/compact/), and 8 of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id:
+
+```tsx
+<Icon name="gauge-16" size={16} />
+```
+
+Only these 19 have a `-16` symbol. For all other icons, use the id alone at every size.
+
 ### Optional on-demand motion
 
 `slotEl` is the element around your `<svg>`, and `buttonEl` is the control. The story is yours; the package ships none.
@@ -138,7 +146,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 - An icon is one colour, the colour of the text around it.
 - Search knows English words only. You can add your own words.
 - A sprite in another file must come from the same origin.
-- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 570 files, 139.9 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 570 files, 141.3 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - Not tested: Safari, Firefox, phones, screen readers, webpack, Rollup and Windows. The [compatibility matrix](docs/COMPATIBILITY.md) says what was.
 
 ## Documents

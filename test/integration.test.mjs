@@ -5,6 +5,8 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
+import { build } from "esbuild"
+import { isLegible, legibility, rasterize } from "../scripts/raster.mjs"
 import { createIconSearch } from "../search.mjs"
 import { createSprite } from "../sprite.mjs"
 
@@ -65,6 +67,23 @@ test("a master for 16 px reaches React, the subset sprite, the inventory and the
   assert.deepEqual(inventory.icons.filter((row) => row.compactSvgPath).map((row) => row.name).sort(), files)
   const recorded = new Set(json("history.json").releases.flatMap((release) => [...Object.keys(release.added), ...Object.keys(release.redrawn)]))
   for (const name of files) assert.ok(recorded.has(`${name}@16`), `history.json has no ${name}@16`)
+})
+
+test("the README <Icon> component draws the 16 px master when the sprite and the name ask for it", async () => {
+  const readme = read("README.md")
+  const [, sample] = readme.match(/```tsx\n(import \{ createElement as h \}[\s\S]*?)```/)
+  const [, name, size] = readme.match(/<Icon name="([a-z0-9-]+-16)" size=\{(\d+)\} \/>/)
+  const { outputFiles } = await build({ stdin: { contents: sample, resolveDir: ROOT, loader: "tsx" }, bundle: true, format: "esm", write: false })
+  const { Icon } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}`)
+  const svg = Icon({ name, size: Number(size) })
+  assert.equal(svg.props.width, 16)
+  const { href } = svg.props.children.props
+  assert.ok(createSprite(icons, [name.slice(0, -3)], { compact: true }).includes(`<symbol id="${href.slice(1)}"`))
+
+  // The numbers in the text: how many have a master, and how many need it by the rule of the project.
+  const small = icons.filter((icon) => icon.compactSvg)
+  const unreadable = small.filter((icon) => !isLegible(legibility(rasterize(icon.svg), 16), 16))
+  assert.ok(readme.includes(`${small.length} dense icons have such a`) && readme.includes(`${unreadable.length} of them are not readable at 16 px`))
 })
 
 test("the counts in tools/entity.json are the counts of the checkout", () => {

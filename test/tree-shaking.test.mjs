@@ -1,15 +1,17 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 import { gzipSync } from "node:zlib"
 import { build } from "esbuild"
 import icons from "@phil8-li/open-icon-library/icons.json" with { type: "json" }
+import { createSprite } from "@phil8-li/open-icon-library/sprite"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
-async function bundle(exports) {
+async function bundle(exports, loader = "js") {
   const { outputFiles, metafile } = await build({
     metafile: true,
-    stdin: { contents: exports, resolveDir: root },
+    stdin: { contents: exports, resolveDir: root, loader },
     bundle: true,
     format: "esm",
     external: ["react"],
@@ -57,5 +59,33 @@ test("each optional entry imports no other module and stays within 3% of its mea
     t.diagnostic(`./${name}: ${bytes} B minified / ${gzip} B gzip`)
     assert.deepEqual(inputs.sort(), ["<stdin>", `${name}.mjs`].sort())
     assert.ok(gzip <= Math.floor(measured * 1.03), `./${name} grew from ${measured} B to ${gzip} B gzip`)
+  }
+})
+
+test("the size table for an app with 10, 40 and 100 icons can be repeated from the list in the repository", async t => {
+  const read = file => readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+  const app = read("test/fixtures/app-icons.txt").replace(/^#.*$/gm, "").trim().split(/\s+/)
+  assert.equal(new Set(app).size, 100)
+  const table = read("docs/PERFORMANCE.md")
+  const gzip = text => gzipSync(text, { level: 9 }).length
+  const component = await bundle(read("README.md").match(/```tsx\n(import \{ createElement as h \}[\s\S]*?)```/)[1], "tsx")
+  for (const count of [10, 40, 100]) {
+    const names = app.slice(0, count)
+    const aliases = names.map(name => icons.find(icon => icon.name === name).aliases[0])
+    const modules = await bundle(`export { ${aliases.join(", ")} } from ${entry}`)
+    const [plain, compact] = [false, true].map(compact => createSprite(icons, names, { compact }))
+    for (const [label, raw, packed] of [
+      ["React modules", modules.bytes, gzip(modules.text)],
+      ["sprite", plain.length, gzip(plain)],
+      ["sprite and `<Icon>`", plain.length + component.bytes, gzip(plain) + gzip(component.text)],
+      ["sprite with `--compact` and `<Icon>`", compact.length + component.bytes, gzip(compact) + gzip(component.text)],
+    ]) {
+      t.diagnostic(`${count} icons, ${label}: ${raw} / ${packed} B`)
+      const row = table.split("\n").find(line => line.startsWith(`| ${count} icons, ${label} |`))
+      const [shownRaw, shown] = row.match(/\| ([\d,]+) \/ ([\d,]+) B \|$/).slice(1).map(text => Number(text.replaceAll(",", "")))
+      assert.equal(raw, shownRaw, `${count} icons, ${label}: raw bytes`)
+      // Another build of zlib gives a few bytes more or less.
+      assert.ok(Math.abs(packed - shown) <= shown * 0.03, `${count} icons, ${label}: ${packed} B after gzip, and the table says ${shown} B`)
+    }
   }
 })

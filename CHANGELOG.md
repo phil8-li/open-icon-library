@@ -22,7 +22,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 - **`opticalCenter` in `inventory.json` has new values:** the centre of the ink. The old values, the centre of the box, are in `boxCenter`.
 - **A story moves a copy beside your icon**, so the slot has one more child while it plays. Your nodes stay where they are.
 - **`sprite.svg` takes no space** when you put it into a page. Its symbols follow the order of `icons.json`.
-- A React app with 100 icons is 3.5% larger after gzip, because of the 16 px drawings. `./motion` grew from 6,014 to 7,587 B after gzip.
+- A React app with 100 icons is 3.5% larger after gzip, because of the 16 px drawings. `./motion` grew from 6,014 to 7,608 B after gzip.
 - `sync-assets.mjs` compares Lucide drawings with the last closed release instead of the last commit, so the check also works in CI and without git.
 
 ### Fixed
