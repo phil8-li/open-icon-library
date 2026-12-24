@@ -405,7 +405,7 @@ test("a limit or a category of any type gives results or a coded error, and the 
   assert.equal(ten.length, 10);
   for (const limit of [Symbol("x"), Object.create(null), {}, "many", () => 3]) assert.deepEqual(find("file", { limit }), ten);
   assert.equal(find("file", { limit: "3" }).length, 3);
-  for (const category of [Symbol("x"), null, 3, "toString"]) {
+  for (const category of [Symbol("x"), null, 3, Object.create(null), { toString: () => "status" }, "toString"]) {
     assert.throws(() => find("file", { category }), (err) => err.code === "ICON_CATEGORY_UNKNOWN" && err.message.startsWith(err.code));
   }
 
@@ -414,6 +414,10 @@ test("a limit or a category of any type gives results or a coded error, and the 
   data.icons.bell.category = "tools";
   assert.deepEqual(find("bell", { category: "status" }).map((m) => m.id), inStatus);
   assert.ok(!find("bell", { category: "tools" }).some((m) => m.id === "bell"));
+  delete data.categories.status;
+  data.categories.later = "A category that the index has not seen";
+  assert.deepEqual(find("bell", { category: "status" }).map((m) => m.id), inStatus);
+  assert.throws(() => find("bell", { category: "later" }), { code: "ICON_CATEGORY_UNKNOWN" });
 });
 
 test("sameAs names the preferred id, so a loop and a chain are refused", () => {

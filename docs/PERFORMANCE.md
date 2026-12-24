@@ -35,7 +35,7 @@ Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 ic
 | Optional part, all of it | Minified / gzip |
 | --- | --- |
 | `./motion` | 22,289 / 7,608 B (6,014 B in 0.1.0) |
-| `./search` | 6,886 / 3,067 B |
+| `./search` | 6,894 / 3,063 B |
 | `semantics.json` | 88,644 / 21,040 B |
 | `./sprite` | 3,100 / 1,673 B |
 | `./stroke` | 207 / 175 B |
