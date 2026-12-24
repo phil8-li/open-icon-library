@@ -9,6 +9,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - [Setup guide (setup.md)](https://phil8-li.github.io/open-icon-library/setup.md): Step-by-step installation via pinned GitHub tarball, React 18+ and HTML sprite examples, verification command, and local dev runbook.
 - [Homepage (Markdown)](https://phil8-li.github.io/open-icon-library/index.md): Complete landing-page facts, package exports, and the full 175-icon catalog grouped by set.
 - [Compare icon libraries and FAQ (Markdown)](https://phil8-li.github.io/open-icon-library/compare/index.md): Side-by-side matrix against Lucide, Heroicons, Phosphor Icons, Radix Icons, Tabler Icons, and Font Awesome, delivery formats, runtime support, and 13 FAQs.
+- [Full single-file docs (llms-full.txt)](https://phil8-li.github.io/open-icon-library/llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.
 
 ## Core technical facts
 
