@@ -993,16 +993,18 @@ export const STORIES = {
     animate(svg, ctx) {
       const firstPath = svg.querySelector("path");
       if (firstPath) {
-        const brackets = explodePath(firstPath);
+        // The 16 px master has no brackets. Its corners are the three squares and the group of dots.
+        const parts = explodePath(firstPath);
+        const corners = parts.length === 4 ? parts : [...svg.querySelectorAll("rect"), parts];
         const dirs = [
           [0.75, 0.75],   // TL
           [-0.75, 0.75],  // TR
           [0.75, -0.75],  // BL
           [-0.75, -0.75], // BR
         ];
-        brackets.forEach((b, i) => {
+        corners.forEach((corner, i) => {
           const [dx, dy] = dirs[i] || [0, 0];
-          const g = wrapPart(b, [12, 12]);
+          const g = wrapPart(corner, [12, 12]);
           ctx.track(
             g,
             {

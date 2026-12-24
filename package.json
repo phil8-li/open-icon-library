@@ -1,8 +1,11 @@
 {
   "name": "@phil8-li/open-icon-library",
-  "version": "0.1.0",
-  "description": "Open-source monochrome SVG, combined sprite, and tree-shakable React interface icon library (175 glyphs, 208 React exports, 0 runtime dependencies).",
+  "version": "0.2.0",
+  "description": "Open-source monochrome SVG, subset sprite, and tree-shakable React interface icon library (175 glyphs, 208 React exports, 0 runtime dependencies).",
   "homepage": "https://phil8-li.github.io/open-icon-library/",
+  "bin": {
+    "open-icons": "bin/open-icons.mjs"
+  },
   "keywords": [
     "icons",
     "icon-library",
@@ -33,17 +36,28 @@
     "react.d.mts",
     "create-icon.mjs",
     "icons",
-    "drawings.mjs",
+    "sprite.mjs",
+    "sprite.d.mts",
+    "history.json",
+    "bin",
     "LICENSE-lucide.txt",
     "coverage.json",
     "stroke.mjs",
     "stroke.d.mts",
     "motion.mjs",
-    "motion.d.mts"
+    "motion.d.mts",
+    "search.mjs",
+    "search.d.mts",
+    "semantics.json",
+    "semantics.d.mts"
   ],
   "exports": {
     "./icons.json": "./icons.json",
     "./inventory.json": "./inventory.json",
+    "./semantics.json": {
+      "types": "./semantics.d.mts",
+      "default": "./semantics.json"
+    },
     "./sprite.svg": "./sprite.svg",
     "./svg/*": "./svg/*",
     "./icons/*": {
@@ -63,6 +77,16 @@
     "./motion": {
       "types": "./motion.d.mts",
       "default": "./motion.mjs"
+    },
+    "./sprite": {
+      "types": "./sprite.d.mts",
+      "default": "./sprite.mjs"
+    },
+    "./history.json": "./history.json",
+    "./excluded.json": "./excluded.json",
+    "./search": {
+      "types": "./search.d.mts",
+      "default": "./search.mjs"
     }
   },
   "peerDependencies": {
@@ -75,10 +99,19 @@
   },
   "scripts": {
     "dev": "node site/server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "test:smoke": "node --test test/icons.test.mjs test/stroke.test.mjs test/sprite.test.mjs test/search.test.mjs",
+    "test:regression": "npm test && node scripts/sync-assets.mjs --check && node scripts/build-inventory.mjs --check && node scripts/build-history.mjs --check && node scripts/check-optics.mjs && node tools/aeo-gen.mjs --check",
+    "test:integration": "node --test test/integration.test.mjs test/readme.test.mjs test/compat.test.mjs",
+    "test:performance": "node scripts/search-eval.mjs --timing && node scripts/check-optics.mjs --timing",
+    "test:stress": "node scripts/stress-motion.mjs --cycles 100 --icons 200 --json",
+    "test:soak": "node scripts/stress-motion.mjs --cycles 2000 --icons 200 --json",
+    "test:compatibility": "node --test test/compat.test.mjs"
   },
   "devDependencies": {
+    "@types/react": "19.2.17",
     "esbuild": "0.28.1",
-    "react": "19.2.4"
+    "react": "19.2.4",
+    "typescript": "5.9.3"
   }
 }

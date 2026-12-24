@@ -1,0 +1,43 @@
+# Changelog
+
+What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists each drawing that a release added or changed. For the steps of an upgrade, read [docs/MIGRATION.md](docs/MIGRATION.md).
+
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- **Search.** `./search` (`createIconSearch`) and `./semantics.json` find an icon from plain English words, offline. `open-icons find <words>` does the same in a terminal, and so do the search boxes of the site.
+- **Subset sprites.** `./sprite` (`createSprite`) and `open-icons sprite` build a sprite with only the icons that you name or that your files use. `compact` adds the 16 px drawings as `#icon-<id>-16`. `cssStroke` lets one use set its line width with `--icon-stroke`. `--check` finds an old file in CI. `--scan` says which files of a folder it did not read.
+- **17 more drawings for 16 px and below.** React uses them by itself.
+- **`onError`** in `createMotionController`, with the codes `story-load-failed`, `story-invalid`, `story-threw` and `stage-failed`. Without it, a failure prints one warning for each code and story, at most 50.
+- **`./history.json`**: a digest of each drawing for each release. A drawing of a closed release cannot change without a new version. `open-icons find` and the React types show an icon that a release deprecates. No icon is deprecated yet.
+- **`./excluded.json`** as an entry. `icons.json` has `upstream.changes` for Lucide drawings that we adjusted.
+- **`boxCenter`, `inkCoverage` and `readableFrom`** for each icon in `inventory.json`.
+- For maintainers: `scripts/check-optics.mjs` checks every drawing at seven sizes, `scripts/build-history.mjs` keeps the release record, `scripts/search-eval.mjs` measures the search, `sync-assets.mjs --modified` keeps the credit of an adjusted Lucide drawing, and `tools/set-install-pin.mjs` moves the install commit. CI runs on Node.js 22, 24 and 26. There are commands for smoke, regression, integration, performance, stress, soak and compatibility tests.
+- Documents for the API, limits and errors, search, motion, optics, compatibility, migration, performance and troubleshooting.
+
+### Changed
+
+- **`gauge`, `pen-tool`, `pin-off`, `smartphone` and `source-wiki`** have more space inside, so that they stay open at 20 px. **`shared-space`** has simpler numbers and looks the same.
+- **`opticalCenter` in `inventory.json` has new values:** the centre of the ink. The old values, the centre of the box, are in `boxCenter`.
+- **A story moves a copy beside your icon**, so the slot has one more child while it plays. Your nodes stay where they are.
+- **`sprite.svg` takes no space** when you put it into a page. Its symbols follow the order of `icons.json`.
+- A React app with 100 icons is 3.5% larger after gzip, because of the 16 px drawings. `./motion` grew from 6,014 to 7,608 B after gzip.
+- `sync-assets.mjs` compares Lucide drawings with the last closed release instead of the last commit, so the check also works in CI and without git.
+
+### Fixed
+
+- An icon that changes during its story no longer breaks the page. A click that swapped an icon could remove the whole React root.
+- A story that did not load, or that threw, was silent.
+- A `loadStory()` that stopped its own story did not get the abort signal, and the load stayed open.
+- The build of `sprite.svg` depended on the last `sprite.svg`.
+- A `sprite.svg` that you put into a page moved the content down.
+
+### Removed
+
+- `drawings.mjs`. No entry reached it, and it was 41,104 B of the installed package.
+
+## [0.1.0] - 2026-12-23
+
+- Closed baseline at commit `7a5bd004d5d39de3ba06283eeafe904f64bfc40d`: 175 primary SVG masters, 2 compact 16 px masters (`thumbs-up`, `thumbs-down`), 175-symbol `sprite.svg`, 208 React 18+ exports (`./react` and `./icons/*`), `./stroke`, `./motion`, `./icons.json`, `./inventory.json`, and `./coverage.json`.
+- **Historical note:** An earlier git tag `v0.1.0` (`42d85a1`) and the previous README pin (`81779ac`) pointed to earlier states with different drawings and fewer entry points while `package.json` remained `0.1.0`. From `0.2.0` forward, `history.json` locks every closed release's drawing digests and requires raising `package.json#version` before changing drawings.

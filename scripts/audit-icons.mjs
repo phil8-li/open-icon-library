@@ -15,7 +15,7 @@
 // Without --json/--md the markdown summary goes to stdout. The numbers are
 // measurements of the geometry only; visual judgement still needs a rendered
 // review sheet (scripts/render-sheet.mjs) and a reviewer.
-import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs"
+import { readFileSync, readdirSync, realpathSync, writeFileSync, existsSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -39,25 +39,34 @@ function parseArgs(argv) {
 
 // ---------------------------------------------------------------- tiny XML
 // Enough XML for icon files: elements, attributes, self-closing tags, nesting.
+// Returns the <svg> node, or undefined when there is none. Throws for markup that it cannot read, because a tag that is
+// skipped would leave the checks with a drawing that nobody ships. A browser refuses such a file too.
 export function parseXml(src) {
   const root = { tag: "#root", attrs: {}, children: [] }
   const stack = [root]
-  const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<\/([\w:-]+)\s*>|<([\w:-]+)((?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g
+  const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<!DOCTYPE[^>[]*>|<\/([\w:-]+)\s*>|<([\w:-]+)((?:\s+[\w:-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>|(<)/g
   let m
   while ((m = re.exec(src))) {
+    if (m[5]) throw new Error(`cannot read the markup at ${JSON.stringify(src.slice(m.index, m.index + 40))}; close every tag and quote every attribute value`)
     if (m[1]) {
-      if (stack.length > 1) stack.pop()
+      const open = stack.length > 1 ? stack.pop().tag : ""
+      if (open !== m[1]) throw new Error(`</${m[1]}> closes ${open ? `<${open}>` : "nothing"}`)
       continue
     }
     if (!m[2]) continue
     const attrs = {}
     const ar = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
     let a
-    while ((a = ar.exec(m[3] || ""))) attrs[a[1]] = a[2] ?? a[3]
+    while ((a = ar.exec(m[3] || ""))) {
+      if (Object.hasOwn(attrs, a[1])) throw new Error(`<${m[2]}> has ${a[1]} twice`)
+      attrs[a[1]] = a[2] ?? a[3]
+    }
     const node = { tag: m[2], attrs, children: [] }
     stack[stack.length - 1].children.push(node)
     if (!m[4]) stack.push(node)
   }
+  if (stack.length > 1) throw new Error(`<${stack[stack.length - 1].tag}> is not closed`)
+  if (root.children.length > 1) throw new Error(`the file has ${root.children.length} root elements`)
   return root.children.find((n) => n.tag === "svg")
 }
 
@@ -74,9 +83,23 @@ const mul = (m, n) => [
 const apply = (m, [x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
 const scaleOf = (m) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]))
 
+// A number as SVG writes it, with an optional px. A percentage or another unit depends on the page, so it throws.
+const NUMBER = /^\s*[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?(?:px)?\s*$/
+function numberOf(value, what) {
+  const number = NUMBER.test(value) ? parseFloat(value) : NaN
+  if (!Number.isFinite(number)) throw new Error(`${what}="${value}" is not a plain number`)
+  return number
+}
+
+const TRANSFORM_VALUES = { matrix: [6], translate: [1, 2], scale: [1, 2], rotate: [1, 3], skewX: [1], skewY: [1] }
 export function parseTransform(s) {
   let m = I
   if (!s) return m
+  const rest = s.replace(/(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g, (call, name, values) => {
+    const v = values.trim().split(/[\s,]+/)
+    return TRANSFORM_VALUES[name].includes(v.length) && v.every((x) => x && Number.isFinite(Number(x))) ? "" : call
+  })
+  if (/[^\s,]/.test(rest)) throw new Error(`cannot read transform="${s}"`)
   const re = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g
   let t
   while ((t = re.exec(s))) {
@@ -101,11 +124,20 @@ export function parseTransform(s) {
 // ---------------------------------------------------------------- path data
 // Returns subpaths: { start, closed, segs: [{type:'L'|'C'|'Q'|'A', p0, ..., p1}] }
 // in absolute user units. Also returns the anchor points (move/segment ends).
+// Throws for data that is cut off or that it cannot read. A browser would draw the part before the error.
 export function parsePath(d) {
-  const toks = d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) || []
+  const TOKEN = /[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g
+  const toks = d.match(TOKEN) || []
+  const junk = d.replace(TOKEN, "").match(/[^\s,]/)
+  if (junk) throw new Error(`path data has "${junk[0]}", which is no command and no number`)
+  if (toks.length && !/^[mM]$/.test(toks[0])) throw new Error(`path data starts with "${toks[0]}", not with M`)
   let i = 0
-  const num = () => Number(toks[i++])
-  const isNum = () => i < toks.length && !/^[a-zA-Z]$/.test(toks[i])
+  const num = () => {
+    const value = i < toks.length ? Number(toks[i]) : NaN
+    if (!Number.isFinite(value)) throw new Error(`path data: ${cmd} needs a number, but ${i < toks.length ? `"${toks[i]}" follows` : "the data ends"}`)
+    i++
+    return value
+  }
   const subs = []
   let cur = [0, 0]
   let start = [0, 0]
@@ -122,7 +154,7 @@ export function parsePath(d) {
   }
   while (i < toks.length) {
     if (/^[a-zA-Z]$/.test(toks[i])) cmd = toks[i++]
-    else if (!cmd) break
+    else if (cmd === "z" || cmd === "Z") throw new Error(`path data: "${toks[i]}" follows Z without a command`)
     const rel = cmd === cmd.toLowerCase()
     const C = cmd.toUpperCase()
     const pt = () => {
@@ -140,7 +172,6 @@ export function parsePath(d) {
       lastType = "Z"
       continue
     }
-    if (!isNum()) break
     if (C === "M") {
       cur = pt()
       start = cur.slice()
@@ -180,17 +211,19 @@ export function parsePath(d) {
       const rot = num()
       // flags may be packed ("a1 1 0 011 1"); split single digits when needed
       const flag = () => {
-        const t = toks[i]
+        const t = toks[i] ?? ""
         if (t.length > 1 && /^[01]/.test(t)) {
           toks[i] = t.slice(1)
           return Number(t[0])
         }
-        return num()
+        const value = num()
+        if (value !== 0 && value !== 1) throw new Error(`path data: an arc flag is ${value}, not 0 or 1`)
+        return value
       }
       const large = flag()
       const sweep = flag()
       seg = { type: "A", p0: cur, rx, ry, rot, large, sweep, p1: pt() }
-    } else break
+    } else throw new Error(`path data: "${cmd}" is not a command`)
     sub.segs.push(seg)
     coords.push(seg.p1) // anchors only: Bézier control points may sit off-grid
     lastCtrl = seg.c2 || seg.c || null
@@ -211,6 +244,7 @@ function arcCenter(s) {
   const sp = Math.sin(phi)
   const dx = (x1 - x2) / 2
   const dy = (y1 - y2) / 2
+  if (!dx && !dy) return null // no arc between a point and itself; a round cap still draws a dot there
   const x1p = cp * dx + sp * dy
   const y1p = -sp * dx + cp * dy
   const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry)
@@ -273,13 +307,18 @@ const approxLen = (s) => {
   return L
 }
 
+// The most samples one segment may ask for: a curve about 80 canvases long at the finest step in use. More is a mistake in the
+// file, and the memory for it would stop the process.
+const MAX_SAMPLES = 20_000
+
 // Sample a subpath every ~step units; each sample carries arc-length position.
-function sampleSub(sub, step) {
+export function sampleSub(sub, step) {
   const out = []
   let pos = 0
   for (const s of sub.segs) {
     const L = approxLen(s)
     const n = Math.max(1, Math.ceil(L / step))
+    if (!(n <= MAX_SAMPLES)) throw new RangeError(`a segment from ${s.p0} to ${s.p1} is ${L} units long, too long to draw`)
     for (let k = out.length ? 1 : 0; k <= n; k++) out.push({ p: segPoint(s, k / n), at: pos + (L * k) / n })
     pos += L
   }
@@ -348,8 +387,14 @@ function filletRadius(s) {
 }
 
 // ---------------------------------------------------------------- shapes
+// null for a shape that a browser does not draw: no points, or a radius, width or height of zero.
 function shapeToSubs(node) {
-  const n = (k, d = 0) => (node.attrs[k] === undefined ? d : parseFloat(node.attrs[k]))
+  const n = (k, d = 0) => (node.attrs[k] === undefined ? d : numberOf(node.attrs[k], `${k} of <${node.tag}>`))
+  const size = (k, d) => {
+    const value = n(k, d)
+    if (value < 0) throw new Error(`${k} of <${node.tag}> is negative`)
+    return value
+  }
   const tag = node.tag
   if (tag === "path") return parsePath(node.attrs.d || "")
   if (tag === "line") {
@@ -358,9 +403,11 @@ function shapeToSubs(node) {
     return { subs: [{ start: p0, closed: false, segs: [{ type: "L", p0, p1 }] }], coords: [p0, p1] }
   }
   if (tag === "polyline" || tag === "polygon") {
-    const v = (node.attrs.points || "").trim().split(/[\s,]+/).map(Number)
+    const v = (node.attrs.points || "").trim().split(/[\s,]+/).filter(Boolean).map((x) => numberOf(x, `points of <${tag}>`))
+    if (v.length % 2) throw new Error(`points of <${tag}> has ${v.length} numbers; the last point has no y`)
+    if (!v.length) return null
     const pts = []
-    for (let k = 0; k + 1 < v.length; k += 2) pts.push([v[k], v[k + 1]])
+    for (let k = 0; k < v.length; k += 2) pts.push([v[k], v[k + 1]])
     const segs = []
     for (let k = 1; k < pts.length; k++) segs.push({ type: "L", p0: pts[k - 1], p1: pts[k] })
     if (tag === "polygon" && pts.length > 2) segs.push({ type: "L", p0: pts[pts.length - 1], p1: pts[0] })
@@ -369,8 +416,9 @@ function shapeToSubs(node) {
   if (tag === "circle" || tag === "ellipse") {
     const cx = n("cx")
     const cy = n("cy")
-    const rx = tag === "circle" ? n("r") : n("rx")
-    const ry = tag === "circle" ? n("r") : n("ry")
+    const rx = tag === "circle" ? size("r") : size("rx", size("ry"))
+    const ry = tag === "circle" ? rx : size("ry", rx)
+    if (!rx || !ry) return null
     const a = [cx + rx, cy]
     const b = [cx - rx, cy]
     const arc = (p0, p1) => ({ type: "A", p0, p1, rx, ry, rot: 0, large: 0, sweep: 1 })
@@ -379,10 +427,11 @@ function shapeToSubs(node) {
   if (tag === "rect") {
     const x = n("x")
     const y = n("y")
-    const w = n("width")
-    const h = n("height")
-    let rx = node.attrs.rx !== undefined ? n("rx") : node.attrs.ry !== undefined ? n("ry") : 0
-    let ry = node.attrs.ry !== undefined ? n("ry") : rx
+    const w = size("width")
+    const h = size("height")
+    if (!w || !h) return null
+    let rx = size("rx", size("ry"))
+    let ry = size("ry", rx)
     rx = Math.min(rx, w / 2)
     ry = Math.min(ry, h / 2)
     const segs = []
@@ -413,7 +462,7 @@ const SHAPES = new Set(["path", "line", "polyline", "polygon", "circle", "ellips
 const INHERITED = ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "opacity", "fill-rule"]
 
 // Walk the tree, inheriting paint and composing transforms.
-function collect(node, ctx, out, info) {
+export function collect(node, ctx, out, info) {
   for (const child of node.children) {
     if (child.tag === "defs" || child.tag === "clipPath" || child.tag === "mask" || child.tag === "title" || child.tag === "desc") {
       info.defs.add(child.tag)
@@ -425,6 +474,7 @@ function collect(node, ctx, out, info) {
       const [k, v] = decl.split(":").map((x) => x && x.trim())
       if (k && INHERITED.includes(k)) style[k] = v
     }
+    if (style["stroke-width"] !== undefined) style["stroke-width"] = numberOf(style["stroke-width"], `stroke-width of <${child.tag}>`)
     const m = child.attrs.transform ? mul(ctx.m, parseTransform(child.attrs.transform)) : ctx.m
     if (child.attrs.transform) info.transforms.push({ tag: child.tag, value: child.attrs.transform })
     if (child.attrs["clip-path"]) info.defs.add("clip-path")
@@ -449,9 +499,18 @@ function collect(node, ctx, out, info) {
 const round = (v, p = 2) => (v === null || v === undefined || !Number.isFinite(v) ? v : Math.round(v * 10 ** p) / 10 ** p)
 const onGrid = (v, q) => Math.abs(v / q - Math.round(v / q)) < 1e-3
 
-export function measure(svgText, name = "") {
+/** `gaps: false` skips the search for the smallest gap, the slowest part; minGap is then null. */
+export function measure(svgText, name = "", options = {}) {
+  try {
+    return measureDrawing(svgText, name, options)
+  } catch (error) {
+    throw new Error(`${name}: ${error.message}`, { cause: error })
+  }
+}
+
+function measureDrawing(svgText, name, { gaps = true }) {
   const svg = parseXml(svgText)
-  if (!svg) throw new Error(`${name}: no <svg>`)
+  if (!svg) throw new Error("no <svg>")
   const vb = (svg.attrs.viewBox || "0 0 24 24").trim().split(/[\s,]+/).map(Number)
   const unit = 24 / vb[2] // native units -> 24-grid units
   const root = {}
@@ -500,6 +559,8 @@ export function measure(svgText, name = "") {
     const st = sh.style
     const stroked = st.stroke && st.stroke !== "none"
     const filled = st.fill && st.fill !== "none"
+    // The paint a shape ends up with: a missing fill is black, not currentColor.
+    for (const paint of [st.fill, st.stroke]) if (paint && paint !== "none" && paint !== "currentColor") info.colours.add(paint)
     const sc = scaleOf(sh.m)
     const sw = stroked ? parseFloat(st["stroke-width"]) * sc : 0
     if (stroked) {
@@ -527,9 +588,11 @@ export function measure(svgText, name = "") {
     }
     if (sh.subs.some((s) => s.circle)) circleRadii.push(round(sh.subs[0].circle.r * sc, 2))
     for (const sub of sh.subs) {
-      if (!sub.segs.length) continue
+      // A move without a line draws nothing. A closed one (M4 4Z) is a dot when it has a round cap.
+      if (!sub.segs.length && !(sub.closed && stroked)) continue
       const tsub = {
         ...sub,
+        start: apply(sh.m, sub.start),
         segs: sub.segs.map((s) => {
           const t = { ...s, p0: apply(sh.m, s.p0), p1: apply(sh.m, s.p1) }
           if (s.c) t.c = apply(sh.m, s.c)
@@ -601,7 +664,7 @@ export function measure(svgText, name = "") {
   // that are separated by paper. A candidate pair (sample a, sample b) counts
   // only if the midpoint between them is not itself covered by ink, which
   // rejects the two legs of a corner and stroke crossings.
-  const { minGap, minGapAt } = smallestGap(parts, fills)
+  const { minGap, minGapAt } = gaps ? smallestGap(parts, fills) : { minGap: null, minGapAt: null }
 
   const W = ink.x1 - ink.x0
   const H = ink.y1 - ink.y0
@@ -941,7 +1004,8 @@ export function toMarkdown(r, top = 30) {
 }
 
 // ---------------------------------------------------------------- main
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too.
+if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const opt = parseArgs(process.argv.slice(2))
   const report = audit(opt.dir)
   const md = toMarkdown(report, opt.top)

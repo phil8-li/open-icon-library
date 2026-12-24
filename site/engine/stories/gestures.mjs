@@ -254,6 +254,9 @@ export const STORIES = {
       const notes = [...svg.querySelectorAll("circle")];
       if (!beam || notes.length < 2) return;
       const [note1, note2] = notes;
+      // The 16 px master has its stems at other x positions, so read them from the drawing.
+      const x1 = beam.getPointAtLength(0).x.toFixed(2);
+      const x2 = beam.getPointAtLength(beam.getTotalLength()).x.toFixed(2);
 
       const dy1Track = breathe(-2.0, { at: 0, out: 170, hold: 90, back: 280, outEase: "out", backEase: "inOut" });
       const dy2Track = breathe(-1.7, { at: 150, out: 170, hold: 130, back: 280, outEase: "out", backEase: "inOut" });
@@ -267,7 +270,7 @@ export const STORIES = {
           note2.setAttribute("cy", (16 + dy2).toFixed(2));
           beam.setAttribute(
             "d",
-            `M8.5 ${(18 + dy1).toFixed(2)}V${(5 + dy1).toFixed(2)}L20.5 ${(3 + dy2).toFixed(2)}V${(16 + dy2).toFixed(2)}`
+            `M${x1} ${(18 + dy1).toFixed(2)}V${(5 + dy1).toFixed(2)}L${x2} ${(3 + dy2).toFixed(2)}V${(16 + dy2).toFixed(2)}`
           );
         },
       });

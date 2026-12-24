@@ -8,6 +8,7 @@ import icons from "@phil8-li/open-icon-library/icons.json" with { type: "json" }
 import * as react from "@phil8-li/open-icon-library/react"
 import { isPositive, resolveIconStroke } from "@phil8-li/open-icon-library/stroke"
 import { createMotionController } from "@phil8-li/open-icon-library/motion"
+import { parseXml } from "../scripts/audit-icons.mjs"
 import * as catalogMeta from "../site/catalog-meta.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -148,6 +149,12 @@ test("full 175-icon matrix: sizes 15/16/17/24, strings, absoluteStrokeWidth, com
   const sizes = [15, 16, 17, 24, "15", "16", "17", "24", "1em", "16px"]
   let rtlCount = 0
   let nonRtlCount = 0
+  // Every element of a master, with its attributes, read from the SVG text and from the React tree. The stroke width is
+  // left out, because the renderer scales it and the check above covers it.
+  const plain = (tag, { children, strokeWidth, ...attrs }) => [tag, attrs]
+  const camel = (attrs) => Object.fromEntries(Object.entries(attrs).map(([key, value]) => [key.startsWith("data-") ? key : key.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), value]))
+  const drawn = (node) => node.children.flatMap((child) => [plain(child.tag, camel(child.attrs)), ...drawn(child)])
+  const rendered = (children) => Children.toArray(children).flatMap((child) => [plain(child.type, child.props), ...rendered(child.props.children)])
 
   for (const icon of icons) {
     const Icon = react[icon.aliases[0]]
@@ -171,11 +178,12 @@ test("full 175-icon matrix: sizes 15/16/17/24, strings, absoluteStrokeWidth, com
         assert.equal(props.strokeWidth, undefined, `${icon.name} fill-only must keep strokeWidth undefined`)
       }
 
-      if (icon.compactSvg) {
-        const numSize = Number(size)
-        const expectedPaths = isPositive(size) && numSize <= 16 ? 1 : 2
-        assert.equal(Children.count(props.children.props.children), expectedPaths, `${icon.name} compact swap at ${size}`)
-      }
+      const compact = icon.compactSvg && isPositive(size) && Number(size) <= 16
+      const master = compact ? icon.compactSvg : icon.svg
+      const expected = drawn(parseXml(master))
+      const actual = rendered(props.children)
+      assert.equal(actual.length, expected.length, `${icon.name} element count at ${size}`)
+      assert.deepEqual(actual, expected, `${icon.name} drawing at ${size}`)
     }
 
     // Labeled accessibility check
@@ -257,11 +265,23 @@ test("motion.mjs handles 1,000 simultaneous mounts with O(active) global control
       this.tagName = tag
       this.isConnected = true
       this.children = []
+      this.parentNode = null
       this.dataset = {}
-      this.style = {}
+      const display = ["", ""]
+      this.style = {
+        getPropertyValue: () => display[0],
+        getPropertyPriority: () => display[1],
+        setProperty(_, value, priority = "") { display.splice(0, 2, value, priority) },
+        * [Symbol.iterator]() {},
+      }
       this._l = new Map()
     }
-    append(c) { this.children.push(c) }
+    append(c) { this.children.push(c); c.parentNode = this }
+    get nextSibling() { return this.parentNode?.children[this.parentNode.children.indexOf(this) + 1] ?? null }
+    insertBefore(n, ref) { this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, n); n.parentNode = this }
+    remove() { this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null }
+    getAttribute() { return null }
+    removeAttribute() {}
     addEventListener(t, fn) {
       let s = this._l.get(t)
       if (!s) { s = new Set(); this._l.set(t, s) }
@@ -273,7 +293,6 @@ test("motion.mjs handles 1,000 simultaneous mounts with O(active) global control
     }
     querySelector(sel) { return sel === "svg" ? this.children[0] || null : null }
     contains(n) { return this.children.includes(n) }
-    replaceChild(n, o) { const i = this.children.indexOf(o); if (i >= 0) this.children[i] = n }
     cloneNode() { return new MiniEl(this.tagName) }
     animate() { return { currentTime: 0, pause() {}, cancel() {} } }
   }

@@ -18,7 +18,7 @@ export const CATEGORY_ORDER = [
   { id: "foundation", title: "Design foundations" },
 ];
 
-const CATEGORY_BY_NAME = {
+export const CATEGORY_BY_NAME = {
   // Navigation & arrows
   "arrow-left": "navigation",
   "arrow-right": "navigation",
