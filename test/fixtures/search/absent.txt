@@ -1,0 +1,86 @@
+# Things that no icon of the catalog shows, one on each line. Any match is a wrong one.
+# When an icon for one of them arrives, remove its line.
+bicycle
+bus stop
+train ticket
+hotel bed
+restaurant menu card
+wine glass
+pizza
+soccer ball
+basketball
+guitar
+piano
+violin
+headphones
+television
+game controller
+keyboard
+mouse
+usb cable
+battery charging
+hard drive
+cpu chip
+robot arm
+solar panel
+wind turbine
+recycling
+leaf
+tree
+flower
+cat
+fish
+bird
+horse
+baby stroller
+wheelchair
+hospital
+pill medicine
+syringe
+heartbeat monitor
+dumbbell gym
+swimming
+tent camping
+mountain
+beach
+snowflake
+rain
+thunderstorm
+rainbow
+scissors
+ruler
+stapler
+wallet
+bank
+receipt
+coupon discount
+percent
+euro sign
+bitcoin
+gavel law
+passport
+suitcase luggage
+anchor
+crown
+diamond
+puzzle piece
+dice
+candle
+fire
+water drop
+key
+ladder
+shower
+toilet
+sofa
+lamp
+fan
+refrigerator
+microwave
+washing machine
+t-shirt
+shoe
+hat
+glasses
+ring jewelry
+lipstick

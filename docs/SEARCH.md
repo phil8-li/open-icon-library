@@ -52,7 +52,7 @@ Field conventions:
 - **`direction: "mirror"`**: present on the exact 27 directional icons that carry `rtl: true` in `icons.json`.
 - **`avoid`**: near-neighbour disambiguation hints (`{ when, use }`). The engine indexes each `avoid.when` phrase as an intent of the icon named in `use`, never on the icon that holds the `avoid` entry.
 - **`variants`**: links explicit state drawings (`star`/`star-filled`, `pin`/`pin-filled`/`pin-off`, `paper-plane`/`paper-plane-filled`, `folder`/`folder-open`, `panel-left`/`panel-left-open`, `panel-right`/`panel-right-open`). `wifi-off` has no `variants` map because no base `wifi` glyph exists. **Disabled states are shown by the host with color or opacity, not with a separate drawing.**
-- **`sameAs`**: marks the four pairs of identical drawings on the secondary name (`source-visualization` -> `bar-chart-3`, `source-diff` -> `file-code-2`, `workspace-folder` -> `folder`, `source-link` -> `link-2`). On a score tie, records without `sameAs` sort ahead of records with `sameAs`.
+- **`sameAs`**: marks the four pairs of identical drawings on the secondary name (`source-visualization` -> `bar-chart-3`, `source-diff` -> `file-code-2`, `workspace-folder` -> `folder`, `source-link` -> `link-2`). On a score tie, records without `sameAs` sort ahead of records with `sameAs`. It names the preferred id, so that record must not have a `sameAs` of its own.
 
 ## API reference
 
@@ -80,9 +80,25 @@ export declare function createIconSearch(semantics: IconSemantics): IconSearch
 
 ### Order
 
-Results come by `score`, highest first. With equal scores, an icon without `sameAs` comes first, then the ids in code point order. The order is the same on every Node.js version and in every locale. `score` is from 0 to 1 and is good for the order within one query. Do not compare scores of two queries.
+Results come by `score`, highest first. With equal scores, an icon without `sameAs` comes first, then the ids in code point order. The order is the same on every Node.js version and in every locale. `score` is from 0 to 1 and is good for the order within one query. It is not a probability, and two queries with the same score are not equally sure.
 
 An empty query, a query of only small words such as "the", and a value that is not text give `[]`. [LIMITS.md](LIMITS.md) has the limits and the error codes.
+
+The index is a snapshot. If you change the data later, call `createIconSearch` again.
+
+### When no icon fits
+
+Search gives the nearest icons. It does not say that the catalog lacks an icon. Call the first result **weak** when its `score` is under 0.5, or when a word of your request is missing from `matched`:
+
+| Request | First result | Score | Weak | Why it is wrong |
+| --- | --- | --- | --- | --- |
+| `solar panel` | `sun` | 0.41 | yes | The record of the sun has no word "panel" |
+| `rain` | `panel-left` | 0.25 | yes | "rain" is one letter away from "rail", a word for a side panel |
+| `key` | `project-command` | 0.85 | no | It is the command key of a keyboard |
+
+Of 84 things that the catalog lacks, 40 give no result, and 35 of the other 44 give a weak one. So 9 wrong results look good. The rule also doubts 51 of 443 right first results. `node scripts/search-eval.mjs` prints these counts.
+
+So use the rule as a reason to look, not as a filter. Before you take an icon, read `title` and `objects` of its record, or look at the drawing. If no icon fits, use one of your own ([how to add it](#extending-with-host-data)) or a text label. Do not take the nearest one.
 
 ## Ranking model
 
@@ -127,7 +143,7 @@ node scripts/search-eval.mjs
 node --test test/search.test.mjs
 ```
 
-The first command scores the three sets in `test/fixtures/search/` and times the engine. The second one fails when a set falls below its limit: 95% in the first five for `tuning.tsv` and `blind.tsv`, 90% in the right order for `confusions.tsv`. The results are in [PERFORMANCE.md](PERFORMANCE.md#search-quality).
+The first command scores the sets in `test/fixtures/search/` and times the engine. The second one fails when a set falls below its limit: 95% in the first five for `tuning.tsv` and `blind.tsv`, 90% in the right order for `confusions.tsv`. The results are in [PERFORMANCE.md](PERFORMANCE.md#search-quality).
 
 After you change words in `semantics.json`, add the request that made you do it to `tuning.tsv`, not to `blind.tsv`.
 
