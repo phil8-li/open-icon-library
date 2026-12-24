@@ -78,7 +78,7 @@ Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). O
 
 ### How do I install Open Icon Library if it is not on npm?
 
-Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies.
+Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies.
 
 ### How do I ship only the icons my page uses in a sprite?
 
