@@ -88,7 +88,8 @@ could not start. [LIMITS.md](LIMITS.md#errors) has the four codes and what to do
 Without `onError` the controller prints one `console.warn` for each code and story name, at most 50 in total.
 
 These are not errors: `loadStory()` gives `null` or `undefined` (no story for this name), a load that the runtime cancelled,
-reduced motion, a pause, and `dispose()`.
+reduced motion, a pause, and `dispose()`. `loadStory()` may call the controller itself. A `stop()` or `dispose()` in it aborts
+the `signal` that it got, and `play()` then gives `null`.
 
 A `MotionStoryRun` that you create yourself is different: its constructor, `start()`, `seek()` and `pause()` throw to you.
 
@@ -102,6 +103,8 @@ A `MotionStoryRun` that you create yourself is different: its constructor, `star
 - Ids inside the drawing that its own attributes refer to, such as `fill="url(#sky)"`, get a new name in the copy after
   `animate()` has run: `sky-fx`, or with a number when the page already has that id. Keep the element, not its id, when a later
   callback needs it. A reference that you write on the `<svg>` during the story is renamed too. The icons of this library have no ids.
+- An `id` on your `<svg>` itself is on the copy too, so that a rule such as `#logo { color: red }` also styles the copy. For the
+  time of the story the page has that id twice. `getElementById()` and `querySelector()` give your `<svg>`, which comes first.
 - A `<style>` element inside your `<svg>` that uses an id, as a selector or in `url(#id)`, does not work in the copy. Use attributes.
 - Someone who selects `slot > svg` during a story finds your hidden `<svg>` first, then the copy.
 

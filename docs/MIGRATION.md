@@ -17,7 +17,7 @@ Then, if you use the whole `sprite.svg`, build one with only your icons. The [RE
 
 ### A fake DOM in your tests
 
-`./motion` calls more DOM methods than before. A hand-made element in a test needs `querySelector`, `contains`, `parentNode`, `nextSibling`, `after` or `insertBefore`, `remove`, `getAttribute`, `setAttribute`, `removeAttribute`, `cloneNode`, and a `style` with `getPropertyValue`, `getPropertyPriority` and `setProperty`. If one that the story needs is missing, `play()` gives `null` and `onError` gets `stage-failed`. A real browser needs nothing.
+`./motion` calls more DOM methods than before. A hand-made element in a test needs `querySelector`, `contains`, `parentNode`, `nextSibling`, `after` or `insertBefore`, `remove` (or `removeChild` on the parent), `getAttribute`, `setAttribute`, `removeAttribute`, `cloneNode`, and a `style` with `getPropertyValue`, `getPropertyPriority` and `setProperty`. If one that the story needs is missing, `play()` gives `null`, `onError` gets `stage-failed` and the element is as before. `stop()` and `dispose()` do not throw. A real browser needs nothing.
 
 ## Downgrade to 0.1.0
 
