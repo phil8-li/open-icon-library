@@ -133,8 +133,7 @@ function validate(sem) {
 export function createIconSearch(semantics) {
   validate(semantics);
 
-  const cats = semantics.categories;
-  const catNames = Object.keys(cats).sort().join(", ");
+  const cats = Object.keys(semantics.categories).sort();
   const ids = Object.keys(semantics.icons).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const N = ids.length;
   const records = ids.map((id) => semantics.icons[id]);
@@ -188,7 +187,7 @@ export function createIconSearch(semantics) {
     if (r.intents) for (const s of r.intents) addField(i, s, W_INTENT, 0.16, false);
     for (const s of incomingAvoid[i]) addField(i, s, W_AVOID, 0.2, false);
     addField(i, r.category, W_CAT, 0, false);
-    addField(i, cats[r.category], W_CAT, 0, false);
+    addField(i, semantics.categories[r.category], W_CAT, 0, false);
     for (const [t, w] of docExact) push(exactMap, t, i, w);
     for (const [s, w] of docStem) push(stemMap, s, i, w);
   }
@@ -213,8 +212,8 @@ export function createIconSearch(semantics) {
 
   return function search(query, options) {
     const catFilter = options?.category;
-    if (catFilter !== undefined && (typeof catFilter !== "string" || !own(cats, catFilter))) {
-      throw fail("ICON_CATEGORY_UNKNOWN", `Unknown category "${String(catFilter)}"; use one of: ${catNames}.`);
+    if (catFilter !== undefined && !cats.includes(catFilter)) {
+      throw fail("ICON_CATEGORY_UNKNOWN", `Unknown category "${typeof catFilter === "string" ? catFilter : typeof catFilter}"; use one of: ${cats.join(", ")}.`);
     }
     let limit;
     try {
