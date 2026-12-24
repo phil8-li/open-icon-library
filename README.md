@@ -12,7 +12,7 @@ It is for product interfaces: toolbars, menus, buttons, status rows. It has no b
 `@phil8-li/open-icon-library` is not on the npm registry. Install it from a pinned commit:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99
 ```
 
 You need Node.js 22, 24 or 26 for the command, and React 18 or newer only for the React components.

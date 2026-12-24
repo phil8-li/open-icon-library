@@ -29,10 +29,10 @@ git --version
 
 ## 2. Option A: Install the package into an existing project
 
-Install the pinned GitHub commit tarball (`7a5bd00`):
+Install the pinned GitHub commit tarball (`5c5d40e`):
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99
 ```
 
 ### Find an icon id from plain words

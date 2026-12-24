@@ -24,11 +24,11 @@
   "licenseName": "MIT",
   "codeRepository": "https://github.com/phil8-li/open-icon-library",
   "issuesUrl": "https://github.com/phil8-li/open-icon-library/issues",
-  "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d",
-  "pinnedSha": "7a5bd004d5d39de3ba06283eeafe904f64bfc40d",
-  "pinnedShortSha": "7a5bd00",
-  "pinnedDate": "2026-12-23",
-  "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d",
+  "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99",
+  "pinnedSha": "5c5d40e5c5b47e22133363849acd099394b70f99",
+  "pinnedShortSha": "5c5d40e",
+  "pinnedDate": "2026-12-24",
+  "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99",
   "publishedOnNpm": false,
   "testCount": 175,
   "testFileCount": 16,
@@ -473,7 +473,7 @@
     },
     {
       "q": "How do I install Open Icon Library if it is not on npm?",
-      "a": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
+      "a": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
     },
     {
       "q": "How do I ship only the icons my page uses in a sprite?",
