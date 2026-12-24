@@ -10,7 +10,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 - **Subset sprites.** `./sprite` (`createSprite`) and `open-icons sprite` build a sprite with only the icons that you name or that your files use. `compact` adds the 16 px drawings as `#icon-<id>-16`. `cssStroke` lets one use set its line width with `--icon-stroke`. `--check` finds an old file in CI. `--scan` says which files of a folder it did not read.
 - **17 more drawings for 16 px and below.** React uses them by itself.
 - **`onError`** in `createMotionController`, with the codes `story-load-failed`, `story-invalid`, `story-threw` and `stage-failed`. Without it, a failure prints one warning for each code and story, at most 50.
-- **`./history.json`**: a digest of each drawing for each release. A drawing of a closed release cannot change without a new version.
+- **`./history.json`**: a digest of each drawing for each release. A drawing of a closed release cannot change without a new version. `open-icons find` and the React types show an icon that a release deprecates. No icon is deprecated yet.
 - **`./excluded.json`** as an entry. `icons.json` has `upstream.changes` for Lucide drawings that we adjusted.
 - **`boxCenter`, `inkCoverage` and `readableFrom`** for each icon in `inventory.json`.
 - For maintainers: `scripts/check-optics.mjs` checks every drawing at seven sizes, `scripts/build-history.mjs` keeps the release record, `scripts/search-eval.mjs` measures the search, `sync-assets.mjs --modified` keeps the credit of an adjusted Lucide drawing, and `tools/set-install-pin.mjs` moves the install commit. CI runs on Node.js 22, 24 and 26. There are commands for smoke, regression, integration, performance, stress, soak and compatibility tests.
@@ -35,7 +35,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 
 ### Removed
 
-- `drawings.mjs`. No entry reached it, and it was 41,990 B of the installed package.
+- `drawings.mjs`. No entry reached it, and it was 41,104 B of the installed package.
 
 ## [0.1.0] - 2026-12-23
 

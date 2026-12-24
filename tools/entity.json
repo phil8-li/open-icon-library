@@ -205,7 +205,7 @@
     { "subpath": "./inventory.json", "target": "./inventory.json", "purpose": "Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map)." },
     { "subpath": "./history.json", "target": "./history.json", "purpose": "Per-release drawing SHA-256 digest and deprecation record." },
     { "subpath": "./coverage.json", "target": "./coverage.json", "purpose": "172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions)." },
-    { "subpath": "./excluded.json", "target": "./excluded.json", "purpose": "10 excluded concepts (2 unresolved provenance originals and 8 third-party service marks)." },
+    { "subpath": "./excluded.json", "target": "./excluded.json", "purpose": "10 concepts whose first drawing is left out: 8 third-party service marks without an icon, and 2 old drawings that grip and paper-plane-filled replaced." },
     { "subpath": "./stroke", "target": "./stroke.mjs (+ ./stroke.d.mts)", "purpose": "Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke." },
     { "subpath": "./motion", "target": "./motion.mjs (+ ./motion.d.mts)", "purpose": "Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, and reports failed stories to onError." },
     { "subpath": "./package.json", "target": "./package.json", "purpose": "Package manifest." }

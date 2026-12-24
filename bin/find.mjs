@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { createIconSearch } from "../search.mjs";
 
-const SEMANTICS_URL = new URL("../semantics.json", import.meta.url);
+const readData = async (file) => JSON.parse(await fs.readFile(new URL(`../${file}`, import.meta.url), "utf8"));
 
 const USAGE = [
   "Usage: open-icons find <words...> [--limit 5] [--category id] [--json]",
@@ -11,7 +11,7 @@ const USAGE = [
   "Options:",
   "  --limit <n>       Maximum matches to return (1-50, default 5)",
   "  --category <id>   Restrict results to one category id",
-  "  --json            Print JSON array including module, svg, and sprite addresses",
+  "  --json            Print JSON array including React name, module, svg, and sprite addresses",
   "  -h, --help        Show this help message",
 ].join("\n");
 
@@ -19,8 +19,7 @@ let cachedSearch = null;
 
 async function getSearch() {
   if (!cachedSearch) {
-    const raw = await fs.readFile(SEMANTICS_URL, "utf8");
-    cachedSearch = createIconSearch(JSON.parse(raw));
+    cachedSearch = createIconSearch(await readData("semantics.json"));
   }
   return cachedSearch;
 }
@@ -99,11 +98,13 @@ export async function run(argv = [], io = {}) {
   }
 
   let matches;
+  let deprecated;
   try {
     const search = await getSearch();
     const opts = { limit: parsed.limit };
     if (parsed.category !== undefined) opts.category = parsed.category;
     matches = search(parsed.query, opts);
+    deprecated = Object.assign({}, ...(await readData("history.json")).releases.map((release) => release.deprecated));
   } catch (err) {
     stderr.write(`${err?.message || String(err)}\n`);
     return 1;
@@ -118,6 +119,7 @@ export async function run(argv = [], io = {}) {
   }
 
   if (parsed.json) {
+    const reactNames = new Map((await readData("inventory.json")).icons.map((icon) => [icon.name, icon.reactExports[0]]));
     const out = matches.map((m) => ({
       id: m.id,
       score: Number(m.score.toFixed(4)),
@@ -129,6 +131,8 @@ export async function run(argv = [], io = {}) {
       ...(m.record.sameAs ? { sameAs: m.record.sameAs } : {}),
       ...(m.record.variants ? { variants: m.record.variants } : {}),
       ...(m.record.avoid ? { avoid: m.record.avoid } : {}),
+      ...(Object.hasOwn(deprecated, m.id) ? { deprecated: deprecated[m.id] } : {}),
+      react: reactNames.get(m.id),
       module: `icons/${m.id}`,
       svg: `svg/${m.id}.svg`,
       sprite: `#icon-${m.id}`,
@@ -144,7 +148,7 @@ export async function run(argv = [], io = {}) {
     const scoreCol = m.score.toFixed(2).padStart(4);
     const titleCol = m.record.title.padEnd(titleWidth);
     const matchedCol = m.matched.join(", ");
-    stdout.write(`${idCol}  ${scoreCol}  ${titleCol}  ${matchedCol}\n`);
+    stdout.write(`${idCol}  ${scoreCol}  ${titleCol}  ${matchedCol}${Object.hasOwn(deprecated, m.id) ? `  (deprecated: use ${deprecated[m.id].use})` : ""}\n`);
   }
   return 0;
 }

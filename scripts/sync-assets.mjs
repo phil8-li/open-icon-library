@@ -25,7 +25,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { fileURLToPath } from "node:url"
 import { join } from "node:path"
 import { SPRITE_ROOT, spriteSymbol } from "../sprite.mjs"
-import { drawingDigest, lastClosedRelease } from "./build-history.mjs"
+import { deprecatedIcons, drawingDigest, lastClosedRelease } from "./build-history.mjs"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 const path = (...parts) => join(root, ...parts)
@@ -146,7 +146,14 @@ for (const name of modified) {
 if (!existsSync(path("history.json"))) {
   fail("history.json is missing; cannot verify Lucide drawing provenance")
 }
-const closed = lastClosedRelease(JSON.parse(read("history.json")))
+const history = JSON.parse(read("history.json"))
+const closed = lastClosedRelease(history)
+let deprecated
+try {
+  deprecated = deprecatedIcons(history.releases, names)
+} catch (error) {
+  fail(error.message)
+}
 
 // ---------------------------------------------------------------- icons.json + coverage.json
 
@@ -246,6 +253,11 @@ for (const { name, svg, compactSvg, aliases, rtl } of icons) {
     `export { ${primary} as default, ${named} } from "../react.mjs"\n`
   barrel.push(`export { ${named} } from "./icons/${name}.mjs"\n`)
 }
+const primaryExport = new Map(icons.map(({ name, aliases }) => [name, aliases[0]]))
+// An editor strikes out a name with this comment.
+const deprecation = ({ use, reason }) => `/** @deprecated Use ${primaryExport.get(use) ?? use}. ${reason.trim()} */\n`
+const declared = icons.flatMap(({ name, aliases }) =>
+  aliases.map(alias => `${Object.hasOwn(deprecated, name) ? deprecation(deprecated[name]) : ""}export declare const ${alias}: LucideIcon\n`))
 const declarations = generated + `import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from "react"
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & {
@@ -255,7 +267,7 @@ export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & {
 }
 export type LucideIcon = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>
 
-` + [...exports].map(alias => `export declare const ${alias}: LucideIcon\n`).join("")
+` + declared.join("")
 
 // ---------------------------------------------------------------- write
 

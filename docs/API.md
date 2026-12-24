@@ -16,7 +16,7 @@ Error codes, limits and what to do about them are in [LIMITS.md](LIMITS.md).
 | `…/icons.json`, `…/semantics.json`, `…/inventory.json`, `…/history.json`, `…/coverage.json`, `…/excluded.json`, `…/package.json` | [data](#data-files) | no |
 | `open-icons` | the [command](#the-open-icons-command) | no |
 
-One id gives all addresses of an icon: `…/icons/<id>`, `…/svg/<id>.svg`, `#icon-<id>`, and `#icon-<id>-16` for its 16 px master in a sprite. The React names are in [ALIASES.md](ALIASES.md) and in `inventory.json`.
+One id gives all addresses of an icon: `…/icons/<id>`, `…/svg/<id>.svg`, `#icon-<id>`, and `#icon-<id>-16` for its 16 px master in a sprite. The React name does not always follow from the id: `find --json` prints it, and all names are in [ALIASES.md](ALIASES.md) and in `inventory.json`.
 
 ## React
 
@@ -160,9 +160,9 @@ console.log(readFileSync(file, "utf8").startsWith("<svg"), inventory.aliases.Sea
 | `icons.json` | An array of 175 rows: `name`, `set`, `aliases`, `source` and `svg`. Some have `compactSvg`, `rtl` and `upstream`. `upstream.changes` says which drawings of a Lucide icon we adjusted |
 | `semantics.json` | The words for search. Format in [SEARCH.md](SEARCH.md#data-format-semanticsjson) |
 | `inventory.json` | One row for each icon with its files, React names, view box, paint, licence, mirror flag and [measured centre, ink and smallest readable size](OPTICS.md#what-ink-mass-is-and-what-it-is-not). Also `aliases`, `rtlMirrored`, `excluded` and `summary` |
-| `history.json` | For each release: `version`, `date`, `commit`, and the drawings that were `added`, `redrawn`, `deprecated` or `removed`. Each drawing has a digest: the first 16 hex digits of its SHA-256. `<id>@16` is a 16 px master. `date: null` is a release that is still open |
+| `history.json` | For each release: `version`, `date`, `commit`, and the drawings that were `added`, `redrawn` or `removed`. `deprecated` maps an id to `{ use, reason }`: take the icon in `use` instead. Each drawing has a digest: the first 16 hex digits of its SHA-256. `<id>@16` is a 16 px master. `date: null` is a release that is still open |
 | `coverage.json` | 172 product concepts and the icon that stands for each |
-| `excluded.json` | 10 concepts without an icon, and the reason |
+| `excluded.json` | 10 concepts whose first drawing is left out, and the reason. 8 are marks of other services and have no icon. The other 2, `Grip` and `PaperPlaneFilled`, are old drawings that were replaced: use `grip` and `paper-plane-filled`. `coverage.json` and `inventory.json` have these ids as `replacement` |
 
 ## The `open-icons` command
 
@@ -177,7 +177,7 @@ npx --no open-icons sprite --scan src --names bell --compact --css-stroke --out 
 | words | The request. All words together make one query |
 | `--limit <n>` | 1 to 50, default 5 |
 | `--category <id>` | One of `actions`, `communication`, `files`, `foundation`, `layout`, `navigation`, `status`, `tools` |
-| `--json` | An array with `id`, `score`, `title`, `category`, `matched`, `module`, `svg`, `sprite`, and the hints of the record |
+| `--json` | An array with `id`, `score`, `title`, `category`, `matched`, `react`, `module`, `svg`, `sprite`, and the hints of the record. `react` is the name to import from `…/react`. A deprecated icon has `deprecated` with the id to use |
 
 | `sprite` | |
 | --- | --- |

@@ -13,7 +13,7 @@ A guide for a coding agent or a person who changes this repository. To only use 
 | `svg/`, `svg/compact/` | Masters, and masters for 16 px and below | yes |
 | `icons.json` | `name`, `set`, `aliases`, `source`, `rtl`, `upstream` | yes; `svg` and `compactSvg` are generated |
 | `semantics.json` | The words for search | yes |
-| `history.json` | Digest of each drawing in each release | no: `build-history.mjs` writes it, and it is never rebuilt from nothing |
+| `history.json` | Digest of each drawing in each release | no: `build-history.mjs` writes it, and it is never rebuilt from nothing. One exception: the `deprecated` map of the open release ([steps](CONTRIBUTING.md#retire-an-icon)) |
 | `coverage.json`, `excluded.json` | Which concept has which icon, and what is left out | yes; `source` in `coverage.json` is generated |
 | `create-icon.mjs`, `stroke.mjs`, `sprite.mjs`, `search.mjs`, `motion.mjs` with their `.d.mts` | The runtime | yes |
 | `bin/` | The `open-icons` command | yes |

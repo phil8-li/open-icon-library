@@ -43,6 +43,20 @@ test("every id that search can return has all four addresses, and the same mirro
   }
 })
 
+test("find --json gives a React name that ./react exports, for the icon that it names", async () => {
+  const react = await import("../react.mjs")
+  const { run } = await import("../bin/find.mjs")
+  let checked = 0
+  for (const { name } of icons) {
+    let out = ""
+    await run([...semantics.icons[name].title.split(" "), "--json", "--limit", "50"], { stdout: { write: (text) => (out += text) }, stderr: { write() {} } })
+    const row = JSON.parse(out).find((match) => match.id === name)
+    assert.equal(react[row.react], (await import(`../${row.module}.mjs`)).default, name)
+    checked += 1
+  }
+  assert.equal(checked, icons.length)
+})
+
 test("a master for 16 px reaches React, the subset sprite, the inventory and the release record", () => {
   const files = readdirSync(join(ROOT, "svg/compact")).map((file) => file.slice(0, -4)).sort()
   const sprite = createSprite(icons, icons.map((icon) => icon.name), { compact: true })

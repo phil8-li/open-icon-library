@@ -5,6 +5,8 @@
 //   node scripts/build-history.mjs                      # update open release for package.json version
 //   node scripts/build-history.mjs --check              # exit 1 if history.json is stale or invalid
 //   node scripts/build-history.mjs --release YYYY-MM-DD # close the open release with a date
+//
+// The `deprecated` map of the open release is the one part that a person writes. See CONTRIBUTING.md, "Retire an icon".
 
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
@@ -103,6 +105,29 @@ function historyError(code, message) {
   return err
 }
 
+/**
+ * The deprecated icons that are still drawn, as `{ [id]: { use, reason } }`. A person writes these entries, and nobody can
+ * change them after the release closes, so a wrong one in the open release stops here.
+ */
+export function deprecatedIcons(releases, names) {
+  const bad = (id, problem) =>
+    historyError("HISTORY_DEPRECATED", `"${id}" under "deprecated" in history.json ${problem}. Write { "use": "<id of the icon to use>", "reason": "<one line>" }.`)
+  const all = Object.assign({}, ...releases.map((release) => release.deprecated))
+  for (const release of releases) {
+    if (release.date !== null) continue
+    for (const [id, entry] of Object.entries(release.deprecated ?? {})) {
+      if (!names.has(id)) throw bad(id, "is not the id of an icon")
+      const { use, reason, ...rest } = entry ?? {}
+      if (typeof use !== "string" || !names.has(use)) throw bad(id, `has no usable "use": ${JSON.stringify(use)} is not the id of an icon`)
+      if (Object.hasOwn(all, use)) throw bad(id, `points at "${use}", which is deprecated too`)
+      // The reason goes into a comment of react.d.mts.
+      if (typeof reason !== "string" || !reason.trim() || /[\r\n]|\*\//.test(reason)) throw bad(id, 'has no usable "reason"')
+      if (Object.keys(rest).length > 0) throw bad(id, `has the unknown field "${Object.keys(rest)[0]}"`)
+    }
+  }
+  return Object.fromEntries(Object.entries(all).filter(([id]) => names.has(id)))
+}
+
 export function buildHistory(rootDir = ROOT, { check = false, releaseDate = null } = {}) {
   const pkgPath = join(rootDir, "package.json")
   const historyPath = join(rootDir, "history.json")
@@ -190,6 +215,7 @@ export function buildHistory(rootDir = ROOT, { check = false, releaseDate = null
   }
 
   const existing = idx >= 0 ? history.releases[idx] : null
+  deprecatedIcons(history.releases, new Set([...current.keys()].filter((key) => !key.endsWith("@16"))))
   const nextRelease = {
     version,
     date: releaseDate ?? null,

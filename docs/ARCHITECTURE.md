@@ -22,7 +22,7 @@ icons.json ──────(the caller passes it in)──> sprite.mjs ──>
 tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, llms.txt, compare/, blocks of index.html
 ```
 
-`sync-assets.mjs` reads `history.json` for one reason: a Lucide drawing that differs from the last closed release needs a decision about its credit.
+`sync-assets.mjs` reads `history.json` for two reasons: a Lucide drawing that differs from the last closed release needs a decision about its credit, and the React types mark a deprecated icon.
 
 ## Runtime parts
 
