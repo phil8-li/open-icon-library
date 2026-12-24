@@ -182,7 +182,7 @@ npx --no open-icons sprite --scan src --names bell --compact --css-stroke --out 
 | `sprite` | |
 | --- | --- |
 | `--names <a,b>` | Ids. You can repeat the option |
-| `--scan <path>...` | Files or folders. Reads `.html`, `.htm`, `.vue`, `.svelte`, `.astro`, `.js`, `.mjs`, `.jsx`, `.ts`, `.tsx`, `.php`, `.erb` and `.twig`. Skips `node_modules`, folders that start with a dot, links, and files over 2 MB |
+| `--scan <path>...` | Files or folders. A path that you name is always read: any type, any size, also through a link. Inside a folder it reads `.html`, `.htm`, `.vue`, `.svelte`, `.astro`, `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.mdx`, `.php`, `.erb`, `.twig` and `.hbs`. It leaves out `node_modules` and names that start with a dot. It also leaves out links, files over 2 MB and files of other types, and prints one line about them when an icon could be missing |
 | `--out <file>` | Writes the file in one step, so a reader never sees half of it. The folder must exist. Without it the sprite goes to standard output |
 | `--compact`, `--css-stroke` | The options of `createSprite` |
 | `--check` | Writes nothing. Exits 1 when the file at `--out` is missing or different. Use it in CI with the same options as the build |

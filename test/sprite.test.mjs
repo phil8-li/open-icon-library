@@ -233,6 +233,7 @@ test("open-icons sprite CLI handles --names, --scan, ignores, warnings, --check,
     assert.ok(!written.includes("icon-star"), "dot folders must be skipped")
     assert.ok(!written.includes("icon-heart"), "symlinks must be skipped")
     assert.ok(!written.includes("icon-clock"), "files over 2 MB must be skipped")
+    assert.match(io2.err, /not scanned: 1 link \(src\/sym\.html\); 1 file over 2 MB \(src\/huge\.html\)/)
     assert.match(io2.err, /Nav\.jsx:2:.*run time/)
     assert.match(io2.err, /Nav\.jsx:3:.*run time/)
 
@@ -289,10 +290,74 @@ test("open-icons sprite CLI handles --names, --scan, ignores, warnings, --check,
     assert.match(ioHelp.out, /open-icons sprite/)
     const ioNoCmd = captureIo()
     assert.equal(await dispatch([], { cwd: dir, stdout: ioNoCmd.stdout, stderr: ioNoCmd.stderr }), 2)
-    const ioBadCmd = captureIo()
-    assert.equal(await dispatch(["nope"], { cwd: dir, stdout: ioBadCmd.stdout, stderr: ioBadCmd.stderr }), 2)
+    for (const name of ["nope", "toString", "constructor", "valueOf", "hasOwnProperty", "__proto__"]) {
+      const ioBadCmd = captureIo()
+      assert.equal(await dispatch([name], { cwd: dir, stdout: ioBadCmd.stdout, stderr: ioBadCmd.stderr }), 2, name)
+      assert.ok(ioBadCmd.err.startsWith(`open-icons: unknown command "${name}".`), name)
+    }
   } finally {
     try { chmodSync(roDir, 0o755) } catch {}
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("open-icons sprite --scan reads every file that the user names, and says what it left out of a folder", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "oil-named-"))
+  const scan = async (...args) => {
+    const io = captureIo()
+    const code = await runSpriteCli(["--scan", ...args], { cwd: dir, stdout: io.stdout, stderr: io.stderr })
+    return { code, err: io.err, ids: [...io.out.matchAll(/<symbol id="icon-([^"]+)"/g)].map((m) => m[1]).sort() }
+  }
+  try {
+    const use = (id) => `x = "#icon-${id}"\n`
+    mkdirSync(join(dir, "src"))
+    mkdirSync(join(dir, "real"))
+    const inFolder = { "a.mts": "bell", "b.cts": "star", "c.cjs": "heart", "d.mdx": "menu", "e.hbs": "x", "f.html": "search" }
+    for (const [file, id] of Object.entries(inFolder)) writeFileSync(join(dir, "src", file), use(id))
+
+    // 1. Known types in a folder, with nothing to report
+    const all = await scan("src")
+    assert.deepEqual([all.code, all.ids], [0, Object.values(inFolder).sort()])
+    assert.doesNotMatch(all.err, /not scanned/)
+
+    // 2. What a folder scan leaves out is on one line, and only when an icon could be missing
+    writeFileSync(join(dir, "src/theme.css"), "a { color: red }\n")
+    writeFileSync(join(dir, "src/list.txt"), use("clock"))
+    writeFileSync(join(dir, "src/big.js"), use("copy") + "a".repeat(3 * 1024 * 1024))
+    writeFileSync(join(dir, "real/linked.html"), use("mail"))
+    symlinkSync(join(dir, "real"), join(dir, "src/link"))
+    symlinkSync(join(dir, "gone"), join(dir, "src/broken"))
+    const left = await scan("src")
+    assert.deepEqual([left.code, left.ids], [0, Object.values(inFolder).sort()])
+    const [line, ...more] = left.err.split("\n").filter((text) => text.includes("not scanned"))
+    assert.deepEqual(more, [])
+    assert.match(line, /2 links \(src\/broken, src\/link\); 1 file over 2 MB \(src\/big\.js\); 1 file of another type with #icon- in it \(src\/list\.txt\)\./)
+    assert.doesNotMatch(line, /theme\.css/)
+
+    // 3. A named path is read: any type, any size, through a link
+    assert.deepEqual((await scan("src/list.txt")).ids, ["clock"])
+    assert.deepEqual((await scan("src/big.js")).ids, ["copy"])
+    assert.deepEqual((await scan("src/link")).ids, ["mail"])
+    const both = await scan("src", "src/list.txt", "src/link", "src/big.js")
+    assert.deepEqual(both.ids, [...Object.values(inFolder), "clock", "copy", "mail"].sort())
+    assert.match(both.err, /not scanned: 1 link \(src\/broken\)\. /)
+
+    // 4. A long list stays short
+    for (let i = 0; i < 200; i++) symlinkSync(join(dir, "real"), join(dir, `real/link-${String(i).padStart(3, "0")}`))
+    const many = await scan("real")
+    assert.match(many.err, /200 links \(real\/link-000, real\/link-001, real\/link-002, \.\.\.\)/)
+
+    // 5. A path that is not a file or a folder, and files without a name, are errors that say why
+    const device = await scan("/dev/null")
+    assert.equal(device.code, 1)
+    assert.match(device.err, /cannot scan \/dev\/null: it is not a file or a folder/)
+    const none = await scan("src/theme.css")
+    assert.equal(none.code, 1)
+    assert.match(none.err, /^SPRITE_EMPTY: no literal #icon-<id> in 1 scanned file\. Add the names with --names\.$/m)
+    const missing = await scan("src/broken")
+    assert.equal(missing.code, 1)
+    assert.match(missing.err, /scan path does not exist: src\/broken/)
+  } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 })
