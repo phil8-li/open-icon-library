@@ -30,35 +30,29 @@ if (dateArg !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) {
 const sha = shaArg.toLowerCase()
 const shortSha = sha.slice(0, 7)
 
+// Edit the text, so the layout of the file stays and the diff shows only the new address.
 const entity = JSON.parse(readFileSync(ENTITY_PATH, "utf8"))
-const oldShort = entity.pinnedShortSha
 const downloadUrl = `https://codeload.github.com/${entity.repoSlug}/tar.gz/${sha}`
-const installCommand = `npm install ${downloadUrl}`
-
-entity.pinnedSha = sha
-entity.pinnedShortSha = shortSha
-entity.downloadUrl = downloadUrl
-entity.installCommand = installCommand
+const urlRe = new RegExp(`https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/[0-9a-f]{7,40}`, "g")
+let entityText = readFileSync(ENTITY_PATH, "utf8")
+  .replace(urlRe, downloadUrl)
+  .replaceAll(entity.pinnedSha, sha)
+  .replace(new RegExp(`\\b${entity.pinnedShortSha}\\b`, "g"), shortSha)
+  .replace(/^ {2}"pinnedDate": .*\n/m, "")
 if (dateArg) {
-  entity.pinnedDate = dateArg
-  entity.updatedDate = dateArg
-} else {
-  delete entity.pinnedDate
+  entityText = entityText
+    .replace(/^ {2}"pinnedShortSha": .*\n/m, (line) => `${line}  "pinnedDate": "${dateArg}",\n`)
+    .replace(/^( {2}"updatedDate": ")[^"]*/m, `$1${dateArg}`)
 }
-
-let entityText = JSON.stringify(entity, null, 2) + "\n"
-entityText = entityText.replace(
-  new RegExp(`https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/[0-9a-f]{7,40}`, "g"),
-  downloadUrl,
-)
-if (oldShort && oldShort !== shortSha) {
-  entityText = entityText.replace(new RegExp(`\\b${oldShort}\\b`, "g"), shortSha)
+const next = JSON.parse(entityText)
+if (next.pinnedSha !== sha || next.pinnedShortSha !== shortSha || next.installCommand !== `npm install ${downloadUrl}` || next.pinnedDate !== dateArg) {
+  console.error("set-install-pin: tools/entity.json has another layout than expected; nothing was written")
+  process.exit(1)
 }
 writeFileSync(ENTITY_PATH, entityText, "utf8")
 
 const readme = readFileSync(README_PATH, "utf8")
-const urlRe = new RegExp(`https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/[0-9a-f]{7,40}`, "g")
-if (!urlRe.test(readme)) {
+if (!readme.match(urlRe)) {
   console.error("set-install-pin: no pinned GitHub tarball URL found in README.md")
   process.exit(1)
 }
