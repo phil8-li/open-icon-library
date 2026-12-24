@@ -95,13 +95,7 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
-**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. 19 dense icons have such a [16 px master](svg/compact/), and 8 of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id:
-
-```tsx
-<Icon name="gauge-16" size={16} />
-```
-
-Only these 19 have a `-16` symbol. For all other icons, use the id alone at every size.
+**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. 19 dense icons have such a [16 px master](svg/compact/), and 8 of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id: `<Icon name="gauge-16" size={16} />`. Only these 19 have a `-16` symbol. For all other icons, use the id alone at every size.
 
 ### Optional on-demand motion
 
