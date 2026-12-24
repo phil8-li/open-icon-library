@@ -146,7 +146,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 - An icon is one colour, the colour of the text around it.
 - Search knows English words only. You can add your own words.
 - A sprite in another file must come from the same origin.
-- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 570 files, 141.3 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 570 files, 141.4 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - Not tested: Safari, Firefox, phones, screen readers, webpack, Rollup and Windows. The [compatibility matrix](docs/COMPATIBILITY.md) says what was.
 
 ## Documents

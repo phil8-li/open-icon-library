@@ -212,6 +212,10 @@ test("a deprecation is checked before its release closes, and find and the React
     assert.equal(types.split("@deprecated").length - 1, aliases.length)
     assert.match(runNode(["bin/open-icons.mjs", "find", "star"], dir).out, /^star .*\(deprecated: use heart\)$/m)
     const found = JSON.parse(runNode(["bin/open-icons.mjs", "find", "star", "--json"], dir).out)
+    rmSync(join(dir, "inventory.json"))
+    const broken = runNode(["bin/open-icons.mjs", "find", "star", "--json"], dir)
+    assert.equal(broken.ok, false)
+    assert.match(broken.out.trim(), /^ENOENT: .*inventory\.json'$/, "one line, and no stack trace")
     assert.deepEqual(found.filter((row) => row.deprecated).map((row) => [row.id, row.deprecated]), [["star", good]])
   } finally {
     rmSync(dir, { recursive: true, force: true })

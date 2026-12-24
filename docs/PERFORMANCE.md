@@ -81,7 +81,7 @@ node scripts/search-eval.mjs
 
 Both generators grow in line with the number of icons, measured up to 1,750.
 
-`npm run test:stress` starts and stops 20,000 stories, and `npm run test:soak` 400,000. The long one took 50 s, and no timer, frame, observer or listener was left. These are fast loops with a mock DOM, not hours of real use.
+`npm run test:stress` starts and stops 20,000 stories, and `npm run test:soak` 400,000. The long one took 5 s, and no timer, frame, observer or listener was left. These are fast loops with a mock DOM, not hours of real use.
 
 ## Memory
 

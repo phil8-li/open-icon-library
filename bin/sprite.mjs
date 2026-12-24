@@ -181,7 +181,7 @@ function reportSkipped({ links, large, types }, cwd, stderr) {
   const parts = [
     ...part(links, "link", "links"),
     ...part(large, "file over 2 MB", "files over 2 MB"),
-    ...part(types, "file of another type with #icon- in it", "files of other types with #icon- in them"),
+    ...part(types, "file of another type that may name an icon", "files of other types that may name an icon"),
   ]
   if (parts.length > 0) {
     stderr.write(`open-icons sprite: not scanned: ${parts.join("; ")}. To read one, name it after --scan\n`)

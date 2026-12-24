@@ -99,12 +99,14 @@ export async function run(argv = [], io = {}) {
 
   let matches;
   let deprecated;
+  let reactNames;
   try {
     const search = await getSearch();
     const opts = { limit: parsed.limit };
     if (parsed.category !== undefined) opts.category = parsed.category;
     matches = search(parsed.query, opts);
     deprecated = Object.assign({}, ...(await readData("history.json")).releases.map((release) => release.deprecated));
+    if (parsed.json) reactNames = new Map((await readData("inventory.json")).icons.map((icon) => [icon.name, icon.reactExports[0]]));
   } catch (err) {
     stderr.write(`${err?.message || String(err)}\n`);
     return 1;
@@ -119,7 +121,6 @@ export async function run(argv = [], io = {}) {
   }
 
   if (parsed.json) {
-    const reactNames = new Map((await readData("inventory.json")).icons.map((icon) => [icon.name, icon.reactExports[0]]));
     const out = matches.map((m) => ({
       id: m.id,
       score: Number(m.score.toFixed(4)),
