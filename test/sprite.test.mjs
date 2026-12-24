@@ -331,7 +331,7 @@ test("open-icons sprite --scan reads every file that the user names, and says wh
     assert.deepEqual([left.code, left.ids], [0, Object.values(inFolder).sort()])
     const [line, ...more] = left.err.split("\n").filter((text) => text.includes("not scanned"))
     assert.deepEqual(more, [])
-    assert.match(line, /2 links \(src\/broken, src\/link\); 1 file over 2 MB \(src\/big\.js\); 1 file of another type with #icon- in it \(src\/list\.txt\)\./)
+    assert.match(line, /2 links \(src\/broken, src\/link\); 1 file over 2 MB \(src\/big\.js\); 1 file of another type that may name an icon \(src\/list\.txt\)\./)
     assert.doesNotMatch(line, /theme\.css/)
 
     // 3. A named path is read: any type, any size, through a link
