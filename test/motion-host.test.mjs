@@ -1354,3 +1354,162 @@ test("an abort, a dispose, a pause, reduced motion or an empty answer is not an 
     assert.deepEqual(errors, [])
   }
 })
+
+test("a loadStory() that calls the controller finds its own load, and nothing stays behind", async () => {
+  const calls = {
+    stop: ({ motion, slot }) => motion.stop(slot),
+    stopAll: ({ motion }) => motion.stopAll(),
+    dispose: ({ motion }) => motion.dispose(),
+    unbind: ({ unbind }) => unbind(),
+    "seek to rest": ({ motion, slot }) => motion.seek(slot, "rest"),
+    leave: ({ host }) => host.fire("pointerleave"),
+    pause: ({ motion }) => motion.pauseAll(),
+    hide: ({ dom }) => dom.setHidden(true),
+  }
+  for (const [name, call] of Object.entries(calls)) {
+    const dom = createDom()
+    try {
+      const slot = dom.el("span", {}, [dom.el("svg")])
+      const host = dom.el("button", {}, [slot])
+      dom.body.insertBefore(host, null)
+      const signals = []
+      const errors = []
+      let answer
+      const scene = { dom, slot, host }
+      scene.motion = createMotionController({
+        onError: (error) => errors.push(error),
+        loadStory(_, signal) {
+          signals.push(signal)
+          call(scene)
+          return new Promise((resolve) => (answer = resolve))
+        },
+      })
+      scene.unbind = scene.motion.bind(host, slot, "s")
+      const played = scene.motion.play(slot)
+      assert.deepEqual(signals.map((signal) => signal.aborted), [true], `${name}: the signal is aborted`)
+      assert.equal(scene.motion.getStats().pendingLoads, 0, `${name}: no load is left`)
+      answer(story())
+      assert.equal(await played, null, name)
+      assert.equal(scene.motion.getStats().activeRuns, 0, name)
+      scene.motion.dispose()
+      assert.deepEqual(errors, [], name)
+      assert.deepEqual(dom.leaks(), NO_LEAKS, name)
+    } finally {
+      dom.restore()
+    }
+  }
+})
+
+test("a loadStory() that asks for the same story again shares the one load", async () => {
+  for (const again of ["play", "preload"]) {
+    const dom = createDom()
+    try {
+      const slot = dom.el("span", {}, [dom.el("svg")])
+      dom.body.insertBefore(slot, null)
+      const errors = []
+      let loads = 0
+      let inner
+      const motion = createMotionController({
+        onError: (error) => errors.push(error),
+        async loadStory(name) {
+          loads += 1
+          inner = again === "play" ? motion.play(slot) : motion.preload(name)
+          return story()
+        },
+      })
+      motion.bind(slot, slot, "s")
+      const outer = await motion.play(slot)
+      const nested = await inner
+      assert.deepEqual(errors, [], again)
+      assert.equal(loads, 1, again)
+      assert.equal(motion.getStats().pendingLoads, 0, again)
+      assert.equal(motion.getStats().activeRuns, 1, again)
+      // The later play() wins, as it does outside of loadStory().
+      if (again === "play") assert.equal(outer, null)
+      assert.equal((again === "play" ? nested : outer).state, "running")
+      motion.dispose()
+      assert.deepEqual(dom.leaks(), NO_LEAKS)
+    } finally {
+      dom.restore()
+    }
+  }
+})
+
+test("a stand-in that lacks one DOM method fails in play() or works to the end, and stop() never throws", () => {
+  const methods = ["getAttribute", "setAttribute", "removeAttribute", "contains", "cloneNode", "after", "insertBefore", "remove", "removeChild"]
+  const styleMethods = ["getPropertyValue", "getPropertyPriority", "setProperty"]
+  const failed = []
+  for (const observers of [true, false]) {
+    for (const attrs of [{}, { style: "display:block" }]) {
+      for (const missing of [...methods.map((name) => [name]), ...styleMethods.map((name) => [name]), ["remove", "removeChild"], ["setAttribute", "removeAttribute"]]) {
+        const dom = createDom({ observers })
+        const label = `without ${missing.join("() and ")}(), ${observers ? "" : "no "}observer, ${JSON.stringify(attrs)}`
+        try {
+          const icon = dom.el("svg", attrs)
+          const slot = dom.el("span", {}, [icon])
+          dom.body.insertBefore(slot, null)
+          const before = slot.html
+          // The stand-in itself still needs these methods, so only the runtime loses them.
+          const insert = slot.insertBefore.bind(slot)
+          const drop = slot.removeChild.bind(slot)
+          const hide = (node) => {
+            for (const name of missing) {
+              if (styleMethods.includes(name)) node.style[name] = undefined
+              else node[name] = undefined
+            }
+            return node
+          }
+          const cloneNode = icon.cloneNode.bind(icon)
+          icon.cloneNode = () => {
+            const copy = hide(cloneNode())
+            if (copy.remove) copy.remove = () => void (copy.parentNode && drop(copy))
+            return copy
+          }
+          icon.after = (node) => insert(node, icon.nextSibling)
+          hide(icon)
+          hide(slot)
+          const errors = []
+          const motion = createMotionController({ stories: { s: story() }, onError: ({ code }) => errors.push(code) })
+          motion.bind(slot, slot, "s")
+          const run = motion.play(slot)
+          assert.deepEqual(errors, run ? [] : ["stage-failed"], label)
+          if (run) {
+            dom.settle()
+            dom.frame(0)
+            dom.frame(16)
+            assert.equal(motion.play(slot)?.state, "running", label)
+            motion.stop(slot)
+          } else failed.push(missing.join("+"))
+          motion.dispose()
+          for (const name of missing) for (const node of [icon, slot, icon.style, slot.style]) delete node[name]
+          assert.equal(shown(slot).length, 1, `${label}: the icon shows`)
+          assert.deepEqual(slot.children, [icon], `${label}: no copy is left`)
+          if (!missing.some((name) => /Attribute/.test(name))) assert.equal(slot.html, before, label)
+          assert.deepEqual(dom.leaks(), NO_LEAKS, label)
+        } finally {
+          dom.restore()
+        }
+      }
+    }
+  }
+  assert.deepEqual([...new Set(failed)].sort(), ["cloneNode", "contains", "getAttribute", "getPropertyPriority", "getPropertyValue", "remove+removeChild", "setProperty"])
+})
+
+test("an id on the host's own svg stays on the copy, so that a #id rule still styles it, and the host's comes first", () => {
+  const dom = createDom()
+  try {
+    const icon = dom.el("svg", { id: "logo" }, [dom.el("path", { d: "M1 1h9" })])
+    const slot = dom.el("span", {}, [icon])
+    dom.body.insertBefore(slot, null)
+    const before = slot.html
+    const motion = createMotionController({ stories: { s: story() } })
+    motion.bind(slot, slot, "s")
+    const run = motion.play(slot)
+    assert.equal(run.stageSvg.id, "logo")
+    assert.equal(globalThis.document.getElementById("logo"), icon)
+    motion.dispose()
+    assert.equal(slot.html, before)
+  } finally {
+    dom.restore()
+  }
+})

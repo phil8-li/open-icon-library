@@ -266,24 +266,30 @@ function placeStage(slot, original, stage, onLost) {
 
   const observer = typeof MutationObserver === "function" ? new MutationObserver(follow) : null;
 
+  // A stand-in in a test may lack the methods below. It must fail here, before the page changes, and
+  // not in `stop()`, where the original would stay hidden.
+  if (!stage.remove && !parent.removeChild) throw new Error("The copy has no remove().");
+
   /** Stop, remove the copy and give the original its `display` back, unless the host wrote another. */
   const remove = () => {
     observer?.disconnect();
-    stage.remove();
+    if (stage.remove) stage.remove();
+    else stage.parentNode?.removeChild(stage);
     if (isHidden()) {
       const untouched = original.getAttribute("style") === hiddenText;
       style.setProperty("display", ...display);
       // The browser writes the text in its own form, and leaves an empty attribute behind.
       if (untouched && text && original.getAttribute("style") !== text) {
-        original.setAttribute("style", text);
+        original.setAttribute?.("style", text);
       }
     }
-    if (text === null && original.getAttribute("style") === "") original.removeAttribute("style");
+    if (text === null && original.getAttribute("style") === "") original.removeAttribute?.("style");
   };
 
   hide();
   try {
     place();
+    isPlaced(); // Finds a missing `contains()` now, and not in the next frame.
     observer?.observe(original, {
       attributes: true,
       childList: true,
@@ -1161,16 +1167,14 @@ export function createMotionController(options = {}) {
     observer = null;
   }
 
-  function acquireStoryLoad(name) {
+  function acquireStoryLoad(name, token) {
     const existing = pendingLoads.get(name);
     if (existing && !existing.aborted) {
-      const token = Symbol();
       existing.waiters.add(token);
-      return { promise: existing.promise, token };
+      return existing.promise;
     }
 
     const abortController = new AbortController();
-    const token = Symbol();
     const entry = {
       promise: null,
       abortController,
@@ -1178,13 +1182,6 @@ export function createMotionController(options = {}) {
       aborted: false,
     };
     pendingLoads.set(name, entry);
-
-    let raw;
-    try {
-      raw = loadStory(name, abortController.signal);
-    } catch (error) {
-      raw = Promise.reject(error);
-    }
 
     // Resolves to `{ story, code, cause }`, so that each caller reports a failure for its own slot.
     const settle = (story, code, cause) => {
@@ -1195,7 +1192,9 @@ export function createMotionController(options = {}) {
       if (story) storyMap.set(name, story);
       return { story, code, cause };
     };
-    entry.promise = Promise.resolve(raw).then(
+    // The entry is complete before `loadStory()` runs, because that function may ask for this story again.
+    let answer;
+    entry.promise = new Promise((resolve) => (answer = resolve)).then(
       (loaded) => {
         if (isValidStory(loaded)) return settle(loaded);
         // `null` and `undefined` mean "no story for this name". Anything else is a mistake.
@@ -1203,8 +1202,12 @@ export function createMotionController(options = {}) {
       },
       (error) => settle(null, "story-load-failed", error)
     );
-
-    return { promise: entry.promise, token };
+    try {
+      answer(loadStory(name, abortController.signal));
+    } catch (error) {
+      answer(Promise.reject(error));
+    }
+    return entry.promise;
   }
 
   function startRunSync(binding, story, { name, restart, releaseAfterHold, seekMs, isOverride }) {
@@ -1484,9 +1487,11 @@ export function createMotionController(options = {}) {
     const name = binding.storyName;
     const prevLoad = binding.pendingLoad;
     const epoch = ++binding.epoch;
-    const { promise, token } = acquireStoryLoad(name);
+    const token = Symbol();
+    // Before `loadStory()` runs: a `stop()` or `dispose()` inside it must find this load and abort it.
     binding.pendingLoad = { name, token };
     busyBindings.add(binding);
+    const promise = acquireStoryLoad(name, token);
     if (prevLoad) {
       releaseWaiter(prevLoad.name, prevLoad.token);
     }
@@ -1571,8 +1576,8 @@ export function createMotionController(options = {}) {
     if (cached) return Promise.resolve(cached);
     if (typeof loadStory !== "function" || isReducedMotion()) return Promise.resolve(null);
 
-    const { promise, token } = acquireStoryLoad(name);
-    return promise.then(({ story, code, cause }) => {
+    const token = Symbol();
+    return acquireStoryLoad(name, token).then(({ story, code, cause }) => {
       releaseWaiter(name, token);
       if (code && !disposed) report(code, cause, name);
       return story;

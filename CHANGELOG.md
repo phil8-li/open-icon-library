@@ -29,6 +29,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 
 - An icon that changes during its story no longer breaks the page. A click that swapped an icon could remove the whole React root.
 - A story that did not load, or that threw, was silent.
+- A `loadStory()` that stopped its own story did not get the abort signal, and the load stayed open.
 - The build of `sprite.svg` depended on the last `sprite.svg`.
 - A `sprite.svg` that you put into a page moved the content down.
 
