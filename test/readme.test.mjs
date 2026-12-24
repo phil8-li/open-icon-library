@@ -128,6 +128,8 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
     assert.equal(after.pinnedSha, nextSha)
     assert.equal(after.pinnedShortSha, nextSha.slice(0, 7))
     assert.equal(after.pinnedDate, undefined)
+    const lines = (text) => text.split("\n").length
+    assert.equal(lines(readFileSync(join(dir, "tools/entity.json"), "utf8")), lines(readFileSync(join(ROOT, "tools/entity.json"), "utf8")) - (before.pinnedDate ? 1 : 0), "the layout of tools/entity.json stays")
 
     for (const f of ["README.md", "index.html", "index.md", "setup.md", "llms.txt", "compare/index.html", "compare/index.md"]) {
       const text = readFileSync(join(dir, f), "utf8")
