@@ -1,0 +1,302 @@
+# Tuning queries for semantic icon search: kind<TAB>query<TAB>ids
+# Kinds: action, object, state, sentence. Covers all 175 icons.
+action	delete item	trash-2
+action	remove permanently	trash-2
+action	throw in the bin	trash-2
+action	close modal	x
+action	dismiss banner	x
+action	cancel dialog	x
+action	edit title	pencil
+action	rename label	pencil
+action	modify text	pencil
+action	attach a file	paperclip
+action	add attachment	paperclip
+action	send message	paper-plane,paper-plane-filled
+action	submit chat prompt	paper-plane,paper-plane-filled
+action	undo last edit	rotate-ccw
+action	revert changes	rotate-ccw
+action	reset to defaults	rotate-ccw
+action	reload page	refresh-cw
+action	sync data now	refresh-cw
+action	synchronise feed	refresh-cw
+action	reply to comment	corner-up-left
+action	respond to thread	corner-up-left
+action	copy to clipboard	copy
+action	duplicate entry	copy
+action	paste and audit	clipboard-check
+action	save changes	save
+action	persist draft	save
+action	download file	mac-app-download
+action	save to computer	mac-app-download
+action	upload to cloud	upload-cloud
+action	backup files remotely	upload-cloud
+action	share document	share
+action	export out	share
+action	open in new tab	external-link
+action	visit external website	external-link
+action	copy link url	link-2
+action	insert hyperlink	link-2
+action	search catalog	search
+action	find an item	search
+action	filter results	sliders-horizontal,sliders
+action	tune parameters	sliders,sliders-horizontal
+action	adjust quick controls	sliders
+action	open settings	settings
+action	configure preferences	settings
+action	customise app	settings,palette
+action	add new item	plus,square-plus
+action	create entry	square-plus,plus
+action	zoom in	plus
+action	zoom out	minus
+action	decrease count	minus
+action	subtract one	minus
+action	confirm selection	check
+action	approve inline change	check
+action	mark complete	check,circle-check,task-inline-check
+action	pin to top	pin
+action	stick note	pin
+action	unpin item	pin-off
+action	detach pin	pin-off
+action	bookmark for later	bookmark
+action	add to reading list	bookmark
+action	star repository	star
+action	rate this item	star
+action	favourite post	star,heart
+action	like with heart	heart
+action	add to wishlist	heart
+action	upvote answer	thumbs-up
+action	mark helpful	thumbs-up
+action	downvote reply	thumbs-down
+action	mark unhelpful	thumbs-down
+action	report abuse	flag
+action	flag spam	flag
+action	archive message	archive
+action	stash without deleting	archive
+action	compose new post	square-pen
+action	write a note	square-pen
+action	edit document file	file-pen
+action	sign contract	file-pen
+action	delete a file	file-x-2
+action	draw vector path	pen-tool
+action	trace bezier curve	pen-tool
+action	take a photo	aperture
+action	capture snapshot	aperture
+action	upload picture	image
+action	record video	clapperboard
+action	play audio	play,music-2
+action	start playback	play
+action	watch tutorial video	play-circle
+action	stop recording	circle-stop
+action	halt generation	circle-stop
+action	dictate voice	microphone
+action	start audio recording	microphone
+action	make a phone call	phone
+action	dial support	phone
+action	send an email	mail
+action	start a chat	message-circle
+action	leave a comment	message-circle
+action	mention teammate	at-sign
+action	invite collaborator	invite-person
+action	add a new user	invite-person
+action	log in to account	sign-in-door
+action	authenticate user	sign-in-door
+action	shut down system	power
+action	log out	power
+action	disconnect integration	unplug
+action	pull the plug	unplug
+action	drag to reorder	grip
+action	move element freely	move
+action	reposition on canvas	move
+action	pan canvas	hand
+action	raise hand	hand
+action	go back	arrow-left,chevron-left
+action	proceed forward	arrow-right
+action	scroll to top	arrow-up
+action	open outbound link	arrow-up-right
+action	expand dropdown	chevron-down
+action	previous slide	chevron-left
+action	drill into item	chevron-right
+action	sort column	chevrons-up-down
+action	press enter	corner-down-left
+action	expand tree node	disclosure-caret
+action	open download details	download-chevron
+action	enter fullscreen	chat-expand
+action	maximize window	chat-expand
+action	collapse chat pane	chat-collapse
+action	exit fullscreen	list-collapse
+action	minimize view	list-collapse
+action	toggle left sidebar	panel-left
+action	hide left sidebar	panel-left-open
+action	open right inspector	panel-right
+action	close right inspector	panel-right-open
+action	expand top bar	panel-top-open
+action	create a new folder	folder-plus
+action	browse open directory	folder-open
+action	organize files	folder
+action	read documentation	book-open
+action	switch git branch	git-branch
+action	fork repository	git-fork
+action	review pull request	git-pull-request
+action	scan qr code	qr-code
+action	run build	hammer
+action	report a bug	bug
+action	debug crash	bug
+action	show password	eye
+action	preview hidden text	eye
+action	lock resource	lock
+action	encrypt data	lock
+action	auto fix formatting	wand-2
+action	generate with ai	sparkles,wand-2
+action	react with emoji	smile-plus,smile
+action	add emoji reaction	smile-plus
+action	change language	globe
+action	pick a location	map-pin
+action	plan a route	route
+action	explore catalog	compass
+action	schedule a meeting	calendar
+action	pick a date	calendar
+action	set a goal	target
+action	center on location	target
+action	present slide deck	presentation
+action	compare metrics	bar-chart-3
+action	analyse statistics	bar-chart-3
+action	check speed quota	gauge
+action	run experiment	flask-conical,source-experiment
+action	change colour theme	palette
+action	switch to dark mode	moon
+action	enable light mode	sun
+action	toggle contrast	theme-contrast
+action	insert blockquote	content-quote
+action	adjust corner roundness	corner-radius
+action	edit easing curve	easing-curve
+action	adjust vertical spacing	spacing-gap
+action	resize viewport width	viewport-resize
+action	change font size	type-scale
+action	resize ui captions	ui-text-scale
+action	open command palette	project-command
+action	switch assistant cc	assistant-monogram-cc
+action	switch assistant g	assistant-monogram-g
+action	switch assistant m	assistant-monogram-m
+action	join collaborative room	shared-space
+action	open project workspace	workspace-folder,folder
+action	compare file diff	source-diff,file-code-2
+action	cite source link	source-link,link-2
+action	open chart source	source-visualization,bar-chart-3
+action	open source document	source-app-doc
+action	open generated artifact	source-app-artifact
+action	open monitoring dashboard	source-dashboard
+action	search team wiki	source-wiki
+action	evaluate ab trial	source-experiment
+object	magnifying glass	search
+object	rubbish bin	trash-2
+object	gear cogwheel	settings
+object	padlock	lock
+object	envelope	mail
+object	speech bubble	message-circle
+object	camera lens	aperture
+object	floppy disk	save
+object	paper airplane	paper-plane,paper-plane-filled
+object	lifebuoy	circle-help
+object	life ring	circle-help
+object	hamburger menu	menu
+object	three horizontal dots	ellipsis
+object	six dots handle	grip
+object	speedometer dial	gauge
+object	conical beaker	flask-conical,source-experiment
+object	fountain pen nib	pen-tool
+object	film slate	clapperboard
+object	music note	music-2
+object	folded street map	map
+object	mobile cellphone	smartphone
+object	telephone handset	phone
+object	desktop computer monitor	system-appearance
+object	robot assistant	bot
+object	neural brain	brain-circuit
+object	company office tower	building-2
+object	work briefcase	briefcase
+object	lightbulb idea	lightbulb
+object	spreadsheet table	table-2
+object	two column bento	columns-2
+object	page wireframe	layout-template
+object	app launcher grid	overview-grid
+object	plugin blocks	blocks
+object	stacked layers	layers-3
+object	two overlapping cards	layers
+object	horizontal list rows	rows-3
+object	blank document	file
+object	text article	file-text
+object	source code file	file-code-2
+object	html brackets	code-2
+object	todo checklist	list-checks
+object	unchecked checkbox	square
+object	user avatar profile	contact-round
+object	team members	users
+object	house home	home
+object	notification bell	bell
+object	warning triangle	triangle-alert
+object	information details	info
+object	security shield	shield-check,shield-alert
+object	clock timer	clock
+object	version changelog	history
+object	keyline grid	icon-keyline
+object	keyboard shortcut cmd	project-command
+object	bold checkmark	task-inline-check
+object	selection checkmark	task-selection-check
+object	download security shield	download-shield
+state	loading spinner	loader-circle
+state	busy in progress	loader-circle
+state	offline no internet	wifi-off
+state	no wireless signal	wifi-off
+state	disconnected cable	unplug
+state	do not disturb	minus-circle
+state	blocked unavailable	minus-circle
+state	error failed	circle-x,circle-alert
+state	validation error	circle-alert
+state	caution hazard	triangle-alert
+state	security vulnerability	shield-alert
+state	verified safe	shield-check
+state	task completed	circle-check,check
+state	copied to clipboard	clipboard-check
+state	currently pinned	pin-filled
+state	already starred	star-filled
+state	active send button	paper-plane-filled
+state	radio selected live	circle-dot
+state	unread notifications	bell
+state	locked private	lock
+state	visible shown	eye
+state	experimental beta	flask-conical
+state	dark night theme	moon
+state	bright sunny day	sun
+state	high contrast mode	theme-contrast
+state	auto system theme	system-appearance
+state	happy positive mood	smile
+state	currently open folder	folder-open
+state	left sidebar expanded	panel-left-open
+state	right sidebar open	panel-right-open
+sentence	i want to throw this away forever	trash-2
+sentence	please close this popup window	x
+sentence	show me unread alerts and reminders	bell
+sentence	warn the user about a destructive action	triangle-alert
+sentence	take me back to the start page	home
+sentence	where can i get customer support or faq	circle-help
+sentence	let the user upload photos from their gallery	image
+sentence	i need to attach a pdf to my email	paperclip
+sentence	how do i undo the change i just made	rotate-ccw
+sentence	let users filter search results with sliders	sliders-horizontal,sliders
+sentence	show that the app has no internet connection	wifi-off
+sentence	let someone invite a teammate to the project	invite-person
+sentence	show a spinner while data is fetching	loader-circle
+sentence	open this url in a separate browser tab	external-link
+sentence	let the user check previous revisions and backups	history
+sentence	toggle between dark and light appearance	theme-contrast,moon,sun
+sentence	mark this response as helpful	thumbs-up
+sentence	show that the account is verified and protected	shield-check
+sentence	let people talk using voice dictation	microphone
+sentence	let the user scan a barcode with their phone	qr-code
+sentence	display company office details	building-2
+sentence	switch from grid tiles to horizontal rows	rows-3
+sentence	show a magic wand to clean up formatting	wand-2
+sentence	notificatons for my inbox	bell
+sentence	downlaod installer package	mac-app-download
+sentence	setings and preferences	settings
+sentence	calender appointment	calendar

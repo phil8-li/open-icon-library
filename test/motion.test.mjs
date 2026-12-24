@@ -153,6 +153,18 @@ function createMockEnv({ reducedMotion = false, hidden = false, legacyMatchMedia
     }
   }
 
+  function createStyle() {
+    const values = new Map()
+    return {
+      getPropertyValue: (name) => values.get(name)?.[0] ?? "",
+      getPropertyPriority: (name) => values.get(name)?.[1] ?? "",
+      setProperty(name, value, priority = "") {
+        if (value) values.set(name, [value, priority])
+        else values.delete(name)
+      },
+    }
+  }
+
   class MockElement {
     constructor(tagName) {
       this.tagName = tagName
@@ -160,13 +172,45 @@ function createMockEnv({ reducedMotion = false, hidden = false, legacyMatchMedia
       this.parent = null
       this.children = []
       this.dataset = {}
-      this.style = {}
+      this.style = createStyle()
       this._listeners = new Map()
     }
     append(child) {
       child.parent = this
       this.children.push(child)
     }
+    get parentNode() {
+      return this.parent
+    }
+    get nextSibling() {
+      return this.parent?.children[this.parent.children.indexOf(this) + 1] ?? null
+    }
+    insertBefore(node, ref) {
+      stats.mutations += 1
+      if (ref && !this.children.includes(ref)) throw new Error("insertBefore: ref is not a child")
+      if (node.parent) node.parent.children.splice(node.parent.children.indexOf(node), 1)
+      this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, node)
+      node.parent = this
+      return node
+    }
+    removeChild(node) {
+      stats.mutations += 1
+      const idx = this.children.indexOf(node)
+      if (idx === -1) throw new Error("removeChild: not a child of this node")
+      this.children.splice(idx, 1)
+      node.parent = null
+      return node
+    }
+    after(node) {
+      this.parent.insertBefore(node, this.nextSibling)
+    }
+    remove() {
+      this.parent?.removeChild(this)
+    }
+    getAttribute() {
+      return null
+    }
+    removeAttribute() {}
     addEventListener(type, fn, opts) {
       const signal = opts && typeof opts === "object" ? opts.signal : null
       if (signal?.aborted) return
@@ -1251,8 +1295,13 @@ test("Astra review hardening: sibling DOM nodes survive swaps, mid-frame throws 
     const dispose1 = ctrl.bind(tile1.host, tile1.slot, "ping")
     const run1 = ctrl.play(tile1.slot)
     assert.ok(run1)
-    assert.equal(tile1.slot.children.length, 2)
-    assert.equal(tile1.slot.children[1], badge1, "sibling badge preserved during motion.mjs run")
+    const during = tile1.slot.children
+    const hostNodes = during.filter((node) => node === tile1.svg || node === badge1)
+    assert.deepEqual(hostNodes, [tile1.svg, badge1], "the host's nodes stay in the slot, in their order")
+    const visible = during.filter(
+      (node) => node.tagName === "svg" && node.style.getPropertyValue("display") !== "none"
+    )
+    assert.deepEqual(visible, [run1.stageSvg], "exactly one visible svg during motion.mjs run")
     env.stepFrame(0)
     env.stepFrame(250)
     assert.equal(tile1.slot.children.length, 2)

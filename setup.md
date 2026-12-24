@@ -11,7 +11,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-23
+- Last updated: 2026-12-24
 
 ## 1. Check prerequisites
 
@@ -23,23 +23,25 @@ npm -v
 git --version
 ```
 
-- **Node.js 24** (recommended for local dev server, CLI scripts, and tests).
+- **Node.js 22, 24, or 26** (Node 24 recommended for local dev server, CLI scripts, and tests).
 - **React 18 or newer** (optional peer dependency; required only when importing `@phil8-li/open-icon-library/react`).
 - **Git** (required only for Option B: cloning the repository locally).
 
 ## 2. Option A: Install the package into an existing project
 
-Install the pinned GitHub tarball (commit `81779ac`, 2026-12-09):
+Install the pinned GitHub commit tarball (`7a5bd00`):
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/81779ac93a0605e38f51489b5f2ec0d268cf8c4f
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d
 ```
 
-If you specifically want the latest `main` glyph refinements (commit `8e54741`, 2026-12-22, 146 authored / 29 Lucide instead of 109 / 66), install:
+### Find an icon id from plain words
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/8e547416868d021670768634d8f8152872330df0
+npx --no open-icons find delete item --limit 3
 ```
+
+The first column is the id, best match first. Import it as `@phil8-li/open-icon-library/icons/<id>` (default export), or use `svg/<id>.svg` or `#icon-<id>`. Add `--json` for a machine-readable list with these addresses and a suggested label.
 
 ### Use in React 18+
 
@@ -51,9 +53,15 @@ export function SearchButton() {
 }
 ```
 
-### Use in plain HTML (zero JavaScript)
+### Use in plain HTML, Vue, or Svelte (subset sprite)
 
-Inline `node_modules/@phil8-li/open-icon-library/sprite.svg` once in your document body, then reference any glyph by `#icon-<name>`:
+Generate a sprite with only the icons your pages reference (the folders `src` and `public` must exist):
+
+```sh
+npx --no open-icons sprite --scan src --out public/icons.svg
+```
+
+Inline `public/icons.svg` (or `sprite.svg`, whose root is hidden with 0 px layout shift) once in the document, then reference each glyph by `#icon-<name>`:
 
 ```html
 <svg width="16" height="16" aria-hidden="true">
@@ -73,9 +81,9 @@ Expected output: `icons: 175`.
 
 ### Key package caveats
 
-- `thumbs-up` and `thumbs-down` automatically swap to compact 16 px masters in React when `size <= 16`. In raw HTML, copy from `svg/compact/` directly; `sprite.svg` holds primary masters only.
-- 208 named React exports cover 175 unique components plus 33 legacy aliases (100% 3-way parity across SVG, sprite, and React), and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`.
-- The animation engine (`site/engine/`), direction specimens (`site/directions/`), and agent skills (`skills/`) are **not** included in the npm tarball; clone the repository to inspect or use them.
+- Dense glyphs with 16 px masters in `svg/compact/` (marked by `compactSvg` in `icons.json`) automatically swap in React when `0 < size <= 16`. For sprites, pass `--compact` to `open-icons sprite` to include `#icon-<name>-16` symbols.
+- 208 named React exports cover 175 unique components plus 33 legacy aliases across all 175 names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`.
+- The animation engine (`site/engine/`), direction specimens (`site/directions/`), and agent skills (`skills/`) are not part of the package: no entry reaches them, and `npm pack` leaves them out. The pinned commit address downloads the whole repository, so their files do appear in `node_modules`.
 - Keep decorative icons hidden from assistive technology (`aria-hidden="true"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.
 
 ## 3. Option B: Clone and run the repository locally
@@ -86,6 +94,8 @@ cd open-icon-library
 npm ci
 npm test
 node scripts/sync-assets.mjs --check
+node scripts/build-inventory.mjs --check
+node scripts/build-history.mjs --check
 node check.mjs --only static
 node tools/aeo-gen.mjs --check
 node tools/aeo-audit.mjs
@@ -109,18 +119,25 @@ Open:
 | --- | --- | --- |
 | `@phil8-li/open-icon-library/react` | `./react.mjs (+ ./react.d.mts)` | 208 tree-shakable React 18+ exports (175 components, 33 legacy aliases) and TypeScript types. |
 | `@phil8-li/open-icon-library/icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 175 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
-| `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>). |
-| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 2 compact 16 px masters under svg/compact/. |
+| `@phil8-li/open-icon-library/sprite` | `./sprite.mjs (+ ./sprite.d.mts)` | Pure createSprite(icons, names, options) builder for subset sprites with optional 16 px masters and CSS variable stroke. |
+| `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
+| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 19 compact 16 px masters under svg/compact/. |
+| `@phil8-li/open-icon-library/search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
+| `@phil8-li/open-icon-library/semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 175 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
 | `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
-| `@phil8-li/open-icon-library/inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, optical center, RTL, provenance, alias map). |
+| `@phil8-li/open-icon-library/inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map). |
+| `@phil8-li/open-icon-library/history.json` | `./history.json` | Per-release drawing SHA-256 digest and deprecation record. |
 | `@phil8-li/open-icon-library/coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
+| `@phil8-li/open-icon-library/excluded.json` | `./excluded.json` | 10 concepts whose first drawing is left out: 8 third-party service marks without an icon, and 2 old drawings that grip and paper-plane-filled replaced. |
 | `@phil8-li/open-icon-library/stroke` | `./stroke.mjs (+ ./stroke.d.mts)` | Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke. |
-| `@phil8-li/open-icon-library/motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, zero leaks. |
+| `@phil8-li/open-icon-library/motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, and reports failed stories to onError. |
 | `@phil8-li/open-icon-library/package.json` | `./package.json` | Package manifest. |
+| `open-icons` | `bin/open-icons.mjs` | Package CLI (`open-icons find`, `open-icons sprite`). |
 | `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |
 | `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |
 | `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (33 files) for drawing and animating glyphs. |
-| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `drawings.mjs` from `svg/`. |
+| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |
+| `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |
 | `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |
 
 ## 5. If a step fails

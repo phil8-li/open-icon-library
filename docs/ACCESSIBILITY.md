@@ -25,6 +25,10 @@ With plain inline SVG:
 </svg>
 ```
 
+## Small sizes
+
+19 dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
+
 ## Icon-only controls (host-owned `<button aria-label>`)
 
 Never attach click handlers or `aria-label` only to an `<svg>` when rendering an interactive action. Put the accessible name on the native `<button>` (or `<a>`) and keep the icon decorative.
@@ -55,17 +59,7 @@ import { CircleCheck } from "@phil8-li/open-icon-library/react"
 
 ## SVG sprite `<use>` accessibility
 
-When inlining `sprite.svg` once in the document, hide the sprite container from assistive technology and layout while keeping its symbols referenceable:
-
-```html
-<div hidden aria-hidden="true">
-  <!-- contents of sprite.svg -->
-</div>
-```
-
-Note: avoid `display: none` if your host relies on `<defs>` gradients/masks inside the same `<svg>` in older browsers; visually hiding with `position: absolute; width: 0; height: 0; overflow: hidden;` and `aria-hidden="true"` is universally safe.
-
-Reference a symbol with `aria-hidden="true"` and `focusable="false"` when decorative:
+The sprite itself is hidden from assistive technology and takes no space. Reference a symbol with `aria-hidden="true"` and `focusable="false"` when decorative:
 
 ```html
 <button type="button" aria-label="Close dialog">
@@ -114,9 +108,13 @@ Do **not** blindly apply `transform: scaleX(-1)` to every icon in `[dir="rtl"]`.
 
 ### Visual verification
 
-Use `scripts/render-sheet.mjs --rtl` to inspect LTR vs RTL rendering across 12–32 px on light and dark surfaces:
+`scripts/render-sheet.mjs --rtl` draws both directions from 12 to 32 px on light and dark. It needs `google-chrome` or `chromium` on your `PATH`:
 
 ```sh
-node scripts/render-sheet.mjs --out /tmp/rtl.png --sizes 12,16,20,24,32 --zoom 0 --dpr 2 --rtl \
+node scripts/render-sheet.mjs --out rtl.png --sizes 12,16,20,24,32 --zoom 0 --dpr 2 --rtl \
   svg/arrow-right.svg svg/disclosure-caret.svg svg/panel-left-open.svg svg/paper-plane.svg
 ```
+
+## Not tested
+
+No screen reader and no phone ran these icons. The rules above are checked in the markup, in the accessibility tree of Chrome, and in forced colours of headless Chromium.

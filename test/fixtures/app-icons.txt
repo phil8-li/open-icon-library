@@ -1,0 +1,11 @@
+# The icons of a made-up product app, for the size table in docs/PERFORMANCE.md. The first 10 and the first 40 are smaller apps.
+search menu x plus settings chevron-down check trash-2 pencil home
+arrow-left chevron-right ellipsis copy external-link info circle-alert circle-check loader-circle bell
+users file-text folder image paperclip paper-plane message-circle calendar clock star
+heart share upload-cloud eye lock sign-in-door refresh-cw sliders-horizontal panel-left mail
+arrow-right arrow-up arrow-up-right chevron-left chevrons-up-down circle-help circle-x circle-stop triangle-alert shield-check
+file file-code-2 file-pen folder-open folder-plus archive bookmark briefcase building-2 bot
+map-pin map globe phone smartphone microphone play play-circle music-2 clapperboard
+thumbs-up thumbs-down smile smile-plus flag target lightbulb sparkles wand-2 history
+rotate-ccw save link-2 list-checks list-collapse layers blocks bar-chart-3 table-2 columns-2
+code-2 git-branch git-pull-request palette pen-tool moon sun wifi-off power minus

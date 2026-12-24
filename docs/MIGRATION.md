@@ -1,0 +1,51 @@
+# Migration
+
+## Upgrade from 0.1.0 to 0.2.0
+
+Install the pinned commit from the [README](../README.md#install). Code for 0.1.0 (`7a5bd00`) compiles and runs without a change: every id, all 208 React exports, each file in `svg/`, each sprite id and each entry stay.
+
+Look at these points once:
+
+1. **Drawings.** In React, 17 more icons draw a simpler form at 16 px and below. `gauge`, `pen-tool`, `pin-off`, `smartphone` and `source-wiki` are a little more open, and `shared-space` moved by less than 0.02 units. If you compare screenshots, update them.
+2. **`opticalCenter` in `inventory.json`.** It is the centre of the ink now. The old value, the centre of the box, is in `boxCenter`. If you align with the old value, rename the field in your code.
+3. **`sprite.svg`.** It takes no space on the page now, so you can remove a wrapper such as `<div hidden>`. The order of its symbols changed, and the ids did not.
+4. **Stories.** While a story plays, the slot has one more child: your `<svg>`, hidden, and a moving copy after it. Look at CSS such as `:last-child` or `svg + svg` in that slot. Failures print one warning, or go to `onError`.
+5. **`drawings.mjs` is gone.** It had no entry in `exports`, so no import could reach it. Use `icons.json`.
+6. **Size.** A React app with 100 icons grows by about 3.5% after gzip. See [Performance](PERFORMANCE.md#sizes).
+
+Then, if you use the whole `sprite.svg`, build one with only your icons. The [README](../README.md#or-use-it-in-html-vue-svelte-or-a-template) has the command.
+
+### A fake DOM in your tests
+
+`./motion` calls more DOM methods than before. A hand-made element in a test needs `querySelector`, `contains`, `parentNode`, `nextSibling`, `after` or `insertBefore`, `remove` (or `removeChild` on the parent), `getAttribute`, `setAttribute`, `removeAttribute`, `cloneNode`, and a `style` with `getPropertyValue`, `getPropertyPriority` and `setProperty`. If one that the story needs is missing, `play()` gives `null`, `onError` gets `stage-failed` and the element is as before. `stop()` and `dispose()` do not throw. A real browser needs nothing.
+
+## Downgrade to 0.1.0
+
+The library stores no data, so nothing is lost. Remove the new parts from your code first, then install the old commit:
+
+```sh
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d
+```
+
+| You use | Under 0.1.0 | Do this first |
+| --- | --- | --- |
+| `./sprite`, `./search`, `./semantics.json`, `./history.json`, `./excluded.json` | `ERR_PACKAGE_PATH_NOT_EXPORTED` | Remove the import |
+| `open-icons` | The command does not exist | Keep the sprite file that you built. It is plain SVG and still works |
+| `onError` | Ignored, and failures are silent | |
+| `#icon-<id>-16`, `--icon-stroke` | Not in `sprite.svg` | Keep your own sprite file, or use `#icon-<id>` |
+
+In 0.1.0 a click that swaps an icon during its story can remove the whole React root. Do not use `./motion` there on such a button.
+
+## Rollback inside this repository
+
+To take back one 16 px master, delete `svg/compact/<id>.svg`. If the release of `package.json#version` is closed in `history.json`, raise `version` first, because a closed release cannot change. Then run:
+
+```sh
+node scripts/sync-assets.mjs
+node scripts/build-inventory.mjs
+node scripts/build-history.mjs
+```
+
+The id stays, and the open release lists `<id>@16` under `removed`. Run `node scripts/check-optics.mjs`: the primary drawing must now pass at 12 and 16 px too, or it needs an exception.
+
+To take back a whole change, revert its commit and run the same three commands and `node tools/aeo-gen.mjs`. Never edit a closed release in `history.json`.

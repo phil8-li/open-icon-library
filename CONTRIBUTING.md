@@ -1,90 +1,84 @@
-# Contributing to Open Icon Library
+# Contributing
 
-Thank you for helping improve `@phil8-li/open-icon-library`. This repository holds 175 monochrome interface glyphs (`svg/`), 2 compact 16 px masters (`svg/compact/`), generated catalog/sprite/React assets, an animation engine (`site/engine/`), four original inspired design-direction studies (`site/directions/`), and six agent skills (`skills/`).
+Thank you for the help. This page takes you from a clone to a pull request. The look of the icons is described in [the design skill](skills/open-icon-design/SKILL.md), the look of the site in [DESIGN.md](DESIGN.md), and the rules that a change must keep in [AGENTS.md](AGENTS.md#invariants).
 
-Design rules live in [DESIGN.md](DESIGN.md). Read it before any UI edit, and add new rules there.
+## Set up
 
-## Prerequisites
-
-- **Node.js 24** (`node -v`)
-- Run `npm ci` (or `npm install`) to install dev dependencies (`esbuild` and `react`) required by the full test suite.
-
-## Local Development
-
-Start the zero-dependency local server from the repository root:
+You need Node.js 22, 24 or 26.
 
 ```sh
+git clone https://github.com/phil8-li/open-icon-library.git
+cd open-icon-library
+npm ci
+npm run test:smoke
 npm run dev
 ```
 
-This serves the site with `Cache-Control: no-store` at `http://localhost:4190/`:
+`npm run dev` serves the site on `http://localhost:4190/`: the icon browser at `/`, the stories at `/site/animated.html`, the direction studies at `/site/directions.html` and the comparison at `/compare/`.
 
-- `/` — unified landing page and live 175-icon browser
-- `/site/animated.html` — animated icon laboratory
-- `/site/directions.html` — 4-family design-direction matrix
+## Change or add an icon
 
-Legacy alias paths (`/animated.html`, `/directions.html`, `/sticker-sheet.html`) redirect to their canonical routes.
-
-## Adding or Editing a Glyph
-
-1. Read `skills/open-icon-design/SKILL.md` for the 24-unit grid, 2-unit stroke, round caps/joins, `currentColor` paint, and squircle corner rules.
-2. Add or edit the source SVG in `svg/<name>.svg`. Do not embed `<script>`, comments, `<defs>`, or hard-coded colors. If adding a brand-new glyph, add its metadata row (`name`, `set`, `aliases`, `source`) to `icons.json` first.
-3. Optional: add a simplified 16 px master under `svg/compact/<name>.svg` when a glyph needs denser-size tuning (for example `thumbs-up` and `thumbs-down`).
-4. Regenerate derived assets (`icons.json`, `coverage.json`, `sprite.svg`, `drawings.mjs`):
+1. **Look for it first.** `node bin/open-icons.mjs find <what you need>` may show that the icon exists.
+2. **Raise the version** in `package.json` if the current release is closed in `history.json`. Otherwise `build-history.mjs` stops with `HISTORY_CLOSED`.
+3. **Draw** `svg/<id>.svg`: a grid of 24 units, lines of 2 units, round ends, `currentColor`. No scripts, comments, `<defs>` or fixed colours.
+4. **For a new icon**, also add by hand:
+   - a row in `icons.json`: `name`, `set`, `aliases`, `source`
+   - a record in `semantics.json`, in the order of the ids, and a few requests in `test/fixtures/search/tuning.tsv`
+   - the same category in `site/catalog-meta.mjs`
+   - a story in `site/engine/stories/`
+5. **Generate** the other files:
 
    ```sh
    node scripts/sync-assets.mjs
+   node scripts/build-inventory.mjs
+   node scripts/build-history.mjs
+   node tools/aeo-gen.mjs
    ```
 
-   When replacing a Lucide-sourced glyph with an original drawing, re-attribute it explicitly:
+6. **Check the drawing.** If the check names a closed hole or merged parts at 12 or 16 px, add a [16 px master](docs/OPTICS.md#draw-a-16-px-master):
 
    ```sh
-   node scripts/sync-assets.mjs --authored <name>
+   node scripts/check-optics.mjs
    ```
 
-5. Check geometry and compare alongside peer glyphs at 16 px:
+7. **Look at it** beside its neighbours at 12, 16, 20 and 24 px. The check cannot see whether a drawing is good.
 
-   ```sh
-   node scripts/audit-icons.mjs
+If you change one of the 29 Lucide drawings, `sync-assets.mjs` stops and asks who should get the credit. [Troubleshooting](docs/TROUBLESHOOTING.md#sync-assets-stops-at-a-lucide-drawing) has both answers.
+
+A new icon also changes the counts 175 and 208. They stand in `tools/entity.json`, `index.html`, `README.md`, `DESIGN.md` and in some tests, on purpose: an icon must not appear or disappear by accident. Run `npm test`, and update each place that it names.
+
+## Retire an icon
+
+Deprecate it first. The ids of 0.1.0 stay for good ([I4](AGENTS.md#invariants)), so for them this is also the last step.
+
+1. **Raise the version** in `package.json` if the current release is closed, and run `node scripts/build-history.mjs`. The last release in `history.json` now has `"date": null`.
+2. **Write the entry** into `"deprecated"` of that release. It is the only part of the file that a person writes, and nobody can change it after the release closes:
+
+   ```json
+   "deprecated": { "star": { "use": "heart", "reason": "Two icons for one meaning." } }
    ```
 
-6. Verify `sync-assets` reports no drift:
+3. **Generate** with the four commands above. A wrong id or a missing reason stops them with `HISTORY_DEPRECATED`. The React types now mark the name as deprecated, and `open-icons find` prints which icon to use.
+4. **Tell people** in [CHANGELOG.md](CHANGELOG.md), then close the release.
+5. **Remove it in a later release**, if it is newer than 0.1.0: delete the SVG files and everything that you added for it under "Change or add an icon", and generate again.
 
-   ```sh
-   node scripts/sync-assets.mjs --check
-   ```
+## Stories and direction studies
 
-Note: `package.json#files` is a strict 16-entry allowlist. Do not add site assets, scripts, or skills to `package.json#files`.
+- Each icon has one story in `site/engine/`. Read [the animation skill](skills/open-icon-animation/SKILL.md) first. Stories find parts of a drawing by position, so keep the order of the elements.
+- In `site/directions/<family>/`, keep `index.json` equal to the SVG files beside it. Every study is an original drawing. Never copy a path from a product.
 
-## Animation Stories & Direction Studies
-
-- **Animation stories (`site/engine/`):** Every glyph in `icons.json` must have a matching story in `ICON_STORIES` (enforced by `test/animation.test.mjs`). Follow `skills/open-icon-animation/SKILL.md` (flat `currentColor` ink, constant stroke weight, exact return to rest, `prefers-reduced-motion` support).
-- **Direction specimens (`site/directions/<family>/`):** Keep each family's `index.json` array in sync with its `.svg` files so `site/directions.html` loads with zero 404 requests. Every direction specimen must be an original drawing applying geometric principles—never copied paths or third-party logos.
-
-## Verification Before Opening a Pull Request
-
-Run all three checks and confirm they exit `0`:
+## Before you open a pull request
 
 ```sh
-npm test
-node scripts/sync-assets.mjs --check
-node scripts/build-inventory.mjs --check
+npm run test:regression
 node check.mjs --only static
+node tools/aeo-audit.mjs
 ```
 
-`npm test` runs 37 tests covering:
+All three must exit with 0. [docs/TESTING.md](docs/TESTING.md) has the other commands, for example for a change of `motion.mjs`.
 
-- Catalog, sprite, SVG files, and 208 React exports (`test/icons.test.mjs`)
-- Coverage map completeness, `sync-assets --check`, Lucide-only `upstream` provenance, and React stroke scaling (`test/icons.test.mjs`)
-- 3-entry consistency manifest (`inventory.json`), viewBox/clearance invariants, RTL set, and exclusion checks (`test/consistency.test.mjs`)
-- 1:1 `ICON_STORIES` parity and spring physics primitives (`test/animation.test.mjs`)
-- Framework-free `resolveIconStroke()` absolute-stroke and invalid-size guards (`test/stroke.test.mjs`)
-- React runtime edge cases, compact masters, CSS strokes, accessibility defaults, RTL mirroring, and per-icon subpaths (`test/react-runtime.test.mjs`)
-- Standalone `./motion` runtime, reduced-motion, offscreen/visibility pausing, `site/engine/player.mjs` lifecycle, and leak regression (`test/motion.test.mjs`)
-- Single-icon and multi-icon ESM tree-shaking budgets (`test/tree-shaking.test.mjs`)
+- Keep one topic in one pull request, with its generated files and its line in [CHANGELOG.md](CHANGELOG.md).
+- Say in the description what you looked at and what you did not test.
+- Do not add a brand logo, a private path or a runtime dependency. Do not add a site file or a script to `files` in `package.json`.
 
-## Pull Requests & Licensing
-
-- Keep pull requests focused on one logical change (a glyph redraw, a new icon + story, or a site fix).
-- Do not include personal local filesystem paths or third-party brand logos.
-- Original contributions are licensed under the [MIT License](LICENSE). Lucide and Feather drawings retain their ISC and MIT notices in [LICENSE-lucide.txt](LICENSE-lucide.txt).
+You license your work under the [MIT License](LICENSE). Lucide and Feather drawings keep the notices in [LICENSE-lucide.txt](LICENSE-lucide.txt).

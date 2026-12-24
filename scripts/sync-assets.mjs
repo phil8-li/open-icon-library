@@ -2,27 +2,30 @@
 // Regenerates the derived glyph assets from the SVG sources so a redraw is a
 // one-file edit followed by `node scripts/sync-assets.mjs`.
 //
-//   svg/<name>.svg          -> icons.json `svg`, sprite.svg symbol, drawings.mjs master
-//   svg/compact/<name>.svg  -> icons.json `compactSvg`, drawings.mjs compact master
+//   svg/<name>.svg          -> icons.json `svg`, sprite.svg symbol
+//   svg/compact/<name>.svg  -> icons.json `compactSvg`
 //
 //   icons.json aliases/rtl -> icons/*.mjs, icons/*.d.mts, react.mjs, react.d.mts
 //
-// The catalog controls React export order. Keep the existing sprite order.
+// The catalog controls both sprite and React export order.
 //
 // Options
 //   --check                 exit 1 (writing nothing) when any derived file is stale
 //   --authored a,b,...      re-attribute redrawn Lucide glyphs as original work:
 //                           source "authored", set "lucide" -> "core", drop the
 //                           `upstream` block and flip the coverage.json source.
+//   --modified a,b,...      keep Lucide attribution on adjusted drawings and
+//                           record `upstream.changes` ("primary" and/or "compact").
 //
 // Guard: a glyph whose catalog source is still "lucide" may not change shape
-// relative to git HEAD unless it is listed in --authored (redraws must be
-// re-attributed, and Lucide drawings must otherwise stay as published).
+// relative to the last closed release in history.json unless it is listed in
+// --authored or --modified (or already declares the changed part in upstream.changes).
 
-import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { join } from "node:path"
+import { SPRITE_ROOT, spriteSymbol } from "../sprite.mjs"
+import { deprecatedIcons, drawingDigest, lastClosedRelease } from "./build-history.mjs"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 const path = (...parts) => join(root, ...parts)
@@ -30,8 +33,21 @@ const read = (file) => readFileSync(path(file), "utf8")
 
 const args = process.argv.slice(2)
 const check = args.includes("--check")
-const authoredIndex = args.indexOf("--authored")
-const authored = new Set(authoredIndex >= 0 ? (args[authoredIndex + 1] ?? "").split(",").filter(Boolean) : [])
+const flagList = (flag) => {
+  const out = new Set()
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === flag) {
+      for (const part of (args[i + 1] ?? "").split(",")) {
+        const trimmed = part.trim()
+        if (trimmed) out.add(trimmed)
+      }
+      i += 1
+    }
+  }
+  return out
+}
+const authored = flagList("--authored")
+const modified = flagList("--modified")
 
 const fail = (message) => {
   console.error(`sync-assets: ${message}`)
@@ -92,31 +108,6 @@ function reactMaster(svg) {
   return [standard ? null : attrs, svg.children.map(reactNode)]
 }
 
-// Sprite symbol: the file's root attributes minus xmlns/width/height, same body.
-function spriteSymbol(name, markup) {
-  const match = markup.match(/^<svg((?:\s+[\w:-]+="[^"]*")*)\s*>([\s\S]*)<\/svg>$/)
-  if (!match) fail(`${name}: root <svg> must use double-quoted attributes`)
-  const attrs = match[1].replace(/\s+(xmlns|width|height)="[^"]*"/g, "")
-  return `<symbol id="icon-${name}"${attrs}>${match[2]}</symbol>`
-}
-
-// Markup-only cleanups (dropping an identity `<g transform="translate(0 0) scale(1)">`
-// wrapper that repeats the root stroke width) keep the drawing, so they keep the
-// Lucide attribution and pass the redraw guard.
-function drawingOf(markup) {
-  if (markup === undefined) return undefined
-  const stroke = markup.match(/^<svg[^>]*\sstroke-width="([^"]*)"/)?.[1]
-  let previous
-  do {
-    previous = markup
-    markup = markup.replace(/<g transform="translate\((?:0|0\.0+) (?:0|0\.0+)\) scale\((?:1|1\.0+)\)"(?: stroke-width="([^"]*)")?>((?:(?!<\/?g[\s>])[\s\S])*)<\/g>/,
-      (whole, width, body) => width === undefined || width === stroke ? body : whole)
-  } while (markup !== previous)
-  return markup
-}
-
-const drawingName = (name) => "drawing" + name.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join("")
-
 // ---------------------------------------------------------------- sources
 
 const icons = JSON.parse(read("icons.json"))
@@ -140,17 +131,28 @@ const compactSources = existsSync(path("svg/compact"))
   ? readdirSync(path("svg/compact")).filter(file => file.endsWith(".svg")).map(file => file.slice(0, -4))
   : []
 for (const name of compactSources) if (!names.has(name)) fail(`svg/compact/${name}.svg has no icons.json entry`)
+
 for (const name of authored) {
+  if (modified.has(name)) fail(`${name}: cannot pass in both --authored and --modified`)
   const icon = icons.find(entry => entry.name === name)
   if (!icon) fail(`--authored ${name}: unknown glyph`)
 }
+for (const name of modified) {
+  const icon = icons.find(entry => entry.name === name)
+  if (!icon) fail(`--modified ${name}: unknown glyph`)
+  if (icon.source !== "lucide") fail(`--modified ${name}: only Lucide glyphs can record upstream.changes`)
+}
 
-let headIcons = null
+if (!existsSync(path("history.json"))) {
+  fail("history.json is missing; cannot verify Lucide drawing provenance")
+}
+const history = JSON.parse(read("history.json"))
+const closed = lastClosedRelease(history)
+let deprecated
 try {
-  headIcons = new Map(JSON.parse(execFileSync("git", ["show", "HEAD:icons.json"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }))
-    .map(icon => [icon.name, icon]))
-} catch {
-  console.warn("sync-assets: git HEAD unavailable; skipping the Lucide redraw guard")
+  deprecated = deprecatedIcons(history.releases, names)
+} catch (error) {
+  fail(error.message)
 }
 
 // ---------------------------------------------------------------- icons.json + coverage.json
@@ -168,9 +170,44 @@ for (const icon of icons) {
     if (icon.set === "lucide") icon.set = "core"
     delete icon.upstream
   }
-  const before = headIcons?.get(icon.name)
-  if (icon.source === "lucide" && before && (drawingOf(before.svg) !== drawingOf(icon.svg) || drawingOf(before.compactSvg) !== drawingOf(icon.compactSvg))) {
-    fail(`${icon.name} is a Lucide drawing but its SVG changed; redraw it as original work and pass --authored ${icon.name}`)
+
+  // A 16 px master that is gone cannot be a changed part.
+  if (!icon.compactSvg && icon.upstream?.changes?.includes("compact")) {
+    icon.upstream.changes = icon.upstream.changes.filter((part) => part !== "compact")
+    if (!icon.upstream.changes.length) delete icon.upstream.changes
+  }
+
+  if (icon.source === "lucide" && closed) {
+    const closedPrimary = closed.state.get(icon.name)
+    if (closedPrimary !== undefined) {
+      const closedCompact = closed.state.get(`${icon.name}@16`)
+      const currentPrimary = drawingDigest(icon.svg)
+      const currentCompact = icon.compactSvg ? drawingDigest(icon.compactSvg) : undefined
+      const changedParts = []
+      if (currentPrimary !== closedPrimary) changedParts.push("primary")
+      if (currentCompact !== undefined && currentCompact !== closedCompact) changedParts.push("compact")
+
+      if (changedParts.length > 0) {
+        if (modified.has(icon.name) && !check) {
+          if (!icon.upstream || typeof icon.upstream !== "object") {
+            fail(`${icon.name}: missing upstream metadata for --modified`)
+          }
+          const prev = Array.isArray(icon.upstream.changes) ? icon.upstream.changes : []
+          icon.upstream.changes = ["primary", "compact"].filter(
+            (part) => prev.includes(part) || changedParts.includes(part),
+          )
+        } else {
+          const declared = Array.isArray(icon.upstream?.changes) ? icon.upstream.changes : []
+          const missing = changedParts.filter((part) => !declared.includes(part))
+          if (missing.length > 0) {
+            fail(
+              `${icon.name} is a Lucide drawing whose ${missing.join(" and ")} changed since ${closed.release.version}; ` +
+              `pass --authored ${icon.name} to re-attribute or --modified ${icon.name} to record upstream.changes`,
+            )
+          }
+        }
+      }
+    }
   }
 }
 const sourceByName = new Map(icons.map(icon => [icon.name, icon.source]))
@@ -183,15 +220,9 @@ for (const row of coverage) {
 
 // ---------------------------------------------------------------- sprite.svg
 
-const spriteLines = existsSync(path("sprite.svg")) ? read("sprite.svg").split("\n") : []
-const spriteOrder = spriteLines.map(line => line.match(/^\s*<symbol id="icon-([^"]+)"/)?.[1]).filter(Boolean)
-if (new Set(spriteOrder).size !== spriteOrder.length) fail("sprite.svg has duplicate symbols")
-for (const name of spriteOrder) if (!names.has(name)) fail(`sprite.svg has a symbol for unknown glyph ${name}`)
-const spriteNames = [...spriteOrder, ...icons.map(icon => icon.name).filter(name => !spriteOrder.includes(name))]
-const byName = new Map(icons.map(icon => [icon.name, icon]))
 const sprite = [
-  `<svg xmlns="http://www.w3.org/2000/svg">`,
-  ...spriteNames.map(name => `  ${spriteSymbol(name, byName.get(name).svg)}`),
+  SPRITE_ROOT,
+  ...icons.map(icon => `  ${spriteSymbol(`icon-${icon.name}`, icon.svg)}`),
   `</svg>`,
   ``,
 ].join("\n")
@@ -200,14 +231,12 @@ const sprite = [
 
 const generated = "// Generated by scripts/sync-assets.mjs.\n"
 const modules = {}
-const drawings = []
 const barrel = []
 for (const { name, svg, compactSvg, aliases, rtl } of icons) {
   const master = reactMaster(parseSvg(svg, `svg/${name}.svg`))
   const drawing = [master]
   if (compactSvg) drawing.push(reactMaster(parseSvg(compactSvg, `svg/compact/${name}.svg`)))
   const data = JSON.stringify(drawing)
-  drawings.push(`export const ${drawingName(name)} = ${data}\n`)
 
   // Select at generation time so a flat icon doesn't pull in the general renderer.
   const [root, nodes] = master
@@ -224,6 +253,11 @@ for (const { name, svg, compactSvg, aliases, rtl } of icons) {
     `export { ${primary} as default, ${named} } from "../react.mjs"\n`
   barrel.push(`export { ${named} } from "./icons/${name}.mjs"\n`)
 }
+const primaryExport = new Map(icons.map(({ name, aliases }) => [name, aliases[0]]))
+// An editor strikes out a name with this comment.
+const deprecation = ({ use, reason }) => `/** @deprecated Use ${primaryExport.get(use) ?? use}. ${reason.trim()} */\n`
+const declared = icons.flatMap(({ name, aliases }) =>
+  aliases.map(alias => `${Object.hasOwn(deprecated, name) ? deprecation(deprecated[name]) : ""}export declare const ${alias}: LucideIcon\n`))
 const declarations = generated + `import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from "react"
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & {
@@ -233,7 +267,7 @@ export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & {
 }
 export type LucideIcon = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>
 
-` + [...exports].map(alias => `export declare const ${alias}: LucideIcon\n`).join("")
+` + declared.join("")
 
 // ---------------------------------------------------------------- write
 
@@ -241,7 +275,6 @@ const outputs = {
   "icons.json": JSON.stringify(icons, null, 2) + "\n",
   "coverage.json": JSON.stringify(coverage, null, 2) + "\n",
   "sprite.svg": sprite,
-  "drawings.mjs": generated + drawings.join(""),
   "react.mjs": generated + barrel.join(""),
   "react.d.mts": declarations,
   ...modules,

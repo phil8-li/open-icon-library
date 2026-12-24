@@ -1,29 +1,42 @@
-# Verification
+# Tests
 
-Run from the repository root with Node 24. See [setup instructions](../README.md) for additional prerequisites (headless Chrome is required only for `scripts/render-sheet.mjs` and `scripts/render-frames.mjs`).
+Use Node.js 22, 24 or 26. Run `npm ci` once, then run the commands from the root of the repository.
 
-```sh
-npm ci
-node scripts/sync-assets.mjs --check
-node scripts/build-inventory.mjs --check
-npm test
-node check.mjs --only static
-node tools/aeo-gen.mjs --check
-node tools/aeo-audit.mjs
-```
+| Command | What it runs | What it proves |
+| --- | --- | --- |
+| `npm test` | All files in `test/` | Everything below that needs no browser, with the type check and the downgrade rehearsal |
+| `npm run test:smoke` | Icons, stroke, sprite, search | The parts work. The fastest check |
+| `npm run test:regression` | `npm test`, all `--check` gates, the optics check | Generated files are current and every drawing passes. Run it before a pull request |
+| `npm run test:integration` | The packed archive, the README, the 0.1.0 contract, the borders between parts | A user gets what the documents say |
+| `npm run test:compatibility` | `test/compat.test.mjs` | Old code runs and compiles. New, 0.1.0, new again in one project |
+| `npm run test:performance` | `search-eval.mjs --timing`, `check-optics.mjs --timing` | Prints the times. It has no time limit that can fail on a busy machine |
+| `npm run test:stress` | 20,000 story starts and stops | No timer, frame, observer or listener stays |
+| `npm run test:soak` | 400,000 of them | The same for longer. It is a fast loop, not hours of real time |
 
-Long-running leak & lifecycle stress test (200 icons × 100 mount/unmount cycles = 20,000 ops per engine, run separately from fast CI):
+The site has two checks of its own: `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
 
-```sh
-node scripts/stress-motion.mjs --cycles 100 --icons 200 --json
-```
+The downgrade rehearsal needs commit `7a5bd00` in your clone. In a shallow clone it is skipped, and the test output says so.
 
-## Acceptance scenario
+## Which test guards what
 
-An icon appears in a compact toolbar, a large menu and a static export. Its apparent stroke and alignment stay consistent.
+| Area | File |
+| --- | --- |
+| Ids, React names, sprite and SVG say the same | `test/icons.test.mjs`, `test/consistency.test.mjs` |
+| Drawing rules and the rasteriser | `test/optics.test.mjs`, [rules](OPTICS.md) |
+| Props, sizes, line widths, ARIA, mirroring | `test/react-runtime.test.mjs`, `test/hardening.test.mjs`, `test/stroke.test.mjs` |
+| Sprite builder and command | `test/sprite.test.mjs` |
+| Search quality, limits, hostile input | `test/search.test.mjs` |
+| Stories: clock, pause, errors, clean-up | `test/motion.test.mjs` |
+| Stories: what your app changes in the meantime | `test/motion-host.test.mjs` |
+| Release record, Lucide credit, same bytes from a clean build | `test/history.test.mjs` |
+| Bundle sizes | `test/tree-shaking.test.mjs` |
+| README, install pin, names and links in the documents | `test/readme.test.mjs` |
+| Old code, types, downgrade | `test/compat.test.mjs` |
+| Site stories | `test/animation.test.mjs` |
+| Borders between parts, numbers on the landing page | `test/integration.test.mjs` |
 
-Tests cover 8, 12, 16, 20 and 24 unit grids, invalid sizes and viewBox widths, compact 16 px variants, CSS custom property strokes, decorative vs labeled accessibility attributes, opt-in directional RTL mirroring (27 directional glyphs only), 100% 3-way parity between sprite, React and individual SVG output, per-icon subpath imports (`./icons/*`), standalone on-demand motion (`./motion`) with offscreen/reduced-motion safety, and bundle size comparisons (1, 20, 50, and 175 glyphs).
+## Outside the test suite
 
-## Distribution check
+`scripts/render-sheet.mjs` and `scripts/render-frames.mjs` make pictures for a person to look at. They need `google-chrome` on your `PATH`. `render-frames.mjs` also takes the path in `CHROME`, and its `--sheet` needs ImageMagick.
 
-Run `npm pack --dry-run`, inspect the file list, then install the packed `.tgz` archive in an empty directory outside this checkout without parent dependencies. Verify `@phil8-li/open-icon-library/stroke`, `./svg/*`, `./sprite.svg`, `./icons.json`, `./inventory.json`, `./motion`, `./icons/search`, `./react`, and error handling for invalid inputs and missing subpaths. Record skips (for example `tsc` or `react-dom/server` if not installed) separately from passing checks.
+Browser checks with real React, a real pointer and WebKit ran for 0.2.0 with a harness that is not in this repository. [COMPATIBILITY.md](COMPATIBILITY.md) says what ran and what did not.

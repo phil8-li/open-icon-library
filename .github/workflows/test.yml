@@ -5,14 +5,24 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the downgrade rehearsal installs the 0.1.0 commit
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
       - run: npm ci
       - run: node scripts/sync-assets.mjs --check
       - run: node scripts/build-inventory.mjs --check
+      - run: node scripts/build-history.mjs --check
+      - run: node scripts/check-optics.mjs
       - run: npm test
       - run: node check.mjs --only static
+      - run: node tools/aeo-gen.mjs --check
+      - run: node tools/aeo-audit.mjs
       - run: npm pack --dry-run

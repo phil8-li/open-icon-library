@@ -1,43 +1,35 @@
-# Open Icon Library handoff
+# Maintenance handoff
 
-The /stroke entry computes a stroke for the actual view box without React. The React renderer shares that computation. Non-numeric CSS sizes keep their original stroke.
+For the next maintainer. The rules are in [AGENTS.md](../AGENTS.md), the reasons in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Start here
+## State
 
-Read [requirements](REQUIREMENTS.md) and [architecture](ARCHITECTURE.md). Exercise `resolveIconStroke(size, strokeWidth, absolute, viewBoxWidth)` before changing the implementation.
+- `package.json` says 0.2.0, and its release is closed in `history.json`. The next change of a drawing needs a higher version.
+- Nothing is on the npm registry and there is no release tag for 0.2.0. Users install a commit.
+- The site deploys from `main` with `.github/workflows/pages.yml`. `.github/workflows/test.yml` runs the checks on Node.js 22, 24 and 26.
 
-An icon appears in a compact toolbar, a large menu and a static export. Its apparent stroke and alignment stay consistent.
+## Release
 
-## Updating a glyph
+1. Raise `version` in `package.json`, run `npm install --package-lock-only`, and set `softwareVersion` in `tools/entity.json`. Do this before the first change of a drawing.
+2. Make the changes. After each one, run the four generators (see [AGENTS.md](../AGENTS.md#commands)).
+3. Write [CHANGELOG.md](../CHANGELOG.md). Update the numbers that moved: `npm pack --dry-run` gives the archive, and the tests print the sizes. They stand in `tools/entity.json`, `README.md`, `DESIGN.md` and `index.html`.
+4. Run `npm run test:regression`, `npm run test:stress`, `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
+5. Close the record: `node scripts/build-history.mjs --release YYYY-MM-DD`. Use the same date in `CHANGELOG.md` and as `updatedDate` in `tools/entity.json`. Commit.
+6. Move the install pin to that commit: `node tools/set-install-pin.mjs <40-character-sha> YYYY-MM-DD`. Commit this alone, as the last commit. It changes `tools/entity.json`, `README.md` and the generated pages, and nothing else.
+7. Push `main`, and wait for both workflows. Then install from the address in the README in an empty project.
 
-Edit `svg/` for geometry and `icons.json` for aliases and RTL eligibility. Run `node scripts/sync-assets.mjs` to regenerate the sprite, drawings, React barrel, declarations and individual modules. Never edit generated modules by hand. A direct import such as `import Search from "@phil8-li/open-icon-library/icons/search"` reads only the selected glyph and shared renderer, without evaluating the barrel.
+A commit cannot hold its own SHA, so the pin always names the commit before it. `commit` in the closed release stays `null` until a later commit writes the SHA there.
 
-Run `node scripts/sync-assets.mjs --check` and `npm test`. The tests cover 8, 12, 16, 20 and 24 unit grids, compact masters (15/16 vs 17/24), consumer `viewBox` overrides with `rtl` and `absoluteStrokeWidth`, `size={null}`/empty normalization, whitespace-only accessibility props, non-decimal string rejection (`0x10`/`0b10`/`0o10`), aliases, RTL, standalone `./motion` at 1,000 mounts, and the minified/gzipped bundle sizes (`SearchIcon` `<= 695 B` gzip on both `./react` and `./icons/search`). The renderer tests inspect React element trees in Node; verify actual server markup in the installed consumer as well.
+If a release is wrong, do not edit its record. Move the pin back to the last good commit, and fix forward with a new version.
 
-## Hardening summary (`feat/hardening-20261223`)
+## Known gaps
 
-- **Fixed `README.md` motion snippet:** updated `const unbind = motion.bind(...)` followed by `unbind()` (matching `motion.mjs` and `motion.d.mts`, where `bind()` returns `() => void`) and added a test executing the README snippet directly.
-- **Hardened `create-icon.mjs` and `stroke.mjs`:** consumer `viewBox` overrides (supporting standard SVG whitespace and comma separators `/[\s,]+/`) now drive effective `minX`/`width` for `rtl={true}` mirroring and `absoluteStrokeWidth={true}` scaling; `size={null}`, `size=""`, and whitespace-only sizes normalize to `24`; whitespace-only `aria-label`, `aria-labelledby`, `role`, and `title` fall back cleanly to decorative defaults while boolean and string `focusable` (`true`, `false`, `"true"`, `"false"`) remain intact; `stroke.mjs` rejects hex/binary/octal literals (`0x10`, `0b10`, `0o10`); static glyph children and master `viewBox` metrics are pre-baked at module init while keeping `SearchIcon` at `1,063 B` min / `693 B` gzip (`./react`) and `1,071 B` min / `695 B` gzip (`./icons/search`).
-- **Optimized `motion.mjs` for 1,000 simultaneous mounts:** replaced per-binding `AbortController` allocation with direct `removeEventListener` teardown and tracked `busyBindings` so `visibilitychange`, `pauseAll()`, `resumeAll()`, and `stopAll()` run in `O(active)` time with zero leaked listeners, timers, observers, or rAFs.
-- **Aligned site preview & retry recovery:** `site/catalog-meta.mjs` scales strokes to each glyph's viewBox width (`resolvePreviewStroke`) and caches parsed base SVG templates (`parseIconSvg`); `site/landing/app.js` clears cached `enginePromise` on rejection and guards callers so transient dynamic import failures recover cleanly on retry.
-- **Synced AEO metadata:** updated `tools/entity.json` (`headShortSha: "8e54741"`, `counts.scripts: 6`, test/bundle counts) and regenerated all 8 AEO files via `node tools/aeo-gen.mjs`.
+- No Safari, Firefox, phone, screen reader or Windows run. No Vue, Svelte or Angular app. See [COMPATIBILITY.md](COMPATIBILITY.md).
+- The pinned address installs the whole repository, about 850 files, and not only the package. A release on the npm registry would solve it. See [Troubleshooting](TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- `./motion` is larger than its goal, and 1,000 stories at once have no time to spare in a frame. See [PERFORMANCE.md](PERFORMANCE.md).
+- Nobody outside the project has judged the 17 new small drawings.
+- 18 drawings have a written exception in `scripts/optics-exceptions.json`. Each one is a candidate for a better drawing.
+- `test/fixtures/search/blind.tsv` was used to widen the words, so it guards against a loss but proves no new quality.
+- The search boxes of the site still say "name, alias, or set", although they also understand a need such as "throw this away".
 
-### Verification record
-
-- **Environment:** Linux x86_64 (Debian, 64-core AMD EPYC 7B13, 117 GiB RAM), Node.js `v24.23.0`, npm `11.21.3`, Google Chrome `159.0.8154.112` (headless CDP).
-- **Commands verified:**
-  - `node scripts/sync-assets.mjs --check`
-  - `node scripts/build-inventory.mjs --check`
-  - `npm test` (47 tests across 8 files, 0 failures)
-  - `node check.mjs --only static` (10/10 PASS, core byte budget `149.6 KiB / 160.0 KiB`)
-  - `node tools/aeo-gen.mjs --check` and `node tools/aeo-audit.mjs` (50/50 PASS)
-  - `node scripts/stress-motion.mjs --cycles 100 --icons 200 --json` (20,000 ops/engine, 0 leaks)
-  - `npm pack --dry-run` (544 files, `110.1 kB` packed / `601.6 kB` unpacked) + isolated clean-directory tarball consumer verification (both without React and with React `19.2.4`).
-  - Real headless Chrome 159 CDP verification: 1,575/1,575 serialized React-element vs Chrome DOM checks across all 175 icons (0 mismatches), 700/700 site preview vs React-element stroke parity checks (0 mismatches), live `/` transient HTTP 500 -> HTTP 200 `loadEngine()` retry recovery, and 1,000-item virtual list scroll + theme switch (`frameDuration` p95 `33.3 ms -> 16.7 ms` across 5 rounds / 450 frames; 1,000-mount `motion.mjs` median bind+mount `152.1 ms -> 12.0 ms`, median dispose `22.0 ms -> 1.3 ms`).
-- **Unverified optional tools (not installed in `devDependencies`):** `react-dom/server` (`renderToStaticMarkup` / client hydration — real React SSR) and TypeScript `tsc --noEmit` were not run inside this checkout because neither package is listed in `package.json#devDependencies`; SVG output parity was verified via deterministic serialized React elements parsed in real Chromium DOM, and declaration export parity was verified via `scripts/build-inventory.mjs --check` and `test/consistency.test.mjs`.
-
-See [the roadmap](ROADMAP.md) and [verification steps](TESTING.md). Record the commit, operating system, exact command and any unverified case when handing work to the next maintainer. Pass only public, reproducible examples between projects.
-
-## Related library
-
-[Open Design System](https://github.com/phil8-li/open-design-system) — Use semantic size roles while preserving each source view box.
+When you hand over a change, write down the commit, the system, the exact commands and what you did not test.
