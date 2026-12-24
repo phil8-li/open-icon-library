@@ -6,7 +6,7 @@ What the library does at its borders, and what your code should do then. Each er
 
 | Code | From | When | What to do |
 | --- | --- | --- | --- |
-| `SPRITE_EMPTY` | `createSprite`, `open-icons sprite` | No name was given | Pass at least one id. In the command: check that the scanned files contain a literal `#icon-<id>` |
+| `SPRITE_EMPTY` | `createSprite`, `open-icons sprite` | No name was given | Pass at least one id. In the command: the message says how many files were scanned. Check that they contain a literal `#icon-<id>` |
 | `SPRITE_UNKNOWN_ICON` | the same | A name is not in `icons` | Read `error.names`; the message suggests near names. Use the id (`arrow-right`), not the React name. Do not ship without the sprite: fail your build |
 | `ICON_SEMANTICS_VERSION` | `createIconSearch` | The data is not an object, or its `schemaVersion` is not 1 | Load `semantics.json` from the same version of the package as `search.mjs` |
 | `ICON_SEMANTICS_INVALID` | the same | A record that you added has no title, an unknown category, a wrong type, or points at an id that does not exist | Fix the record that the message names. Build the index at start-up, so that this fails there and not at the first query |
@@ -25,8 +25,9 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | It says | Exit | What to do |
 | --- | --- | --- |
 | `icon name built at run time` | 0 | The sprite was built without that name. Add it with `--names` |
+| `not scanned: ... links; ... files over 2 MB` | 0 | A folder scan left these files out. If one of them names an icon, name that file after `--scan` |
 | `No icons matched` | 1 | Try one plain object or action. With `--json`, standard output is `[]` |
-| `scan path does not exist`, `failed to read` | 1 | Fix the path. Nothing was written |
+| `scan path does not exist`, `failed to read`, `cannot scan` | 1 | Fix the path. Nothing was written |
 | `failed to write` | 1 | Create the folder of `--out`, or free some space. The old file is unchanged |
 | `scanned compact symbol missing from sprite` | 1 | Add `--compact`, or use `#icon-<id>` for an icon without a 16 px master |
 | `stale` (with `--check`) | 1 | Run the same command without `--check` and commit the file |
@@ -38,7 +39,7 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | Search query | The first 200 characters and 16 words count. The rest is ignored. A query without a word gives `[]` |
 | Search `limit` | 1 to 50, default 10. A larger number gives 50, and `NaN` gives 10. The command refuses other numbers with exit code 2 |
 | Search language | English words, British and American. Words in other scripts work when you add them |
-| Sprite scan | Files up to 2 MB. Larger ones are skipped without a message, so pass their names with `--names` |
+| Sprite scan | Inside a folder: files up to 2 MB of the [listed types](API.md#the-open-icons-command), and no links. The command prints what it left out. A file that you name has no such limit |
 | Sprite in another file | Same origin, as browsers ask for `<use>`. `--icon-stroke` needs `--css-stroke` |
 | Full `sprite.svg` | Primary drawings only: no 16 px masters and no `--icon-stroke` |
 | React `size` | `0`, negative numbers and CSS lengths never choose the 16 px master |

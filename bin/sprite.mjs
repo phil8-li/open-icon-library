@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs"
@@ -17,8 +18,8 @@ const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const MAX_SCAN_BYTES = 2 * 1024 * 1024
 const SCAN_EXTS = new Set([
   ".html", ".htm", ".vue", ".svelte", ".astro",
-  ".js", ".mjs", ".jsx", ".ts", ".tsx",
-  ".php", ".erb", ".twig",
+  ".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx", ".mdx",
+  ".php", ".erb", ".twig", ".hbs",
 ])
 const ICON_PREFIX_RE = /#icon-/g
 const LITERAL_ID_RE = /^([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)/
@@ -30,7 +31,8 @@ const USAGE = `Usage:
 
 Options:
   --names <a,b,...>  Comma-separated icon names to include (repeatable)
-  --scan <path>...   Files or directories to scan for #icon-<name> references
+  --scan <path>...   Files or directories to scan for #icon-<name> references. A file
+                     that you name is always read
   --out <file>       Write the sprite to a file atomically (default: stdout)
   --compact          Include #icon-<name>-16 symbols for icons with 16 px masters
   --css-stroke       Use var(--icon-stroke, N) on symbol stroke widths
@@ -121,61 +123,100 @@ function addLocation(map, key, loc) {
   list.push(loc)
 }
 
-function collectFiles(targetPath, cwd, outFiles) {
-  const rel = relative(cwd, targetPath) || targetPath
-  let stat
-  try {
-    stat = lstatSync(targetPath)
-  } catch (err) {
-    return { error: `failed to read ${rel}: ${err.message}` }
-  }
-  if (stat.isSymbolicLink()) return null
-  if (stat.isFile()) {
-    if (SCAN_EXTS.has(extname(targetPath).toLowerCase()) && stat.size <= MAX_SCAN_BYTES) {
-      outFiles.push(targetPath)
-    }
-    return null
-  }
-  if (!stat.isDirectory()) return null
+function readFailure(path, cwd, err) {
+  return { error: `failed to read ${relative(cwd, path) || path}: ${err.message}` }
+}
 
+/** Adds the source files inside a folder to `files`, and what it leaves out to `skipped`. */
+function collectFolder(folder, cwd, files, skipped) {
   let entries
   try {
-    entries = readdirSync(targetPath).sort(cmp)
+    entries = readdirSync(folder).sort(cmp)
   } catch (err) {
-    return { error: `failed to read ${rel}: ${err.message}` }
+    return readFailure(folder, cwd, err)
   }
   for (const name of entries) {
     if (name === "node_modules" || name.startsWith(".")) continue
-    const full = join(targetPath, name)
-    let childStat
+    const full = join(folder, name)
+    let stat
     try {
-      childStat = lstatSync(full)
+      stat = lstatSync(full)
     } catch (err) {
-      return { error: `failed to read ${relative(cwd, full) || full}: ${err.message}` }
+      return readFailure(full, cwd, err)
     }
-    if (childStat.isSymbolicLink()) continue
-    if (childStat.isDirectory()) {
-      const err = collectFiles(full, cwd, outFiles)
+    if (stat.isSymbolicLink()) {
+      skipped.links.push(full)
+    } else if (stat.isDirectory()) {
+      const err = collectFolder(full, cwd, files, skipped)
       if (err) return err
-    } else if (childStat.isFile()) {
-      if (SCAN_EXTS.has(extname(name).toLowerCase()) && childStat.size <= MAX_SCAN_BYTES) {
-        outFiles.push(full)
+    } else if (stat.isFile()) {
+      const known = SCAN_EXTS.has(extname(name).toLowerCase())
+      if (stat.size > MAX_SCAN_BYTES) {
+        if (known) skipped.large.push(full)
+      } else if (known) {
+        files.add(full)
+      } else if (mayNameIcon(full)) {
+        skipped.types.push(full)
       }
     }
   }
   return null
 }
 
+function mayNameIcon(file) {
+  try {
+    return readFileSync(file).includes("#icon-")
+  } catch {
+    return true
+  }
+}
+
+/** One line for what a folder scan left out, so that no icon goes missing in silence. */
+function reportSkipped({ links, large, types }, cwd, stderr) {
+  const part = (list, one, many) => {
+    if (list.length === 0) return []
+    const shown = list.slice(0, 3).map((file) => relative(cwd, file)).join(", ")
+    return [`${list.length} ${list.length === 1 ? one : many} (${shown}${list.length > 3 ? ", ..." : ""})`]
+  }
+  const parts = [
+    ...part(links, "link", "links"),
+    ...part(large, "file over 2 MB", "files over 2 MB"),
+    ...part(types, "file of another type with #icon- in it", "files of other types with #icon- in them"),
+  ]
+  if (parts.length > 0) {
+    stderr.write(`open-icons sprite: not scanned: ${parts.join("; ")}. To read one, name it after --scan\n`)
+  }
+}
+
 function scanSources(scanPaths, cwd, stderr) {
-  const files = []
+  const files = new Set()
+  const named = new Set(scanPaths.map((p) => resolve(cwd, p)))
+  const skipped = { links: [], large: [], types: [] }
   for (const p of scanPaths) {
     const abs = resolve(cwd, p)
     if (!existsSync(abs)) {
       return { error: `scan path does not exist: ${p}` }
     }
-    const err = collectFiles(abs, cwd, files)
-    if (err) return err
+    // The user named this path, so it is read whatever its type and size are, also through a link.
+    let stat
+    try {
+      stat = statSync(abs)
+    } catch (err) {
+      return readFailure(abs, cwd, err)
+    }
+    if (stat.isDirectory()) {
+      const err = collectFolder(abs, cwd, files, skipped)
+      if (err) return err
+    } else if (stat.isFile()) {
+      files.add(abs)
+    } else {
+      return { error: `cannot scan ${p}: it is not a file or a folder` }
+    }
   }
+  for (const list of Object.values(skipped)) {
+    list.splice(0, list.length, ...new Set(list.filter((file) => !named.has(file))))
+  }
+  reportSkipped(skipped, cwd, stderr)
 
   const found = []
   const locations = new Map()
@@ -186,7 +227,7 @@ function scanSources(scanPaths, cwd, stderr) {
     try {
       content = readFileSync(file, "utf8")
     } catch (err) {
-      return { error: `failed to read ${rel}: ${err.message}` }
+      return readFailure(file, cwd, err)
     }
 
     let lineNo = 1
@@ -235,7 +276,7 @@ function scanSources(scanPaths, cwd, stderr) {
     }
   }
 
-  return { found, locations, compactRefs }
+  return { found, locations, compactRefs, fileCount: files.size }
 }
 
 function writeAtomic(filePath, content) {
@@ -285,6 +326,11 @@ export async function run(argv, { cwd = process.cwd(), stdout = process.stdout, 
     allNames.push(...scan.found)
     locations = scan.locations
     compactRefs = scan.compactRefs
+    if (allNames.length === 0) {
+      const count = `${scan.fileCount} scanned file${scan.fileCount === 1 ? "" : "s"}`
+      stderr.write(`SPRITE_EMPTY: no literal #icon-<id> in ${count}. Add the names with --names.\n`)
+      return 1
+    }
   }
 
   const icons = JSON.parse(readFileSync(join(PKG_ROOT, "icons.json"), "utf8"))

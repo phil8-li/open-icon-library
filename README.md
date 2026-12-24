@@ -68,7 +68,7 @@ Then build a sprite with only the icons that your files name. Run this in a proj
 npx --no open-icons sprite --scan src --names search,menu,x --out public/icons.svg
 ```
 
-`--scan` finds each literal `#icon-<id>`. It cannot read a name that your code builds at run time, so it prints a warning and you add that name with `--names`. Serve the file from the same origin, or paste it once into the page and write `href="#icon-search"`. The sprite itself takes no space.
+`--scan` finds each literal `#icon-<id>` in the files that you name, and in the pages, templates and scripts of a folder ([file types](docs/API.md#the-open-icons-command)). It prints one line about links, files over 2 MB and other files that it left out of a folder. It cannot read a name that your code builds at run time, so it prints a warning and you add that name with `--names`. Serve the file from the same origin, or paste it once into the page and write `href="#icon-search"`. The sprite itself takes no space.
 
 In a React app with many icons, such a sprite with this component is smaller after gzip than one module per icon ([sizes](docs/PERFORMANCE.md)). Paste the sprite into your HTML once:
 

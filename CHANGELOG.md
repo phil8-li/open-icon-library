@@ -7,7 +7,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 ### Added
 
 - **Search.** `./search` (`createIconSearch`) and `./semantics.json` find an icon from plain English words, offline. `open-icons find <words>` does the same in a terminal, and so do the search boxes of the site.
-- **Subset sprites.** `./sprite` (`createSprite`) and `open-icons sprite` build a sprite with only the icons that you name or that your files use. `compact` adds the 16 px drawings as `#icon-<id>-16`. `cssStroke` lets one use set its line width with `--icon-stroke`. `--check` finds an old file in CI.
+- **Subset sprites.** `./sprite` (`createSprite`) and `open-icons sprite` build a sprite with only the icons that you name or that your files use. `compact` adds the 16 px drawings as `#icon-<id>-16`. `cssStroke` lets one use set its line width with `--icon-stroke`. `--check` finds an old file in CI. `--scan` says which files of a folder it did not read.
 - **17 more drawings for 16 px and below.** React uses them by itself.
 - **`onError`** in `createMotionController`, with the codes `story-load-failed`, `story-invalid`, `story-threw` and `stage-failed`. Without it, a failure prints one warning for each code and story, at most 50.
 - **`./history.json`**: a digest of each drawing for each release. A drawing of a closed release cannot change without a new version.

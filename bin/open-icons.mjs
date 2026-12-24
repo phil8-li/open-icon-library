@@ -34,15 +34,14 @@ export async function dispatch(argv, io = {}) {
     stdout.write(USAGE)
     return 0
   }
-  const target = COMMANDS[cmd]
-  if (!target) {
+  if (!Object.hasOwn(COMMANDS, cmd)) {
     stderr.write(`open-icons: unknown command "${cmd}".\n\n${USAGE}`)
     return 2
   }
 
   let mod
   try {
-    mod = await import(target)
+    mod = await import(COMMANDS[cmd])
   } catch (err) {
     if (err && (err.code === "ERR_MODULE_NOT_FOUND" || err.code === "ENOENT")) {
       stderr.write(`open-icons: command "${cmd}" is not installed in this build.\n`)
