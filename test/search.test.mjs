@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { run as runFind } from "../bin/find.mjs";
-import { evalConfusions, evalTop5, parseConfusionsTsv, parseQueryTsv } from "../scripts/search-eval.mjs";
+import { evalConfusions, evalTop5, evalWeak, isWeak, parseConfusionsTsv, parseLines, parseQueryTsv } from "../scripts/search-eval.mjs";
 import * as searchModule from "../search.mjs";
 import { createIconSearch } from "../search.mjs";
 import { CATEGORY_BY_NAME, CATEGORY_ORDER } from "../site/catalog-meta.mjs";
@@ -398,6 +398,36 @@ test("host data extensibility: merge extra icon and custom words and find both",
   assert.equal(customSearch("download billing receipt", { category: "billing" })[0].id, "custom-invoice");
 });
 
+test("a limit or a category of any type gives results or a coded error, and the index does not follow later changes of the data", () => {
+  const data = structuredClone(semantics);
+  const find = createIconSearch(data);
+  const ten = find("file", { limit: 10 });
+  assert.equal(ten.length, 10);
+  for (const limit of [Symbol("x"), Object.create(null), {}, "many", () => 3]) assert.deepEqual(find("file", { limit }), ten);
+  assert.equal(find("file", { limit: "3" }).length, 3);
+  for (const category of [Symbol("x"), null, 3, "toString"]) {
+    assert.throws(() => find("file", { category }), (err) => err.code === "ICON_CATEGORY_UNKNOWN" && err.message.startsWith(err.code));
+  }
+
+  const inStatus = find("bell", { category: "status" }).map((m) => m.id);
+  assert.ok(inStatus.includes("bell"));
+  data.icons.bell.category = "tools";
+  assert.deepEqual(find("bell", { category: "status" }).map((m) => m.id), inStatus);
+  assert.ok(!find("bell", { category: "tools" }).some((m) => m.id === "bell"));
+});
+
+test("sameAs names the preferred id, so a loop and a chain are refused", () => {
+  const link = (pairs) => ({
+    schemaVersion: 1,
+    categories: { files: "Files" },
+    icons: Object.fromEntries(["a", "b", "c"].map((id) => [id, { title: id, category: "files", ...(pairs[id] && { sameAs: pairs[id] }) }])),
+  });
+  assert.ok(createIconSearch(link({ a: "c", b: "c" })));
+  for (const pairs of [{ a: "a" }, { a: "b", b: "a" }, { a: "b", b: "c", c: "a" }, { a: "b", b: "c" }]) {
+    assert.throws(() => createIconSearch(link(pairs)), (err) => err.code === "ICON_SEMANTICS_INVALID" && err.message.includes("sameAs"));
+  }
+});
+
 test("property test: 5,000 seeded random strings and one 100 KB input never throw, stay deterministic, and run <= 5 ms each", () => {
   // Deterministic Mulberry32 PRNG.
   let seed = 0x5eed1234;
@@ -414,14 +444,22 @@ test("property test: 5,000 seeded random strings and one 100 KB input never thro
   for (let i = 0; i < 100; i++) search(words[i % words.length]);
   search("café résumé naïve zzzxxxyyy");
 
+  // CPU time of the process, which also counts the garbage collector and the compiler in their own threads. One slow
+  // sample says nothing about the query, so a query is slow only when it stays slow each time that it runs again.
+  const LIMIT_MS = 5;
+  const TRIES = 50;
   const measureCpuMs = (q) => {
     const c0 = process.cpuUsage();
     const res = search(q);
     const c1 = process.cpuUsage(c0);
     return { res, ms: (c1.user + c1.system) / 1000 };
   };
+  const fastest = (q, samples) => {
+    let ms = Math.min(...samples);
+    for (let i = samples.length; ms > LIMIT_MS && i < TRIES; i++) ms = Math.min(ms, measureCpuMs(q).ms);
+    return ms;
+  };
 
-  let maxMs = 0;
   for (let i = 0; i < 5000; i++) {
     let q;
     if (i % 3 === 0) {
@@ -436,13 +474,12 @@ test("property test: 5,000 seeded random strings and one 100 KB input never thro
 
     const first = measureCpuMs(q);
     const second = measureCpuMs(q);
-    const dt = Math.min(first.ms, second.ms);
-    if (dt > maxMs) maxMs = dt;
-
-    assert.ok(dt <= 5, `Query #${i} exceeded 5 ms (${dt.toFixed(3)} ms): ${JSON.stringify(q)}`);
+    const ms = fastest(q, [first.ms, second.ms]);
+    assert.ok(ms <= LIMIT_MS, `Query #${i} needs more than ${LIMIT_MS} ms each time (${ms.toFixed(3)} ms): ${JSON.stringify(q)}`);
     assert.deepEqual(first.res, second.res, `Non-deterministic result for query ${JSON.stringify(q)}`);
-    for (const m of first.res) {
+    for (const [k, m] of first.res.entries()) {
       assert.ok(m.score >= 0 && m.score <= 1, `Score out of [0,1] for ${m.id}: ${m.score}`);
+      assert.ok(k === 0 || first.res[k - 1].score >= m.score, `Not in order at ${m.id} for query ${JSON.stringify(q)}`);
     }
   }
 
@@ -451,10 +488,28 @@ test("property test: 5,000 seeded random strings and one 100 KB input never thro
   assert.ok(huge.length >= 100_000);
   const h1 = measureCpuMs(huge);
   const h2 = measureCpuMs(huge);
-  const hugeMs = Math.min(h1.ms, h2.ms);
+  const hugeMs = fastest(huge, [h1.ms, h2.ms]);
   assert.deepEqual(h1.res, h2.res);
   assert.ok(h1.res.length > 0);
-  assert.ok(hugeMs <= 5, `100 KB query took ${hugeMs.toFixed(3)} ms (> 5 ms)`);
+  assert.ok(hugeMs <= LIMIT_MS, `100 KB query took ${hugeMs.toFixed(3)} ms (> ${LIMIT_MS} ms)`);
+});
+
+test("docs/SEARCH.md shows weak results as they are, for things that the catalog lacks", () => {
+  const doc = read("docs/SEARCH.md");
+  const rows = [...doc.matchAll(/^\| `([^`]+)` \| `([a-z0-9-]+)` \| ([\d.]+) \| (yes|no)/gm)];
+  assert.equal(rows.length, 3);
+  for (const [, query, id, score, weak] of rows) {
+    const [match] = search(query);
+    assert.deepEqual([match.id, match.score.toFixed(2), isWeak(query, match) ? "yes" : "no"], [id, score, weak], query);
+  }
+
+  const fixture = (name) => path.join(ROOT, "test/fixtures/search", name);
+  const absent = parseLines(fixture("absent.txt"));
+  assert.equal(new Set(absent).size, absent.length);
+  const seen = evalWeak(search, absent, ["tuning.tsv", "blind.tsv"].flatMap((name) => parseQueryTsv(fixture(name))));
+  for (const text of [`Of ${seen.absent} things`, `${seen.empty} give no result`, `${seen.wrongWeak} of the other ${seen.wrong}`, `${seen.rightWeak} of ${seen.right}`]) {
+    assert.ok(doc.includes(text), `docs/SEARCH.md: "${text}"`);
+  }
 });
 
 test("bin/find.mjs run: text output, --json, filters, no match, and wrong flags", async () => {
@@ -473,6 +528,7 @@ test("bin/find.mjs run: text output, --json, filters, no match, and wrong flags"
     const data = JSON.parse(io.out);
     assert.ok(Array.isArray(data) && data.length >= 1 && data.length <= 3);
     assert.equal(data[0].id, "triangle-alert");
+    assert.equal(data[0].react, "TriangleAlert");
     assert.equal(data[0].module, "icons/triangle-alert");
     assert.equal(data[0].svg, "svg/triangle-alert.svg");
     assert.equal(data[0].sprite, "#icon-triangle-alert");

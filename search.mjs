@@ -123,8 +123,9 @@ function validate(sem) {
         if (typeof vt !== "string" || !own(icons, vt)) throw bad(`${id}.variants.${vk} "${vt}"`, "use an existing icon id");
       }
     }
-    if (r.sameAs !== undefined && (typeof r.sameAs !== "string" || !own(icons, r.sameAs) || r.sameAs === id)) {
-      throw bad(`${id}.sameAs "${r.sameAs}"`, "use another existing icon id");
+    // The target is the preferred id, so it has no sameAs of its own. This also refuses a loop, and the id itself.
+    if (r.sameAs !== undefined && (typeof r.sameAs !== "string" || !own(icons, r.sameAs) || icons[r.sameAs]?.sameAs)) {
+      throw bad(`${id}.sameAs "${r.sameAs}"`, "use an existing icon id without sameAs");
     }
   }
 }
@@ -138,6 +139,7 @@ export function createIconSearch(semantics) {
   const N = ids.length;
   const records = ids.map((id) => semantics.icons[id]);
   const idToIdx = new Map(ids.map((id, i) => [id, i]));
+  const categories = records.map((r) => r.category);
   const hasSameAs = Uint8Array.from(records, (r) => (r.sameAs ? 1 : 0));
   const exactTitles = ids.map((id, i) => new Set([rawTokens(id).join(" "), rawTokens(records[i].title).join(" ")]));
   const phrases = Array.from({ length: N }, () => []);
@@ -212,10 +214,12 @@ export function createIconSearch(semantics) {
   return function search(query, options) {
     const catFilter = options?.category;
     if (catFilter !== undefined && (typeof catFilter !== "string" || !own(cats, catFilter))) {
-      throw fail("ICON_CATEGORY_UNKNOWN", `Unknown category "${catFilter}"; use one of: ${catNames}.`);
+      throw fail("ICON_CATEGORY_UNKNOWN", `Unknown category "${String(catFilter)}"; use one of: ${catNames}.`);
     }
-    const nLim = options?.limit !== undefined ? Number(options.limit) : NaN;
-    const limit = !Number.isNaN(nLim) ? Math.min(50, Math.max(1, Math.trunc(nLim))) : 10;
+    let limit;
+    try {
+      limit = Math.min(50, Math.max(1, Math.trunc(Number(options?.limit))));
+    } catch {} // Number() throws on a symbol.
     if (typeof query !== "string" || N === 0) return [];
 
     const raw = rawTokens(query.slice(0, 200));
@@ -302,7 +306,7 @@ export function createIconSearch(semantics) {
 
     for (let i = 0; i < touched.length; i++) {
       const d = touched[i];
-      if (catFilter !== undefined && records[d].category !== catFilter) continue;
+      if (catFilter !== undefined && categories[d] !== catFilter) continue;
       let bonus = exactTitles[d].has(normRaw) ? 0.2 : 0;
       if (!bonus) {
         for (const [np, sp, pb] of phrases[d]) {
@@ -317,6 +321,6 @@ export function createIconSearch(semantics) {
     scored.sort((a, b) =>
       b.score - a.score || hasSameAs[a.d] - hasSameAs[b.d] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
     );
-    return scored.slice(0, limit).map(({ id, score, matched, record }) => ({ id, score, matched, record }));
+    return scored.slice(0, limit || 10).map(({ id, score, matched, record }) => ({ id, score, matched, record }));
   };
 }

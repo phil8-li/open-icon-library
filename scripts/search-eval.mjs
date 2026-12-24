@@ -224,6 +224,24 @@ export function evalConfusions(searchFn, rows) {
   };
 }
 
+/** The rule of docs/SEARCH.md for a result that does not fit: a low score, or a word of the request without a match. */
+export function isWeak(query, match) {
+  return match.score < 0.5 || tokenize(query).some((word) => !match.matched.includes(word));
+}
+
+/** How often that rule finds a wrong first result, for things that the catalog lacks, and how often it doubts a right one. */
+export function evalWeak(searchFn, absent, rows) {
+  const first = (query) => searchFn(query, { limit: 1 })[0];
+  const wrong = absent.map((query) => ({ query, match: first(query) })).filter((row) => row.match);
+  const right = rows.map((row) => ({ ...row, match: first(row.query) })).filter((row) => row.ids.includes(row.match?.id));
+  const weak = (list) => list.filter((row) => isWeak(row.query, row.match)).length;
+  return { absent: absent.length, empty: absent.length - wrong.length, wrong: wrong.length, wrongWeak: weak(wrong), right: right.length, rightWeak: weak(right) };
+}
+
+export function parseLines(filePath) {
+  return fs.readFileSync(filePath, "utf8").split(/\r?\n/).filter((line) => line.trim() && !line.startsWith("#"));
+}
+
 function stats(samples) {
   const sorted = [...samples].sort((a, b) => a - b);
   const n = sorted.length;
@@ -334,6 +352,8 @@ async function main() {
   const confRes = evalConfusions(search, confusionRows);
   const bm25fConfRes = evalConfusions(bm25f, confusionRows);
   const blindRes = blindRows ? evalTop5(search, blindRows) : null;
+
+  const weak = evalWeak(search, parseLines(path.join(FIXTURES, "absent.txt")), [...tuningRows, ...(blindRows ?? [])]);
 
   // Timing: index build (3 warm-up, 30 rounds).
   for (let i = 0; i < 3; i++) createIconSearch(semantics);
@@ -537,6 +557,8 @@ async function main() {
   console.log(`search-tuning-bm25f-top5: ${bm25fRes.pct}% (${bm25fRes.hits}/${bm25fRes.total}) [control]`);
   console.log(`search-confusion-order:   ${confRes.pct}% (${confRes.pass}/${confRes.total}) [target >= 90%] (BM25F: ${bm25fConfRes.pct}%)`);
   console.log(`search-blind-top5:        ${blindRes ? `${blindRes.pct}% (${blindRes.hits}/${blindRes.total})` : "N/A (blind.tsv not present)"} [target >= 95%]`);
+  console.log(`search-absent-weak:       ${weak.wrongWeak} of ${weak.wrong} wrong first results are weak; ${weak.empty} of ${weak.absent} absent things give no result`);
+  console.log(`search-right-weak:        ${weak.rightWeak} of ${weak.right} right first results are weak too`);
   console.log(`search-query (175):       median ${queryStats.median} ms, p95 ${queryStats.p95} ms, p99 ${queryStats.p99} ms [target p95 <= 0.5 ms]`);
   console.log(`search-index-build (175): median ${buildStats.median} ms, p95 ${buildStats.p95} ms [target median <= 10 ms]`);
   console.log(`search-query-10x (1750):  median ${query10xStats.median} ms, p95 ${query10xStats.p95} ms, p99 ${query10xStats.p99} ms [target p95 <= 2 ms]`);

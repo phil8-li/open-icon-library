@@ -9,7 +9,7 @@ What the library does at its borders, and what your code should do then. Each er
 | `SPRITE_EMPTY` | `createSprite`, `open-icons sprite` | No name was given | Pass at least one id. In the command: the message says how many files were scanned. Check that they contain a literal `#icon-<id>` |
 | `SPRITE_UNKNOWN_ICON` | the same | A name is not in `icons` | Read `error.names`; the message suggests near names. Use the id (`arrow-right`), not the React name. Do not ship without the sprite: fail your build |
 | `ICON_SEMANTICS_VERSION` | `createIconSearch` | The data is not an object, or its `schemaVersion` is not 1 | Load `semantics.json` from the same version of the package as `search.mjs` |
-| `ICON_SEMANTICS_INVALID` | the same | A record that you added has no title, an unknown category, a wrong type, or points at an id that does not exist | Fix the record that the message names. Build the index at start-up, so that this fails there and not at the first query |
+| `ICON_SEMANTICS_INVALID` | the same | A record that you added has no title, an unknown category, a wrong type, or points at an id that does not exist. Or its `sameAs` names an icon that has a `sameAs` too | Fix the record that the message names. Build the index at start-up, so that this fails there and not at the first query |
 | `ICON_CATEGORY_UNKNOWN` | the search function, `open-icons find` | `category` is not in the data | Use an id from the list in the message |
 | `story-load-failed` | `onError` of a motion controller | `loadStory()` threw or rejected | Log it. The icon stays still and the page works. The next `play()` tries again |
 | `story-invalid` | the same | The loaded value has no `animate()` | Return `module.default`, not the module |
@@ -37,7 +37,8 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | Part | Limit |
 | --- | --- |
 | Search query | The first 200 characters and 16 words count. The rest is ignored. A query without a word gives `[]` |
-| Search `limit` | 1 to 50, default 10. A larger number gives 50, and `NaN` gives 10. The command refuses other numbers with exit code 2 |
+| Search `limit` | 1 to 50, default 10. A larger number gives 50, and a value that is not a number gives 10. The command refuses other numbers with exit code 2 |
+| Search for something that the catalog lacks | Gives the nearest icon, which is a wrong one. [How to see it](SEARCH.md#when-no-icon-fits) |
 | Search language | English words, British and American. Words in other scripts work when you add them |
 | Sprite scan | Inside a folder: files up to 2 MB of the [listed types](API.md#the-open-icons-command), and no links. The command prints what it left out. A file that you name has no such limit |
 | Sprite in another file | Same origin, as browsers ask for `<use>`. `--icon-stroke` needs `--css-stroke` |

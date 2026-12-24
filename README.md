@@ -31,7 +31,7 @@ file-x-2  0.40  Remove file  delete
 archive   0.39  Archive      delete, item
 ```
 
-The first column is the icon id. It gives you three addresses: `icons/trash-2`, `svg/trash-2.svg` and `#icon-trash-2`. The React name can differ from the id (`pin` is `PinIcon`), and `find --json` prints it as `react`. `--no` stops npx from downloading another package with the same command name.
+The first column is the icon id. It gives you three addresses: `icons/trash-2`, `svg/trash-2.svg` and `#icon-trash-2`. The React name can differ from the id (`pin` is `PinIcon`), and `find --json` prints it as `react`. The list holds the nearest icons, also when none fits: [how to see that](docs/SEARCH.md#when-no-icon-fits). `--no` stops npx from downloading another package with the same command name.
 
 ### 2. Use it in React
 
