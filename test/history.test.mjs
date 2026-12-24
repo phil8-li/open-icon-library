@@ -157,6 +157,67 @@ test("build-history enforces closed releases, new versions, deprecations/removal
   }
 })
 
+test("a deprecation is checked before its release closes, and find and the React types show it", () => {
+  const dir = copyRepo("deprecate", { includeGit: false, includeInventory: true })
+  try {
+    for (const file of ["bin", "search.mjs", "semantics.json", "inventory.json"]) cpSync(join(ROOT, file), join(dir, file), { recursive: true })
+    const path = join(dir, "history.json")
+    const clean = readFileSync(path, "utf8")
+    const deprecate = (deprecated) => {
+      const history = JSON.parse(clean)
+      for (const release of history.releases) release.deprecated = {}
+      history.releases[1].deprecated = deprecated
+      writeFileSync(path, JSON.stringify(history, null, 2) + "\n")
+    }
+    const good = { use: "heart", reason: "Two icons for one meaning." }
+    for (const [id, entry] of [
+      ["star", { ...good, use: "does-not-exist" }],
+      ["star", { ...good, use: "star" }],
+      ["star", { reason: good.reason }],
+      ["star", { use: "heart" }],
+      ["star", { ...good, reason: " " }],
+      ["star", { ...good, reason: "two\nlines" }],
+      ["star", { ...good, reason: "ends the comment */" }],
+      ["star", { ...good, note: "x" }],
+      ["star", null],
+      ["no-such-icon", "junk"],
+      ["no-such-icon", good],
+      ["thumbs-up@16", good],
+    ]) {
+      deprecate({ [id]: entry })
+      const label = `${id}: ${JSON.stringify(entry)}`
+      const before = readFileSync(path, "utf8")
+      assert.throws(
+        () => buildHistory(dir, { releaseDate: "2027-01-01" }),
+        (err) => err.code === "HISTORY_DEPRECATED" && err.message.startsWith(`HISTORY_DEPRECATED: "${id}"`),
+        label,
+      )
+      assert.equal(readFileSync(path, "utf8"), before, `${label}: nothing is written`)
+    }
+    assert.match(runNode(["scripts/sync-assets.mjs", "--check"], dir).out, /HISTORY_DEPRECATED: /)
+    deprecate({ star: good, heart: { ...good, use: "bookmark" } })
+    assert.throws(() => buildHistory(dir), /"star".*points at "heart", which is deprecated too/)
+
+    deprecate({ star: good })
+    for (const args of [["scripts/sync-assets.mjs"], ["scripts/build-inventory.mjs"], ["scripts/build-history.mjs", "--release", "2027-01-01"], ["scripts/sync-assets.mjs", "--check"]]) {
+      const res = runNode(args, dir)
+      assert.equal(res.ok, true, res.out)
+    }
+    const types = readFileSync(join(dir, "react.d.mts"), "utf8")
+    const names = (id) => JSON.parse(readFileSync(join(dir, "icons.json"), "utf8")).find((icon) => icon.name === id).aliases
+    const aliases = names("star")
+    for (const alias of aliases) {
+      assert.ok(types.includes(`/** @deprecated Use ${names("heart")[0]}. ${good.reason} */\nexport declare const ${alias}: LucideIcon\n`), alias)
+    }
+    assert.equal(types.split("@deprecated").length - 1, aliases.length)
+    assert.match(runNode(["bin/open-icons.mjs", "find", "star"], dir).out, /^star .*\(deprecated: use heart\)$/m)
+    const found = JSON.parse(runNode(["bin/open-icons.mjs", "find", "star", "--json"], dir).out)
+    assert.deepEqual(found.filter((row) => row.deprecated).map((row) => [row.id, row.deprecated]), [["star", good]])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test("sync-assets Lucide guard catches committed redraws in a 1-commit clone and supports --modified and --authored", () => {
   const dir = copyRepo("lucide", { includeGit: true })
   try {

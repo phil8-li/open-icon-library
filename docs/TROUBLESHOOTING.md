@@ -10,7 +10,7 @@ The package is not on the npm registry. Use the address in the [README](../READM
 
 ### `ERR_PACKAGE_PATH_NOT_EXPORTED`
 
-The installed commit has no such entry. Run `npm ls @phil8-li/open-icon-library` to see its version. Commits before `7a5bd00` have no `./icons/*`, `./motion`, `./stroke` and `./inventory.json`. Version 0.1.0 has no `./sprite`, `./search`, `./semantics.json`, `./history.json` and `./excluded.json`. There is no root entry either: import `…/react`, not the bare name.
+The installed commit has no such entry. Run `npm ls @phil8-li/open-icon-library` to see its version. Commits before `193b07c` lack at least one of `./icons/*`, `./motion`, `./stroke` and `./inventory.json`. Version 0.1.0 has no `./sprite`, `./search`, `./semantics.json`, `./history.json` and `./excluded.json`. There is no root entry either: import `…/react`, not the bare name.
 
 ### The installed folder is larger than the package
 
@@ -49,13 +49,14 @@ The library is not installed in this folder. Answer no, and use `npx --no open-i
 
 It compares each drawing with `source: "lucide"` to the last closed release. If you drew the icon anew, run `node scripts/sync-assets.mjs --authored <id>`. If you only adjusted it, run it with `--modified <id>`: the credit to Lucide stays, and `upstream.changes` notes the change.
 
-### `HISTORY_CLOSED`, `HISTORY_STALE`, `HISTORY_REMOVED`
+### `HISTORY_CLOSED`, `HISTORY_STALE`, `HISTORY_REMOVED`, `HISTORY_DEPRECATED`
 
 | Code | Cause | Fix |
 | --- | --- | --- |
 | `HISTORY_CLOSED` | A drawing changed, and the release of `package.json#version` is closed | Raise `version`, then run `node scripts/build-history.mjs` |
 | `HISTORY_STALE` | `history.json` is behind `svg/`, or an earlier release is still open | Run `node scripts/build-history.mjs`, or close the earlier release |
-| `HISTORY_REMOVED` | An icon is gone, and no earlier release deprecated it | Restore the SVG. Deprecate it in one release and remove it in a later one |
+| `HISTORY_REMOVED` | An icon is gone, and no earlier release deprecated it | Restore the SVG. [Deprecate it](../CONTRIBUTING.md#retire-an-icon) in one release and remove it in a later one |
+| `HISTORY_DEPRECATED` | An entry under `deprecated` in the open release has an unknown id, an unusable `use` or no reason | Correct the entry that the message names |
 
 ### A check says that a generated file is old
 

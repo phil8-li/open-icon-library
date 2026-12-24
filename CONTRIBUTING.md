@@ -47,6 +47,21 @@ If you change one of the 29 Lucide drawings, `sync-assets.mjs` stops and asks wh
 
 A new icon also changes the counts 175 and 208. They stand in `tools/entity.json`, `index.html`, `README.md`, `DESIGN.md` and in some tests, on purpose: an icon must not appear or disappear by accident. Run `npm test`, and update each place that it names.
 
+## Retire an icon
+
+Deprecate it first. The ids of 0.1.0 stay for good ([I4](AGENTS.md#invariants)), so for them this is also the last step.
+
+1. **Raise the version** in `package.json` if the current release is closed, and run `node scripts/build-history.mjs`. The last release in `history.json` now has `"date": null`.
+2. **Write the entry** into `"deprecated"` of that release. It is the only part of the file that a person writes, and nobody can change it after the release closes:
+
+   ```json
+   "deprecated": { "star": { "use": "heart", "reason": "Two icons for one meaning." } }
+   ```
+
+3. **Generate** with the four commands above. A wrong id or a missing reason stops them with `HISTORY_DEPRECATED`. The React types now mark the name as deprecated, and `open-icons find` prints which icon to use.
+4. **Tell people** in [CHANGELOG.md](CHANGELOG.md), then close the release.
+5. **Remove it in a later release**, if it is newer than 0.1.0: delete the SVG files and everything that you added for it under "Change or add an icon", and generate again.
+
 ## Stories and direction studies
 
 - Each icon has one story in `site/engine/`. Read [the animation skill](skills/open-icon-animation/SKILL.md) first. Stories find parts of a drawing by position, so keep the order of the elements.

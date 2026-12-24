@@ -223,6 +223,12 @@ test("the documents name every entry, public name and error code, and every link
       if (!new RegExp(`\\b${name}\\b`).test(api)) missing.push(`docs/API.md: ${name}`)
     }
   }
+  // Two excluded concepts have an icon all the same. A reader of excluded.json alone would think that they have none.
+  const replaced = JSON.parse(read("inventory.json")).excluded.filter((row) => row.replacement)
+  assert.equal(replaced.length, 2)
+  for (const { concept, replacement } of replaced) {
+    if (!api.includes(`\`${concept}\``) || !api.includes(`\`${replacement}\``)) missing.push(`docs/API.md: ${concept} -> ${replacement}`)
+  }
   const limits = read("docs/LIMITS.md")
   const codes = ["sprite.mjs", "search.mjs"].flatMap((file) => [...read(file).matchAll(/"((?:SPRITE|ICON)_[A-Z_]+)"/g)].map((m) => m[1]))
   codes.push(...read("motion.d.mts").match(/MotionErrorCode = ([^;]+)/)[1].match(/[a-z-]+/g))
