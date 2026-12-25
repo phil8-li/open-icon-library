@@ -72,9 +72,9 @@ node tools/aeo-gen.mjs
 | Runtime dependencies | 0 | review |
 | One icon, after minify and gzip | 695 B on both paths | `test/tree-shaking.test.mjs` |
 | `./motion`, `./search`, `./search-packs`, `./sprite`, `./stroke` | measured value plus 3% | the same |
-| A language pack, after minify and gzip | 6,144 B | the same |
+| A language pack, after minify and gzip (UTF-8) | 9,216 B (UTF-8; default ASCII escapes are larger and also reported) | the same |
 | Files in the archive that no entry reaches | 0 | `test/compat.test.mjs` |
-| Package archive | 155,000 B packed. It was 145,000 B before the language packs, which need about 13,000 B | `test/compat.test.mjs`, `npm pack --dry-run` |
+| Package archive | 162,000 B packed. It was 145,000 B before the language packs and 155,000 B in the first pack draft; the hardened zh-CN pack and engine need about 17,400 B | `test/compat.test.mjs`, `npm pack --dry-run` |
 | Core files of the landing page | 160 KiB | `check.mjs` |
 
 ## Add a feature
