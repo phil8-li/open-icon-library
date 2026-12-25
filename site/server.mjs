@@ -135,5 +135,6 @@ if (isMain) {
   console.log("Open Icon Library local server running:");
   console.log(`  Landing & catalog: http://localhost:${actualPort}/`);
   console.log(`  Animated lab:      http://localhost:${actualPort}/site/animated.html`);
+  console.log(`  Icon contrasts:    http://localhost:${actualPort}/site/confusions.html`);
   console.log(`  Design directions: http://localhost:${actualPort}/site/directions.html`);
 }

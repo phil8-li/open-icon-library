@@ -128,6 +128,7 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
     assert.equal(after.pinnedSha, nextSha)
     assert.equal(after.pinnedShortSha, nextSha.slice(0, 7))
     assert.equal(after.pinnedDate, undefined)
+    assert.equal(after.pinnedVersion, after.softwareVersion, "a commit that the clone lacks counts as the current version")
     const lines = (text) => text.split("\n").length
     assert.equal(lines(readFileSync(join(dir, "tools/entity.json"), "utf8")), lines(readFileSync(join(ROOT, "tools/entity.json"), "utf8")) - (before.pinnedDate ? 1 : 0), "the layout of tools/entity.json stays")
 
@@ -181,6 +182,7 @@ test("README.md install pin matches tools/entity.json and is checked against git
   }
 
   const pinnedPkg = JSON.parse(pinnedPkgRaw)
+  assert.equal(entity.pinnedVersion, pinnedPkg.version, "tools/entity.json#pinnedVersion is the version of the pinned commit")
   if (pinnedPkg.version !== pkg.version) {
     t.diagnostic(
       `pinned commit ${sha.slice(0, 7)} is behind (${pinnedPkg.version} vs ${pkg.version}); move the pin with tools/set-install-pin.mjs after the last change`,
@@ -220,7 +222,7 @@ test("the documents name every entry, public name and error code, and every link
   for (const entry of Object.keys(JSON.parse(read("package.json")).exports)) {
     if (!api.includes(`…${entry.slice(1).replace("*", "<id>")}`)) missing.push(`docs/API.md: ${entry}`)
   }
-  for (const file of ["sprite.d.mts", "search.d.mts", "motion.d.mts", "stroke.d.mts"]) {
+  for (const file of ["sprite.d.mts", "search.d.mts", "search-packs.d.mts", "packs/zh-CN.d.mts", "motion.d.mts", "stroke.d.mts"]) {
     for (const [, name] of read(file).matchAll(/^export (?:declare )?(?:interface|type|class|function|const) (\w+)/gm)) {
       if (!new RegExp(`\\b${name}\\b`).test(api)) missing.push(`docs/API.md: ${name}`)
     }
@@ -232,9 +234,9 @@ test("the documents name every entry, public name and error code, and every link
     if (!api.includes(`\`${concept}\``) || !api.includes(`\`${replacement}\``)) missing.push(`docs/API.md: ${concept} -> ${replacement}`)
   }
   const limits = read("docs/LIMITS.md")
-  const codes = ["sprite.mjs", "search.mjs"].flatMap((file) => [...read(file).matchAll(/"((?:SPRITE|ICON)_[A-Z_]+)"/g)].map((m) => m[1]))
+  const codes = ["sprite.mjs", "search.mjs", "search-packs.mjs"].flatMap((file) => [...read(file).matchAll(/"((?:SPRITE|ICON)_[A-Z_]+)"/g)].map((m) => m[1]))
   codes.push(...read("motion.d.mts").match(/MotionErrorCode = ([^;]+)/)[1].match(/[a-z-]+/g))
-  assert.ok(new Set(codes).size >= 9)
+  assert.ok(new Set(codes).size >= 11)
   for (const code of new Set(codes)) if (!limits.includes(`\`${code}\``)) missing.push(`docs/LIMITS.md: ${code}`)
   assert.deepEqual(missing, [])
 })

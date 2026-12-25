@@ -14,10 +14,10 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 ## Core technical facts
 
 - **Owner & repository:** [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`) — https://github.com/phil8-li/open-icon-library
-- **Package:** `@phil8-li/open-icon-library` v0.2.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99`).
+- **Package:** `@phil8-li/open-icon-library` v0.3.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99`). This commit is version 0.2.0. Entries marked "New in 0.3.0" come with the next pin.
 - **Static assets:** 175 master SVGs + 19 compact 16 px masters, 175 sprite symbols (`sprite.svg` + `./sprite` / `open-icons sprite`), 170/175 on `0 0 24 24` viewBox, 166/169 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
 - **React exports:** 208 named exports (175 unique `forwardRef` components + 33 legacy aliases) with `react.d.mts` plus 175 per-icon subpaths (`./icons/*`). All 175 names match across SVG, sprite, and React.
-- **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 43,718 B full (2.43%, esbuild 0.28.1, `react` external). Packed tarball = 570 files (141.4 kB packed, 735.0 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 43,718 B full (2.43%, esbuild 0.28.1, `react` external). Packed tarball = 574 files (161.4 kB packed, 781.3 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
 - **Provenance (pinned `5c5d40e`):** 146 authored, 29 Lucide-derived (7 Feather-derived).
 - **Repository-only extras:** 175 spring-physics animated stories (`site/engine/`, 9,280 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (33 files under `skills/`).
 - **Licenses:** MIT (`LICENSE`) for original work; ISC (Lucide) and MIT (Feather) in `LICENSE-lucide.txt`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.

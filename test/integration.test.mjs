@@ -148,6 +148,27 @@ test("find and sprite work together from an installed archive, on a path with a 
     const ids = [...readFileSync(join(dir, "icons.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((match) => `#${match[1]}`)
     assert.deepEqual(ids.sort(), matches.map((match) => match.sprite).sort())
     assert.equal(run("sprite", "--scan", "src", "--out", "icons.svg", "--check").status, 0)
+
+    // The engine and the pack come from the archive too, and only with --lang.
+    const undo = run("find", "撤销编辑", "--lang", "zh-CN", "--limit", "1")
+    assert.deepEqual([undo.status, undo.stdout, undo.stderr], [0, "rotate-ccw  0.77  Undo  撤销\n", ""])
+    const json = run("find", "取消", "--lang=zh-CN", "--json", "--limit", "2")
+    const answer = JSON.parse(json.stdout)
+    assert.deepEqual([json.status, answer.status, answer.ambiguous, answer.matches.length], [0, "ambiguous", ["circle-stop", "rotate-ccw", "x"], 2])
+    assert.deepEqual([answer.matches[0].react, answer.matches[0].direction, answer.matches[0].reasons], ["CircleStop", "keep", [{ kind: "choice", term: "取消" }]])
+    const pause = run("find", "暂停", "--lang", "zh-CN", "--json")
+    assert.equal(pause.status, 1)
+    assert.match(pause.stderr, /No icon shows "暂停"\. Related, but not the same: circle-stop, play\./)
+    assert.deepEqual(JSON.parse(pause.stdout), { status: "no-match", matches: [], ambiguous: [], missing: [{ term: "暂停", nearest: ["circle-stop", "play"] }] })
+    assert.match(run("find", "停止打印", "--lang", "zh-CN").stderr, /No icon shows "打印"\.\nNo icon fits all of "停止打印"/)
+    assert.deepEqual([run("find", "暂停").status, run("find", "暂停", "--json").stdout], [1, "[]\n"])
+    for (const args of [["--lang"], ["--lang", "fr"], ["--lang=__proto__"], ["--lang", "--json"]]) {
+      const refused = run("find", "bell", ...args)
+      assert.equal(refused.status, 2, args.join(" "))
+      assert.match(refused.stderr, /Unknown --lang value ".*"\. Use one of: zh-CN\./)
+    }
+    for (const file of ["search-packs.mjs", "packs"]) rmSync(join(home, file), { recursive: true })
+    assert.equal(run("find", "bell").status, 0, "a plain search does not need them")
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

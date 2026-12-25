@@ -271,6 +271,11 @@ function injectHomeCatalog(html, icons) {
   return replaceMarkedBlock(html, CATALOG_START, CATALOG_END, lines.join("\n"))
 }
 
+// Between two releases the pin is behind the checkout, and a reader must know which entries it lacks.
+function pinNote({ pinnedVersion, softwareVersion }) {
+  return pinnedVersion === softwareVersion ? "" : ` This commit is version ${pinnedVersion}. Entries marked "New in ${softwareVersion}" come with the next pin.`
+}
+
 function buildIndexMd(entity, icons, dateModified) {
   const c = entity.counts
   const groups = groupIconNamesBySet(icons)
@@ -318,7 +323,7 @@ function buildIndexMd(entity, icons, dateModified) {
     entity.installCommand,
     "```",
     "",
-    `Pinned commit: \`${entity.pinnedShortSha}\` (\`${entity.pinnedSha}\`).`,
+    `Pinned commit: \`${entity.pinnedShortSha}\` (\`${entity.pinnedSha}\`).${pinNote(entity)}`,
     "",
     "### React",
     "",
@@ -420,7 +425,7 @@ function buildSetupMd(entity, dateModified) {
     "",
     "## 2. Option A: Install the package into an existing project",
     "",
-    `Install the pinned GitHub commit tarball (\`${entity.pinnedShortSha}\`):`,
+    `Install the pinned GitHub commit tarball (\`${entity.pinnedShortSha}\`).${pinNote(entity)}`,
     "",
     "```sh",
     entity.installCommand,
@@ -557,7 +562,7 @@ function buildLlmsTxt(entity) {
     "## Core technical facts",
     "",
     `- **Owner & repository:** [${entity.owner.name}](${entity.owner.url}) (${entity.owner.alternateName}, \`${entity.owner.handle}\`) — ${entity.codeRepository}`,
-    `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npm; install via \`${entity.installCommand}\`).`,
+    `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npm; install via \`${entity.installCommand}\`).${pinNote(entity)}`,
     `- **Static assets:** ${c.masterSvgs} master SVGs + ${c.compactMasters} compact 16 px masters, ${c.spriteSymbols} sprite symbols (\`sprite.svg\` + \`./sprite\` / \`open-icons sprite\`), ${c.viewBox24}/${c.masterSvgs} on \`0 0 24 24\` viewBox, ${c.stroked2u}/${c.strokedGlyphs} stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.`,
     `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " All 175 names match across SVG, sprite, and React."}`,
     `- **Bundle & archive:** \`SearchIcon\` minified ESM = ${c.singleIconBytes} vs ${c.fullBundleBytes} full (${c.singleIconShare}, esbuild 0.28.1, \`react\` external). Packed tarball = ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,

@@ -4,16 +4,23 @@ import { createIconSearch } from "../search.mjs";
 const readData = async (file) => JSON.parse(await fs.readFile(new URL(`../${file}`, import.meta.url), "utf8"));
 
 const USAGE = [
-  "Usage: open-icons find <words...> [--limit 5] [--category id] [--json]",
+  "Usage: open-icons find <words...> [--limit 5] [--category id] [--lang id] [--json]",
   "",
   "Find icons from plain English words, offline.",
   "",
   "Options:",
   "  --limit <n>       Maximum matches to return (1-50, default 5)",
   "  --category <id>   Restrict results to one category id",
+  "  --lang <id>       Also read words of this language: zh-CN",
   "  --json            Print JSON array including React name, module, svg, and sprite addresses",
+  "                    With --lang: an object with status, matches, ambiguous and missing",
   "  -h, --help        Show this help message",
 ].join("\n");
+
+// Loaded only with --lang.
+const PACKS = {
+  "zh-CN": () => import("../packs/zh-CN.mjs"),
+};
 
 let cachedSearch = null;
 
@@ -24,9 +31,16 @@ async function getSearch() {
   return cachedSearch;
 }
 
+async function getPackSearch(lang) {
+  const semantics = await readData("semantics.json");
+  const [{ createPackSearch }, { default: pack }] = await Promise.all([import("../search-packs.mjs"), PACKS[lang]()]);
+  return createPackSearch(semantics, { search: createIconSearch(semantics), packs: [pack] });
+}
+
 function parseArgs(argv) {
   let limit = 5;
   let category;
+  let lang;
   let json = false;
   let help = false;
   const words = [];
@@ -70,13 +84,21 @@ function parseArgs(argv) {
       category = val;
       continue;
     }
+    if (arg === "--lang" || arg.startsWith("--lang=")) {
+      const val = arg === "--lang" ? argv[++i] : arg.slice("--lang=".length);
+      if (val === undefined || !Object.hasOwn(PACKS, val)) {
+        return { error: `Unknown --lang value "${val ?? ""}". Use one of: ${Object.keys(PACKS).join(", ")}.` };
+      }
+      lang = val;
+      continue;
+    }
     if (arg.startsWith("-")) {
       return { error: `Unknown option "${arg}". Run with --help to see valid options.` };
     }
     words.push(arg);
   }
 
-  return { help, limit, category, json, query: words.join(" ").trim() };
+  return { help, limit, category, lang, json, query: words.join(" ").trim() };
 }
 
 export async function run(argv = [], io = {}) {
@@ -98,13 +120,16 @@ export async function run(argv = [], io = {}) {
   }
 
   let matches;
+  let found; // The whole answer, only with --lang.
   let deprecated;
   let reactNames;
   try {
-    const search = await getSearch();
+    const search = parsed.lang ? await getPackSearch(parsed.lang) : await getSearch();
     const opts = { limit: parsed.limit };
     if (parsed.category !== undefined) opts.category = parsed.category;
-    matches = search(parsed.query, opts);
+    const answer = search(parsed.query, opts);
+    if (parsed.lang) found = answer;
+    matches = found ? found.matches : answer;
     deprecated = Object.assign({}, ...(await readData("history.json")).releases.map((release) => release.deprecated));
     if (parsed.json) reactNames = new Map((await readData("inventory.json")).icons.map((icon) => [icon.name, icon.reactExports[0]]));
   } catch (err) {
@@ -112,8 +137,11 @@ export async function run(argv = [], io = {}) {
     return 1;
   }
 
+  for (const { term, nearest } of found?.missing ?? []) {
+    stderr.write(`No icon shows "${term}".${nearest.length ? ` Related, but not the same: ${nearest.join(", ")}.` : ""}\n`);
+  }
   if (matches.length === 0) {
-    if (parsed.json) stdout.write("[]\n");
+    if (parsed.json) stdout.write(found ? `${JSON.stringify(found, null, 2)}\n` : "[]\n");
     stderr.write(
       `No icons matched "${parsed.query}". Try a plain object (bell, folder, lock) or action (delete, edit, send).\n`
     );
@@ -128,7 +156,7 @@ export async function run(argv = [], io = {}) {
       category: m.record.category,
       matched: m.matched,
       ...(m.record.label ? { label: m.record.label } : {}),
-      ...(m.record.direction ? { direction: m.record.direction } : {}),
+      ...(found ? { direction: m.direction, reasons: m.reasons } : m.record.direction ? { direction: m.record.direction } : {}),
       ...(m.record.sameAs ? { sameAs: m.record.sameAs } : {}),
       ...(m.record.variants ? { variants: m.record.variants } : {}),
       ...(m.record.avoid ? { avoid: m.record.avoid } : {}),
@@ -138,9 +166,12 @@ export async function run(argv = [], io = {}) {
       svg: `svg/${m.id}.svg`,
       sprite: `#icon-${m.id}`,
     }));
-    stdout.write(`${JSON.stringify(out, null, 2)}\n`);
+    stdout.write(`${JSON.stringify(found ? { ...found, matches: out } : out, null, 2)}\n`);
     return 0;
   }
+
+  if (found?.status === "ambiguous") stderr.write(`"${parsed.query}" fits more than one icon equally: ${found.ambiguous.join(", ")}.\n`);
+  if (found?.status === "weak") stderr.write(`No icon fits all of "${parsed.query}". Look at these before you use one.\n`);
 
   const idWidth = Math.max(...matches.map((m) => m.id.length));
   const titleWidth = Math.max(...matches.map((m) => m.record.title.length));

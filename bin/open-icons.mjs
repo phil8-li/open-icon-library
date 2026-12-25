@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url"
 import { resolve } from "node:path"
 
 const USAGE = `Usage:
-  open-icons find <words...> [--limit 5] [--category id] [--json]
+  open-icons find <words...> [--limit 5] [--category id] [--lang id] [--json]
   open-icons sprite (--names a,b | --scan <path>...) [--out file] [--compact] [--css-stroke] [--check]
 
 Commands:

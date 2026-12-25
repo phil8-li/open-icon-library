@@ -72,7 +72,7 @@
       "applicationSubCategory": "Icon library",
       "operatingSystem": "Cross-platform",
       "softwareRequirements": "Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react",
-      "softwareVersion": "0.2.0",
+      "softwareVersion": "0.3.0",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "offers": {
@@ -87,12 +87,12 @@
         "175 monochrome currentColor master SVG icons plus 19 compact 16 px masters with zero hard-coded colors",
         "170 of 175 glyphs on a 0 0 24 24 viewBox, 166 of 169 stroked glyphs at 2.0u effective stroke width, and 100% round caps and joins",
         "Pure subset SVG sprite builder (./sprite) and open-icons CLI (--names, --scan, --compact, --css-stroke, --check) plus a zero-layout-shift combined sprite.svg",
-        "Offline search from plain English words (./search with ./semantics.json, and open-icons find): 175 records with actions, objects, states, a suggested label and use-that-one hints, 3,063 B gzip for the engine and 21,040 B gzip for the data",
+        "Offline search from plain English words (./search with ./semantics.json, and open-icons find): 175 records with actions, objects, states, a suggested label and use-that-one hints, 3,063 B gzip for the engine and 21,040 B gzip for the data. ./search-packs with ./packs/zh-CN also reads Chinese words, and names a concept that has no icon",
         "208 tree-shakable React 18+ named exports (175 unique forwardRef components and 33 legacy alias re-exports) plus 175 direct per-icon subpath modules (./icons/*) with TypeScript declarations",
         "Automatic compact 16 px master swap in React for positive sizes <= 16, CSS-safe proportional child stroke scaling, opt-in directional RTL mirroring (27 directional glyphs only), automatic aria-hidden/focusable on decorative icons, and role=\"img\" on labeled icons",
         "Single SearchIcon minified ESM import measures 1,063 B (693 B gzip) versus 43,718 B (13,249 B gzip) for export * using esbuild 0.28.1 with React external (2.43% of full bundle) and sideEffects: false",
         "Optional standalone zero-dependency ./motion entrypoint with default-static binding, live prefers-reduced-motion, IntersectionObserver + visibilitychange offscreen pausing, stories that play on a copy beside the host's icon, and an onError callback (0 leaked timers or observers after 200 x 100 cycles in a mock DOM)",
-        "Zero runtime dependencies and a strict 23-entry package.json#files allowlist (570 files, 141.4 kB packed, 735.0 kB unpacked) including ./inventory.json, ./history.json, ./excluded.json, and bin/open-icons.mjs",
+        "Zero runtime dependencies and a strict 26-entry package.json#files allowlist (574 files, 161.4 kB packed, 781.3 kB unpacked) including ./inventory.json, ./history.json, ./excluded.json, and bin/open-icons.mjs",
         "Repository-only 9,280-line dependency-free animation engine with 175 spring-physics stories (1:1 parity with icons.json), 3 story-ladder rungs, 8 motion classes, and prefers-reduced-motion support",
         "Repository-only design-direction matrix with 137 original SVG specimens across 4 inspired families (47 Instagram-inspired, 32 ChatGPT-inspired, 31 Edits-inspired, 27 Threads-inspired) and 67 comparison rows",
         "6 MIT-licensed agent skills (33 files) and 10 Node scripts for syncing derived assets, tracking release drawing history, building the consistency inventory, auditing SVG geometry, checking small-size optics, scoring the search, stress-testing motion lifecycles, and rendering headless Chrome review sheets and frame strips"
@@ -121,7 +121,7 @@
         "SVG"
       ],
       "license": "https://opensource.org/licenses/MIT",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "runtimePlatform": "Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react",
       "targetProduct": {
         "@id": "https://phil8-li.github.io/open-icon-library/#software"
@@ -249,7 +249,7 @@
           "name": "Are the 175 animated icon stories included in the npm package?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 23-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing."
+            "text": "They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 26-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing."
           }
         },
         {
@@ -953,7 +953,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="h-formats">Which delivery format fits your project</h2>
-          <p class="section-summary">The packed archive keeps a strict 23-entry allowlist (570 files, 141.4 kB packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
+          <p class="section-summary">The packed archive keeps a strict 26-entry allowlist (574 files, 161.4 kB packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
         </div>
         <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Delivery formats comparison table">
@@ -1203,7 +1203,7 @@
           </article>
           <article class="qa-item">
             <h3>Are the 175 animated icon stories included in the npm package?</h3>
-            <p class="qa-a">They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 23-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.</p>
+            <p class="qa-a">They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 26-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.</p>
           </article>
           <article class="qa-item">
             <h3>What are the four design-direction studies, and are they affiliated with those brands?</h3>
