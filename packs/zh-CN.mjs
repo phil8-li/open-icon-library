@@ -1,5 +1,4 @@
 // Simplified Chinese words for createPackSearch.
-// A line of a table has the icons, best first, or the term. Then come the words for them.
 const words = (table) =>
   Object.fromEntries(
     table.trim().split("\n").flatMap((line) => {
@@ -56,10 +55,10 @@ bell clock: 提醒
 bell: 通知 订阅
 triangle-alert circle-alert: 警告
 circle-alert circle-x: 报错 出错
-shield-alert download-shield: 安全警告 不安全 存在漏洞 危险警告
+shield-alert download-shield: 安全警告 安全警报 不安全 存在漏洞 危险警告
 shield-alert triangle-alert: 有风险
-download-shield: 下载警告 验证下载 安全扫描
-x: 关闭 退出 忽略
+download-shield: 下载警告 下载安全警告 验证下载 安全扫描
+x: 关闭 退出 忽略 关上
 check circle-check: 确认
 check: 同意
 circle-check: 通过
@@ -167,8 +166,8 @@ compass eye: 浏览
 invite-person plus: 加入
 `),
   object: words(`
-arrow-left chevron-left: 上一页 向左
-arrow-right chevron-right: 下一页 向右
+arrow-left chevron-left: 上一页 上一个 向左
+arrow-right chevron-right: 下一页 下一个 向右
 arrow-right download-chevron: 下一步
 arrow-up: 向上 顶部
 chevron-down: 向下 下拉
@@ -328,6 +327,38 @@ eye: 隐藏
 bell: 关闭通知 取消订阅
 phone: 挂断
 `),
+  root: words(`
+arrow-left chevron-left: 左
+arrow-right chevron-right: 右
+arrow-up: 上
+chevron-down: 下
+search: 搜 查 找 寻
+trash-2: 删
+trash-2 minus-circle: 除
+move minus-circle: 移
+rotate-ccw: 撤
+arrow-left rotate-ccw: 退
+arrow-left: 返
+arrow-left corner-up-left rotate-ccw: 回
+save archive: 存
+pencil: 改
+square-pen pencil: 写
+pencil file-pen: 编
+paper-plane: 发
+upload-cloud paper-plane: 传
+chat-expand chevron-down: 展
+disclosure-caret chat-collapse: 折
+x power: 关
+circle-stop: 停
+play play-circle: 播
+lock: 锁
+pin: 钉
+flag star bookmark: 标
+star: 星
+bookmark star: 藏
+refresh-cw: 刷
+copy rotate-ccw: 复
+`),
   alias: words(`
 搜索: 检索 搜寻 搜素 搜所 检素 搜一下
 查找: 查照
@@ -432,7 +463,7 @@ command: cmd
 copy: cp
 move: mv
 `),
-  skip: "请 请问 帮我 帮忙 麻烦 一下 一点 这个 那个 某个 图标 按钮 的 地 得 了 着 过 掉 完 把 将 到 从 朝 往 让 被 我 我们 我的 想 需要 希望 并 和 与 及 也 都 再 先 就 才 在 给 对 用 吧 吗 呢 啊 呀 啦 哦 嘛 可以 能否 能不能 如何 怎么 怎样 什么 在哪 哪里 一个 一条 一份 一篇 一张 所有 全部 当前 刚才 刚刚 以前 之前 这里 这边 那里 里面 当中 上面 下面 旁边 时候 内容 东西 出来 进去 下去 上去 回去 回来 点击 进行 尝试 立即 自动 一键 重新 选项 中心 大小 功能 界面 窗口 是否 不同 有没有 是不是 可不可以 不小心 不知道 不清楚 不好意思 别人 别的 其他 个 类别 识别 级别 新 栏 框 键 端 页 icon icons button".split(" "),
+  skip: "请 请问 帮我 帮忙 麻烦 一下 一点 这个 那个 某个 图标 按钮 的 地 得 了 着 过 掉 完 去 好 住 把 将 到 从 朝 往 向 让 被 我 我们 我的 想 需要 希望 并 和 与 及 也 都 再 先 就 才 在 给 对 用 吧 吗 呢 啊 呀 啦 哦 嘛 可以 能否 能不能 如何 怎么 怎样 什么 在哪 哪里 一个 一条 一份 一篇 一张 所有 全部 当前 刚才 刚刚 以前 之前 这里 这边 那里 里面 当中 上面 下面 旁边 时候 内容 东西 出来 进去 下去 上去 回去 回来 起来 下来 点击 进行 尝试 立即 自动 一键 重新 选项 中心 大小 功能 界面 窗口 是否 不同 有没有 是不是 可不可以 不小心 不知道 不清楚 不好意思 别人 别的 其他 个 类别 识别 级别 新 栏 框 键 端 页 icon icons button".split(" "),
   negate: "没有 不 不要 不是 不想 不想要 不用 不需要 不能 不会 而不是 并非 也不是 无需 不必 没必要 勿 请勿 切勿 别 别再 千万别 不再".split(" "),
   resume: "是 而是 不过 想要 改为 换成 改用 转而 不如 只 只要 只是 但 但是 要 直接 应该".split(" "),
   either: "还是 或者 或是 或 / 、".split(" "),

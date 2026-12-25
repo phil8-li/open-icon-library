@@ -1,6 +1,7 @@
 // Search in other languages, on top of createIconSearch. Imports nothing.
 
 const HAN = /[\u3400-\u9fff]/;
+const DIR_PRE = /^[往朝向]$/;
 const STOP = /[,.;:!?。]/;
 const WORD = /^[a-z0-9]+/;
 const PHRASE = /^[a-z0-9]+(?: [a-z0-9]+)+/;
@@ -10,12 +11,17 @@ const LISTS = ["skip", "negate", "resume", "either"];
 
 const LATER = 0.65; // The second and later icons of a term.
 const REST = 0.3; // The most that all other terms add. LATER + REST < 1, so they never change the first icon.
+const ROOT_MULT = 0.75; // Productive single-character root fallback never outranks a full-word term.
 const VIA = { alias: 0.95, english: 0.95, abbreviation: 0.9 };
 
 const fail = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code });
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isAct = (s) => s.kind === "action" || s.kind === "light" || s.kind === "choice";
-const leadOf = (spans) => spans.find((s) => s.kind === "action" || s.kind === "choice") ?? spans.findLast((s) => !isAct(s)) ?? spans[0];
+const leadOf = (spans) =>
+  spans.find((s) => s.kind === "action" || s.kind === "choice") ??
+  spans.findLast((s) => s.kind === "object" || s.kind === "english") ??
+  spans.find((s) => s.kind === "root") ??
+  spans[0];
 const round = (n) => Math.round(Math.min(1, n) * 1e6) / 1e6;
 const near = (rows) => rows.filter((r) => rows[0].score - r.score < 0.02);
 
@@ -38,6 +44,7 @@ function readFold(value, bad) {
 function compile(icons, packs) {
   const fold = new Map();
   const terms = new Map();
+  const roots = new Map();
   const short = new Map();
   const read = packs.map((pack) => {
     if (!isObj(pack) || pack.schemaVersion !== 1) {
@@ -53,13 +60,16 @@ function compile(icons, packs) {
 
   for (const { pack, bad, own } of read) {
     const seen = new Set();
-    const add = (field, term, value) => {
+    const checkKey = (field, term) => {
       if (typeof term !== "string" || !term.trim()) throw bad(`"${field}" has an empty term; remove it`);
       const plain = normalize(term, own);
       if (plain !== term) throw bad(`no query can reach "${term}"; write "${plain}"`);
       if (seen.has(term)) throw bad(`"${term}" stands twice; keep it in one field`);
       seen.add(term);
-      const key = normalize(term, fold); // The fold of another pack can change it.
+      return normalize(term, fold); // The fold of another pack can change it.
+    };
+    const add = (field, term, value) => {
+      const key = checkKey(field, term);
       if (!terms.has(key)) terms.set(key, value);
     };
     const entries = (field) => {
@@ -69,15 +79,24 @@ function compile(icons, packs) {
       for (const [term, value] of list) if (typeof value !== "string") throw bad(`"${term}" must have a string`);
       return list;
     };
+    const parseIds = (kind, term, value) => {
+      const ids = value.split(" ").filter(Boolean);
+      if (!ids.length && kind !== "missing") throw bad(`"${term}" in "${kind}" names no icon; use "missing"`);
+      if (new Set(ids).size < ids.length) throw bad(`"${term}" names an icon twice; keep one`);
+      const unknown = ids.find((id) => !icons.has(id));
+      if (unknown !== undefined) throw bad(`"${term}" names the unknown icon "${unknown}"; use an id from the catalog`);
+      return ids;
+    };
     for (const kind of ICONS) {
       for (const [term, value] of entries(kind)) {
-        const ids = value.split(" ").filter(Boolean);
-        if (!ids.length && kind !== "missing") throw bad(`"${term}" in "${kind}" names no icon; use "missing"`);
-        if (new Set(ids).size < ids.length) throw bad(`"${term}" names an icon twice; keep one`);
-        const unknown = ids.find((id) => !icons.has(id));
-        if (unknown !== undefined) throw bad(`"${term}" names the unknown icon "${unknown}"; use an id from the catalog`);
-        add(kind, term, { kind, term, ids });
+        add(kind, term, { kind, term, ids: parseIds(kind, term, value) });
       }
+    }
+    for (const [term, value] of entries("root")) {
+      const key = checkKey("root", term);
+      if (Array.from(term).length !== 1 || !HAN.test(term)) throw bad(`"${term}" in "root" must be a single Han character`);
+      const ids = parseIds("root", term, value);
+      if (!roots.has(key)) roots.set(key, { kind: "root", term, ids });
     }
     for (const kind of LISTS) {
       const list = pack[kind] === undefined ? [] : pack[kind];
@@ -98,7 +117,7 @@ function compile(icons, packs) {
       if (!short.has(key)) short.set(key, to);
     }
   }
-  return { fold, terms, short };
+  return { fold, terms, roots, short };
 }
 
 export function createPackSearch(semantics, options) {
@@ -114,7 +133,7 @@ export function createPackSearch(semantics, options) {
     { record, category: record.category, direction: record.direction === "mirror" ? "mirror" : "keep", second: record.sameAs ? 1 : 0 },
   ]));
   const loaded = packs.length > 0;
-  const { fold, terms, short } = compile(icons, packs);
+  const { fold, terms, roots, short } = compile(icons, packs);
   const longest = Math.max(0, ...Array.from(terms.keys(), (term) => term.length));
 
   const starts = new Set(); // The first letters of each English word in the data.
@@ -138,6 +157,7 @@ export function createPackSearch(semantics, options) {
   const result = (status, rows = [], ambiguous = [], missing = []) => ({ status, matches: rows, ambiguous, missing });
   const row = ({ id, score, matched, record }, reasons) => ({ id, score, matched, record, direction: icons.get(id)?.direction ?? "keep", reasons });
   const reason = ({ kind, term, from, via }) => ({ kind, term, ...(via && { from, via }) });
+  const spanReasons = (s) => (s.parts ? s.parts.map(reason) : [reason(s)]);
   const gap = ({ term, ids }) => ({ term, nearest: [...ids] });
   const english = (rows, expanded = new Map()) => rows.map((m) =>
     row(m, m.matched.map((term) => reason({ kind: "english", term, from: expanded.get(term), via: expanded.has(term) && "abbreviation" }))));
@@ -156,6 +176,54 @@ export function createPackSearch(semantics, options) {
     return { kind: "english", term, ids, from, ...(via === "abbreviation" && { via }) };
   }
 
+  // Resolve guarded single-character root hits in a clause, returning any promoted root spans
+  // and pushing unactivated roots back into unknown positions.
+  function activateRoots(clause) {
+    if (!clause.roots.length) return;
+    const { spans, roots: rList, unknown, words } = clause;
+    const hasPackSpan = spans.some((s) => s.kind !== "english");
+    const used = new Set();
+    const added = [];
+
+    // (b) 2+ agreeing roots sharing at least one icon id (e.g. 查寻, 标星, 改写, 退回).
+    if (rList.length >= 2 && unknown.length <= 1) {
+      const counts = new Map();
+      rList.forEach((entry, idx) => {
+        entry.hit.ids.forEach((id, rank) => {
+          const cur = counts.get(id) ?? { n: 0, rank: 0, idxs: [] };
+          cur.n += 1;
+          cur.rank += rank;
+          cur.idxs.push(idx);
+          counts.set(id, cur);
+        });
+      });
+      const shared = [...counts.entries()].filter(([, v]) => v.n >= 2).sort((a, b) => b[1].n - a[1].n || a[1].rank - b[1].rank);
+      if (shared.length) {
+        const hitIdxs = [...new Set(shared.flatMap(([, v]) => v.idxs))].sort((a, b) => a - b);
+        for (const idx of hitIdxs) used.add(idx);
+        const parts = hitIdxs.map((idx) => rList[idx].hit);
+        added.push({ kind: "root", term: parts.map((p) => p.term).join(""), ids: shared.map(([id]) => id), parts });
+      }
+    }
+
+    // (a) directional prefix (往/朝/向) + root (<=1 unknown), or known Chinese pack span (0 unknown),
+    // (c) single root immediately followed by a skip complement with 0 unknown chars & 0 unknown Latin words.
+    rList.forEach((entry, idx) => {
+      if (used.has(idx)) return;
+      const okDir = entry.afterDir && unknown.length <= 1;
+      const okSpan = hasPackSpan && unknown.length === 0;
+      const okComp = entry.followedBySkip && rList.length === 1 && unknown.length === 0 && words === 0;
+      if (okDir || okSpan || okComp) {
+        used.add(idx);
+        added.push(entry.hit);
+      } else {
+        unknown.push(entry.pos);
+      }
+    });
+
+    if (added.length) spans.push(...added);
+  }
+
   // Splits the text into clauses at "or".
   function read(text) {
     const clauses = [];
@@ -163,11 +231,20 @@ export function createPackSearch(semantics, options) {
     const avoided = new Set(); // Its other icons. Another term can still lead to them.
     const missing = new Map();
     let clause;
-    const open = () => clauses.push((clause = { spans: [], unknown: [], words: 0, blocked: false }));
+    const open = () => clauses.push((clause = { spans: [], roots: [], unknown: [], words: 0, blocked: false }));
     let not = false;
     let sawNeg = false;
     let neg = [];
+    let negRoots = [];
+    let dirCue = false;
+    let lastRoot = null;
     const ban = () => {
+      if (!neg.length && negRoots.length) {
+        const fake = { spans: [], roots: negRoots, unknown: [], words: 0 };
+        activateRoots(fake);
+        neg.push(...fake.spans);
+      }
+      negRoots = [];
       if (!neg.length) return;
       // When a negated clause has a verb, only the verb is excluded so a later clause can still affirm the object.
       const acts = neg.filter((s) => s.kind === "action" || s.kind === "choice");
@@ -188,28 +265,49 @@ export function createPackSearch(semantics, options) {
       else if (word) {
         hit = ++lookups > 16 ? { ids: [], from: word } : latin(left);
         i += hit.from.length;
+        dirCue = false;
+        lastRoot = null;
         if (!hit.ids.length) {
           if (!not) clause.words += 1;
           continue;
         }
       } else {
-        if (HAN.test(text[i])) {
-          if (!not) clause.unknown.push(clause.spans.length);
-        } else if (STOP.test(text[i])) {
-          ban();
-          not = false;
+        const ch = text[i];
+        const rootHit = HAN.test(ch) ? roots.get(ch) : undefined;
+        if (rootHit) {
+          const entry = { hit: rootHit, pos: clause.spans.length, afterDir: dirCue, followedBySkip: false };
+          if (not) negRoots.push(entry);
+          else clause.roots.push(entry);
+          lastRoot = entry;
+          dirCue = false;
+        } else {
+          dirCue = false;
+          lastRoot = null;
+          if (HAN.test(ch)) {
+            if (!not) clause.unknown.push(clause.spans.length);
+          } else if (STOP.test(ch)) {
+            ban();
+            not = false;
+          }
         }
         i += 1;
         continue;
       }
+      if (hit.kind === "skip") {
+        if (lastRoot && !DIR_PRE.test(hit.term)) lastRoot.followedBySkip = true;
+        dirCue = DIR_PRE.test(hit.term);
+        lastRoot = null;
+        continue;
+      }
+      dirCue = false;
+      lastRoot = null;
       if (hit.kind === "negate") {
         ban();
         not = sawNeg = true;
       } else if (hit.kind === "resume") {
         ban();
         not = false;
-      } else if (hit.kind === "skip") continue;
-      else if (hit.kind === "either") {
+      } else if (hit.kind === "either") {
         if (not) ban(); // "Not A or B" excludes both.
         else open();
       } else if (not) {
@@ -221,6 +319,7 @@ export function createPackSearch(semantics, options) {
       } else clause.spans.push(hit);
     }
     ban();
+    for (const c of clauses) activateRoots(c);
     return { clauses, banned, avoided, sawNeg, missing: [...missing.values()].map(gap) };
   }
 
@@ -236,6 +335,7 @@ export function createPackSearch(semantics, options) {
       if (last && ((verbWithObj(last) && pureObj(c)) || (pureObj(last) && objThenVerb(c)))) {
         out[out.length - 1] = {
           spans: [...last.spans, ...c.spans],
+          roots: [],
           unknown: [...last.unknown, ...c.unknown.map((at) => at + last.spans.length)],
           words: last.words + c.words,
           blocked: false,
@@ -245,15 +345,62 @@ export function createPackSearch(semantics, options) {
     return out;
   }
 
+  // Bridge verb + object spans (e.g. 删除这个文件 -> file-x-2, 新建一个文件夹 -> folder-plus) via the English index.
+  function bridgeCompound(spans, rows, banned, category, total, thing) {
+    const verbSpan = spans.find(isAct);
+    const objSpan = spans.findLast((s) => s.kind === "object" || s.kind === "english");
+    if (!verbSpan || !objSpan) return;
+    const vRec = icons.get(verbSpan.ids[0])?.record;
+    const oRec = icons.get(objSpan.ids[0])?.record;
+    if (!vRec || !oRec) return;
+    const vw = (vRec.label || vRec.title).toLowerCase().split(/\s+/)[0];
+    const ow = (oRec.label || oRec.title).toLowerCase();
+    const oWords = new Set(ow.split(/\s+/));
+    if (!vw || !ow || oWords.has(vw)) return;
+    const existing = new Map(rows.map((e) => [e.match.id, e]));
+    const topScore = rows[0]?.match.score ?? 1;
+    const hits = search(`${vw} ${ow}`, { limit: 3 });
+    for (const m of hits) {
+      if (m.score < 0.8 || banned.has(m.id)) continue;
+      if (!m.matched.includes(vw) || !m.matched.some((w) => w !== vw && oWords.has(w))) continue;
+      const icon = icons.get(m.id);
+      if (!icon || (category !== undefined && icon.category !== category)) continue;
+      const isLightCompound = thing && verbSpan.kind === "light";
+      const prev = existing.get(m.id);
+      if (prev) {
+        if (isLightCompound && m.id !== objSpan.ids[0]) {
+          const boost = round((1 + REST * 0.9) / total);
+          if (boost > prev.match.score) {
+            prev.match.score = boost;
+            prev.primary = true;
+          }
+        }
+        continue;
+      }
+      const value = isLightCompound
+        ? round((1 + REST * 0.9) / total)
+        : round(Math.min(topScore - 0.04, (m.score * 0.95) / total));
+      if (value < (isLightCompound ? 0.5 : 0.4)) continue;
+      const reasons = [...spanReasons(verbSpan), ...spanReasons(objSpan)];
+      const entry = {
+        primary: isLightCompound,
+        match: row({ id: m.id, score: value, matched: [...new Set(reasons.map((r) => r.from ?? r.term))], record: icon.record }, reasons),
+      };
+      existing.set(m.id, entry);
+      rows.push(entry);
+    }
+  }
+
   function score({ spans, unknown, words, blocked }, banned, avoided, category) {
     if (blocked || !spans.length) return [];
     // The first verb leads. Without one, or with a light one, the last thing leads: Chinese puts the main noun last.
     const lead = leadOf(spans);
     const at = spans.indexOf(lead);
     const rest = spans.filter((s) => s !== lead);
-    const thing = !isAct(lead);
+    const isRoot = lead.kind === "root";
+    const thing = !isAct(lead) && !isRoot;
     // An unknown Chinese prefix before a non-action English noun is noise, not a match.
-    if (lead.kind === "english" && unknown.length >= 2 && spans.every((s) => s.kind === "english")) return [];
+    if (lead.kind === "english" && unknown.length >= 1 && spans.every((s) => s.kind === "english")) return [];
     let total = 1 + words * 0.4 + (rest.length ? REST : 0);
     if (lead.kind === "light") {
       if (unknown.length + words) total += 0.9 + unknown.length * 0.2;
@@ -269,7 +416,7 @@ export function createPackSearch(semantics, options) {
       }
       total += hasLight ? Math.min(0.6, pre * 0.2) : pre * 0.3;
     }
-    const mult = VIA[lead.via] ?? 1;
+    const mult = isRoot ? ROOT_MULT : VIA[lead.via] ?? 1;
     const rows = [];
     lead.ids.forEach((id, k) => {
       if (banned.has(id) || (k && lead.kind !== "choice" && avoided.has(id))) return;
@@ -278,16 +425,66 @@ export function createPackSearch(semantics, options) {
       const primary = k === 0 || lead.kind === "choice";
       const own = (primary ? 1 : LATER) * mult;
       const helpers = rest.filter((s) => s.ids.includes(id));
-      const help = helpers.reduce((sum, s) => sum + REST * (s.ids[0] === id ? 1 : 0.8) * (VIA[s.via] ?? 1), 0);
+      const help = helpers.reduce((sum, s) => sum + REST * (s.ids[0] === id ? 1 : 0.8) * (s.kind === "root" ? ROOT_MULT : VIA[s.via] ?? 1), 0);
       const value = round((own + Math.min(REST, help) * mult) / total);
       if (value < (thing ? 0.5 : 0.4)) return;
-      const reasons = [lead, ...helpers].map(reason);
+      const reasons = [...spanReasons(lead), ...helpers.flatMap(spanReasons)];
       rows.push({
         primary,
         match: row({ id, score: value, matched: [...new Set(reasons.map((r) => r.from ?? r.term))], record: icon.record }, reasons),
       });
     });
-    return rows.sort((a, b) => order(a.match, b.match));
+    rows.sort((a, b) => order(a.match, b.match));
+    if (rest.length >= 1) {
+      bridgeCompound(spans, rows, banned, category, total, thing);
+      rows.sort((a, b) => order(a.match, b.match));
+    }
+    return rows;
+  }
+
+  // Broad single-term lookups (e.g. 搜索, 撤销, 附件) backfill up to 3 related neighbors strictly below topScore * 0.62.
+  function backfillRelated(rows, clause, banned, avoided, category, limit) {
+    const target = Math.min(limit, 3);
+    if (!rows.length || rows.length >= target) return rows;
+    if (clause.spans.length !== 1 || clause.unknown.length || clause.words) return rows;
+    const lead = clause.spans[0];
+    if (lead.kind === "choice" || lead.kind === "root" || lead.kind === "english") return rows;
+    const top = rows[0];
+    const topRec = top.record;
+    const seen = new Set(rows.map((m) => m.id));
+    const avoidIds = (topRec.avoid ?? []).map((a) => a.use);
+    const avoidSet = new Set(avoidIds);
+    const q = [topRec.title, topRec.label, ...(topRec.actions ?? []).slice(0, 2), ...(topRec.objects ?? []).slice(0, 2)].filter(Boolean).join(" ");
+    const eng = q ? search(q, { category, limit: 12 }) : [];
+    const ranked = [
+      ...Object.values(topRec.variants ?? {}),
+      ...eng.filter((m) => avoidSet.has(m.id)).map((m) => m.id),
+      ...avoidIds,
+      ...eng.filter((m) => m.score >= 0.15).map((m) => m.id),
+      ...eng.filter((m) => m.record.category === topRec.category).map((m) => m.id),
+      ...eng.map((m) => m.id),
+    ];
+    const factors = [0.58, 0.54, 0.5];
+    const out = [...rows];
+    let added = 0;
+    for (const id of ranked) {
+      if (out.length >= target) break;
+      if (seen.has(id) || banned.has(id) || avoided.has(id)) continue;
+      const icon = icons.get(id);
+      if (!icon || (category !== undefined && icon.category !== category)) continue;
+      seen.add(id);
+      const prev = out.at(-1).score;
+      const value = round(Math.min(prev - 0.04, top.score * factors[added]));
+      if (value < 0.4) break;
+      added += 1;
+      out.push(
+        row(
+          { id, score: value, matched: [lead.from ?? lead.term], record: icon.record },
+          [{ kind: "related", term: lead.term, via: "english" }]
+        )
+      );
+    }
+    return out;
   }
 
   const order = (a, b) => b.score - a.score || icons.get(a.id).second - icons.get(b.id).second || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -325,11 +522,12 @@ export function createPackSearch(semantics, options) {
       const rows = search(query, { category, limit }).filter((m) => m.matched.some((w) => HAN.test(w)));
       return result(grade(rows), english(rows));
     }
-    const found = join(clauses).map((c) => score(c, banned, avoided, category)).filter((list) => list.length);
+    const merged = join(clauses);
+    const found = merged.map((c) => score(c, banned, avoided, category)).filter((list) => list.length);
     if (!found.length) return result("no-match", [], [], missing);
     const best = new Map();
     for (const { match } of found.flat()) if (!(best.get(match.id)?.score >= match.score)) best.set(match.id, match);
-    const rows = [...best.values()].sort(order);
+    let rows = [...best.values()].sort(order);
     const top = rows[0].score;
     const open = new Set(
       found.flatMap((list) =>
@@ -338,6 +536,9 @@ export function createPackSearch(semantics, options) {
     );
     const ambiguous = open.size > 1 ? rows.filter((m) => open.has(m.id)).map((m) => m.id) : [];
     const status = ambiguous.length ? "ambiguous" : missing.length ? "weak" : grade(rows);
+    if (status === "match" && merged.length === 1) {
+      rows = backfillRelated(rows, merged[0], banned, avoided, category, limit);
+    }
     return result(status, rows.slice(0, limit), ambiguous, missing);
   };
 }
