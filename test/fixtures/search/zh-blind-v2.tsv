@@ -1,0 +1,207 @@
+# Synthetic holdout v2 / 合成评测 v2，非人工标注. task<TAB>query<TAB>acceptable ids<TAB>family<TAB>lexical roots
+# Frozen independently from Stage 1 baseline without reading any language pack or tuning data.
+navigate-pages	向后翻页	chevron-left,arrow-left	directional	向后,翻页
+navigate-pages	向右翻页	chevron-right,arrow-right	directional	向右,翻页
+navigate-pages	回到主界面	home	simplified	回到,主界面
+navigate-pages	拉到最上面	arrow-up	colloquial	拉到,最上面
+navigate-pages	展开主菜单	menu	simplified	展开,主菜单
+navigate-pages	打 开　菜 单	menu	whitespace	打开,菜单
+navigate-pages	菜丹栏	menu	homophone	菜丹
+navigate-pages	下拉选项	chevron-down	simplified	下拉,选项
+navigate-pages	探索发现	compass	simplified	探索,发现
+navigate-pages	切換語言	globe	traditional	切換,語言
+navigate-pages	打开 menu	menu	mixed	打开,menu
+navigate-pages	nav	menu,compass,panel-left	abbreviation	nav
+navigate-location	查看地图	map	simplified	查看,地图
+navigate-location	标记地址	map-pin	simplified	标记,地址
+navigate-location	找个地点	map-pin,map	colloquial	地点
+navigate-location	规划路线	route,map	simplified	规划,路线
+navigate-location	查一下路线	route,map	colloquial	路线
+undo-history	逆时针撤回	rotate-ccw	directional	逆时针,撤回
+undo-history	重置为初始	rotate-ccw	simplified	重置,初始
+undo-history	操作日志	history,file-text	simplified	操作,日志
+undo-history	查看歷史	history	mixed-han	查看,歷史
+undo-history	查看 log	history,file-text	mixed	查看,log
+undo-history	行事曆	calendar	traditional	行事曆
+undo-history	日厉安排	calendar	homophone	日厉,安排
+undo-history	挑个日子	calendar	colloquial	日子
+undo-history	CaLeNdAr	calendar	mixed-case	calendar
+search-discover	全局搜索	search	simplified	全局,搜索
+search-discover	查找内容	search	simplified	查找,内容
+search-discover	搜索记录	search	simplified	搜索,记录
+search-discover	檢索內容	search	traditional	檢索,內容
+search-discover	搜 索　栏	search	whitespace	搜索
+search-discover	阅读手册	book-open,source-wiki	simplified	阅读,手册
+search-discover	知识库文档	source-wiki,book-open	simplified	知识库,文档
+delete-remove	移至废纸篓	trash-2	simplified	废纸篓
+delete-remove	删除文件	file-x-2,trash-2	simplified	删除,文件
+delete-remove	损坏的文档	file-x-2	simplified	损坏,文档
+delete-remove	减少数量	minus	simplified	减少,数量
+delete-remove	缩小画面	minus,chat-collapse,list-collapse	simplified	缩小,画面
+delete-remove	拒绝打扰	minus-circle	negation	拒绝,打扰
+delete-remove	屏蔽该用户	minus-circle	negation	屏蔽,用户
+delete-remove	dnd	minus-circle	abbreviation	dnd
+save-archive	保存 draft	save	mixed	保存,draft
+save-archive	保存　文件	save	whitespace	保存,文件
+save-archive	归档邮件	archive	simplified	归档,邮件
+save-archive	BoOkMaRk	bookmark	mixed-case	bookmark
+save-archive	ＢＯＯＫＭＡＲＫ	bookmark	fullwidth	bookmark
+save-archive	bookmrak	bookmark	typo	bookmrak
+save-archive	加入最愛	heart,star,bookmark	traditional	加入,最愛
+save-archive	收藏夹	bookmark,star,heart	simplified	收藏夹
+download-upload	下载安装包	mac-app-download	simplified	下载,安装包
+download-upload	不要上传而是下载	mac-app-download	negation	上传,下载
+download-upload	上传 photo	upload-cloud,image	mixed	上传,photo
+download-upload	上传圖片	upload-cloud,image	mixed-han	上传,圖片
+download-upload	ＵＰＬＯＡＤ	upload-cloud	fullwidth	upload
+download-upload	UpLoAd	upload-cloud	mixed-case	upload
+download-upload	uplaod	upload-cloud	typo	uplaod
+download-upload	云段备份	upload-cloud	homophone	云段,备份
+download-upload	部署到云端	upload-cloud	simplified	部署,云端
+download-upload	不是本地保存而是云备份	upload-cloud	negation	本地,保存,备份
+download-upload	汇出檔案	share,mac-app-download	mixed-han	汇出,檔案
+send-share	不是分享而是发送	paper-plane,paper-plane-filled	negation	分享,发送
+send-share	發送訊息	paper-plane,paper-plane-filled	traditional	發送,訊息
+send-share	发条私信	paper-plane,message-circle	colloquial	发条,私信
+send-share	ＳＨＡＲＥ	share	fullwidth	share
+send-share	分享 link	share,link-2	mixed	分享,link
+send-share	导出報表	share,mac-app-download,bar-chart-3	mixed-han	导出,報表
+send-share	跳出到外链	external-link,arrow-up-right	directional	跳出,外链
+send-share	開啟新分頁	external-link	traditional	開啟,分頁
+message-collaborate	添加 comment	message-circle	mixed	添加,comment
+message-collaborate	mesage	message-circle,mail	typo	mesage
+message-collaborate	傳送郵件	mail,paper-plane	traditional	傳送,郵件
+message-collaborate	发邮件联系	mail	colloquial	邮件,联系
+message-collaborate	拨打电话	phone	simplified	拨打,电话
+message-collaborate	发邮健	mail	homophone	邮健
+message-collaborate	添 加　联 系 人	invite-person,contact-round	whitespace	添加,联系人
+message-collaborate	用户 profile	contact-round	mixed	用户,profile
+message-collaborate	ＰＲＯＦＩＬＥ	contact-round	fullwidth	profile
+message-collaborate	用户头象	contact-round	homophone	用户,头象
+message-collaborate	团队 members	users	mixed	团队,members
+message-collaborate	共享协作空间	shared-space	simplified	共享,协作,空间
+message-collaborate	艾特同事	at-sign	colloquial	艾特,同事
+message-collaborate	插入表情	smile,smile-plus	simplified	插入,表情
+media-capture	不是关闭而是停止	circle-stop	negation	关闭,停止
+media-capture	播放 video	play,play-circle,clapperboard	mixed	播放,video
+media-capture	拍摄照片	aperture	simplified	拍摄,照片
+media-capture	插入图片	image	simplified	插入,图片
+media-capture	img	image	abbreviation	img
+media-capture	浏览图库	image	simplified	浏览,图库
+media-capture	电影视频	clapperboard,play-circle,play	simplified	电影,视频
+media-capture	语音输入	microphone	simplified	语音,输入
+media-capture	mic	microphone	abbreviation	mic
+media-capture	播放音乐	music-2,play	simplified	播放,音乐
+media-capture	幻灯片演示	presentation	simplified	幻灯片,演示
+warn-alert	不是提醒而是警告	triangle-alert	negation	提醒,警告
+warn-alert	风险提示	triangle-alert,shield-alert	simplified	风险,提示
+warn-alert	错误提示	circle-alert,circle-x	simplified	错误,提示
+warn-alert	下载安全警告	download-shield,shield-alert	simplified	下载,安全,警告
+warn-alert	上报漏洞	bug,shield-alert	simplified	上报,漏洞
+warn-alert	提交故障	bug	simplified	提交,故障
+warn-alert	举报滥用	flag	simplified	举报,滥用
+warn-alert	审核驳回	circle-x	negation	审核,驳回
+warn-alert	发送失败	circle-x,circle-alert	negation	发送,失败
+notify-remind	開啟提醒	bell	traditional	開啟,提醒
+notify-remind	查看时间	clock	simplified	查看,时间
+notify-remind	闹中	clock	homophone	闹中
+notify-remind	加个提醒闹钟	clock,bell	colloquial	提醒,闹钟
+notify-remind	聯絡客服	circle-help,phone	traditional	聯絡,客服
+notify-remind	faq	circle-help	abbreviation	faq
+notify-remind	看看怎么用	circle-help,book-open,info	colloquial	怎么用
+attach-link	添加文件附件	paperclip	simplified	添加,文件,附件
+attach-link	複製連結	link-2,source-link,copy	traditional	複製,連結
+attach-link	打开連結	link-2,external-link	mixed-han	打开,連結
+attach-link	url	link-2,source-link,external-link	abbreviation	url
+attach-link	扫描 QR	qr-code	mixed	扫描,qr
+attach-link	手机扫码	qr-code	simplified	手机,扫码
+refresh-loading	顺时针刷新	refresh-cw	directional	顺时针,刷新
+refresh-loading	ReFrEsH	refresh-cw	mixed-case	refresh
+refresh-loading	sync	refresh-cw,upload-cloud	abbreviation	sync
+refresh-loading	重新拉取数据	refresh-cw	simplified	重新,拉取,数据
+refresh-loading	转圈等待	loader-circle	colloquial	转圈,等待
+refresh-loading	加载指示器	loader-circle	simplified	加载,指示器
+manage-files	建立資料夾	folder-plus	traditional	建立,資料夾
+manage-files	加个新目录	folder-plus	colloquial	目录
+manage-files	新 建　文 件 夹	folder-plus	whitespace	新建,文件夹
+manage-files	ＦＯＬＤＥＲ	folder,folder-open	fullwidth	folder
+manage-files	FoLdEr	folder,folder-open	mixed-case	folder
+manage-files	floder	folder,folder-open	typo	floder
+manage-files	浏览文件夹	folder-open,folder	simplified	浏览,文件夹
+manage-files	新建文档	file,file-pen	simplified	新建,文档
+manage-files	檢視原始碼	code-2,file-code-2	traditional	檢視,原始碼
+manage-files	代码差异对比	source-diff,git-pull-request	simplified	代码,差异,对比
+manage-files	diff	source-diff,git-pull-request	abbreviation	diff
+manage-files	编辑檔案	file-pen,pencil	mixed-han	编辑,檔案
+copy-edit	剪贴版	copy,clipboard-check	homophone	剪贴版
+copy-edit	文挡编辑	file-pen,pencil,file-text	homophone	文挡,编辑
+copy-edit	編 輯　筆 記	pencil,file-pen,square-pen	whitespace	編輯,筆記
+copy-edit	编辑 code	code-2,file-code-2,pencil	mixed	编辑,code
+copy-edit	撰写新消息	square-pen	simplified	撰写,消息
+copy-edit	贝塞尔钢笔	pen-tool	simplified	贝塞尔,钢笔
+copy-edit	引用这段话	content-quote	directional	引用
+copy-edit	按回车发送	corner-down-left,paper-plane	directional	回车,发送
+copy-edit	待办清单	list-checks	simplified	待办,清单
+copy-edit	核对清单	clipboard-check,list-checks	simplified	核对,清单
+filter-sort	过滤选项	sliders-horizontal,sliders	simplified	过滤,选项
+filter-sort	调节参数	sliders,sliders-horizontal	simplified	调节,参数
+filter-sort	上下排序	chevrons-up-down	simplified	上下,排序
+filter-sort	自由拖动	move	simplified	自由,拖动
+filter-sort	拖动排序手柄	grip	simplified	拖动,排序,手柄
+filter-sort	列表视图	rows-3	simplified	列表,视图
+layout-panels	展开树节点	disclosure-caret,chevron-right	directional	展开,树节点
+layout-panels	左栏收起	panel-left-open,panel-left	directional	左栏,收起
+layout-panels	展开右侧详情	panel-right,panel-right-open	directional	展开,右侧,详情
+layout-panels	顶部抽屉	panel-top-open	simplified	顶部,抽屉
+layout-panels	开全屏看	chat-expand	colloquial	全屏
+layout-panels	页面模版	layout-template	homophone	页面,模版
+layout-panels	图层堆叠	layers-3,layers	simplified	图层,堆叠
+layout-panels	调整视口宽度	viewport-resize	simplified	调整,视口,宽度
+layout-panels	斜向上趋势	arrow-up-right	directional	斜向上,趋势
+layout-panels	数据仪表盘	source-dashboard,gauge	simplified	数据,仪表盘
+layout-panels	性能速度表	gauge	simplified	性能,速度表
+layout-panels	stats	bar-chart-3,source-visualization	abbreviation	stats
+analytics-dev	新建 branch	git-branch	mixed	新建,branch
+analytics-dev	复刻仓库	git-fork	simplified	复刻,仓库
+analytics-dev	提交 PR	git-pull-request	mixed	提交,pr
+analytics-dev	pr	git-pull-request	abbreviation	pr
+analytics-dev	构建编译	hammer	simplified	构建,编译
+analytics-dev	运行实验	flask-conical,source-experiment	simplified	运行,实验
+analytics-dev	命令面板	project-command	simplified	命令,面板
+analytics-dev	cmd	project-command	abbreviation	cmd
+analytics-dev	智能机器人	bot	simplified	智能,机器人
+analytics-dev	人工智能思考	brain-circuit,sparkles	simplified	人工智能,思考
+analytics-dev	魔法美化	wand-2,sparkles	simplified	魔法,美化
+analytics-dev	灵感提示	lightbulb	simplified	灵感,提示
+lock-access	LoCk	lock	mixed-case	lock
+lock-access	ＬＯＣＫ	lock	fullwidth	lock
+lock-access	安全保護	shield-check,lock	traditional	安全,保護
+lock-access	进入系统	sign-in-door	directional	进入,系统
+lock-access	登陆账号	sign-in-door	homophone	登陆,账号
+lock-access	关闭电源	power	simplified	关闭,电源
+lock-access	拔出电源线	unplug	negation	拔出,电源线
+lock-access	无网络信号	wifi-off	negation	网络,信号
+lock-access	网络已中断	wifi-off	negation	网络,中断
+pin-status	撤下置顶	pin-off	negation	撤下,置顶
+pin-status	已置顶状态	pin-filled,pin	simplified	置顶,状态
+pin-status	未打勾	square	negation	打勾
+pin-status	录制状态点	circle-dot	simplified	录制,状态
+pin-status	点踩反馈	thumbs-down	negation	点踩,反馈
+pin-status	给个好评	thumbs-up,star	colloquial	好评
+pin-status	關閉視窗	x	traditional	關閉,視窗
+pin-status	添加新项	plus,square-plus	simplified	添加
+pin-status	更多操作	ellipsis	simplified	更多,操作
+inspect-design	預覽畫面	eye	traditional	預覽,畫面
+inspect-design	预 览　文 档	eye,file-text	whitespace	预览,文档
+inspect-design	换个颜色	palette	colloquial	颜色
+inspect-design	切换 dark mode	moon,theme-contrast	mixed	切换,dark,mode
+inspect-design	切 换　主 题	theme-contrast,palette,moon,sun	whitespace	切换,主题
+inspect-design	调整圆角	corner-radius	simplified	调整,圆角
+inspect-design	元素间距	spacing-gap	simplified	元素,间距
+inspect-design	动效缓动曲线	easing-curve	simplified	动效,缓动,曲线
+inspect-design	精准瞄准	target	simplified	精准,瞄准
+inspect-design	系統設定	settings	traditional	系統,設定
+inspect-design	打开設定	settings	mixed-han	打开,設定
+inspect-design	手机预览	smartphone	simplified	手机,预览
+inspect-design	公司企业	building-2	simplified	公司,企业
+inspect-design	公文包	briefcase	simplified	公文包

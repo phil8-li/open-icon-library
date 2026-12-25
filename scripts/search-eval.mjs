@@ -27,7 +27,7 @@ function rawTokens(s) {
     .filter(Boolean);
 }
 
-function stem(w) {
+export function stem(w) {
   const n = w.length;
   if (n <= 3) return w;
   if (n > 4 && (w.endsWith("ies") || w.endsWith("ied"))) return w.slice(0, -3) + "y";

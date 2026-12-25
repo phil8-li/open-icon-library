@@ -29,7 +29,7 @@ git --version
 
 ## 2. Option A: Install the package into an existing project
 
-Install the pinned GitHub commit tarball (`5c5d40e`):
+Install the pinned GitHub commit tarball (`5c5d40e`). This commit is version 0.2.0. Entries marked "New in 0.3.0" come with the next pin.
 
 ```sh
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99
@@ -123,6 +123,8 @@ Open:
 | `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
 | `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 19 compact 16 px masters under svg/compact/. |
 | `@phil8-li/open-icon-library/search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
+| `@phil8-li/open-icon-library/search-packs` | `./search-packs.mjs (+ ./search-packs.d.mts)` | Search in other languages: createPackSearch(semantics, { search, packs }) adds a status, reasons, open alternatives and concepts without an icon. New in 0.3.0. |
+| `@phil8-li/open-icon-library/packs/zh-CN` | `./packs/zh-CN.mjs (+ ./packs/zh-CN.d.mts)` | Simplified Chinese words for ./search-packs, with traditional characters folded. New in 0.3.0. |
 | `@phil8-li/open-icon-library/semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 175 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
 | `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
 | `@phil8-li/open-icon-library/inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map). |

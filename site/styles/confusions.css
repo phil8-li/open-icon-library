@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+body {
+  margin: auto;
+  padding: 0 var(--gutter);
+  max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.55 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-rendering: geometricPrecision;
+  overflow-wrap: anywhere;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skip-link { position: absolute; left: -200%; background: var(--bg); }
+.skip-link:focus { top: 8px; left: var(--gutter); }
+header, footer, nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}
+header { padding-block: 8px; border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); padding-block: 20px; }
+a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); }
+header a { font-size: .9rem; text-decoration: none; }
+header > a { color: var(--text); font: 600 1.125rem var(--display); }
+a:hover { text-decoration: underline; }
+h1, h2, h3, p { margin: 0; }
+h1 { padding-top: var(--head-gap); font: 500 clamp(2rem, 3.5vw, 3.125rem)/1.1 var(--display); letter-spacing: -.035em; }
+h2 { font: 500 clamp(1.65rem, 2.6vw, 2.25rem)/1.25 var(--display); letter-spacing: -.03em; }
+h3 { font: 600 1.1875rem/1.4 var(--display); letter-spacing: -.015em; }
+h3 span:last-child, h2 span { color: var(--text-2); font-size: .85em; font-weight: 450; margin-left: .25rem; }
+b, code, small, .scale, summary { font: .8125rem/1.5 var(--mono); letter-spacing: normal; }
+b { color: var(--accent-text); margin-right: .5rem; vertical-align: middle; }
+h2 b { background: var(--accent-soft); padding: .4rem .6rem; }
+p { margin-top: .6rem; color: var(--text-2); max-width: 78ch; }
+main > p { font-size: 1.125rem; max-width: 56ch; }
+section { padding-block: var(--head-gap); }
+section + section { border-top: 1px solid var(--line-strong); }
+section > h3 { margin-top: 2rem; }
+.pairs, .strips, .cards { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--tabs-gap); }
+.pairs article { border-top: 1px solid var(--line-ink); padding-top: 14px; }
+article p, .note, .missing { font-size: .9rem; }
+article p { margin-bottom: 1rem; }
+.row, .samples { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 31%); }
+.row { border-bottom: 1px solid var(--line); }
+.row > :first-child { align-self: center; padding: 9px 8px 9px 0; }
+strong, small { display: block; }
+strong { font-size: .9375rem; font-weight: 550; }
+code { color: var(--text-2); }
+small { color: var(--accent-text); }
+.light, .dark { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; align-items: center; justify-items: center; min-height: 48px; }
+.light { background: var(--strip-light-bg); color: var(--strip-light-ink); }
+.dark { background: var(--strip-dark-bg); color: var(--strip-dark-ink); }
+.scale { color: var(--text-3); }
+.scale .light, .scale .dark { min-height: 32px; }
+.missing { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--surface); margin-bottom: 12px; }
+.missing > span { min-width: 36px; height: 36px; border: 1px dashed var(--line-strong); }
+.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; align-items: start; }
+.card { border: 1px solid var(--line-strong); }
+.samples { grid-template-columns: 1fr 1fr; }
+.samples > div { min-height: 76px; padding-inline: 12%; }
+summary { cursor: pointer; padding: 12px; min-height: 44px; background: var(--surface); color: var(--accent-text); }
+summary:hover, details[open] summary { background: var(--accent-soft); }
+details > div { padding: 12px; }
+details p { margin-bottom: 0; }
+.strips { gap: 0 24px; }
+[dir] { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding-block: 8px; }
+[dir]::before { content: attr(dir); text-transform: uppercase; font: .8125rem var(--mono); width: 100%; text-align: center; }
+[dir="rtl"] { flex-direction: row-reverse; }
+.mirror [dir="rtl"] svg { transform: scaleX(-1); }
+@media (max-width: 68rem) {
+  .pairs, .strips { grid-template-columns: 1fr; }
+}
+@media (max-width: 35rem) {
+  .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row > :first-child { grid-column: 1 / -1; }
+  .scale > :first-child { display: none; }
+  .row strong { display: inline; margin-right: .5rem; }
+  [dir] { gap: 6px; }
+}

@@ -36,12 +36,17 @@ Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 ic
 | --- | --- |
 | `./motion` | 22,289 / 7,608 B (6,014 B in 0.1.0) |
 | `./search` | 6,894 / 3,063 B |
+| `./search-packs` (0.3.0) | 12,708 / 5,485 B |
+| `./packs/zh-CN` (0.3.0), UTF-8 (`charset: "utf8"`) | 16,202 / 9,119 B (9,118 B at `gzip -9`) |
+| `./packs/zh-CN` (0.3.0), default ASCII (`\uXXXX` escapes) | 25,601 / 9,876 B (9,848 B at `gzip -9`) |
 | `semantics.json` | 88,644 / 21,040 B |
 | `./sprite` | 3,100 / 1,673 B |
 | `./stroke` | 207 / 175 B |
 | `./react` with all 208 names | 43,718 / 13,249 B |
 
 `./motion` missed its goal of 6,700 B. The extra code gives the copy its own ids, follows your changes and reports errors. A test fails when an optional entry grows by more than 3%.
+
+esbuild writes Chinese characters as `\uXXXX` escapes unless you set `charset: "utf8"`, which inflates the bundle (shown in both rows above). The 9,216 B language-pack budget is measured on UTF-8 minified + gzip output; `test/tree-shaking.test.mjs` logs both UTF-8 and default ASCII sizes.
 
 Repeat the sizes. The test prints 1,063 / 693 B for one icon, because its import statement has a longer name:
 

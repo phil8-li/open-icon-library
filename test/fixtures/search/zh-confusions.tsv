@@ -1,0 +1,34 @@
+# Synthetic contrasts / 合成评测，非人工标注. query<TAB>preferred ids<TAB>rivals<TAB>contrast<TAB>direction
+# Require a preferred result ahead of every rival, or no results at all for '-'.
+# Direction concerns the returned glyph, never the user's writing system.
+返回上一页	arrow-left	rotate-ccw,corner-up-left	back-undo	mirror
+撤销编辑	rotate-ccw	arrow-left,corner-up-left	back-undo	fixed
+永久删除	trash-2	minus-circle	delete-remove	fixed
+从列表移除	minus-circle	trash-2	delete-remove	fixed
+保存草稿	save	mac-app-download	save-download	fixed
+下载到本地	mac-app-download	save	save-download	fixed
+发送消息	paper-plane,paper-plane-filled	share	send-share	mirror
+分享链接	share	paper-plane,paper-plane-filled	send-share	fixed
+停止生成	circle-stop	play,play-circle,hand	pause-stop	fixed
+暂停播放	-	circle-stop,play,play-circle,hand	pause-stop	-
+回复评论	corner-up-left	rotate-ccw,arrow-left	reply-undo-back	mirror
+撤销上一步	rotate-ccw	corner-up-left,arrow-left	reply-undo-back	fixed
+返回	arrow-left	corner-up-left,rotate-ccw	reply-undo-back	mirror
+警告	triangle-alert	bell	warn-remind	fixed
+提醒	bell	triangle-alert	warn-remind	fixed
+重试	refresh-cw	rotate-ccw	retry-undo	fixed
+撤销	rotate-ccw	refresh-cw	retry-undo	fixed
+取消固定	pin-off	pin,pin-filled	pin-unpin	fixed
+固定	pin	pin-off	pin-unpin	fixed
+向右展开	chevron-right,disclosure-caret	play,play-circle	disclose-play	mirror
+播放视频	play,play-circle	chevron-right,disclosure-caret	disclose-play	fixed
+回车提交	corner-down-left	rotate-ccw,corner-up-left	enter-undo	mirror
+不是返回而是撤销	rotate-ccw	arrow-left	enter-undo	fixed
+上传到云端	upload-cloud	paperclip,mac-app-download	upload-attach	fixed
+添加附件	paperclip	upload-cloud	upload-attach	fixed
+不要删除	-	trash-2,file-x-2	negate-delete	-
+不是删除而是归档	archive	trash-2	negate-delete	fixed
+断开网络	wifi-off	globe	connect-disconnect	fixed
+断开电缆	unplug	wifi-off,power	connect-disconnect	fixed
+重做	-	rotate-ccw,refresh-cw	redo-undo	-
+撤銷上次修改	rotate-ccw	refresh-cw	redo-undo	fixed

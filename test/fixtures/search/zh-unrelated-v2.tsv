@@ -1,0 +1,59 @@
+# Synthetic negatives v2 / 合成评测 v2，非人工标注. family<TAB>query; expect no candidate, not merely a low score.
+object-zh	电饭煲
+object-zh	微波炉
+object-zh	消防车
+object-zh	摩天轮
+object-zh	冰激凌
+object-zh	仙人掌
+object-zh	高跟鞋
+object-zh	羽絨服
+object-zh	热水壶
+object-zh	网球拍
+object-zh	口琴
+object-zh	電動牙刷
+object-en	avocado
+object-en	umbrella
+object-en	backpack
+object-en	teapot
+object-en	stethoscope
+object-en	surfboard
+object-en	croissant
+object-en	trampoline
+object-mixed	抹茶 latte
+object-mixed	手冲 espresso
+object-mixed	滑雪 snowboard
+object-mixed	露营 hammock
+object-mixed	手工 pottery
+object-mixed	日式 ramen
+object-mixed	迷你 drone
+missing-ui	暂停音频
+missing-ui	暂停录像
+missing-ui	反撤销
+missing-ui	恢复重做
+missing-ui	打印机
+missing-ui	列印页
+missing-ui	剪刀工具
+missing-ui	裁切构图
+missing-ui	开锁
+missing-ui	扬声器
+missing-ui	调高音量
+missing-ui	指纹解锁
+missing-ui	计算器
+missing-ui	购物车
+missing-ui	银行卡
+noise	zxcvbn
+noise	poiuytr
+noise	呃呃呃呃
+noise	啦啦啦啦
+noise	？？？！！！
+noise	987654
+noise	zzzz99
+noise	……——
+short	ＧＨＩ
+short	ＪＫＬ
+short	ＰＱＲ
+short	ＷＸＹ
+short	QUX
+short	BAZ
+short	VBN
+short	PLM

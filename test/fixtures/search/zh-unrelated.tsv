@@ -1,0 +1,54 @@
+# Synthetic negatives / 合成评测，非人工标注. family<TAB>query; expect no candidate, not merely a low score.
+# BAR is a deliberately ambiguous stress case: the English catalog indexes the word in a chart.
+object-zh	自行车
+object-zh	披萨
+object-zh	耳机
+object-zh	咖啡杯
+object-zh	公交车
+object-zh	天气预报
+object-zh	太阳能板
+object-zh	充电电池
+object-zh	長頸鹿
+object-zh	羊毛围巾
+object-zh	保溫瓶
+object-zh	快递货车
+object-zh	小提琴
+object-zh	雨伞
+object-en	skateboard
+object-en	toothbrush
+object-en	cappuccino
+object-en	hedgehog
+object-en	toaster
+object-en	frying pan
+object-en	coffee mug
+object-en	hiking boots
+object-mixed	地铁 ticket
+object-mixed	蓝牙 headphones
+object-mixed	bubble 奶茶
+object-mixed	榴莲 pizza
+object-mixed	羽毛球 racket
+object-mixed	USB 充电器
+missing-ui	重做
+missing-ui	暂停
+missing-ui	暂停播放
+missing-ui	打印
+missing-ui	剪切
+missing-ui	裁剪
+missing-ui	静音喇叭
+missing-ui	暫停影片
+noise	asdfgh
+noise	qwerty
+noise	啊啊啊啊
+noise	哈哈哈哈
+noise	!!!???
+noise	123456
+noise	xkcd99
+noise	＠＃￥％
+short	ＡＢＣ
+short	XYZ
+short	FOO
+short	BAR
+short	QAZ
+short	ＺＸＶ
+short	ＨＪＫ
+short	ＮＶＢ
