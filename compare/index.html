@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://phil8-li.github.io/open-icon-library/compare/">
+  <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="../site/favicon.svg">
   <link rel="alternate" type="text/markdown" href="index.md" title="Compare Open Icon Library (Markdown)">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Open Icon Library LLM index">
@@ -1229,5 +1230,6 @@
     import { initTheme } from "../site/catalog-meta.mjs";
     initTheme(document.getElementById("theme-toggle"));
   </script>
+  <script type="module">const t=()=>import("../site/landing/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
 </body>
 </html>

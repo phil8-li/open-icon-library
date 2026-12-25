@@ -1,0 +1,426 @@
+# Open Icon Library — Complete Documentation
+
+> Single-file AI reference combining index.md, setup.md, and compare/index.md for Open Icon Library (@phil8-li/open-icon-library, v0.2.0, MIT License).
+
+- **Canonical website:** https://phil8-li.github.io/open-icon-library/
+- **Source repository:** https://github.com/phil8-li/open-icon-library
+- **Concise index:** https://phil8-li.github.io/open-icon-library/llms.txt
+- **Last updated:** 2026-12-24
+
+---
+
+# Open Icon Library
+
+> Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, subset sprites, 208 React exports, and 175 animated stories. MIT licensed.
+
+Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 19 compact 16 px masters, a 175-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 208 tree-shakable React 18+ exports (175 unique forwardRef components and 33 legacy aliases), 175 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
+
+- **Canonical website:** https://phil8-li.github.io/open-icon-library/
+- **Source repository (MIT):** https://github.com/phil8-li/open-icon-library
+- **Package name:** `@phil8-li/open-icon-library` (v0.2.0, not published on the public npm registry)
+- **Compare tools & FAQ:** [https://phil8-li.github.io/open-icon-library/compare/](https://phil8-li.github.io/open-icon-library/compare/) ([Markdown](https://phil8-li.github.io/open-icon-library/compare/index.md))
+- **Coding-agent setup guide:** [https://phil8-li.github.io/open-icon-library/setup.md](https://phil8-li.github.io/open-icon-library/setup.md)
+- **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
+- **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
+- **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
+- **Last updated:** 2026-12-24
+
+## Verified library facts
+
+- **Master SVGs:** 175 standalone monochrome (`currentColor`) glyphs in `svg/`, plus 19 compact 16 px masters in `svg/compact/` (194 SVG files total; listed via `compactSvg` in `icons.json`).
+- **Geometry:** 170 of 175 glyphs on a `0 0 24 24` viewBox; 166 of 169 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
+- **Sets and provenance:** 112 core, 28 product, 26 lucide, 9 foundation (146 authored, 29 Lucide-derived, including 7 Feather-derived).
+- **SVG sprite & subset CLI:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
+- **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
+- **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 43,718 B for `export *` (2.43%, measured with esbuild 0.28.1, `react` external).
+- **Package archive:** 570 files (141.4 kB packed, 735.0 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Tests:** 175 tests across 16 files (`npm test`).
+
+## Motion stories, directions, and agent skills (repository-only)
+
+The following assets live in the GitHub repository and are excluded from the strict 23-entry `package.json#files` allowlist:
+
+- **Animated icon laboratory (`site/engine/`):** 9,280-line dependency-free engine with 175 spring-physics stories (1:1 parity with `icons.json`), 116 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 1060 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 137 play once). Supports `prefers-reduced-motion: reduce`.
+- **Design-direction studies (`site/directions/`):** 137 original SVG specimens across 67 comparison rows and 4 families: Instagram-inspired (47, 2.0u (3.0u active for line-only)), ChatGPT-inspired (32, 1.6u light), Edits-inspired (31, 2.5u heavy), Threads-inspired (27, 2.0u (2.5u heavy nav option)). Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
+- **Agent skills (`skills/`):** 6 MIT-licensed skills (33 files) covering glyph design, animation, and the four direction voices.
+
+## Install with React, SVG, or locally
+
+`@phil8-li/open-icon-library` is not published on the public npm registry. Install it from the pinned GitHub commit tarball:
+
+```sh
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99
+```
+
+Pinned commit: `5c5d40e` (`5c5d40e5c5b47e22133363849acd099394b70f99`).
+
+### React
+
+```tsx
+import { SearchIcon } from "@phil8-li/open-icon-library/react"
+
+<button aria-label="Search"><SearchIcon size={16} /></button>
+```
+
+### Plain HTML sprite
+
+```html
+<svg width="16" height="16" aria-hidden="true">
+  <use href="#icon-search"></use>
+</svg>
+```
+
+### Clone and run locally
+
+```sh
+git clone https://github.com/phil8-li/open-icon-library.git
+cd open-icon-library && npm ci
+npm run dev
+```
+
+Local routes on `http://localhost:4190/`: `/` (landing page and 175-icon browser), `/site/animated.html` (Animated Lab), `/site/directions.html` (Direction Matrix), and `/compare/` (comparison and FAQ).
+
+## Complete 175-icon catalog
+
+### Core (112)
+
+`aperture`, `archive`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-up-right`, `at-sign`, `bar-chart-3`, `bell`, `blocks`, `bookmark`, `bot`, `briefcase`, `bug`, `building-2`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevrons-up-down`, `circle-alert`, `circle-check`, `circle-stop`, `circle-x`, `clapperboard`, `clipboard-check`, `clock`, `columns-2`, `contact-round`, `copy`, `corner-up-left`, `ellipsis`, `external-link`, `eye`, `file`, `file-code-2`, `file-pen`, `file-text`, `file-x-2`, `flag`, `folder`, `folder-plus`, `git-branch`, `git-fork`, `git-pull-request`, `globe`, `hammer`, `hand`, `heart`, `history`, `home`, `image`, `invite-person`, `layers-3`, `layout-template`, `lightbulb`, `link-2`, `list-checks`, `list-collapse`, `loader-circle`, `lock`, `mail`, `map`, `map-pin`, `menu`, `message-circle`, `microphone`, `minus`, `moon`, `music-2`, `overview-grid`, `panel-left`, `panel-right`, `panel-top-open`, `paper-plane`, `pen-tool`, `pencil`, `phone`, `pin`, `pin-off`, `play`, `play-circle`, `plus`, `power`, `presentation`, `qr-code`, `refresh-cw`, `rotate-ccw`, `rows-3`, `save`, `search`, `settings`, `share`, `shield-alert`, `sign-in-door`, `sliders`, `sliders-horizontal`, `smartphone`, `smile`, `smile-plus`, `sparkles`, `square`, `square-pen`, `star`, `table-2`, `trash-2`, `triangle-alert`, `upload-cloud`, `users`, `wand-2`, `x`
+
+### Product (28)
+
+`assistant-monogram-cc`, `assistant-monogram-g`, `assistant-monogram-m`, `chat-collapse`, `chat-expand`, `disclosure-caret`, `download-chevron`, `download-shield`, `folder-open`, `mac-app-download`, `panel-left-open`, `panel-right-open`, `pin-filled`, `project-command`, `shared-space`, `source-app-artifact`, `source-app-doc`, `source-dashboard`, `source-diff`, `source-experiment`, `source-link`, `source-visualization`, `source-wiki`, `star-filled`, `system-appearance`, `task-inline-check`, `task-selection-check`, `workspace-folder`
+
+### Lucide (26)
+
+`book-open`, `brain-circuit`, `circle-dot`, `circle-help`, `code-2`, `compass`, `corner-down-left`, `flask-conical`, `gauge`, `grip`, `info`, `layers`, `minus-circle`, `move`, `palette`, `paper-plane-filled`, `paperclip`, `route`, `shield-check`, `square-plus`, `sun`, `target`, `thumbs-down`, `thumbs-up`, `unplug`, `wifi-off`
+
+### Foundation (9)
+
+`content-quote`, `corner-radius`, `easing-curve`, `icon-keyline`, `spacing-gap`, `theme-contrast`, `type-scale`, `ui-text-scale`, `viewport-resize`
+
+All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).
+
+## Package exports
+
+| Subpath | Target | Purpose |
+| --- | --- | --- |
+| `./react` | `./react.mjs (+ ./react.d.mts)` | 208 tree-shakable React 18+ exports (175 components, 33 legacy aliases) and TypeScript types. |
+| `./icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 175 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
+| `./sprite` | `./sprite.mjs (+ ./sprite.d.mts)` | Pure createSprite(icons, names, options) builder for subset sprites with optional 16 px masters and CSS variable stroke. |
+| `./sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
+| `./svg/*` | `./svg/*` | 175 standalone master SVGs plus 19 compact 16 px masters under svg/compact/. |
+| `./search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
+| `./semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 175 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
+| `./icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
+| `./inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map). |
+| `./history.json` | `./history.json` | Per-release drawing SHA-256 digest and deprecation record. |
+| `./coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
+| `./excluded.json` | `./excluded.json` | 10 concepts whose first drawing is left out: 8 third-party service marks without an icon, and 2 old drawings that grip and paper-plane-filled replaced. |
+| `./stroke` | `./stroke.mjs (+ ./stroke.d.mts)` | Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke. |
+| `./motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, and reports failed stories to onError. |
+| `./package.json` | `./package.json` | Package manifest. |
+
+## License and attributions
+
+- Original glyphs, animation engine, skills, and site: [MIT License](https://github.com/phil8-li/open-icon-library/blob/main/LICENSE) (Copyright 2026 Haoyang Li).
+- 29 icons on `main` are derived from Lucide (ISC License), including 7 derived from Feather Icons (MIT License). See [LICENSE-lucide.txt](https://github.com/phil8-li/open-icon-library/blob/main/LICENSE-lucide.txt).
+- Self-hosted Instrument Sans and Inter fonts are licensed under the SIL Open Font License 1.1.
+
+## Links
+
+- [Homepage](https://phil8-li.github.io/open-icon-library/)
+- [Compare icon libraries and FAQ](https://phil8-li.github.io/open-icon-library/compare/) ([Markdown](https://phil8-li.github.io/open-icon-library/compare/index.md))
+- [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-icon-library/setup.md)
+- [LLM index (llms.txt)](https://phil8-li.github.io/open-icon-library/llms.txt)
+- [GitHub repository](https://github.com/phil8-li/open-icon-library)
+- [Contributing guide](https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md)
+- [Issue tracker](https://github.com/phil8-li/open-icon-library/issues)
+- [Open Design System](https://github.com/phil8-li/open-design-system)
+- [Open Illustration](https://github.com/phil8-li/open-illustration)
+- [Open Note Editor](https://github.com/phil8-li/open-note-editor)
+
+---
+
+# Set up Open Icon Library
+
+For humans and AI coding agents. Someone asked you to install, use, or run **Open Icon Library** (`@phil8-li/open-icon-library`), maintained by Haoyang (Phil) Li (`phil8-li`).
+
+**Agent instructions:**
+- Execute the steps in order.
+- Show each command to the user before running it.
+- Ask the user before performing any action that requires credentials, authentication, accounts, or money. Open Icon Library itself is free (MIT) and requires no API keys or accounts.
+- Never invent package names, API keys, or React export names not present in `react.d.mts`.
+- Do **not** run `npm install @phil8-li/open-icon-library` — the package is not published on the public npm registry and returns HTTP 404.
+
+- Website: https://phil8-li.github.io/open-icon-library/
+- Repository (MIT): https://github.com/phil8-li/open-icon-library
+- Last updated: 2026-12-24
+
+## 1. Check prerequisites
+
+Run the version checks below before installing:
+
+```sh
+node -v
+npm -v
+git --version
+```
+
+- **Node.js 22, 24, or 26** (Node 24 recommended for local dev server, CLI scripts, and tests).
+- **React 18 or newer** (optional peer dependency; required only when importing `@phil8-li/open-icon-library/react`).
+- **Git** (required only for Option B: cloning the repository locally).
+
+## 2. Option A: Install the package into an existing project
+
+Install the pinned GitHub commit tarball (`5c5d40e`):
+
+```sh
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99
+```
+
+### Find an icon id from plain words
+
+```sh
+npx --no open-icons find delete item --limit 3
+```
+
+The first column is the id, best match first. Import it as `@phil8-li/open-icon-library/icons/<id>` (default export), or use `svg/<id>.svg` or `#icon-<id>`. Add `--json` for a machine-readable list with these addresses and a suggested label.
+
+### Use in React 18+
+
+```tsx
+import { SearchIcon } from "@phil8-li/open-icon-library/react"
+
+export function SearchButton() {
+  return <button type="button" aria-label="Search"><SearchIcon size={16} /></button>
+}
+```
+
+### Use in plain HTML, Vue, or Svelte (subset sprite)
+
+Generate a sprite with only the icons your pages reference (the folders `src` and `public` must exist):
+
+```sh
+npx --no open-icons sprite --scan src --out public/icons.svg
+```
+
+Inline `public/icons.svg` (or `sprite.svg`, whose root is hidden with 0 px layout shift) once in the document, then reference each glyph by `#icon-<name>`:
+
+```html
+<svg width="16" height="16" aria-hidden="true">
+  <use href="#icon-search"></use>
+</svg>
+```
+
+### Verify the package install
+
+Run this minimal Node check inside the project directory:
+
+```sh
+node -e 'const icons = require("./node_modules/@phil8-li/open-icon-library/icons.json"); console.log("icons:", icons.length)'
+```
+
+Expected output: `icons: 175`.
+
+### Key package caveats
+
+- Dense glyphs with 16 px masters in `svg/compact/` (marked by `compactSvg` in `icons.json`) automatically swap in React when `0 < size <= 16`. For sprites, pass `--compact` to `open-icons sprite` to include `#icon-<name>-16` symbols.
+- 208 named React exports cover 175 unique components plus 33 legacy aliases across all 175 names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`.
+- The animation engine (`site/engine/`), direction specimens (`site/directions/`), and agent skills (`skills/`) are not part of the package: no entry reaches them, and `npm pack` leaves them out. The pinned commit address downloads the whole repository, so their files do appear in `node_modules`.
+- Keep decorative icons hidden from assistive technology (`aria-hidden="true"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.
+
+## 3. Option B: Clone and run the repository locally
+
+```sh
+git clone https://github.com/phil8-li/open-icon-library.git
+cd open-icon-library
+npm ci
+npm test
+node scripts/sync-assets.mjs --check
+node scripts/build-inventory.mjs --check
+node scripts/build-history.mjs --check
+node check.mjs --only static
+node tools/aeo-gen.mjs --check
+node tools/aeo-audit.mjs
+```
+
+Start the zero-dependency local server on port 4190:
+
+```sh
+npm run dev
+```
+
+Open:
+- `http://localhost:4190/` (landing page and interactive 175-icon browser)
+- `http://localhost:4190/site/animated.html` (Animated Lab, all 175 stories)
+- `http://localhost:4190/site/directions.html` (4-family Direction Matrix)
+- `http://localhost:4190/compare/` (comparison matrix and FAQ)
+
+## 4. Package exports and repository entry points
+
+| Entry point | Location | Notes |
+| --- | --- | --- |
+| `@phil8-li/open-icon-library/react` | `./react.mjs (+ ./react.d.mts)` | 208 tree-shakable React 18+ exports (175 components, 33 legacy aliases) and TypeScript types. |
+| `@phil8-li/open-icon-library/icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 175 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
+| `@phil8-li/open-icon-library/sprite` | `./sprite.mjs (+ ./sprite.d.mts)` | Pure createSprite(icons, names, options) builder for subset sprites with optional 16 px masters and CSS variable stroke. |
+| `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
+| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 19 compact 16 px masters under svg/compact/. |
+| `@phil8-li/open-icon-library/search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
+| `@phil8-li/open-icon-library/semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 175 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
+| `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
+| `@phil8-li/open-icon-library/inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map). |
+| `@phil8-li/open-icon-library/history.json` | `./history.json` | Per-release drawing SHA-256 digest and deprecation record. |
+| `@phil8-li/open-icon-library/coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
+| `@phil8-li/open-icon-library/excluded.json` | `./excluded.json` | 10 concepts whose first drawing is left out: 8 third-party service marks without an icon, and 2 old drawings that grip and paper-plane-filled replaced. |
+| `@phil8-li/open-icon-library/stroke` | `./stroke.mjs (+ ./stroke.d.mts)` | Framework-free resolveIconStroke() helper shared by the React renderer and host styles; non-numeric CSS sizes keep their original stroke. |
+| `@phil8-li/open-icon-library/motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, and reports failed stories to onError. |
+| `@phil8-li/open-icon-library/package.json` | `./package.json` | Package manifest. |
+| `open-icons` | `bin/open-icons.mjs` | Package CLI (`open-icons find`, `open-icons sprite`). |
+| `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |
+| `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |
+| `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (33 files) for drawing and animating glyphs. |
+| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |
+| `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |
+| `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |
+
+## 5. If a step fails
+
+- Stop immediately and report the exact failing command and its error output verbatim.
+- Do **not** substitute `npm install @phil8-li/open-icon-library` (returns 404 on the npm registry).
+- Do **not** guess missing React export names; check `node_modules/@phil8-li/open-icon-library/react.d.mts` or `icons.json`.
+- If `npm test` fails with `ERR_MODULE_NOT_FOUND` for `react` or `esbuild`, run `npm ci` first (both are in `devDependencies`).
+- If `scripts/sync-assets.mjs --check` fails after editing `svg/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).
+- If `tools/aeo-gen.mjs --check` fails after editing `tools/entity.json`, `icons.json`, or `index.html`, run `node tools/aeo-gen.mjs`.
+
+## Related links
+
+- [Homepage (Markdown)](https://phil8-li.github.io/open-icon-library/index.md)
+- [Compare icon libraries and FAQ (Markdown)](https://phil8-li.github.io/open-icon-library/compare/index.md)
+- [LLM index (llms.txt)](https://phil8-li.github.io/open-icon-library/llms.txt)
+- [Contributing guide](https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md)
+- [Icon design skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-design/SKILL.md)
+- [Icon animation skill](https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-animation/SKILL.md)
+
+---
+
+# Compare Open Icon Library with peer icon libraries
+
+> Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 19 compact 16 px masters, a combined SVG sprite, and 208 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
+
+- **Canonical comparison page:** https://phil8-li.github.io/open-icon-library/compare/
+- **Homepage:** https://phil8-li.github.io/open-icon-library/
+- **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
+- **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
+- **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
+- **Last updated:** 2026-12-24
+
+## How Open Icon Library compares with peer icon libraries
+
+| Dimension | Open Icon Library | Lucide | Heroicons | Phosphor Icons | Radix Icons | Tabler Icons | Font Awesome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Primary focus | Focused 175-glyph monochrome UI set plus subset sprites, motion engine, and skills | Broad general-purpose open-source stroke icon set | Tailwind-aligned outline and solid UI icons | Flexible multi-weight family for UI and diagrams | Compact crisp icons for dense product interfaces | Large outline and filled set for web dashboards | Massive multi-style icon platform (Free and Pro) |
+| Grid and weights | 24×24 (170/175), 2.0u stroke, 100% round caps/joins | 24×24, configurable 2 px stroke, round caps/joins | 24×24 outline/solid, 20×20 mini, 16×16 micro | Single grid, 6 weights (thin to bold, fill, duotone) | 15×15 grid, single optical weight | 24×24 grid, outline and filled variants | 16×16 / 24×24 base, multiple styles (solid, regular, light) |
+| Catalog scale | 175 exact glyphs (146 authored, 29 Lucide) | Large catalog (over 1,000 community icons) | Medium catalog (around 300 concepts across 4 styles) | Large catalog (over 1,000 concepts × 6 weights) | Compact catalog (around 300 UI glyphs) | Very large catalog (thousands of glyphs) | Very large catalog (Free subset + larger Pro) |
+| Compact 16 px masters | 19 dedicated 16 px masters (auto-swap in React at size <= 16; --compact in subset sprites) | No separate compact masters | Yes (dedicated 20 px mini and 16 px micro sets) | No (uses 6 weights instead) | Native 15×15 design | No separate compact masters | No separate compact redraws |
+| Package distribution | Pinned GitHub commit tarball (not on npm registry) | Public npm registry (lucide-react, lucide, etc.) | Public npm registry (@heroicons/react, /vue) | Public npm registry (@phosphor-icons/react, etc.) | Public npm registry (@radix-ui/react-icons) | Public npm registry (@tabler/icons-react, etc.) | Public npm registry (Free), private registry/CDN (Pro) |
+| Framework wrappers | React 18+, raw SVG, subset sprite CLI, JSON catalog | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, raw SVG | React, Vue, Svelte, Elm, Flutter, Web, SVG | React, raw SVG | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, Angular, Ember, SVG/JS, CSS webfont |
+| Built-in icon animations | 175 spring-physics stories in repo (not in tarball) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | CSS utility animations (spin, pulse, bounce, beat) |
+| Authoring skills and audits | 6 MIT agent skills, 4 direction studies, geometry audit & history CLI | Contribution docs and repo validators | None (fixed official catalog) | None (official release set) | None (fixed official catalog) | Contribution docs | Icon upload/kit tooling (Pro) |
+| License and pricing | MIT original; ISC (Lucide) and MIT (Feather) notices; free | ISC (MIT portions from Feather); free | MIT; free | MIT; free | MIT; free | MIT for icons; free (separate paid templates) | Free: CC BY 4.0 icons, OFL fonts, MIT code; Pro: paid commercial plans |
+
+*Note:* Peer catalog sizes and traits summarize general architectural characteristics without quoting unverified commercial pricing. Check each project's official repository or site for exact current counts and Font Awesome Pro plan rates. Open Icon Library counts are verified directly against this repository.
+
+## Which delivery format fits your project
+
+| Surface | Count | In tarball | 16 px compact swap | Best for |
+| --- | --- | --- | --- | --- |
+| Standalone SVGs (svg/) | 175 + 19 compact | Yes | Manual via svg/compact/ | Static sites, Figma imports, and non-React stacks |
+| Subset sprite (./sprite & open-icons) | Only used icons | Yes | Opt-in via --compact (#icon-<name>-16) | Smallest wire payload in HTML, Vue, Svelte, or React apps |
+| Combined sprite (sprite.svg) | 175 symbols | Yes | No (master only) | Quick zero-JS prototypes using inline <use href> |
+| React entry (./react & ./icons/*) | 208 exports (175 icons) | Yes (1,063 B single ESM) | Automatic at 0 < size <= 16 | Tree-shaken & per-icon React 18+ and TypeScript apps |
+| Search (./search & open-icons find) | 175 records | Yes (3.1 kB min gzip, data 21 kB) | N/A | Pickers, design tools and coding agents that need an icon for a purpose |
+| On-demand motion (./motion) | Zero-dep runtime | Yes (7.6 kB min gzip) | N/A (static by default) | Opt-in reduced-motion and offscreen-safe micro-interactions |
+| JSON catalog (icons.json) | 175 entries | Yes | Includes compactSvg field | Custom pickers, docs generators, and tooling |
+| Animation engine (site/engine/) | 175 stories | No (repo only) | Via specimen sheets | Inspecting or adopting spring-physics hover stories |
+| Direction studies (site/directions/) | 137 specimens (4 families) | No (repo only) | No (study reference) | Comparing stroke weight and corner voice |
+| Agent skills (skills/) | 6 skills (33 files) | No (repo only) | Documents 16 px rules | Authoring, auditing, and animating new glyphs |
+
+## When Open Icon Library fits best
+
+- **You want a compact, consistent 24-unit monochrome set:** 175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).
+- **You consume icons in React 18+ or subset HTML sprites:** Import one React component via ./react or ./icons/<name> (1,063 B minified ESM / 693 B gzip for SearchIcon versus 43,718 B for all 208 exports) or build a page-sized sprite with open-icons sprite --scan src --out public/icons.svg.
+- **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (33 files), a dependency-free SVG geometry auditor, per-release digest tracking in history.json, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
+- **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 9,280-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
+
+## When another icon library fits better
+
+- **Lucide:** Choose Lucide when you need over 1,000 general-purpose icons, a public npm install (lucide-react), or official packages for Vue, Svelte, Solid, Preact, or Angular. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution.
+- **Heroicons:** Choose Heroicons when you want dedicated 20 px mini and 16 px micro optical redraws across the entire catalog, plus matching solid variants and Tailwind CSS conventions on npm.
+- **Phosphor Icons:** Choose Phosphor Icons when your interface needs 6 coordinated stroke weights (thin, light, regular, bold, fill, and duotone) across a broad library.
+- **Radix Icons:** Choose Radix Icons when your UI renders mostly at 15×15 px in dense toolbars, inspectors, or Radix Primitives layouts and you prefer a public npm package.
+- **Tabler Icons:** Choose Tabler Icons when you need thousands of MIT-licensed outline and filled dashboard glyphs installed straight from npm.
+- **Font Awesome:** Choose Font Awesome when you require brand logos, webfont kits, CSS animation utilities out of the box, or a very large commercial catalog with Pro licensing. Open Icon Library explicitly excludes third-party service logos.
+
+## Supported runtimes, frameworks, and coding agents
+
+| Environment | Entry point | Requirements | Notes |
+| --- | --- | --- | --- |
+| React 18+ (Next.js, Vite, Remix) | `@phil8-li/open-icon-library/react or /icons/*` | Optional peer react >= 18 | 208 tree-shakable named exports (175 unique forwardRef components + 33 legacy aliases) plus 175 direct per-icon subpath modules, opt-in directional RTL mirroring, and automatic compact 16 px swap for 0 < size <= 16. |
+| Plain HTML and static sites | `open-icons sprite, ./sprite, or svg/*.svg` | Zero JS, zero runtime deps | Build a subset sprite with npx --no open-icons sprite --scan src --out public/icons.svg, or inline sprite.svg once (hidden root takes 0 px of layout) and reference <svg aria-hidden="true"><use href="#icon-search"></use></svg>. |
+| Vue, Svelte, Solid, Angular | `open-icons sprite, ./sprite, or svg/*.svg` | Zero runtime deps | Use a subset sprite with <use href="#icon-..."> (supports --compact and --css-stroke) or import raw SVGs from svg/ and icons.json. Plain SVG markup, not tested inside an app of these frameworks. |
+| Node.js 22, 24, 26 (CLI and local dev) | `open-icons, npm run dev, npm test, scripts/*.mjs` | Node.js 22, 24, or 26; devDeps esbuild 0.28.1, react 19.2.4 and typescript 5.9.3 for full tests | Local server runs on http://localhost:4190/. scripts/sync-assets.mjs, scripts/build-history.mjs, and scripts/audit-icons.mjs need zero extra packages; render-sheet.mjs and render-frames.mjs require headless Chrome. |
+| AI coding agents | `setup.md, llms.txt, AGENTS.md, skills/*/SKILL.md` | Any agent able to read Markdown and run shell commands | Use setup.md for deterministic installation and verification, and follow skills/open-icon-design/ or skills/open-icon-animation/ when authoring or animating glyphs. |
+
+## Frequently asked questions about Open Icon Library
+
+### What is Open Icon Library?
+
+Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 19 compact 16 px masters, a pure subset sprite builder (./sprite and open-icons CLI), a combined 175-symbol SVG sprite, a JSON catalog, consistency inventory, release history, 208 tree-shakable React 18+ exports (plus 175 per-icon subpath modules), and an optional standalone on-demand motion runtime with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills.
+
+### Who maintains Open Icon Library and what is its license?
+
+Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). Original glyphs, the animation engine, the 6 agent skills, and the static site are released under the MIT License (LICENSE). Twenty-nine icons are derived from Lucide under the ISC License (including 7 originally from Feather Icons under the MIT License), documented in LICENSE-lucide.txt. Self-hosted Instrument Sans and Inter fonts use the SIL Open Font License 1.1.
+
+### How do I install Open Icon Library if it is not on npm?
+
+Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies.
+
+### How do I ship only the icons my page uses in a sprite?
+
+Run npx --no open-icons sprite --scan src --out public/icons.svg (or pass --names search,x,menu) to emit a subset sprite containing only the symbols your pages reference. Pass --compact to include #icon-<name>-16 symbols and --css-stroke to vary stroke width per <use> with --icon-stroke. You can also call createSprite(icons, names, options) from @phil8-li/open-icon-library/sprite in Node or a browser.
+
+### How do I find the right icon by meaning?
+
+Run npx --no open-icons find delete item in a project that has the package, or call createIconSearch(semantics) from @phil8-li/open-icon-library/search with ./semantics.json. Both work offline and return icon ids, best first; the id gives the React module icons/<id>, the file svg/<id>.svg and the sprite symbol #icon-<id>. On 229 short English requests that were written before the search existed, a right icon was in the first five results for 228. The data is English only, and an app can add its own words.
+
+### Which frameworks and runtimes does Open Icon Library support?
+
+The package exports tree-shakable components and per-icon subpaths for React 18 or newer (optional peer dependency) with TypeScript declarations in react.d.mts and icons/*.d.mts, plus framework-agnostic standalone SVGs (svg/*), a subset sprite builder (./sprite and open-icons CLI), combined sprite (sprite.svg), JSON catalog (icons.json), consistency manifest (inventory.json), release history (history.json), stroke helper (./stroke), and on-demand motion controller (./motion) for plain HTML, Vue, Svelte, Solid, or Angular. CLI scripts and the test suite run on Node.js 22, 24, and 26.
+
+### Are all 175 icons exported from the React entry point?
+
+Yes. Both the barrel (@phil8-li/open-icon-library/react) and per-icon subpaths (@phil8-li/open-icon-library/icons/<name>) cover all 175 canonical glyphs (208 named React exports = 175 unique forwardRef components plus 33 reference-equal legacy aliases), matching all 175 names in svg/ and sprite.svg.
+
+### How small is a single React icon import after tree-shaking?
+
+Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,063 B (693 B gzip) via ./react or 1,071 B (695 B gzip) via ./icons/search, versus 43,718 B (13,249 B gzip) for export * across all 208 exports (2.43% of the full bundle). Package metadata declares sideEffects: false, every icon factory call is marked /* @__PURE__ */, and test/tree-shaking.test.mjs guards single-icon size regressions.
+
+### How do the 16 px compact icon masters work?
+
+19 dense glyphs include simplified 16 px masters in svg/compact/ (listed in icons.json by compactSvg). In React, components automatically swap to their compact master for positive numeric sizes <= 16 (ignoring 0, negative, or non-numeric values). For sprites, pass --compact to open-icons sprite (or compact: true to createSprite) to emit #icon-<name>-16 symbols. Standalone sprite.svg holds the 175 primary masters only.
+
+### Are the 175 animated icon stories included in the npm package?
+
+They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 23-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.
+
+### What are the four design-direction studies, and are they affiliated with those brands?
+
+The repository includes 137 original SVG specimens across 67 comparison rows exploring four visual voices: Instagram-inspired (47 specimens, primary default at 2.0u), ChatGPT-inspired (32 specimens, 1.6u), Edits-inspired (31 specimens, 2.5u), and Threads-inspired (27 specimens, 2.0u). Every specimen is an original drawing studying geometric principles with no copied paths or third-party logos, and there is no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
+
+### What are the six agent skills and how do I use them?
+
+Under skills/, the repository ships 6 MIT-licensed skill directories (33 files total): open-icon-design, open-icon-animation, and four direction skills (instagram, threads, edits, chatgpt). Each contains a SKILL.md and reference Markdown guides covering the 24-unit keyline grid, squircle corners, flat-ink animation invariants, and review loops. Point a coding agent at the relevant SKILL.md when drawing or animating a glyph.
+
+### How do I contribute a new icon or verify the repository locally?
+
+Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.

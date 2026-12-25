@@ -880,3 +880,11 @@ async function initCatalog({ focusAfter = false } = {}) {
 }
 
 void initCatalog();
+
+// Deferred cookieless marketing tracking (loaded after window load).
+const loadTrack = () => {
+  const mod = "./" + "track.js";
+  import(mod).then((m) => m.initTracking?.()).catch(() => {});
+};
+if (document.readyState === "complete") loadTrack();
+else window.addEventListener("load", loadTrack, { once: true });
