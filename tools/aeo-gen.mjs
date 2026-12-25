@@ -1443,7 +1443,7 @@ ${faqHtml}
     import { initTheme } from "../site/catalog-meta.mjs";
     initTheme(document.getElementById("theme-toggle"));
   </script>
-  <script type="module" src="../site/landing/track.js"></script>
+  <script type="module">const t=()=>import("../site/landing/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
 </body>
 </html>
 `
