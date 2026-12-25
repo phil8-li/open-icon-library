@@ -86,8 +86,13 @@ function buildCases() {
     "搜所", "车销", "山除", "反回", "下再", "题醒", "付件", "警高", "保村", "分想",
     "刷心", "关必", "查照", "编缉", "归当", "复至", "锁顶", "评伦", "收臧", "折迭",
     "回附", "设至", "书千", "筛炫", "过虑", "预栏", "统记", "上穿", "取销", "密马",
+    // Compound bridging, productive single-character roots, and contrast-page labels
+    "删除这个文件", "编辑当前文档", "新建一个文件夹", "打开那个文件夹", "添加这个表情", "移除这个文件",
+    "删去", "查寻", "往左翻", "朝右切换", "标星", "改写", "存好", "锁住", "退回", "停掉", "关上", "不是往左而是往右", "别删去",
+    "上一个", "下一个", "安全警报", "下载安全警告",
     // Mixed-script noise & English edge cases
-    "火星飞船 file", "火星飞船 search", "手机外壳", "pause", "redo", "cancel", "cancel upload",
+    "自行车", "披萨", "咖啡杯", "地铁 ticket", "火星飞船 file", "火星飞船 search", "手机外壳", "存钱罐", "星巴克", "关羽", "上下班", "好看", "问好",
+    "pause", "redo", "cancel", "cancel upload",
     "del 文件", "rm", "prev", "warn", "hist", "cfg", "", "   ",
   ]
   for (const q of adversarial) add(q)

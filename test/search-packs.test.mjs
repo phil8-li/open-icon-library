@@ -67,7 +67,7 @@ test("limit and category behave as in the English search", () => {
 })
 
 test("a verb leads, and a thing never changes its first icon", () => {
-  assert.deepEqual(ids(find("移除文件")), ["minus-circle", "x"])
+  assert.deepEqual(ids(find("移除文件")), ["minus-circle", "file-x-2", "x"])
   assert.equal(ids(find("文件删除"))[0], "trash-2")
   assert.equal(ids(find("返回上一页"))[0], "arrow-left")
   for (const [verb, value] of Object.entries(small().action)) {
@@ -274,6 +274,14 @@ test("a pack that is wrong fails when the search is built, with a code and a fix
   for (const key of ["刪去", "Bell", "Ｂ", " 甲", "甲 ", "甲 乙"]) refuse("ICON_PACK_INVALID", { object: { [key]: "bell" } }, "no query can reach")
   refuse("ICON_PACK_INVALID", { object: { 删除: "bell" } }, "stands twice")
   refuse("ICON_PACK_INVALID", { alias: null }, "must be an object")
+  refuse("ICON_PACK_INVALID", { root: null }, "must be an object")
+  refuse("ICON_PACK_INVALID", { root: { 删掉: "trash-2" } }, "single Han character")
+  refuse("ICON_PACK_INVALID", { root: { a: "bell" } }, "single Han character")
+  refuse("ICON_PACK_INVALID", { root: { 刪: "trash-2" } }, "no query can reach")
+  refuse("ICON_PACK_INVALID", { root: { 删: "trash-2 trash-2" } }, "twice")
+  refuse("ICON_PACK_INVALID", { root: { 删: "nope" } }, '"nope"')
+  refuse("ICON_PACK_INVALID", { root: { 删: "" } }, "names no icon")
+  refuse("ICON_PACK_INVALID", { root: { 的: "bell" } }, "stands twice")
   refuse("ICON_PACK_INVALID", { alias: { 甲: "乙" } }, "not a term")
   refuse("ICON_PACK_INVALID", { alias: { 甲: "不" } }, "not a term")
   refuse("ICON_PACK_INVALID", { alias: { 甲: "乙", 乙: "删除" } }, "not a term")
@@ -392,16 +400,85 @@ test("every term, alias and icon of the zh-CN pack is reachable", () => {
   }
 })
 
+test("multi-span compound bridging resolves verb + object pairs with intervening words", () => {
+  for (const [query, first, expectedInTop2] of [
+    ["删除这个文件", "trash-2", "file-x-2"],
+    ["编辑当前文档", "pencil", "file-pen"],
+    ["新建一个文件夹", "folder-plus", "folder"],
+    ["打开那个文件夹", "folder-open", "folder"],
+    ["添加这个表情", "smile-plus", "smile"],
+    ["移除这个文件", "minus-circle", "file-x-2"],
+  ]) {
+    const res = zh(query)
+    assert.equal(res.status, "match", query)
+    assert.equal(ids(res)[0], first, `${query}: got ${ids(res).join(",")}`)
+    assert.ok(ids(res).slice(0, 2).includes(expectedInTop2), `${query}: expected ${expectedInTop2} in top 2, got ${ids(res).join(",")}`)
+  }
+})
+
+test("single-character root fallback handles productive Chinese variations and rejects unrelated noise", () => {
+  for (const [query, wantIds, wantKind] of [
+    ["删去", ["trash-2"], "root"],
+    ["查寻", ["search"], "root"],
+    ["往左翻", ["arrow-left", "chevron-left"], "root"],
+    ["朝右切换", ["arrow-right", "chevron-right"], "root"],
+    ["标星", ["star"], "root"],
+    ["改写", ["pencil"], "root"],
+    ["存好", ["save"], "root"],
+    ["锁住", ["lock"], "root"],
+    ["退回", ["arrow-left"], "action"],
+    ["停掉", ["circle-stop"], "root"],
+    ["关上", ["x"], "action"],
+    ["不是往左而是往右", ["arrow-right"], "root"],
+  ]) {
+    const res = zh(query)
+    assert.equal(res.status, "match", `${query}: ${res.status}`)
+    assert.ok(wantIds.includes(ids(res)[0]), `${query}: got ${ids(res)[0]}`)
+    assert.equal(res.matches[0].reasons[0].kind, wantKind, query)
+  }
+  for (const noiseQuery of [
+    "自行车", "披萨", "手机壳", "太阳能板", "充电电池", "咖啡杯", "耳机",
+    "地铁 ticket", "火星飞船 file", "存钱罐", "星巴克", "关羽", "上下班", "好看", "问好", "别删去",
+  ]) {
+    assert.deepEqual([zh(noiseQuery).status, ids(zh(noiseQuery))], ["no-match", []], noiseQuery)
+  }
+})
+
+test("broad single-term headline words backfill Top 3 related neighbors while multi-span phrases stay precise", () => {
+  for (const [word, topId] of [
+    ["搜索", "search"], ["提醒", "bell"], ["撤销", "rotate-ccw"], ["附件", "paperclip"],
+    ["返回", "arrow-left"], ["下载", "mac-app-download"], ["警告", "triangle-alert"], ["重试", "refresh-cw"],
+  ]) {
+    const res = zh(word)
+    assert.equal(res.status, "match", word)
+    assert.equal(res.matches.length, 3, `${word}: expected 3 matches, got ${res.matches.length}`)
+    assert.equal(res.matches[0].id, topId, word)
+    const related = res.matches.filter((m) => m.reasons[0]?.kind === "related")
+    assert.ok(related.length >= 1, `${word}: expected related backfill`)
+    for (const r of related) {
+      assert.ok(r.score <= res.matches[0].score * 0.62, `${word}: related score ${r.score} too high`)
+      assert.deepEqual(r.reasons, [{ kind: "related", term: word, via: "english" }])
+    }
+    assert.equal(zh(word, { limit: 1 }).matches.length, 1, `${word}: limit 1 respected`)
+  }
+  // Qualified multi-span phrases do not trigger broad backfill.
+  assert.deepEqual(ids(zh("撤销编辑")), ["rotate-ccw"])
+  // Contrast-page alignment terms resolve cleanly.
+  for (const [q, id] of [["上一个", "arrow-left"], ["下一个", "arrow-right"], ["安全警报", "shield-alert"], ["下载安全警告", "download-shield"]]) {
+    assert.equal(ids(zh(q))[0], id, q)
+  }
+})
+
 test("each fold of the zh-CN pack is clean and non-chained, and traditional text finds the same icons", () => {
   const pairs = Array.from(zhCN.fold.matchAll(/(.)(.)/gu), ([, from, to]) => [from, to])
-  const words = ["action", "light", "object", "choice", "missing", "alias"].flatMap((field) => Object.keys(zhCN[field]))
+  const words = ["action", "light", "object", "choice", "missing", "root", "alias"].flatMap((field) => Object.keys(zhCN[field]))
   const used = new Set([...words, ...zhCN.skip, ...zhCN.negate, ...zhCN.resume, ...zhCN.either].join(""))
   const sources = new Set(pairs.map(([from]) => from))
   assert.ok(pairs.length >= 450, `expected >= 450 Traditional->Simplified pairs, got ${pairs.length}`)
   assert.equal(sources.size, pairs.length, "duplicate source character in fold")
   assert.deepEqual(pairs.filter(([from, to]) => from === to || used.has(from) || sources.has(to)), [])
   const back = new Map(pairs.map(([from, to]) => [to, from]))
-  for (const word of words) assert.deepEqual(zh([...word].map((c) => back.get(c) ?? c).join("")), zh(word), word)
+  for (const word of words) if (!Object.hasOwn(zhCN.root, word)) assert.deepEqual(zh([...word].map((c) => back.get(c) ?? c).join("")), zh(word), word)
 })
 
 test("hardened zh-CN negative-state phrases, colloquial fillers, and IME homophones resolve cleanly", () => {
