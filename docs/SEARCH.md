@@ -149,13 +149,13 @@ A score is good for the order in one answer. It is not a probability, and you ca
 
 ### How a request is read
 
-1. The first 200 characters go through NFKC, small letters and the `fold` table. Spaces between Chinese characters are dropped.
-2. Without a Chinese character, abbreviations are written out and the English search answers. A row stays out when its only matched words have three letters or fewer and start no known word. So `ＡＢＣ` gives nothing.
-3. In Chinese text the longest known term is taken first, from left to right. `取消固定` is one term and not `取消`. English words go to the English search.
-4. After a word such as `不要`, terms are excluded up to a word such as `而是` or the end of the clause. `不删除文件` gives `no-match`.
-5. `还是`, `或` and `/` split the request into alternatives, and each keeps its best icon.
-6. The first verb leads. Things after it add up to 0.35 for an icon that they also name, and cannot change its first icon. With a light verb such as `添加`, or without a verb, the last thing leads: `添加附件` is the paperclip, and `图片文件夹` is a folder.
-7. A direct term counts 1, an alias or an English word 0.95, an abbreviation 0.9. The second and later icons of a term count 0.65. Unknown characters lower the score. Rows under 0.5 stay out, or under 0.4 when a verb leads.
+1. The first 200 characters go through NFKC, small letters and the `fold` table. Runs of whitespace collapse to one space and are trimmed before spaces between Chinese characters are dropped.
+2. Without a Chinese character, abbreviations are written out and the English search answers. A row stays out when its only matched words have three letters or fewer and start no known word, so `ＡＢＣ` gives nothing. Missing concepts such as `pause` or `redo` mark the status `weak` (keeping the English rows), and tied top scores on a `choice` alias such as `cancel` mark the status `ambiguous`. English-only queries do not parse `not` or `or` clauses.
+3. In Chinese text the longest known term is taken first, from left to right. `取消固定` is one term and not `取消`. English words go to the English search; an unknown Chinese prefix with only a non-action English noun drops to `no-match`.
+4. After a word such as `不要`, negated terms are excluded up to a `resume` word (`而是`, `要`, `只`) or punctuation. When a negated clause has a verb, only the verb is excluded so a resumed clause can still affirm a repeated object (`不是上传附件而是添加附件` gives `paperclip`). Without a verb, the negated object itself is excluded (`不要附件` gives `no-match`).
+5. `还是`, `或` and `/` split the request into alternatives, and each keeps its primary icon (a single verb governing two coordinated objects, such as `上传图片或视频`, stays one request; `附件还是搜索` stays `ambiguous`). Under a `category` filter, a demoted secondary icon far below the top score does not create false ambiguity.
+6. The first verb leads. Things after it add up to 0.30 for an icon that they also name, so a helper never ties or overtakes the primary icon. With a light verb such as `添加`, or without a verb, the last thing leads: `添加附件` is the paperclip, and `图片文件夹` is a folder.
+7. A direct term counts 1, an alias or an English word 0.95, an abbreviation 0.9. The second and later icons of a term count 0.65. Unknown characters lower the score (capped gently on action leads for conversational sentences, and kept strict after a standalone object so `手机壳` gives `no-match`). Rows under 0.5 stay out, or under 0.4 when a verb leads.
 8. The order is by score, then icons without `sameAs`, then ids by code point.
 
 There is no guess for a Chinese typing mistake, because one other character often makes another real word. Known mistakes such as `撤消` are aliases.

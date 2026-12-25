@@ -12,7 +12,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 
 ### Changed
 
-- The package grew from 141.4 kB to 154.7 kB packed. The engine and the pack are most of it. For that reason the limit for the archive went from 145,000 to 155,000 B. An app that does not import the new entries gets no byte more.
+- The package grew from 141.4 kB to 158.8 kB packed. The engine (`./search-packs`, 4,053 B gzip) and the hardened zh-CN pack (`./packs/zh-CN`, 8,895 B UTF-8 gzip / 9,622 B default ASCII gzip, including 505 Traditional-to-Simplified fold pairs, negative-state vocabulary, and IME homophones) are most of it. For that reason the archive limit moved from 145,000 B to 155,000 B for the initial pack draft and to 162,000 B for the hardened pack. An app that does not import the new entries gets no byte more.
 
 `./search`, `semantics.json` and `open-icons find` without `--lang` give the same results as in 0.2.0. No drawing changed.
 

@@ -12,7 +12,7 @@ What the library does at its borders, and what your code should do then. Each er
 | `ICON_SEMANTICS_INVALID` | the same | A record that you added has no title, an unknown category, a wrong type, or points at an id that does not exist. Or its `sameAs` names an icon that has a `sameAs` too | Fix the record that the message names. Build the index at start-up, so that this fails there and not at the first query |
 | `ICON_CATEGORY_UNKNOWN` | the search function, `open-icons find` | `category` is not in the data | Use an id from the list in the message |
 | `ICON_PACK_VERSION` | `createPackSearch` | A pack has no `schemaVersion: 1` | Pass the `default` export of the pack, not the module. Load the pack and the engine from the same version of the package |
-| `ICON_PACK_INVALID` | the same | A pack has a wrong type, an unknown or repeated id, an empty or repeated word, a word that `fold` or small letters would change, an odd `fold`, or an alias to a word that does not exist. Or `search` is not a function | Fix the word that the message names. Build the function at start-up, so that this fails there |
+| `ICON_PACK_INVALID` | the same | A pack has a wrong type (including `null` for `fold`, maps or lists, or non-string `locale`), an unknown or repeated id, an empty or repeated word, a word or abbreviation key that `fold` or small letters would change, a non-ASCII abbreviation expansion, an odd `fold`, or an alias to a word that does not exist. Or `search` is not a function | Fix the field or word that the message names. Build the function at start-up, so that this fails there |
 | `story-load-failed` | `onError` of a motion controller | `loadStory()` threw or rejected | Log it. The icon stays still and the page works. The next `play()` tries again |
 | `story-invalid` | the same | The loaded value has no `animate()` | Return `module.default`, not the module |
 | `story-threw` | the same | The story or one of its callbacks threw | Fix the story. The icon is already back at rest |
@@ -46,7 +46,7 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | Search for something that the catalog lacks | Gives the nearest icon, which is a wrong one. [How to see it](SEARCH.md#when-no-icon-fits) |
 | Search language | `./search`: English words, British and American. Words in other scripts work when you add them. `./search-packs` with `./packs/zh-CN`: Chinese too, also mixed with English |
 | Chinese search | Known words only. A new compound can be split at the wrong place. Of a longer sentence only the first verb counts. "Cannot delete" reads as "do not delete". [How it reads](SEARCH.md#how-a-request-is-read) |
-| English words with a pack | The same rows, but the short typing mistakes [stay out](SEARCH.md#how-a-request-is-read), and `pause` or `redo` give `weak` and name the missing concept |
+| English words with a pack | The same rows, but short 1–3 letter typo-only matches [stay out](SEARCH.md#how-a-request-is-read), `pause` or `redo` give `weak` and name the missing concept, tied `choice` aliases such as `cancel` give `ambiguous`, and English `not`/`or` clauses are not parsed |
 | Sprite scan | Inside a folder: files up to 2 MB of the [listed types](API.md#the-open-icons-command), and no links. The command prints what it left out. A file that you name has no such limit |
 | Sprite in another file | Same origin, as browsers ask for `<use>`. `--icon-stroke` needs `--css-stroke` |
 | Full `sprite.svg` | Primary drawings only: no 16 px masters and no `--icon-stroke` |
