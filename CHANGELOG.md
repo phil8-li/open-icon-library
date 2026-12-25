@@ -2,6 +2,20 @@
 
 What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists each drawing that a release added or changed. For the steps of an upgrade, read [docs/MIGRATION.md](docs/MIGRATION.md).
 
+## [0.3.0] - not released
+
+### Added
+
+- **Search with Chinese words.** `./search-packs` (`createPackSearch`) reads language packs on top of the English search, and `./packs/zh-CN` is the first one. It reads Simplified Chinese, traditional characters, and Chinese mixed with English. `open-icons find <words> --lang zh-CN` does the same in a terminal. You can write a pack of your own.
+- **An answer that says how sure it is.** `status` tells a match from an open question, a weak one and none. `reasons` say why an icon matched, `direction` whether it may flip, and `missing` names a concept that no icon shows, such as pause or redo.
+- Two error codes: `ICON_PACK_VERSION` and `ICON_PACK_INVALID`.
+
+### Changed
+
+- The package grew from 141.4 kB to 154.7 kB packed. The engine and the pack are most of it. For that reason the limit for the archive went from 145,000 to 155,000 B. An app that does not import the new entries gets no byte more.
+
+`./search`, `semantics.json` and `open-icons find` without `--lang` give the same results as in 0.2.0. No drawing changed.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

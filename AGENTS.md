@@ -15,7 +15,8 @@ A guide for a coding agent or a person who changes this repository. To only use 
 | `semantics.json` | The words for search | yes |
 | `history.json` | Digest of each drawing in each release | no: `build-history.mjs` writes it, and it is never rebuilt from nothing. One exception: the `deprecated` map of the open release ([steps](CONTRIBUTING.md#retire-an-icon)) |
 | `coverage.json`, `excluded.json` | Which concept has which icon, and what is left out | yes; `source` in `coverage.json` is generated |
-| `create-icon.mjs`, `stroke.mjs`, `sprite.mjs`, `search.mjs`, `motion.mjs` with their `.d.mts` | The runtime | yes |
+| `create-icon.mjs`, `stroke.mjs`, `sprite.mjs`, `search.mjs`, `search-packs.mjs`, `motion.mjs` with their `.d.mts` | The runtime | yes |
+| `packs/` | Words for search in other languages, one file for each language | yes |
 | `bin/` | The `open-icons` command | yes |
 | `icons/`, `react.mjs`, `react.d.mts`, `sprite.svg` | From `scripts/sync-assets.mjs` | never |
 | `inventory.json` | From `scripts/build-inventory.mjs` | never |
@@ -28,8 +29,8 @@ A guide for a coding agent or a person who changes this repository. To only use 
 
 ## Invariants
 
-- **I1** `./react`, `./icons/*`, `./stroke`, `./sprite`, `./search` and `./motion` read no network, file or storage, and send no usage data. Only the command touches files.
-- **I2** `./react`, `./icons/*` and `./motion` never import `./sprite` or `./search`. No runtime part imports a JSON file.
+- **I1** `./react`, `./icons/*`, `./stroke`, `./sprite`, `./search`, `./search-packs`, `./packs/*` and `./motion` read no network, file or storage, and send no usage data. Only the command touches files.
+- **I2** `./react`, `./icons/*` and `./motion` never import `./sprite`, `./search`, `./search-packs` or a pack. `./search` never imports `./search-packs`, and neither imports a pack. No runtime part imports a JSON file.
 - **I3** A story never removes, moves or re-inserts a node of the app. After it, the nodes and attributes are as the app left them.
 - **I4** Every id, React name, sprite id, `svg/` path, entry and JSON field of 0.1.0 stays. A second React name is the same object as the first.
 - **I5** Every master passes `check-optics.mjs`, or has one written exception for that one measured value.
@@ -70,9 +71,10 @@ node tools/aeo-gen.mjs
 | --- | --- | --- |
 | Runtime dependencies | 0 | review |
 | One icon, after minify and gzip | 695 B on both paths | `test/tree-shaking.test.mjs` |
-| `./motion`, `./search`, `./sprite`, `./stroke` | measured value plus 3% | the same |
+| `./motion`, `./search`, `./search-packs`, `./sprite`, `./stroke` | measured value plus 3% | the same |
+| A language pack, after minify and gzip | 6,144 B | the same |
 | Files in the archive that no entry reaches | 0 | `test/compat.test.mjs` |
-| Package archive | 145,000 B packed | `npm pack --dry-run`, by hand |
+| Package archive | 155,000 B packed. It was 145,000 B before the language packs, which need about 13,000 B | `test/compat.test.mjs`, `npm pack --dry-run` |
 | Core files of the landing page | 160 KiB | `check.mjs` |
 
 ## Add a feature
@@ -96,9 +98,10 @@ Follow the seven steps in [docs/HANDOFF.md](docs/HANDOFF.md#release). Do not pus
 - **Element order in a drawing.** Stories find parts by position. A reordered SVG passes most checks and moves the wrong part.
 - **One number in several files.** The archive size and the test count stand in `tools/entity.json`, `index.html`, `README.md` and `DESIGN.md`. A test compares the first two; look at the others yourself. The README is inside the archive, so an edit of it can change the size.
 - **The packed size depends on the npm version.** The published number is from npm 11 with Node.js 24.
+- **A static import in `bin/find.mjs`.** The packs load only with `--lang`. Keep the literal `import()` there: a test runs the command without them.
 - **`--check` says "old" in `aeo-gen`** after an edit of `index.html`: the generator owns blocks in that file.
 - **Fake DOMs in tests.** `motion.mjs` needs more DOM methods than it looks. See [docs/MIGRATION.md](docs/MIGRATION.md#a-fake-dom-in-your-tests).
 - **A performance test on a busy machine.** Compare CPU time or paired runs. Do not tune a constant for one slow run.
-- **`blind.tsv` is a guard, not a training set.** New requests go to `tuning.tsv`.
+- **`blind.tsv` is a guard, not a training set.** New requests go to `tuning.tsv`. The same holds for `zh-blind.tsv` and `zh-tuning.tsv`: do not read the first one to write a pack.
 
 Use made-up or openly licensed data. Do not write private addresses or local paths into the repository.

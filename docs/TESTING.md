@@ -26,6 +26,7 @@ The downgrade rehearsal needs commit `7a5bd00` in your clone. In a shallow clone
 | Props, sizes, line widths, ARIA, mirroring | `test/react-runtime.test.mjs`, `test/hardening.test.mjs`, `test/stroke.test.mjs` |
 | Sprite builder and command | `test/sprite.test.mjs` |
 | Search quality, limits, hostile input | `test/search.test.mjs` |
+| Language packs: wrong packs, negation, alternatives, missing concepts, same English results | `test/search-packs.test.mjs` |
 | Stories: clock, pause, errors, clean-up | `test/motion.test.mjs` |
 | Stories: what your app changes in the meantime | `test/motion-host.test.mjs` |
 | Release record, Lucide credit, same bytes from a clean build | `test/history.test.mjs` |
