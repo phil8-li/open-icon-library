@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderConfusions } from "./tools/build-confusions.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)));
 const JSON_MODE = process.argv.includes("--json");
@@ -78,10 +79,12 @@ function parseCssBlockVars(css, selectorRe) {
   return vars;
 }
 
+const SITE_PAGES = ["index.html", "site/animated.html", "site/directions.html", "site/confusions.html", "compare/index.html"];
+const SITE_STYLES = ["site/styles/sheet.css", "site/styles/confusions.css", "site/landing/styles.css"];
+
 function checkMetadata() {
-  const pages = ["index.html", "site/animated.html", "site/directions.html", "compare/index.html"];
   const errs = [];
-  for (const rel of pages) {
+  for (const rel of SITE_PAGES) {
     if (!exists(rel)) {
       errs.push(`${rel}: missing`);
       continue;
@@ -106,6 +109,13 @@ function checkMetadata() {
     }
   }
 
+  if (exists("site/confusions.html")) {
+    const page = read("site/confusions.html");
+    if (page !== renderConfusions()) errs.push("site/confusions.html: run node tools/build-confusions.mjs");
+    if (/<script\b/i.test(page) || !page.includes('name="robots" content="noindex, follow"')) {
+      errs.push("site/confusions.html: expected script-free, noindex page");
+    }
+  }
   const idx = read("index.html");
   const canonical = idx.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1];
   const ogUrl = idx.match(/<meta[^>]*property="og:url"[^>]*content="([^"]+)"/i)?.[1];
@@ -131,13 +141,12 @@ function checkMetadata() {
   const sheets = [...idx.matchAll(/<link[^>]*rel="stylesheet"/gi)].length;
   if (sheets > 2) errs.push(`index.html: ${sheets} stylesheets (max 2)`);
 
-  record("html-metadata", errs.length === 0, errs.length ? errs.join("; ") : "4 pages valid, AEO markers present");
+  record("html-metadata", errs.length === 0, errs.length ? errs.join("; ") : `${SITE_PAGES.length} pages valid, AEO markers present`);
 }
 
 function checkHeadings() {
-  const pages = ["index.html", "site/animated.html", "site/directions.html", "compare/index.html"];
   const errs = [];
-  for (const rel of pages) {
+  for (const rel of SITE_PAGES) {
     if (!exists(rel)) continue;
     const html = stripHtmlNoise(read(rel));
     const levels = [...html.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
@@ -153,9 +162,8 @@ function checkHeadings() {
 }
 
 function checkA11y() {
-  const pages = ["index.html", "site/animated.html", "site/directions.html", "compare/index.html"];
   const errs = [];
-  for (const rel of pages) {
+  for (const rel of SITE_PAGES) {
     if (!exists(rel)) continue;
     const raw = read(rel);
     const html = stripHtmlNoise(raw);
@@ -187,7 +195,7 @@ function checkA11y() {
 
 function checkLocalRefs() {
   const errs = [];
-  const htmlPages = ["index.html", "site/animated.html", "site/directions.html", "site/sticker-sheet.html", "compare/index.html"];
+  const htmlPages = [...SITE_PAGES, "site/sticker-sheet.html"];
   let checked = 0;
 
   for (const rel of htmlPages) {
@@ -227,7 +235,7 @@ function checkLocalRefs() {
     }
   }
 
-  for (const rel of ["site/styles/tokens.css", "site/styles/sheet.css", "site/landing/styles.css"]) {
+  for (const rel of ["site/styles/tokens.css", ...SITE_STYLES]) {
     if (!exists(rel)) continue;
     const css = read(rel).replace(/\/\*[\s\S]*?\*\//g, "");
     const dir = path.dirname(path.join(ROOT, rel));
@@ -294,7 +302,7 @@ function checkDesignTokens() {
     }
   }
 
-  for (const rel of ["site/styles/sheet.css", "site/landing/styles.css"]) {
+  for (const rel of SITE_STYLES) {
     const clean = read(rel).replace(/\/\*[\s\S]*?\*\//g, "");
     const hexes = [...clean.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0]);
     if (hexes.length > 0) errs.push(`${rel}: raw hex outside token owner (${[...new Set(hexes)].join(", ")})`);
@@ -358,7 +366,7 @@ function checkFamilyUniqueness(dir) {
 
 function checkAntiPatterns() {
   const errs = [];
-  for (const rel of ["site/styles/tokens.css", "site/styles/sheet.css", "site/landing/styles.css"]) {
+  for (const rel of ["site/styles/tokens.css", ...SITE_STYLES]) {
     const css = read(rel).replace(/\/\*[\s\S]*?\*\//g, "");
     if (/\b100vw\b/.test(css)) errs.push(`${rel}: uses 100vw`);
     if (/\b100vh\b/.test(css)) errs.push(`${rel}: uses 100vh`);
@@ -395,12 +403,11 @@ function findBannedTerms(text) {
 function checkForbiddenStrings() {
   const errs = [];
   const files = [
-    "index.html", "index.md", "setup.md", "llms.txt", "robots.txt", "sitemap.xml",
-    "compare/index.html", "DESIGN.md", "CONTRIBUTING.md",
-    "site/animated.html", "site/animated.mjs", "site/directions.html", "site/directions.mjs",
+    ...SITE_PAGES, "index.md", "setup.md", "llms.txt", "robots.txt", "sitemap.xml",
+    "DESIGN.md", "CONTRIBUTING.md",
+    "site/animated.mjs", "site/directions.mjs", "tools/build-confusions.mjs",
     "site/sticker-sheet.html", "site/sticker-sheet.mjs", "site/catalog-meta.mjs", "site/server.mjs",
-    "site/styles/tokens.css", "site/styles/sheet.css",
-    "site/landing/styles.css", "site/landing/app.js",
+    "site/styles/tokens.css", ...SITE_STYLES, "site/landing/app.js",
   ];
   const patterns = [
     { name: "local-path", re: /(?:\/Users\/|\/home\/)[A-Za-z0-9_.-]+/ },
@@ -417,7 +424,7 @@ function checkForbiddenStrings() {
     const banned = findBannedTerms(text);
     if (banned.length) errs.push(`${rel}: matched private name or codename (${banned.join(", ")})`);
   }
-  for (const rel of ["index.html", "site/animated.html", "site/directions.html", "compare/index.html"]) {
+  for (const rel of SITE_PAGES) {
     if (!exists(rel)) continue;
     const vis = stripHtmlNoise(read(rel));
     if (/\bL-(?:0[9]|[1-5]\d|6[0-2])\b/.test(vis)) errs.push(`${rel}: leaked rubric code`);
