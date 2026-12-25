@@ -6,7 +6,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 
 - **Canonical website:** https://phil8-li.github.io/open-icon-library/
 - **Source repository (MIT):** https://github.com/phil8-li/open-icon-library
-- **Package name:** `@phil8-li/open-icon-library` (v0.2.0, not published on the public npm registry)
+- **Package name:** `@phil8-li/open-icon-library` (v0.3.0, not published on the public npm registry)
 - **Compare tools & FAQ:** [https://phil8-li.github.io/open-icon-library/compare/](https://phil8-li.github.io/open-icon-library/compare/) ([Markdown](https://phil8-li.github.io/open-icon-library/compare/index.md))
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-icon-library/setup.md](https://phil8-li.github.io/open-icon-library/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)

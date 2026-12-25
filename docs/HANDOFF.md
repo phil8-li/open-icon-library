@@ -4,7 +4,7 @@ For the next maintainer. The rules are in [AGENTS.md](../AGENTS.md), the reasons
 
 ## State
 
-- `package.json` says 0.2.0, and its release is closed in `history.json`. The next change of a drawing needs a higher version.
+- `package.json` says 0.3.0, and its release is open in `history.json`. 0.2.0 and 0.1.0 are closed. The install pin still names a 0.2.0 commit.
 - Nothing is on the npm registry and there is no release tag for 0.2.0. Users install a commit.
 - The site deploys from `main` with `.github/workflows/pages.yml`. `.github/workflows/test.yml` runs the checks on Node.js 22, 24 and 26.
 
