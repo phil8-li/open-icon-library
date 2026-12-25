@@ -5,7 +5,7 @@
 - **Canonical website:** https://phil8-li.github.io/open-icon-library/
 - **Source repository:** https://github.com/phil8-li/open-icon-library
 - **Concise index:** https://phil8-li.github.io/open-icon-library/llms.txt
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ---
 
@@ -23,7 +23,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Verified library facts
 
@@ -135,15 +135,15 @@ All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` 
 - [GitHub repository](https://github.com/phil8-li/open-icon-library)
 - [Contributing guide](https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md)
 - [Issue tracker](https://github.com/phil8-li/open-icon-library/issues)
-- [Open Design System](https://github.com/phil8-li/open-design-system)
-- [Open Illustration](https://github.com/phil8-li/open-illustration)
-- [Open Note Editor](https://github.com/phil8-li/open-note-editor)
+- [Open Design System](https://phil8-li.github.io/open-design-system/)
+- [Open Illustration](https://phil8-li.github.io/open-illustration/)
+- [Open Note Editor](https://phil8-li.github.io/open-note-editor/)
 
 ---
 
 # Set up Open Icon Library
 
-For humans and AI coding agents. Someone asked you to install, use, or run **Open Icon Library** (`@phil8-li/open-icon-library`), maintained by Haoyang (Phil) Li (`phil8-li`).
+For humans and AI coding agents. Someone asked you to install, use, or run **Open Icon Library** (`@phil8-li/open-icon-library`), maintained by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
 **Agent instructions:**
 - Execute the steps in order.
@@ -154,7 +154,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-24
+- Last updated: 2026-12-25
 
 ## 1. Check prerequisites
 
@@ -305,14 +305,14 @@ Open:
 
 # Compare Open Icon Library with peer icon libraries
 
-> Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 19 compact 16 px masters, a combined SVG sprite, and 208 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
+> Open Icon Library is an open-source monochrome SVG and React icon library by Phil Li (Haoyang Li), released under the MIT License. It ships 175 master glyphs, 19 compact 16 px masters, a combined SVG sprite, and 208 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-icon-library/compare/
 - **Homepage:** https://phil8-li.github.io/open-icon-library/
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## How Open Icon Library compares with peer icon libraries
 

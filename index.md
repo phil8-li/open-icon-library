@@ -12,7 +12,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Verified library facts
 
@@ -124,6 +124,6 @@ All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` 
 - [GitHub repository](https://github.com/phil8-li/open-icon-library)
 - [Contributing guide](https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md)
 - [Issue tracker](https://github.com/phil8-li/open-icon-library/issues)
-- [Open Design System](https://github.com/phil8-li/open-design-system)
-- [Open Illustration](https://github.com/phil8-li/open-illustration)
-- [Open Note Editor](https://github.com/phil8-li/open-note-editor)
+- [Open Design System](https://phil8-li.github.io/open-design-system/)
+- [Open Illustration](https://phil8-li.github.io/open-illustration/)
+- [Open Note Editor](https://phil8-li.github.io/open-note-editor/)

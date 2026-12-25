@@ -1,13 +1,13 @@
 # Compare Open Icon Library with peer icon libraries
 
-> Open Icon Library is an open-source monochrome SVG and React icon library by Haoyang (Phil) Li (phil8-li), released under the MIT License. It ships 175 master glyphs, 19 compact 16 px masters, a combined SVG sprite, and 208 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
+> Open Icon Library is an open-source monochrome SVG and React icon library by Phil Li (Haoyang Li), released under the MIT License. It ships 175 master glyphs, 19 compact 16 px masters, a combined SVG sprite, and 208 tree-shakable React exports, alongside repository-only animated stories and authoring skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-icon-library/compare/
 - **Homepage:** https://phil8-li.github.io/open-icon-library/
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## How Open Icon Library compares with peer icon libraries
 

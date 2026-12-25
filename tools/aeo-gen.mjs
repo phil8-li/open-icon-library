@@ -139,12 +139,14 @@ function buildCoreGraphNodes(entity, dateModified) {
   const authorId = `${base}#author`
   const siteId = `${base}#website`
   const appId = `${base}#software`
+  const sourceId = `${base}#source-code`
 
   return {
     base,
     authorId,
     siteId,
     appId,
+    sourceId,
     author: {
       "@type": entity.owner.type,
       "@id": authorId,
@@ -185,6 +187,21 @@ function buildCoreGraphNodes(entity, dateModified) {
       sameAs: entity.sameAs,
       dateModified,
     },
+    sourceCode: {
+      "@type": "SoftwareSourceCode",
+      "@id": sourceId,
+      name: entity.name,
+      description: entity.description,
+      codeRepository: entity.codeRepository,
+      programmingLanguage: entity.programmingLanguage,
+      license: entity.license,
+      version: entity.softwareVersion,
+      runtimePlatform: entity.softwareRequirements,
+      targetProduct: { "@id": appId },
+      author: { "@id": authorId },
+      url: base,
+      dateModified,
+    },
   }
 }
 
@@ -200,6 +217,7 @@ function buildHomeJsonLd(html, entity, dateModified) {
       core.author,
       core.website,
       { ...core.app, description: desc },
+      { ...core.sourceCode, description: desc },
       {
         "@type": "WebPage",
         "@id": pageId,
@@ -360,9 +378,9 @@ function buildIndexMd(entity, icons, dateModified) {
     `- [GitHub repository](${entity.codeRepository})`,
     `- [Contributing guide](${entity.codeRepository}/blob/main/CONTRIBUTING.md)`,
     `- [Issue tracker](${entity.issuesUrl})`,
-    "- [Open Design System](https://github.com/phil8-li/open-design-system)",
-    "- [Open Illustration](https://github.com/phil8-li/open-illustration)",
-    "- [Open Note Editor](https://github.com/phil8-li/open-note-editor)",
+    "- [Open Design System](https://phil8-li.github.io/open-design-system/)",
+    "- [Open Illustration](https://phil8-li.github.io/open-illustration/)",
+    "- [Open Note Editor](https://phil8-li.github.io/open-note-editor/)",
     "",
   ]
   return lines.join("\n")
@@ -373,7 +391,7 @@ function buildSetupMd(entity, dateModified) {
   return [
     `# Set up ${entity.name}`,
     "",
-    `For humans and AI coding agents. Someone asked you to install, use, or run **${entity.name}** (\`${entity.packageName}\`), maintained by ${entity.owner.name} (\`${entity.owner.alternateName}\`).`,
+    `For humans and AI coding agents. Someone asked you to install, use, or run **${entity.name}** (\`${entity.packageName}\`), maintained by [${entity.owner.name}](${entity.owner.url}) (${entity.owner.alternateName}, \`${entity.owner.handle}\`).`,
     "",
     "**Agent instructions:**",
     "- Execute the steps in order.",
@@ -538,7 +556,7 @@ function buildLlmsTxt(entity) {
     "",
     "## Core technical facts",
     "",
-    `- **Owner & repository:** ${entity.owner.name} (\`${entity.owner.alternateName}\`) — ${entity.codeRepository}`,
+    `- **Owner & repository:** [${entity.owner.name}](${entity.owner.url}) (${entity.owner.alternateName}, \`${entity.owner.handle}\`) — ${entity.codeRepository}`,
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npm; install via \`${entity.installCommand}\`).`,
     `- **Static assets:** ${c.masterSvgs} master SVGs + ${c.compactMasters} compact 16 px masters, ${c.spriteSymbols} sprite symbols (\`sprite.svg\` + \`./sprite\` / \`open-icons sprite\`), ${c.viewBox24}/${c.masterSvgs} on \`0 0 24 24\` viewBox, ${c.stroked2u}/${c.strokedGlyphs} stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.`,
     `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " All 175 names match across SVG, sprite, and React."}`,
@@ -612,6 +630,7 @@ function buildCompareJsonLd(entity, dateModified) {
         core.author,
         core.website,
         core.app,
+        core.sourceCode,
         {
           "@type": "WebPage",
           "@id": pageId,
@@ -1433,7 +1452,7 @@ ${faqHtml}
         </ul>
       </div>
       <div class="footer-meta">
-        <span>${escapeHtml(entity.name)} by ${escapeHtml(entity.owner.name)} · <a href="${escapeHtml(entity.codeRepository)}/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Lucide (ISC) and Feather (MIT) notices in <a href="${escapeHtml(entity.codeRepository)}/blob/main/LICENSE-lucide.txt" target="_blank" rel="noopener">LICENSE-lucide.txt</a></span>
+        <span>${escapeHtml(entity.name)} by <a href="${escapeHtml(entity.owner.url)}" target="_blank" rel="noopener">${escapeHtml(entity.owner.name)}</a> (${escapeHtml(entity.owner.alternateName)}) · <a href="${escapeHtml(entity.codeRepository)}/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Lucide (ISC) and Feather (MIT) notices in <a href="${escapeHtml(entity.codeRepository)}/blob/main/LICENSE-lucide.txt" target="_blank" rel="noopener">LICENSE-lucide.txt</a></span>
         <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
       </div>
     </div>
