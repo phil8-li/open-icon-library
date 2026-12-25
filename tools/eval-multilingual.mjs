@@ -23,12 +23,13 @@ const pairs = `
 聯联 脅胁 腦脑 舊旧 號号 裝装 製制 複复 覽览 記记 設设 詞词 詢询 試试 話话 詳详 認认 語语 誤误 說说
 調调 請请 證证 讀读 變变 貝贝 貼贴 資资 賬账 贊赞 軟软 載载 輪轮 輸输 轉转 迴回 這这 進进 過过 選选
 郵邮 針针 鈴铃 鉛铅 銷销 錄录 錯错 鎖锁 鏡镜 鐺铛 門门 閉闭 開开 間间 閱阅 關关 隊队 隨随 險险 雙双
-離离 雲云 電电 頁页 頂顶 順顺 預预 頭头 題题 顯显 風风 飛飞 驗验 點点 齒齿 尋寻 編编 輯辑 陰阴 檯台 麼么 視视 頻频 暫暂 論论 評评 連连 絡络 鍵键`;
+離离 雲云 電电 頁页 頂顶 順顺 預预 頭头 題题 顯显 風风 飛飞 驗验 點点 齒齿 尋寻 編编 輯辑 陰阴 檯台 麼么 視视 頻频 暫暂 論论 評评 連连 絡络 鍵键 啟启 夾夹 愛爱 換换 曆历 畫画 絨绒 訊讯 護护`;
 const simplified = new Map(pairs.trim().split(/\s+/).map((pair) => [...pair]));
 const aliases = new Map(Object.entries({
   cfg: "config", configuration: "config", configure: "config", settnigs: "settings", hist: "history",
   msg: "message", err: "error", notif: "notification", notify: "notification", dir: "directory",
   doc: "document", dl: "download", ul: "upload", prev: "previous", del: "delete", rm: "remove",
+  img: "image", mic: "microphone", nav: "navigation", cmd: "command", stats: "statistics", sync: "synchronize",
 }).map(([abbr, word]) => [stem(abbr), stem(word)]));
 const fold = (s) => [...s.normalize("NFKC").toLowerCase()].map((c) => simplified.get(c) ?? c).join("");
 
@@ -51,9 +52,14 @@ function roots(rows) {
   return keys;
 }
 
+export function findOverlap(a, b) {
+  const excluded = roots(a);
+  return [...roots(b)].filter((word) => excluded.has(word)).sort();
+}
+
 export function checkSeparation(blind, other) {
   const excluded = roots(blind);
-  const shared = [...roots(other)].filter((word) => excluded.has(word));
+  const shared = [...roots(other)].filter((word) => excluded.has(word)).sort();
   assert.deepEqual(shared, [], `Holdout collision: ${shared.join(", ")}`);
   return excluded.size;
 }
@@ -61,7 +67,7 @@ export function checkSeparation(blind, other) {
 function read(name) {
   const rows = parseLines(fixture(`zh-${name}`)).map((line) => {
     const fields = line.split("\t");
-    const negative = name === "unrelated";
+    const negative = name.startsWith("unrelated");
     const contrast = name === "confusions";
     assert.equal(fields.length, negative ? 2 : 5, line);
     const [task, query, ids, family, terms] = negative ? [fields[0], fields[1], "-", fields[0], ""]
@@ -110,6 +116,7 @@ function controls() {
   const data = (query) => [{ query }];
   for (const [a, b] of [
     ["下載", "请下 载"], ["回覆", "回复"], ["搜尋", "搜寻"], ["編輯", "编辑"],
+    ["開啟", "开启"], ["資料夾", "资料夹"], ["發送訊息", "发送讯息"],
     ["ＣＯＰＹ", "copies"], ["notif", "notification"], ["notif", "notified"], ["cfg", "configurations"],
   ]) {
     assert.throws(() => checkSeparation(data(a), data(b)), /Holdout collision/);
@@ -185,6 +192,43 @@ export function evaluateMultilingual(makeSearch = baseline) {
   assert.ok(unrelated.length >= 36 && probes.filter((r) => r.family === "headline").length === 8);
   const tuning = existsSync(fixture("zh-tuning")) ? read("tuning") : [];
   const excludedRoots = checkSeparation(blind, [...probes, ...confusions, ...rawUnrelated, ...supplemental, ...tuning]);
+  const hasV2 = existsSync(fixture("zh-blind-v2")) && existsSync(fixture("zh-unrelated-v2"));
+  let blindV2 = [];
+  let unrelatedV2 = [];
+  let v2Separation = null;
+  let v2DisjointMask = [];
+  if (hasV2) {
+    const v2Digest = digest(["blind-v2", "unrelated-v2"].map((name) =>
+      readFileSync(fixture(`zh-${name}`), "utf8").replaceAll("\r\n", "\n")));
+    assert.equal(v2Digest, "18e705220e56418cc66162b5f63d68330b322bc6b98f00e1ebaf99547822e1f3", "Frozen v2 fixtures changed");
+    blindV2 = read("blind-v2");
+    unrelatedV2 = read("unrelated-v2");
+    assert.ok(blindV2.length >= 130 && blindV2.every((r) => r.want.length));
+    assert.ok(unrelatedV2.length >= 36 && unrelatedV2.every((r) => !r.want.length));
+    const priorQueries = new Set([...rawBlind, ...probes, ...confusions, ...rawUnrelated].map((r) => r.query));
+    const v2All = [...blindV2, ...unrelatedV2];
+    assert.equal(new Set(v2All.map((r) => r.query)).size, v2All.length, "Duplicate query between blind-v2 and unrelated-v2");
+    const dupes = v2All.map((r) => r.query).filter((q) => priorQueries.has(q));
+    assert.deepEqual(dupes, [], `Duplicate v2 query in prior panel: ${dupes.join(", ")}`);
+    const v2Roots = checkSeparation(blindV2, unrelatedV2);
+    const tuningQueries = new Set(tuning.map((r) => r.query));
+    const dupesWithTuning = v2All.map((r) => r.query).filter((q) => tuningQueries.has(q));
+    const tuningRootSet = roots(tuning);
+    const sharedWithTuning = findOverlap(blindV2, tuning);
+    v2DisjointMask = blindV2.map((row) => !tuningQueries.has(row.query) && ![...roots([row])].some((key) => tuningRootSet.has(key)));
+    v2Separation = {
+      fixtureDigest: v2Digest,
+      blindV2Count: blindV2.length,
+      unrelatedV2Count: unrelatedV2.length,
+      blindV2Roots: v2Roots,
+      tuningRows: tuning.length,
+      duplicateQueriesWithTuning: dupesWithTuning,
+      sharedRootsWithTuning: sharedWithTuning,
+      disjointFromTuningCount: v2DisjointMask.filter(Boolean).length,
+      disjointFromUnrelatedV2: true,
+      duplicateQueriesAcrossStage1Panels: 0,
+    };
+  }
   const english = ["tuning", "blind"].flatMap((task) => parseQueryTsv(fixture(task)).map(({ query, ids }) =>
     ({ task, query, want: ids, rivals: [], family: "english" })));
   for (const { query, right, wrong } of parseConfusionsTsv(fixture("confusions"))) {
@@ -194,7 +238,10 @@ export function evaluateMultilingual(makeSearch = baseline) {
   const expected = english.map(({ query }) => [query, idsOf(reference(query, { limit: 50 }))]);
   const englishDigest = digest(expected);
   assert.equal(englishDigest, "2e2308b8111dbc6a03bca92a2ec7f6120ecef2605bbae31884d709b544d68c14", "English reference changed");
-  const sets = { probes, blind, unrelated, confusions, english, supplemental, bar };
+  const sets = {
+    probes, blind, unrelated, confusions, english, supplemental, bar,
+    ...(hasV2 ? { blindV2, unrelatedV2 } : {}),
+  };
   const all = Object.values(sets).flat();
   const fixed = makeSearch();
   const results = all.map((row) => observe(fixed, row));
@@ -203,7 +250,7 @@ export function evaluateMultilingual(makeSearch = baseline) {
   for (const i of order) assert.deepEqual(observe(shuffled, all[i]), results[i], `Order dependence: ${all[i].query}`);
   const report = {
     synthetic: true, labels: "合成评测，非人工标注", controls: controls(),
-    separation: { fixtureDigest, strictDigest, excludedRoots, tuningRows: tuning.length, sharedRoots: 0 },
+    separation: { fixtureDigest, strictDigest, excludedRoots, tuningRows: tuning.length, sharedRoots: 0, ...(v2Separation ? { v2: v2Separation } : {}) },
     determinism: { seed, order, checked: results.length, fixedEqualsShuffled: true },
     englishDigest, englishOrderingRegressions: [], sets: {},
   };
@@ -217,6 +264,7 @@ export function evaluateMultilingual(makeSearch = baseline) {
   report.diagnostics = {
     rawBlind: score([...report.sets.blind.rows, ...report.sets.supplemental.rows]),
     rawUnrelated: score([...report.sets.unrelated.rows, ...report.sets.bar.rows]),
+    ...(hasV2 ? { blindV2DisjointFromTuning: score(report.sets.blindV2.rows.filter((_, i) => v2DisjointMask[i])) } : {}),
   };
   report.sets.english.rows.forEach(({ query, ids }, i) => {
     if (JSON.stringify(ids) !== JSON.stringify(expected[i][1])) report.englishOrderingRegressions.push({ query, expected: expected[i][1], ids });
