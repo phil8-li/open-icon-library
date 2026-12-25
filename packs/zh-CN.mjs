@@ -1,10 +1,10 @@
-// Simplified Chinese words for createPackSearch. Traditional characters are folded, and words that differ by region are aliases.
-// Each line of a table has the icons or the term first, best first, and then the words for them.
+// Simplified Chinese words for createPackSearch.
+// A line of a table has the icons, best first, or the term. Then come the words for them.
 const words = (table) =>
   Object.fromEntries(
     table.trim().split("\n").flatMap((line) => {
-      const [target, list] = line.trim().split(":");
-      return list.trim().split(" ").map((word) => [word, target]);
+      const [target, list] = line.split(": ");
+      return list.split(" ").map((word) => [word, target]);
     })
   );
 

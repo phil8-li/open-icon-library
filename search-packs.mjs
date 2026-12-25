@@ -1,5 +1,4 @@
-// Search in other languages, on top of createIconSearch. Imports nothing: the app passes the English search and the packs.
-// No I/O, no clock, no global state, and no function that depends on the locale of the system.
+// Search in other languages, on top of createIconSearch. Imports nothing.
 
 const HAN = /[\u3400-\u9fff]/;
 const STOP = /[,.;!?。]/;
@@ -9,7 +8,7 @@ const ICONS = ["action", "light", "object", "choice", "missing"];
 const LISTS = ["skip", "negate", "resume", "either"];
 
 const LATER = 0.65; // The second and later icons of a term.
-const REST = 0.35; // What all terms after the leading one can add. LATER + REST * 0.8 < 1, so they cannot change its first icon.
+const REST = 0.35; // The most that all other terms add. LATER + REST * 0.8 < 1, so they never change the first icon.
 const VIA = { alias: 0.95, english: 0.95, abbreviation: 0.9 };
 
 const fail = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code });
@@ -25,7 +24,7 @@ const normalize = (text, fold) =>
 
 function readFold(value, bad) {
   const chars = typeof value === "string" ? Array.from(value) : [""];
-  if (chars.length % 2) throw bad('"fold" must be a string of character pairs: the character to replace, then its replacement');
+  if (chars.length % 2) throw bad('"fold" must be a string of character pairs');
   const fold = new Map();
   for (let i = 0; i < chars.length; i += 2) if (!fold.has(chars[i])) fold.set(chars[i], chars[i + 1]);
   return fold;
@@ -38,10 +37,10 @@ function compile(icons, packs) {
   const short = new Map();
   const read = packs.map((pack) => {
     if (!isObj(pack) || pack.schemaVersion !== 1) {
-      throw fail("ICON_PACK_VERSION", "A pack must have schemaVersion 1; pass the default export of a pack from the same version of the package.");
+      throw fail("ICON_PACK_VERSION", "Pass the default export of a pack with schemaVersion 1.");
     }
     const bad = (what) => fail("ICON_PACK_INVALID", `Pack "${String(pack.locale)}": ${what}.`);
-    if (typeof pack.locale !== "string" || !pack.locale) throw bad('"locale" must be a language tag such as "zh-CN"');
+    if (typeof pack.locale !== "string" || !pack.locale) throw bad('"locale" must be a tag such as "zh-CN"');
     const own = readFold(pack.fold ?? "", bad);
     for (const [from, to] of own) if (!fold.has(from)) fold.set(from, to);
     return { pack, bad, own };
@@ -50,10 +49,9 @@ function compile(icons, packs) {
   for (const { pack, bad, own } of read) {
     const seen = new Set();
     const add = (field, term, value) => {
-      if (typeof term !== "string" || !term.trim()) throw bad(`"${field}" has an empty term; remove it or write the word`);
-      if (normalize(term, own) !== term || term.trim() !== term) {
-        throw bad(`no query can reach "${term}" in "${field}"; write it as "${normalize(term, own).trim()}", in lower case and after "fold"`);
-      }
+      if (typeof term !== "string" || !term.trim()) throw bad(`"${field}" has an empty term; remove it`);
+      const plain = normalize(term, own).trim();
+      if (plain !== term) throw bad(`no query can reach "${term}"; write "${plain}"`);
       if (seen.has(term)) throw bad(`"${term}" stands twice; keep it in one field`);
       seen.add(term);
       const key = normalize(term, fold); // The fold of another pack can change it.
@@ -62,16 +60,15 @@ function compile(icons, packs) {
     const entries = (field) => {
       const map = pack[field] ?? {};
       if (!isObj(map)) throw bad(`"${field}" must be an object`);
-      return Object.entries(map).map(([term, value]) => {
-        if (typeof value !== "string") throw bad(`"${term}" in "${field}" must have a string`);
-        return [term, value];
-      });
+      const list = Object.entries(map);
+      for (const [term, value] of list) if (typeof value !== "string") throw bad(`"${term}" must have a string`);
+      return list;
     };
     for (const kind of ICONS) {
       for (const [term, value] of entries(kind)) {
         const ids = value.split(" ").filter(Boolean);
-        if (!ids.length && kind !== "missing") throw bad(`"${term}" in "${kind}" names no icon; add an id, or move it to "missing"`);
-        if (new Set(ids).size < ids.length) throw bad(`"${term}" names an icon twice; name each id once`);
+        if (!ids.length && kind !== "missing") throw bad(`"${term}" in "${kind}" names no icon; use "missing"`);
+        if (new Set(ids).size < ids.length) throw bad(`"${term}" names an icon twice; keep one`);
         const unknown = ids.find((id) => !icons.has(id));
         if (unknown !== undefined) throw bad(`"${term}" names the unknown icon "${unknown}"; use an id from the catalog`);
         add(kind, term, { kind, term, ids });
@@ -82,15 +79,14 @@ function compile(icons, packs) {
       if (!Array.isArray(list)) throw bad(`"${kind}" must be an array of words`);
       for (const term of list) add(kind, term, { kind, term, ids: [] });
     }
-    // An alias can name a term of a pack before this one. An alias of an alias is refused.
     const aliases = entries("alias").map(([from, to]) => {
       const hit = terms.get(normalize(to, fold));
-      if (!hit || !ICONS.includes(hit.kind)) throw bad(`the alias "${from}" points at "${to}", which is not a term with icons; name an existing term`);
+      if (!hit || !ICONS.includes(hit.kind)) throw bad(`the alias "${from}" points at "${to}", which is not a term; name one that exists`);
       return [from, { ...hit, from, via: "alias" }];
     });
     for (const [from, value] of aliases) add("alias", from, value);
     for (const [from, to] of entries("abbreviation")) {
-      if (WORD.exec(from)?.[0] !== from || !to.trim()) throw bad(`the abbreviation "${from}" needs small Latin letters or digits, and an English word`);
+      if (WORD.exec(from)?.[0] !== from || !to.trim()) throw bad(`"${from}" needs a-z or 0-9, and an English word`);
       if (!short.has(from)) short.set(from, to);
     }
   }
@@ -100,7 +96,7 @@ function compile(icons, packs) {
 export function createPackSearch(semantics, options) {
   const { search, packs = [] } = options ?? {};
   if (!isObj(semantics) || !isObj(semantics.icons) || typeof search !== "function" || !Array.isArray(packs)) {
-    throw fail("ICON_PACK_INVALID", "Pass the search data and { search: createIconSearch(semantics), packs: [...] }.");
+    throw fail("ICON_PACK_INVALID", "Pass the data and { search: createIconSearch(data), packs: [] }.");
   }
   const icons = new Map(Object.entries(semantics.icons).map(([id, record]) => [
     id,
@@ -110,7 +106,7 @@ export function createPackSearch(semantics, options) {
   const { fold, terms, short } = compile(icons, packs);
   const longest = Math.max(0, ...Array.from(terms.keys(), (term) => term.length));
 
-  const starts = new Set(); // The first one to three letters of each English word in the data.
+  const starts = new Set(); // The first letters of each English word in the data.
   const verbs = new Map(); // English action or label -> ids of the icons that have it
   if (loaded) {
     for (const [id, r] of Object.entries(semantics.icons)) {
@@ -121,12 +117,13 @@ export function createPackSearch(semantics, options) {
       for (const w of [...(r.actions ?? []), (r.label ?? "").toLowerCase()]) verbs.set(w, (verbs.get(w) ?? new Set()).add(id));
     }
   }
-  // The first direct action of each icon: "undo" in Chinese text acts like the Chinese verb.
+  // The first direct action of each icon:
   const native = new Map();
   for (const t of terms.values()) if (isAct(t) && t.kind !== "choice" && !t.via && !native.has(t.ids[0])) native.set(t.ids[0], t);
 
   // A word of up to three letters that starts no known word can only have matched by a changed letter.
   const noise = (w) => /^[a-z0-9]{1,3}$/.test(w) && !starts.has(w);
+  const grade = (rows) => (!rows.length ? "no-match" : rows[0].score < 0.5 ? "weak" : "match");
   const result = (status, rows = [], ambiguous = [], missing = []) => ({ status, matches: rows, ambiguous, missing });
   const row = ({ id, score, matched, record }, reasons) => ({ id, score, matched, record, direction: icons.get(id)?.direction ?? "keep", reasons });
   const reason = ({ kind, term, from, via }) => ({ kind, term, ...(via && { from, via }) });
@@ -148,11 +145,11 @@ export function createPackSearch(semantics, options) {
     return { kind: "english", term, ids, from, ...(via === "abbreviation" && { via }) };
   }
 
-  // Splits the text into clauses at "or". A clause has the terms, the concepts without an icon and the weight of what is unknown.
+  // Splits the text into clauses at "or".
   function read(text) {
     const clauses = [];
     const banned = new Set(); // The first icon of each negated term.
-    const avoided = new Set(); // Its other icons. A term that is not negated can still lead to them.
+    const avoided = new Set(); // Its other icons. Another term can still lead to them.
     const missing = new Map();
     let clause;
     const open = () => clauses.push((clause = { spans: [], unknown: [], words: 0, blocked: false }));
@@ -167,11 +164,10 @@ export function createPackSearch(semantics, options) {
       while (!hit && --size >= (word?.length ?? 1)) hit = terms.get(left.slice(0, size));
       if (hit) i += size;
       else if (word) {
-        // 16 words, as in the English search.
         hit = ++lookups > 16 ? { ids: [], from: word } : latin(left);
         i += hit.from.length;
         if (!hit.ids.length) {
-          clause.words += 1; // An unknown Latin word, or one that the English search is not sure of.
+          clause.words += 1;
           continue;
         }
       } else {
@@ -189,7 +185,7 @@ export function createPackSearch(semantics, options) {
         if (hit.kind !== "missing") hit.ids.forEach((id, k) => (k && hit.kind !== "choice" ? avoided : banned).add(id));
       } else if (hit.kind === "missing") {
         missing.set(hit.term, hit);
-        // After a verb, the thing is what is missing. Before it, the request itself is.
+        // "Stop printing" has a stop icon. "Pause the video" has no icon at all.
         if (!clause.spans.some((s) => s.kind === "action" || s.kind === "choice")) clause.blocked = true;
       } else clause.spans.push(hit);
     }
@@ -218,13 +214,13 @@ export function createPackSearch(semantics, options) {
 
   function score({ spans, unknown, words, blocked }, banned, avoided, category) {
     if (blocked || !spans.length) return [];
-    // The verb leads, and it stands first. Without one, or with a verb such as "add" or "open", the last thing leads: Chinese puts the main noun last.
+    // The first verb leads. Without one, or with a light one, the last thing leads: Chinese puts the main noun last.
     const lead = spans.find((s) => s.kind === "action" || s.kind === "choice") ?? spans.findLast((s) => !isAct(s)) ?? spans[0];
     const at = spans.indexOf(lead);
     const rest = spans.filter((s) => s !== lead);
     const thing = !isAct(lead);
     let total = 1 + words * 0.4 + (rest.length ? REST : 0);
-    // "Open" and an unknown thing: weak. An unknown character after the main noun makes another thing of it: a phone case is no phone.
+    // An unknown character after the main noun makes another thing of it: a phone case is no phone.
     if (lead.kind === "light" && unknown.length + words) total += 0.9;
     for (const place of unknown) total += !thing ? 0.2 : place > at ? 1.1 : 0.3;
     const rows = [];
@@ -248,14 +244,14 @@ export function createPackSearch(semantics, options) {
   return function find(query, options) {
     if (!loaded || typeof query !== "string") {
       const rows = search(query, options);
-      return result(!rows.length ? "no-match" : rows[0].score < 0.5 ? "weak" : "match", english(rows));
+      return result(grade(rows), english(rows));
     }
     const category = options?.category;
-    search("", { category }); // An unknown category throws here, with the message of the English search.
+    search("", { category }); // An unknown category throws here.
     let limit;
     try {
       limit = Math.min(50, Math.max(1, Math.trunc(Number(options?.limit))));
-    } catch {} // Number() throws on a symbol.
+    } catch {}
     limit ||= 10;
 
     const text = normalize(query.slice(0, 200), fold);
@@ -265,23 +261,23 @@ export function createPackSearch(semantics, options) {
       const request = expanded.size ? text.replace(/[a-z0-9]+/g, (w) => short.get(w) ?? w) : query;
       const rows = search(request, { category, limit: 50 }).filter((m) => !m.matched.every(noise)).slice(0, limit);
       const missing = [...new Set(words.map((w) => terms.get(w)).filter((t) => t?.kind === "missing"))].map(gap);
-      return result(!rows.length ? "no-match" : missing.length || rows[0].score < 0.5 ? "weak" : "match", english(rows, expanded), [], missing);
+      return result(rows.length && missing.length ? "weak" : grade(rows), english(rows, expanded), [], missing);
     }
 
     const { clauses, banned, avoided, missing } = read(text);
     if (!missing.length && !banned.size && !clauses.some((c) => c.spans.length)) {
-      // No pack knows a word of it, but the app can have added its own words to the data.
+      // The app can have added its own words to the data.
       const rows = search(query, { category, limit }).filter((m) => m.matched.some((w) => HAN.test(w)));
-      return result(!rows.length ? "no-match" : rows[0].score < 0.5 ? "weak" : "match", english(rows));
+      return result(grade(rows), english(rows));
     }
     const found = join(clauses).map((c) => score(c, banned, avoided, category)).filter((rows) => rows.length);
     if (!found.length) return result("no-match", [], [], missing);
     const best = new Map();
     for (const m of found.flat()) if (!(best.get(m.id)?.score >= m.score)) best.set(m.id, m);
     const rows = [...best.values()].sort(order);
-    const open = new Set(found.flatMap(near).map((m) => m.id)); // Each alternative counts, also when a thing fits one of them better.
+    const open = new Set(found.flatMap(near).map((m) => m.id)); // The best of each clause.
     const ambiguous = open.size > 1 ? rows.filter((m) => open.has(m.id)).map((m) => m.id) : [];
-    const status = ambiguous.length ? "ambiguous" : missing.length || rows[0].score < 0.5 ? "weak" : "match";
+    const status = ambiguous.length ? "ambiguous" : missing.length ? "weak" : grade(rows);
     return result(status, rows.slice(0, limit), ambiguous, missing);
   };
 }
