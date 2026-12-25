@@ -392,14 +392,45 @@ test("every term, alias and icon of the zh-CN pack is reachable", () => {
   }
 })
 
-test("each fold of the zh-CN pack leads to a character that the pack uses, and traditional text finds the same icons", () => {
+test("each fold of the zh-CN pack is clean and non-chained, and traditional text finds the same icons", () => {
   const pairs = Array.from(zhCN.fold.matchAll(/(.)(.)/gu), ([, from, to]) => [from, to])
   const words = ["action", "light", "object", "choice", "missing", "alias"].flatMap((field) => Object.keys(zhCN[field]))
   const used = new Set([...words, ...zhCN.skip, ...zhCN.negate, ...zhCN.resume, ...zhCN.either].join(""))
-  assert.deepEqual(pairs.filter(([from, to]) => from === to || !used.has(to) || used.has(from)), [])
-  assert.equal(new Set(pairs.map(([from]) => from)).size, pairs.length)
+  const sources = new Set(pairs.map(([from]) => from))
+  assert.ok(pairs.length >= 450, `expected >= 450 Traditional->Simplified pairs, got ${pairs.length}`)
+  assert.equal(sources.size, pairs.length, "duplicate source character in fold")
+  assert.deepEqual(pairs.filter(([from, to]) => from === to || used.has(from) || sources.has(to)), [])
   const back = new Map(pairs.map(([from, to]) => [to, from]))
   for (const word of words) assert.deepEqual(zh([...word].map((c) => back.get(c) ?? c).join("")), zh(word), word)
+})
+
+test("hardened zh-CN negative-state phrases, colloquial fillers, and IME homophones resolve cleanly", () => {
+  for (const [query, id] of [
+    ["不再固定", "pin-off"], ["不再置顶", "pin-off"], ["解除固定", "pin-off"], ["解除置顶", "pin-off"],
+    ["没有网络", "wifi-off"], ["无法联网", "wifi-off"], ["连不上网", "wifi-off"], ["断网了", "wifi-off"], ["没信号", "wifi-off"], ["离线状态", "wifi-off"],
+    ["未选中", "square"], ["没选中", "square"], ["未勾选", "square"], ["没勾选", "square"], ["取消勾选", "square"], ["未完成", "square"],
+    ["禁止访问", "minus-circle"], ["不允许", "minus-circle"], ["不要打扰", "minus-circle"], ["免打扰", "minus-circle"], ["拒收", "minus-circle"], ["拉黑", "minus-circle"], ["屏蔽消息", "minus-circle"],
+    ["不通过", "circle-x"], ["未通过", "circle-x"], ["验证失败", "circle-x"], ["校验失败", "circle-x"], ["操作失败", "circle-x"], ["出错了", "circle-x"], ["无效", "circle-x"],
+    ["不安全", "shield-alert"], ["有风险", "shield-alert"], ["存在漏洞", "shield-alert"], ["危险警告", "shield-alert"],
+    ["不喜欢", "thumbs-down"], ["不赞同", "thumbs-down"], ["反对", "thumbs-down"],
+    ["搜素", "search"], ["搜所", "search"], ["车销", "rotate-ccw"], ["山除", "trash-2"], ["反回", "arrow-left"], ["下再", "mac-app-download"],
+    ["题醒", "bell"], ["提行", "bell"], ["付件", "paperclip"], ["警高", "triangle-alert"], ["保村", "save"], ["分想", "share"],
+    ["刷心", "refresh-cw"], ["关必", "x"], ["查照", "search"], ["检素", "search"], ["编缉", "pencil"], ["归当", "archive"],
+    ["复至", "copy"], ["锁顶", "lock"], ["评伦", "message-circle"], ["收臧", "star"], ["导处", "share"], ["折迭", "disclosure-caret"],
+    ["展楷", "chevron-down"], ["回附", "corner-up-left"], ["历时", "history"], ["设至", "settings"], ["标计", "flag"], ["书千", "bookmark"],
+    ["筛炫", "sliders-horizontal"], ["过虑", "sliders-horizontal"], ["预栏", "eye"], ["统记", "bar-chart-3"], ["上穿", "upload-cloud"],
+    ["移出", "minus-circle"], ["置定", "pin"], ["链节", "link-2"], ["通之", "bell"], ["帮住", "circle-help"], ["密马", "lock"],
+    ["请问在哪里可以帮我搜素一条消息", "search"], ["刚才不小心点错了想要撤销一下", "rotate-ccw"],
+    ["有没有搜索图标", "search"], ["给别人分享链接", "share"], ["不知道怎么设置", "settings"], ["可不可以下载", "mac-app-download"],
+    ["請幫我瀏覽這個檔案夾並篩選內容", "sliders-horizontal"], ["預覽這份文件", "eye"],
+  ]) {
+    const res = zh(query)
+    assert.equal(res.status, "match", `${query}: ${res.status}`)
+    assert.equal(ids(res)[0], id, query)
+  }
+  assert.equal(zh("取销").status, "ambiguous")
+  assert.deepEqual(zh("取销").ambiguous, ["circle-stop", "rotate-ccw", "x"])
+  assert.equal(zh("导如").status, "ambiguous")
 })
 
 test("the disclosed zh-CN requests and the examples used for the pack are answered", () => {
