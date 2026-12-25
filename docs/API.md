@@ -195,7 +195,7 @@ npx --no open-icons sprite --scan src --names bell --compact --css-stroke --out 
 | `--limit <n>` | 1 to 50, default 5 |
 | `--category <id>` | One of `actions`, `communication`, `files`, `foundation`, `layout`, `navigation`, `status`, `tools` |
 | `--json` | An array with `id`, `score`, `title`, `category`, `matched`, `react`, `module`, `svg`, `sprite`, and the hints of the record. `react` is the name to import from `…/react`. A deprecated icon has `deprecated` with the id to use |
-| `--lang <id>` | Also reads the words of a language. The only id is `zh-CN`. With `--json` the output is the object `{ status, matches, ambiguous, missing }`, and each match also has `direction` and `reasons`. An open question or a missing concept is named on standard error |
+| `--lang <id>` | Also reads the words of a language. The only id is `zh-CN`. With `--json` the output is the object `{ status, matches, ambiguous, missing }`, and each match also has `direction` and `reasons`. An open question or weak match is named on standard error in text mode, and missing concepts are named on standard error in both text and `--json` modes |
 
 | `sprite` | |
 | --- | --- |

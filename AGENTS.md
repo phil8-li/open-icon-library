@@ -74,7 +74,7 @@ node tools/aeo-gen.mjs
 | `./motion`, `./search`, `./search-packs`, `./sprite`, `./stroke` | measured value plus 3% | the same |
 | A language pack, after minify and gzip (UTF-8) | 9,216 B (UTF-8; default ASCII escapes are larger and also reported) | the same |
 | Files in the archive that no entry reaches | 0 | `test/compat.test.mjs` |
-| Package archive | 162,000 B packed. It was 145,000 B before the language packs and 155,000 B in the first pack draft; the hardened zh-CN pack and engine need about 17,400 B | `test/compat.test.mjs`, `npm pack --dry-run` |
+| Package archive | 162,000 B packed. It was 145,000 B before the language packs and 155,000 B in the first pack draft; the hardened zh-CN pack and engine add about 20,000 B | `test/compat.test.mjs`, `npm pack --dry-run` |
 | Core files of the landing page | 160 KiB | `check.mjs` |
 
 ## Add a feature
@@ -102,6 +102,6 @@ Follow the seven steps in [docs/HANDOFF.md](docs/HANDOFF.md#release). Do not pus
 - **`--check` says "old" in `aeo-gen`** after an edit of `index.html`: the generator owns blocks in that file.
 - **Fake DOMs in tests.** `motion.mjs` needs more DOM methods than it looks. See [docs/MIGRATION.md](docs/MIGRATION.md#a-fake-dom-in-your-tests).
 - **A performance test on a busy machine.** Compare CPU time or paired runs. Do not tune a constant for one slow run.
-- **`blind.tsv` is a guard, not a training set.** New requests go to `tuning.tsv`. The same holds for `zh-blind.tsv` and `zh-tuning.tsv`: do not read the first one to write a pack.
+- **`blind.tsv` is a guard, not a training set.** New requests go to `tuning.tsv`. The same holds for `zh-blind.tsv`, `zh-blind-v2.tsv`, `zh-unrelated-v2.tsv` and `zh-tuning.tsv`: do not read the blind or unrelated holdout files to write a pack.
 
 Use made-up or openly licensed data. Do not write private addresses or local paths into the repository.

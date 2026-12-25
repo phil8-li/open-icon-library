@@ -179,7 +179,7 @@ A pack is a plain object, so it can live in your app. `search-packs.d.mts` has t
 
 `createPackSearch` checks each pack and copies it. A mistake throws [`ICON_PACK_INVALID`](LIMITS.md#errors) and names the word. With two packs, the first one wins for a word that both have. The engine reads text with Chinese characters; a pack for another script needs a change of the engine.
 
-The zh-CN pack was written with invented requests in `zh-probes.tsv`, `zh-confusions.tsv` and `zh-tuning.tsv`. **Nobody who speaks the language has judged it.** Its author did not read `zh-blind.tsv`. If you add words because of a miss in that file, it is no longer blind. [The evaluation](../test/fixtures/search/zh-evaluation.md) explains the sets.
+The zh-CN pack was written with invented requests in `zh-probes.tsv`, `zh-confusions.tsv` and `zh-tuning.tsv`. **Nobody who speaks the language has judged it.** Its author did not read `zh-blind.tsv` or `zh-blind-v2.tsv`. Aggregate family scores from the first run on `zh-blind.tsv` informed subsequent hardening, so `zh-blind-v2.tsv` (and `zh-unrelated-v2.tsv`) serve as the independent post-hardening blind panel. If you add words because of a miss in either blind file, it is no longer blind. [The evaluation](../test/fixtures/search/zh-evaluation.md) explains the sets.
 
 ## Extending with host data
 
