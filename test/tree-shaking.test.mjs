@@ -8,7 +8,7 @@ import icons from "@phil8-li/open-icon-library/icons.json" with { type: "json" }
 import { createSprite } from "@phil8-li/open-icon-library/sprite"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
-async function bundle(exports, loader = "js") {
+async function bundle(exports, loader = "js", charset = "ascii") {
   const { outputFiles, metafile } = await build({
     metafile: true,
     stdin: { contents: exports, resolveDir: root, loader },
@@ -16,6 +16,7 @@ async function bundle(exports, loader = "js") {
     format: "esm",
     external: ["react"],
     minify: true,
+    charset,
     write: false,
   })
   const { text, contents } = outputFiles[0]
@@ -53,13 +54,30 @@ test("bundle cost follows the number of distinct glyphs imported", async t => {
 })
 
 test("each optional entry imports no other module and stays within 3% of its measured size", async t => {
-  // Bytes after gzip, measured for 0.2.0. A larger value needs a reason, not only a new number.
-  for (const [name, measured] of [["motion", 7587], ["search", 3061], ["sprite", 1673], ["stroke", 175]]) {
+  // Bytes after gzip, measured for 0.2.0, and for 0.3.0 for search-packs. A larger value needs a reason, not only a new number.
+  for (const [name, measured] of [["motion", 7587], ["search", 3061], ["search-packs", 3645], ["sprite", 1673], ["stroke", 175]]) {
     const { bytes, gzip, inputs } = await bundle(`export * from "@phil8-li/open-icon-library/${name}"`)
     t.diagnostic(`./${name}: ${bytes} B minified / ${gzip} B gzip`)
     assert.deepEqual(inputs.sort(), ["<stdin>", `${name}.mjs`].sort())
     assert.ok(gzip <= Math.floor(measured * 1.03), `./${name} grew from ${measured} B to ${gzip} B gzip`)
   }
+})
+
+test("a language pack is data without an import, within 6,144 B gzip, and only its own import loads it", async t => {
+  const pack = 'export { default } from "@phil8-li/open-icon-library/packs/zh-CN"'
+  const { bytes, gzip, inputs } = await bundle(pack, "js", "utf8")
+  t.diagnostic(`./packs/zh-CN: ${bytes} B minified / ${gzip} B gzip, ${(await bundle(pack)).gzip} B gzip in ASCII`)
+  assert.deepEqual(inputs.sort(), ["<stdin>", "packs/zh-CN.mjs"])
+  assert.ok(gzip <= 6144, `the zh-CN pack grew to ${gzip} B gzip`)
+
+  const others = Object.keys(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).exports)
+    .filter(path => !/\*|\.json$|\.svg$|packs/.test(path))
+  assert.deepEqual(others.sort(), ["./motion", "./react", "./search", "./sprite", "./stroke"])
+  for (const path of [...others, "./icons/search"]) {
+    const { inputs } = await bundle(`export * from "@phil8-li/open-icon-library${path.slice(1)}"`)
+    assert.ok(!inputs.some(file => file.includes("packs")), `${path} loads a language pack`)
+  }
+  assert.ok(!(await bundle('export * from "@phil8-li/open-icon-library/search-packs"')).inputs.some(file => file.startsWith("packs/")))
 })
 
 test("the size table for an app with 10, 40 and 100 icons can be repeated from the list in the repository", async t => {

@@ -36,12 +36,16 @@ Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 ic
 | --- | --- |
 | `./motion` | 22,289 / 7,608 B (6,014 B in 0.1.0) |
 | `./search` | 6,894 / 3,063 B |
+| `./search-packs` (0.3.0) | 7,739 / 3,645 B |
+| `./packs/zh-CN` (0.3.0), written as UTF-8 | 11,053 / 6,125 B |
 | `semantics.json` | 88,644 / 21,040 B |
 | `./sprite` | 3,100 / 1,673 B |
 | `./stroke` | 207 / 175 B |
 | `./react` with all 208 names | 43,718 / 13,249 B |
 
 `./motion` missed its goal of 6,700 B. The extra code gives the copy its own ids, follows your changes and reports errors. A test fails when an optional entry grows by more than 3%.
+
+esbuild writes Chinese characters as `\u` codes unless you set `charset: "utf8"`. Then the pack has 16,513 / 6,477 B.
 
 Repeat the sizes. The test prints 1,063 / 693 B for one icon, because its import statement has a longer name:
 

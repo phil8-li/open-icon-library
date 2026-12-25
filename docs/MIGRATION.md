@@ -1,5 +1,16 @@
 # Migration
 
+## Upgrade from 0.2.0 to 0.3.0
+
+Your code needs no change. No drawing, id, React name or entry changed, and `./search`, `semantics.json` and `open-icons find` without `--lang` give the same results.
+
+New, if you want them: [search with Chinese words](SEARCH.md#other-languages). Two points to know:
+
+1. `createPackSearch` returns an object with `status` and `matches`, and `createIconSearch` still returns an array. Read `.matches` where you change from one to the other, and handle `ambiguous` and `missing`.
+2. `find --lang zh-CN --json` prints that object. Without `--lang` it prints the array.
+
+To go back to 0.2.0, remove the imports of `./search-packs` and `./packs/zh-CN`, and the option `--lang`. Under 0.2.0 the imports throw `ERR_PACKAGE_PATH_NOT_EXPORTED`, and the command exits with 2.
+
 ## Upgrade from 0.1.0 to 0.2.0
 
 Install the pinned commit from the [README](../README.md#install). Code for 0.1.0 (`7a5bd00`) compiles and runs without a change: every id, all 208 React exports, each file in `svg/`, each sprite id and each entry stay.

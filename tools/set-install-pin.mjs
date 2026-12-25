@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sets the pinned GitHub tarball commit SHA in tools/entity.json and README.md,
+// Sets the pinned GitHub tarball commit SHA and its version in tools/entity.json and README.md,
 // then regenerates AEO/site files via tools/aeo-gen.mjs.
 //
 // Usage:
@@ -44,8 +44,14 @@ if (dateArg) {
     .replace(/^ {2}"pinnedShortSha": .*\n/m, (line) => `${line}  "pinnedDate": "${dateArg}",\n`)
     .replace(/^( {2}"updatedDate": ")[^"]*/m, `$1${dateArg}`)
 }
+// The version of that commit. Without git, or for a commit that this clone lacks, the version of the checkout.
+let version = entity.softwareVersion
+try {
+  version = JSON.parse(execFileSync("git", ["show", `${sha}:package.json`], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).version
+} catch {}
+entityText = entityText.replace(/^( {2}"pinnedVersion": ")[^"]*/m, (_, head) => head + version)
 const next = JSON.parse(entityText)
-if (next.pinnedSha !== sha || next.pinnedShortSha !== shortSha || next.installCommand !== `npm install ${downloadUrl}` || next.pinnedDate !== dateArg) {
+if (next.pinnedSha !== sha || next.pinnedShortSha !== shortSha || next.installCommand !== `npm install ${downloadUrl}` || next.pinnedDate !== dateArg || next.pinnedVersion !== version) {
   console.error("set-install-pin: tools/entity.json has another layout than expected; nothing was written")
   process.exit(1)
 }

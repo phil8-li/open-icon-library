@@ -48,6 +48,9 @@
     "motion.d.mts",
     "search.mjs",
     "search.d.mts",
+    "search-packs.mjs",
+    "search-packs.d.mts",
+    "packs",
     "semantics.json",
     "semantics.d.mts"
   ],
@@ -87,6 +90,14 @@
     "./search": {
       "types": "./search.d.mts",
       "default": "./search.mjs"
+    },
+    "./search-packs": {
+      "types": "./search-packs.d.mts",
+      "default": "./search-packs.mjs"
+    },
+    "./packs/zh-CN": {
+      "types": "./packs/zh-CN.d.mts",
+      "default": "./packs/zh-CN.mjs"
     }
   },
   "peerDependencies": {
