@@ -1,0 +1,316 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import test from "node:test"
+import { createIconSearch } from "../search.mjs"
+import { createPackSearch } from "../search-packs.mjs"
+
+const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+const semantics = JSON.parse(read("semantics.json"))
+const icons = JSON.parse(read("icons.json"))
+const search = createIconSearch(semantics)
+const rows = (file) => read(`test/fixtures/search/${file}`).split(/\r?\n/).filter((line) => line && !line.startsWith("#")).map((line) => line.split("\t"))
+const ids = (result) => result.matches.map((match) => match.id)
+
+// A small pack, so that these tests check the engine and not the words of a language.
+const small = () => ({
+  schemaVersion: 1,
+  locale: "zh-test",
+  fold: "刪删",
+  action: { 删除: "trash-2", 移除: "minus-circle x", 返回: "arrow-left chevron-left", 撤销: "rotate-ccw", 保存: "save", 发送: "paper-plane paper-plane-filled", 停止: "circle-stop square", 数据图: "source-visualization bar-chart-3" },
+  light: { 添加: "plus square-plus", 打开: "external-link" },
+  object: { 附件: "paperclip", 文件: "file file-text", 图片: "image", 文件夹: "folder", 上一页: "arrow-left chevron-left" },
+  choice: { 取消: "x circle-stop rotate-ccw", 图表: "source-visualization bar-chart-3" },
+  missing: { 暂停: "circle-stop play", 打印: "" },
+  alias: { 撤消: "撤销", 去掉: "移除", pause: "暂停" },
+  abbreviation: { del: "delete" },
+  skip: ["的", "请"],
+  negate: ["不", "不要", "不是"],
+  resume: ["是", "而是", "只"],
+  either: ["还是", "或", "/"],
+})
+const make = (...packs) => createPackSearch(semantics, { search, packs })
+const find = make(small())
+
+test("without a pack the rows, scores and order are those of the English search", () => {
+  const packs = []
+  const none = createPackSearch(semantics, { search, packs })
+  const bare = createPackSearch(semantics, { search })
+  packs.push(small()) // Loading happens once, when the function is built.
+  const queries = ["tuning.tsv", "blind.tsv", "confusions.tsv", "absent.txt"].flatMap((file) => rows(file).map(([query]) => query))
+  assert.ok(queries.length > 600)
+  for (const query of [...queries, "", "the", "删除", "ＡＢＣ", undefined, 7]) {
+    for (const options of [undefined, { limit: 3 }, { category: "actions", limit: 50 }]) {
+      const expected = search(query, options)
+      for (const unloaded of [none, bare]) {
+        const { status, matches, ambiguous, missing } = unloaded(query, options)
+        assert.deepEqual(matches.map(({ id, score, matched, record }) => ({ id, score, matched, record })), expected)
+        assert.equal(status, !expected.length ? "no-match" : expected[0].score < 0.5 ? "weak" : "match")
+        assert.deepEqual([ambiguous, missing], [[], []])
+      }
+    }
+  }
+})
+
+test("limit and category behave as in the English search", () => {
+  for (const limit of [undefined, null, 0, -4, 1, 2.9, 7, 50, 900, Infinity, NaN, "3", "many", {}, Symbol("limit")]) {
+    for (const query of ["delete a file", "arrow"]) assert.equal(find(query, { limit }).matches.length, search(query, { limit }).length, `${query}, ${String(limit)}`)
+    assert.ok(find("取消", { limit }).matches.length >= 1)
+  }
+  assert.deepEqual(ids(find("取消", { limit: 1 })), ["circle-stop"])
+  assert.deepEqual(find("取消", { limit: 1 }).ambiguous, ["circle-stop", "rotate-ccw", "x"], "the open question stays complete")
+  assert.deepEqual(ids(find("取消", { category: "status" })), ["circle-stop"])
+  for (const query of ["删除", "delete", "", undefined]) {
+    assert.throws(() => find(query, { category: "nope" }), (error) => error.code === "ICON_CATEGORY_UNKNOWN" && error.message.startsWith("ICON_CATEGORY_UNKNOWN: "))
+  }
+})
+
+test("a verb leads, and a thing never changes its first icon", () => {
+  assert.deepEqual(ids(find("移除文件")), ["minus-circle", "x"])
+  assert.equal(ids(find("文件删除"))[0], "trash-2")
+  assert.equal(ids(find("返回上一页"))[0], "arrow-left")
+  for (const [verb, value] of Object.entries(small().action)) {
+    for (const thing of Object.keys(small().object)) {
+      const [first] = find(verb + thing).matches
+      assert.equal(first.id, value.split(" ")[0], verb + thing)
+      assert.ok(first.score > 0.5 && first.score <= 1)
+    }
+  }
+})
+
+test("a light verb leaves the lead to the thing", () => {
+  assert.deepEqual(ids(find("添加附件")), ["paperclip"])
+  assert.deepEqual(ids(find("附件添加")), ["paperclip"])
+  assert.equal(ids(find("添加"))[0], "plus")
+  assert.equal(ids(find("打开并删除文件"))[0], "trash-2")
+  assert.equal(find("添加嘉").status, "weak", "the thing is unknown")
+})
+
+test("the last thing leads without a verb, and an unknown ending makes another thing of it", () => {
+  assert.equal(ids(find("图片文件夹"))[0], "folder")
+  assert.equal(ids(find("旧文件夹"))[0], "folder")
+  assert.equal(find("图片框架").status, "no-match")
+})
+
+test("negation excludes a term until the sentence turns", () => {
+  for (const query of ["不删除文件", "不发送", "不要删除", "不要“删除”", "不 要 删 除", "不要删除或移除", "不要delete", "不要取消"]) assert.deepEqual([find(query).status, ids(find(query))], ["no-match", []], query)
+  for (const [query, id] of [
+    ["不是返回而是撤销", "rotate-ccw"], ["不是删除是移除", "minus-circle"], ["不要删除，保存", "save"],
+    ["不要删除或移除，只保存", "save"], ["不是撤销或停止而是返回", "arrow-left"], ["不要暂停，停止", "circle-stop"],
+  ]) assert.deepEqual([find(query).status, ids(find(query))[0]], ["match", id], query)
+  // The other icons of a negated term stay out as well, unless another term leads to them.
+  assert.ok(!ids(find("不要移除，取消")).includes("minus-circle"))
+  assert.ok(ids(find("不要移除，取消")).includes("x"))
+})
+
+test("an alternative stays open", () => {
+  for (const [query, open] of [
+    ["删除还是移除", ["minus-circle", "trash-2"]], ["返回或撤销", ["arrow-left", "rotate-ccw"]], ["返回/撤销", ["arrow-left", "rotate-ccw"]],
+    ["保存还是删除文件", ["save", "trash-2"]], ["打开图片还是删除图片", ["image", "trash-2"]], ["文件夹或图片", ["folder", "image"]],
+    ["保存或取消", ["circle-stop", "rotate-ccw", "save", "x"]], ["delete 或 remove", ["minus-circle", "trash-2"]],
+  ]) {
+    const result = find(query)
+    assert.equal(result.status, "ambiguous", query)
+    assert.deepEqual([...result.ambiguous].sort(), open, query)
+    for (const id of open) assert.ok(ids(result).includes(id), query)
+  }
+  // One verb for two things is one request, and so is one icon on both sides.
+  assert.deepEqual([find("发送图片或文件").status, ids(find("发送图片或文件"))[0]], ["match", "paper-plane"])
+  assert.deepEqual([find("撤销或撤消").status, ids(find("撤销或撤消"))], ["match", ["rotate-ccw"]])
+  assert.equal(find("还是删除").status, "match")
+})
+
+test("a concept without an icon is named, and never answered in silence", () => {
+  const nearest = ["circle-stop", "play"]
+  assert.deepEqual(find("暂停"), { status: "no-match", matches: [], ambiguous: [], missing: [{ term: "暂停", nearest }] })
+  assert.deepEqual(find("暂停文件").matches, [])
+  assert.deepEqual(find("打开打印").matches, [])
+  const stop = find("停止打印")
+  assert.deepEqual([stop.status, ids(stop)[0], stop.missing], ["weak", "circle-stop", [{ term: "打印", nearest: [] }]])
+  const either = find("暂停还是停止")
+  assert.deepEqual([either.status, ids(either)[0], either.missing.length], ["weak", "circle-stop", 1])
+  // The rows of an English word stay, and the status says that they do not fit.
+  const english = find("pause")
+  assert.deepEqual(ids(english), search("pause").map((match) => match.id))
+  assert.deepEqual([english.status, english.missing], ["weak", [{ term: "暂停", nearest }]])
+})
+
+test("reasons tell a direct word from an alias, an abbreviation and an English word", () => {
+  const first = (query) => find(query).matches[0]
+  assert.deepEqual(first("撤销").reasons, [{ kind: "action", term: "撤销" }])
+  assert.deepEqual(first("撤消").reasons, [{ kind: "action", term: "撤销", from: "撤消", via: "alias" }])
+  assert.deepEqual(first("undo 文件").reasons, [{ kind: "action", term: "撤销", from: "undo", via: "english" }])
+  assert.deepEqual(first("del 文件").reasons, [{ kind: "action", term: "删除", from: "del", via: "abbreviation" }])
+  assert.deepEqual(first("添加附件").reasons, [{ kind: "object", term: "附件" }])
+  assert.deepEqual(first("取消").reasons, [{ kind: "choice", term: "取消" }])
+  assert.deepEqual(first("undo").reasons, [{ kind: "english", term: "undo" }])
+  assert.deepEqual(first("del").reasons, [{ kind: "english", term: "delete", from: "del", via: "abbreviation" }])
+  assert.deepEqual(first("返回上一页").reasons.map((reason) => reason.term), ["返回", "上一页"])
+  assert.ok(first("撤销").score > first("撤消").score && first("撤消").score > first("del 图标的").score)
+})
+
+test("word order does not matter between two languages, and the first verb leads", () => {
+  for (const [query, id] of [["文件 delete", "trash-2"], ["delete 文件", "trash-2"], ["undo 删除", "rotate-ccw"], ["删除 undo", "trash-2"], ["go back 文件", "arrow-left"], ["下 PDF 删除", "trash-2"]]) {
+    assert.equal(ids(find(query))[0], id, query)
+  }
+})
+
+test("equal scores put an icon without sameAs first, then follow the code points", () => {
+  assert.deepEqual(ids(find("图表")), ["bar-chart-3", "source-visualization"])
+  assert.deepEqual(find("图表").ambiguous, ["bar-chart-3", "source-visualization"])
+  assert.deepEqual(ids(find("数据图"))[0], "source-visualization", "the order of a pack is not a tie")
+  assert.deepEqual(ids(find("取消")), ["circle-stop", "rotate-ccw", "x"])
+})
+
+test("a short Latin word that matched only by a changed letter gives nothing", () => {
+  for (const query of ["ＡＢＣ", "abc", "ABC"]) {
+    assert.ok(search(query).length > 0, "the English search has this row")
+    assert.deepEqual([find(query).status, ids(find(query))], ["no-match", []])
+  }
+  for (const query of ["pin", "up", "Ｐｉｎ", "mic", "serach"]) assert.deepEqual(ids(find(query)), search(query).map((match) => match.id), query)
+})
+
+test("words that an app added to the data still work", () => {
+  const own = structuredClone(semantics)
+  own.icons.kite = { title: "Kite", category: "tools", objects: ["风筝", "дом"], direction: "mirror" }
+  const mine = createPackSearch(own, { search: createIconSearch(own), packs: [{ ...small(), action: { ...small().action, 放飞: "kite" } }] })
+  for (const query of ["风筝", "дом", "kite", "放飞"]) {
+    assert.equal(ids(mine(query))[0], "kite", query)
+    assert.equal(mine(query).matches[0].direction, "mirror")
+  }
+})
+
+test("direction is mirror for exactly the 27 directional icons", () => {
+  const all = Object.fromEntries(icons.map(({ name }) => [`甲${String.fromCharCode(0x5000 + icons.findIndex((icon) => icon.name === name))}`, name]))
+  const every = make({ schemaVersion: 1, locale: "all", action: all })
+  const mirrored = Object.entries(all).flatMap(([term, name]) => {
+    const [match] = every(term).matches
+    assert.equal(match.id, name)
+    return match.direction === "mirror" ? [name] : assert.equal(match.direction, "keep") ?? []
+  })
+  assert.deepEqual(mirrored, icons.filter((icon) => icon.rtl).map((icon) => icon.name))
+  assert.equal(mirrored.length, 27)
+})
+
+test("a pack that is wrong fails when the search is built, with a code and a fix", () => {
+  const refuse = (code, change, text) => {
+    const pack = typeof change === "function" ? change(small()) ?? null : { ...small(), ...change }
+    assert.throws(() => make(pack), (error) => {
+      assert.equal(error.code, code, `${JSON.stringify(change)}: ${error.message}`)
+      assert.ok(error.message.startsWith(`${code}: `))
+      if (text) assert.ok(error.message.includes(text), error.message)
+      return true
+    })
+  }
+  for (const version of [undefined, 0, 2, "1"]) refuse("ICON_PACK_VERSION", { schemaVersion: version })
+  for (const pack of [null, 5, "zh", [], { default: small() }]) refuse("ICON_PACK_VERSION", () => pack)
+  refuse("ICON_PACK_INVALID", { locale: "" }, "locale")
+  refuse("ICON_PACK_INVALID", { locale: 5 }, "locale")
+  for (const fold of ["刪", "刪删銷", 5, {}, []]) refuse("ICON_PACK_INVALID", { fold }, "pairs")
+  for (const field of ["action", "light", "object", "choice", "missing"]) {
+    refuse("ICON_PACK_INVALID", { [field]: { 甲: "bell bell" } }, "twice")
+    refuse("ICON_PACK_INVALID", { [field]: { 甲: "bell nope" } }, '"nope"')
+    refuse("ICON_PACK_INVALID", { [field]: { 甲: "constructor" } }, '"constructor"')
+    for (const value of [["bell"], 5, null, undefined]) refuse("ICON_PACK_INVALID", { [field]: { 甲: value } }, "must have a string")
+    for (const value of [["甲"], "bell", 5]) refuse("ICON_PACK_INVALID", { [field]: value }, "must be an object")
+    refuse("ICON_PACK_INVALID", { [field]: { "": "bell" } }, "empty term")
+    refuse("ICON_PACK_INVALID", { [field]: { " ": "bell" } }, "empty term")
+  }
+  for (const field of ["action", "light", "object", "choice"]) refuse("ICON_PACK_INVALID", { [field]: { 甲: " " } }, "names no icon")
+  for (const field of ["skip", "negate", "resume", "either"]) {
+    for (const value of ["不", 5, { 不: 1 }]) refuse("ICON_PACK_INVALID", { [field]: value }, "must be an array")
+    for (const value of [[""], [5], [null], [["不"]], [undefined]]) refuse("ICON_PACK_INVALID", { [field]: value }, "empty term")
+  }
+  for (const key of ["刪去", "Bell", "Ｂ", " 甲", "甲 ", "甲 乙"]) refuse("ICON_PACK_INVALID", { object: { [key]: "bell" } }, "no query can reach")
+  refuse("ICON_PACK_INVALID", { object: { 删除: "bell" } }, "stands twice")
+  refuse("ICON_PACK_INVALID", { alias: { 甲: "乙" } }, "not a term")
+  refuse("ICON_PACK_INVALID", { alias: { 甲: "不" } }, "not a term")
+  refuse("ICON_PACK_INVALID", { alias: { 甲: "乙", 乙: "删除" } }, "not a term")
+  refuse("ICON_PACK_INVALID", { alias: { 删除: "移除" } }, "stands twice")
+  refuse("ICON_PACK_INVALID", { alias: { 甲: 5 } }, "must have a string")
+  for (const abbreviation of [{ "": "delete" }, { DEL: "delete" }, { 删: "delete" }, { "d l": "delete" }, { del: "" }, { del: 5 }]) refuse("ICON_PACK_INVALID", { abbreviation })
+  for (const options of [undefined, null, {}, { search: 5 }, { search, packs: small() }]) assert.throws(() => createPackSearch(semantics, options), { code: "ICON_PACK_INVALID" })
+  assert.throws(() => createPackSearch(null, { search }), { code: "ICON_PACK_INVALID" })
+})
+
+test("a later change of a pack, of the data or of a result has no effect on the next search", () => {
+  const data = structuredClone(semantics)
+  const pack = small()
+  const packs = [pack]
+  const mine = createPackSearch(data, { search: createIconSearch(data), packs })
+  const queries = ["删除", "删除还是移除", "暂停", "停止打印", "返回上一页", "pause", "不要删除", "del", "刪除"]
+  const before = JSON.stringify(queries.map((query) => mine(query)))
+  for (const result of queries.map((query) => mine(query))) {
+    for (const gap of result.missing) gap.nearest.push("bug")
+    for (const match of result.matches) {
+      match.reasons.length = 0
+      match.matched.push("bug")
+    }
+    result.matches.length = result.ambiguous.length = result.missing.length = 0
+  }
+  for (const value of Object.values(pack)) if (typeof value === "object") for (const key of Object.keys(value)) delete value[key]
+  pack.fold = ""
+  packs.length = 0
+  for (const id of ["trash-2", "minus-circle"]) delete data.icons[id]
+  assert.equal(JSON.stringify(queries.map((query) => mine(query))), before)
+  const frozen = small()
+  for (const value of Object.values(frozen)) Object.freeze(value)
+  assert.equal(ids(make(Object.freeze(frozen))("删除"))[0], "trash-2")
+})
+
+test("two packs work together, and the first one wins", () => {
+  const second = { schemaVersion: 1, locale: "zh-other", action: { 删除: "bell", 刪去: "archive" }, alias: { 丢掉: "删除" } }
+  const both = make(small(), second)
+  assert.equal(ids(both("删除"))[0], "trash-2")
+  assert.equal(ids(both("丢掉"))[0], "trash-2", "an alias can name a term of the pack before it")
+  assert.equal(ids(both("刪去"))[0], "archive", "the fold of one pack does not hide a term of another")
+  assert.equal(ids(make(second, small())("刪除"))[0], "bell")
+})
+
+test("any mix of control words and terms gives a consistent answer", () => {
+  let seed = 0x20261225
+  const random = (n) => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) % n
+  }
+  const pack = small()
+  const parts = [
+    ...["action", "light", "object", "choice", "missing", "alias"].flatMap((field) => Object.keys(pack[field])),
+    ...pack.skip, ...pack.negate, ...pack.resume, ...pack.either, ...pack.negate, ...pack.either,
+    "，", "。", " ", "\n", "“", "(", "猫", "del", "delete", "abc", "go back", "7", "ａ", "\ud842", "𠮷", "ﷺ", "が", "__proto__", "İ",
+  ]
+  const again = make(small())
+  const known = new Set(icons.map((icon) => icon.name))
+  const seen = new Set()
+  for (let round = 0; round < 20000; round++) {
+    const query = Array.from({ length: 1 + random(8) }, () => parts[random(parts.length)]).join("")
+    const { status, matches, ambiguous, missing } = find(query, { limit: 50 })
+    const label = JSON.stringify(query)
+    seen.add(status)
+    assert.equal(status === "no-match", matches.length === 0, label)
+    assert.equal(status === "ambiguous", ambiguous.length > 1, label)
+    if (status === "match") assert.ok(missing.length === 0 && matches[0].score >= 0.5, label)
+    assert.equal(new Set(ids({ matches })).size, matches.length, label)
+    for (const id of ambiguous) assert.ok(ids({ matches }).includes(id), label)
+    for (const [i, match] of matches.entries()) {
+      assert.ok(known.has(match.id) && match.score > 0 && match.score <= 1, `${label}: ${match.id} ${match.score}`)
+      assert.ok(i === 0 || matches[i - 1].score >= match.score, label)
+      assert.ok(match.reasons.length > 0 && match.matched.length > 0, label)
+    }
+    if (round % 10 === 0) assert.deepEqual(again(query, { limit: 50 }), { status, matches, ambiguous, missing }, label)
+  }
+  assert.deepEqual([...seen].sort(), ["ambiguous", "match", "no-match", "weak"])
+})
+
+test("a request of 100 KB takes at most 5 ms", () => {
+  for (const part of ["删除文件", "a 删 ", "go ba 删 ", "ﷺ删", "search ", "不要删除或"]) {
+    const query = part.repeat(Math.ceil(100_000 / Buffer.byteLength(part)))
+    const times = Array.from({ length: 25 }, () => {
+      const start = performance.now()
+      find(query)
+      return performance.now() - start
+    }).sort((a, b) => a - b)
+    assert.ok(times[5] <= 5, `${part}: ${times[5].toFixed(2)} ms`) // A low rank, because another process can stop any run.
+  }
+})

@@ -31,7 +31,7 @@
   "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99",
   "publishedOnNpm": false,
   "testCount": 175,
-  "testFileCount": 16,
+  "testFileCount": 17,
   "owner": {
     "type": "Person",
     "name": "Haoyang (Phil) Li",
