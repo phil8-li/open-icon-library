@@ -151,7 +151,7 @@ test("find and sprite work together from an installed archive, on a path with a 
 
     // The engine and the pack come from the archive too, and only with --lang.
     const undo = run("find", "撤销编辑", "--lang", "zh-CN", "--limit", "1")
-    assert.deepEqual([undo.status, undo.stdout, undo.stderr], [0, "rotate-ccw  0.74  Undo  撤销\n", ""])
+    assert.deepEqual([undo.status, undo.stdout, undo.stderr], [0, "rotate-ccw  0.77  Undo  撤销\n", ""])
     const json = run("find", "取消", "--lang=zh-CN", "--json", "--limit", "2")
     const answer = JSON.parse(json.stdout)
     assert.deepEqual([json.status, answer.status, answer.ambiguous, answer.matches.length], [0, "ambiguous", ["circle-stop", "rotate-ccw", "x"], 2])

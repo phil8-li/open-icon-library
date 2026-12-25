@@ -17,16 +17,16 @@ const small = () => ({
   schemaVersion: 1,
   locale: "zh-test",
   fold: "刪删",
-  action: { 删除: "trash-2", 移除: "minus-circle x", 返回: "arrow-left chevron-left", 撤销: "rotate-ccw", 保存: "save", 发送: "paper-plane paper-plane-filled", 停止: "circle-stop square", 数据图: "source-visualization bar-chart-3" },
+  action: { 删除: "trash-2", 移除: "minus-circle x", 返回: "arrow-left chevron-left", 撤销: "rotate-ccw", 保存: "save", 发送: "paper-plane paper-plane-filled", 上传: "upload-cloud", 搜索: "search", 停止: "circle-stop square", 数据图: "source-visualization bar-chart-3" },
   light: { 添加: "plus square-plus", 打开: "external-link" },
-  object: { 附件: "paperclip", 文件: "file file-text", 图片: "image", 文件夹: "folder", 上一页: "arrow-left chevron-left" },
+  object: { 附件: "paperclip", 文件: "file file-text", 图片: "image", 文件夹: "folder", 上一页: "arrow-left chevron-left", 铃铛: "bell" },
   choice: { 取消: "x circle-stop rotate-ccw", 图表: "source-visualization bar-chart-3" },
   missing: { 暂停: "circle-stop play", 打印: "" },
-  alias: { 撤消: "撤销", 去掉: "移除", pause: "暂停" },
+  alias: { 撤消: "撤销", 去掉: "移除", pause: "暂停", cancel: "取消" },
   abbreviation: { del: "delete" },
   skip: ["的", "请"],
   negate: ["不", "不要", "不是"],
-  resume: ["是", "而是", "只"],
+  resume: ["是", "而是", "只", "要"],
   either: ["还是", "或", "/"],
 })
 const make = (...packs) => createPackSearch(semantics, { search, packs })
@@ -77,6 +77,21 @@ test("a verb leads, and a thing never changes its first icon", () => {
       assert.ok(first.score > 0.5 && first.score <= 1)
     }
   }
+  // Even when a helper matches only the secondary icon (alphabetically earlier too), primary strictly wins for direct, alias, and abbreviation leads.
+  const sec = make({
+    schemaVersion: 1,
+    locale: "zh-sec",
+    action: { 甲: "trash-2 bell" },
+    object: { 乙: "bell" },
+    alias: { 丙: "甲" },
+    abbreviation: { dd: "delete" },
+  })
+  for (const query of ["甲乙", "丙乙", "dd 乙"]) {
+    const res = sec(query)
+    assert.equal(res.status, "match", query)
+    assert.equal(ids(res)[0], "trash-2", query)
+    assert.ok(res.matches[0].score - (res.matches[1]?.score ?? 0) >= 0.02, query)
+  }
 })
 
 test("a light verb leaves the lead to the thing", () => {
@@ -94,14 +109,19 @@ test("the last thing leads without a verb, and an unknown ending makes another t
 })
 
 test("negation excludes a term until the sentence turns", () => {
-  for (const query of ["不删除文件", "不发送", "不要删除", "不要“删除”", "不 要 删 除", "不要删除或移除", "不要delete", "不要取消"]) assert.deepEqual([find(query).status, ids(find(query))], ["no-match", []], query)
+  for (const query of ["不删除文件", "不发送", "不要删除", "不要附件", "不要“删除”", "不 要 删 除", "不要删除或移除", "不要delete", "不要取消"]) assert.deepEqual([find(query).status, ids(find(query))], ["no-match", []], query)
   for (const [query, id] of [
     ["不是返回而是撤销", "rotate-ccw"], ["不是删除是移除", "minus-circle"], ["不要删除，保存", "save"],
     ["不要删除或移除，只保存", "save"], ["不是撤销或停止而是返回", "arrow-left"], ["不要暂停，停止", "circle-stop"],
+    ["不是上传附件而是添加附件", "paperclip"], ["不搜索附件，要添加附件", "paperclip"],
+    ["不要上传或删除附件，添加附件", "paperclip"], ["不是删除文件而是保存文件", "save"],
   ]) assert.deepEqual([find(query).status, ids(find(query))[0]], ["match", id], query)
+  assert.deepEqual([zh("不要上传或下载附件，添加附件").status, ids(zh("不要上传或下载附件，添加附件"))[0]], ["match", "paperclip"])
   // The other icons of a negated term stay out as well, unless another term leads to them.
   assert.ok(!ids(find("不要移除，取消")).includes("minus-circle"))
   assert.ok(ids(find("不要移除，取消")).includes("x"))
+  // Negating a choice secondary order does not depend on position inside choice.
+  assert.ok(ids(zh("不要移除，取消")).includes("x"))
 })
 
 test("an alternative stays open", () => {
@@ -109,16 +129,42 @@ test("an alternative stays open", () => {
     ["删除还是移除", ["minus-circle", "trash-2"]], ["返回或撤销", ["arrow-left", "rotate-ccw"]], ["返回/撤销", ["arrow-left", "rotate-ccw"]],
     ["保存还是删除文件", ["save", "trash-2"]], ["打开图片还是删除图片", ["image", "trash-2"]], ["文件夹或图片", ["folder", "image"]],
     ["保存或取消", ["circle-stop", "rotate-ccw", "save", "x"]], ["delete 或 remove", ["minus-circle", "trash-2"]],
+    ["附件还是搜索", ["paperclip", "search"]], ["搜索还是附件", ["paperclip", "search"]],
+    ["添加图片或附件", ["image", "paperclip"]],
   ]) {
     const result = find(query)
     assert.equal(result.status, "ambiguous", query)
     assert.deepEqual([...result.ambiguous].sort(), open, query)
     for (const id of open) assert.ok(ids(result).includes(id), query)
   }
+  // A category filter that drops one clause's primary must not leave a low-scoring secondary as ambiguous against a 1.00 winner.
+  const filtered = find("删除还是移除", { category: "actions" })
+  assert.equal(filtered.status, "match")
+  assert.deepEqual(filtered.ambiguous, [])
+  assert.equal(ids(filtered)[0], "trash-2")
+  // An English choice alias with tied top rows flags ambiguous while preserving English rows and order.
+  const cancel = find("cancel")
+  assert.equal(cancel.status, "ambiguous")
+  assert.deepEqual(cancel.ambiguous, ["circle-stop", "circle-x", "x"])
+  assert.deepEqual(ids(cancel), search("cancel").map((match) => match.id))
+  assert.equal(find("cancel upload").status, "match")
   // One verb for two things is one request, and so is one icon on both sides.
   assert.deepEqual([find("发送图片或文件").status, ids(find("发送图片或文件"))[0]], ["match", "paper-plane"])
+  assert.deepEqual([find("图片或文件发送").status, ids(find("图片或文件发送"))[0]], ["match", "paper-plane"])
   assert.deepEqual([find("撤销或撤消").status, ids(find("撤销或撤消"))], ["match", ["rotate-ccw"]])
   assert.equal(find("还是删除").status, "match")
+})
+
+test("whitespace normalization, colloquial fillers, and mixed-script noise behave predictably", () => {
+  assert.deepEqual(ids(find("  返  回\t上\u3000一  页  ")), ids(find("返回上一页")))
+  assert.equal(ids(find("go   back   按钮"))[0], "arrow-left")
+  assert.equal(ids(find("文件   search"))[0], "search")
+  // Long colloquial sentences around a clear action stay matched, while unknown suffixes on objects still abstain.
+  assert.deepEqual([find("我刚刚点错了想赶紧撤销刚才做的改动").status, ids(find("我刚刚点错了想赶紧撤销刚才做的改动"))[0]], ["match", "rotate-ccw"])
+  assert.equal(find("手机外壳").status, "no-match")
+  // Unknown Han prefix + non-action English noun drops to no-match; known Han + English or English action still matches.
+  assert.deepEqual([find("火星飞船 file").status, ids(find("火星飞船 file"))], ["no-match", []])
+  assert.deepEqual([find("火星飞船 search").status, ids(find("火星飞船 search"))[0]], ["match", "search"])
 })
 
 test("a concept without an icon is named, and never answered in silence", () => {
@@ -206,31 +252,37 @@ test("a pack that is wrong fails when the search is built, with a code and a fix
   for (const version of [undefined, 0, 2, "1"]) refuse("ICON_PACK_VERSION", { schemaVersion: version })
   for (const pack of [null, 5, "zh", [], { default: small() }]) refuse("ICON_PACK_VERSION", () => pack)
   refuse("ICON_PACK_INVALID", { locale: "" }, "locale")
+  refuse("ICON_PACK_INVALID", { locale: "  " }, "locale")
   refuse("ICON_PACK_INVALID", { locale: 5 }, "locale")
-  for (const fold of ["刪", "刪删銷", 5, {}, []]) refuse("ICON_PACK_INVALID", { fold }, "pairs")
+  refuse("ICON_PACK_INVALID", { locale: Object.create(null) }, "locale")
+  refuse("ICON_PACK_INVALID", { locale: Symbol("zh") }, "locale")
+  for (const fold of ["刪", "刪删銷", 5, null, {}, []]) refuse("ICON_PACK_INVALID", { fold }, "pairs")
   for (const field of ["action", "light", "object", "choice", "missing"]) {
     refuse("ICON_PACK_INVALID", { [field]: { 甲: "bell bell" } }, "twice")
     refuse("ICON_PACK_INVALID", { [field]: { 甲: "bell nope" } }, '"nope"')
     refuse("ICON_PACK_INVALID", { [field]: { 甲: "constructor" } }, '"constructor"')
     for (const value of [["bell"], 5, null, undefined]) refuse("ICON_PACK_INVALID", { [field]: { 甲: value } }, "must have a string")
-    for (const value of [["甲"], "bell", 5]) refuse("ICON_PACK_INVALID", { [field]: value }, "must be an object")
+    for (const value of [["甲"], "bell", 5, null]) refuse("ICON_PACK_INVALID", { [field]: value }, "must be an object")
     refuse("ICON_PACK_INVALID", { [field]: { "": "bell" } }, "empty term")
     refuse("ICON_PACK_INVALID", { [field]: { " ": "bell" } }, "empty term")
   }
   for (const field of ["action", "light", "object", "choice"]) refuse("ICON_PACK_INVALID", { [field]: { 甲: " " } }, "names no icon")
   for (const field of ["skip", "negate", "resume", "either"]) {
-    for (const value of ["不", 5, { 不: 1 }]) refuse("ICON_PACK_INVALID", { [field]: value }, "must be an array")
+    for (const value of ["不", 5, null, { 不: 1 }]) refuse("ICON_PACK_INVALID", { [field]: value }, "must be an array")
     for (const value of [[""], [5], [null], [["不"]], [undefined]]) refuse("ICON_PACK_INVALID", { [field]: value }, "empty term")
   }
   for (const key of ["刪去", "Bell", "Ｂ", " 甲", "甲 ", "甲 乙"]) refuse("ICON_PACK_INVALID", { object: { [key]: "bell" } }, "no query can reach")
   refuse("ICON_PACK_INVALID", { object: { 删除: "bell" } }, "stands twice")
+  refuse("ICON_PACK_INVALID", { alias: null }, "must be an object")
   refuse("ICON_PACK_INVALID", { alias: { 甲: "乙" } }, "not a term")
   refuse("ICON_PACK_INVALID", { alias: { 甲: "不" } }, "not a term")
   refuse("ICON_PACK_INVALID", { alias: { 甲: "乙", 乙: "删除" } }, "not a term")
   refuse("ICON_PACK_INVALID", { alias: { 删除: "移除" } }, "stands twice")
   refuse("ICON_PACK_INVALID", { alias: { 甲: 5 } }, "must have a string")
-  for (const abbreviation of [{ "": "delete" }, { DEL: "delete" }, { 删: "delete" }, { "d l": "delete" }, { del: "" }, { del: 5 }]) refuse("ICON_PACK_INVALID", { abbreviation })
-  for (const options of [undefined, null, {}, { search: 5 }, { search, packs: small() }]) assert.throws(() => createPackSearch(semantics, options), { code: "ICON_PACK_INVALID" })
+  refuse("ICON_PACK_INVALID", { abbreviation: null }, "must be an object")
+  refuse("ICON_PACK_INVALID", { fold: "dk", abbreviation: { dl: "download" } }, "no query can reach")
+  for (const abbreviation of [{ "": "delete" }, { DEL: "delete" }, { 删: "delete" }, { "d l": "delete" }, { del: "" }, { del: 5 }, { del: "下载" }, { del: "Delete" }, { del: "go  back" }, { del: "delete!" }]) refuse("ICON_PACK_INVALID", { abbreviation })
+  for (const options of [undefined, null, {}, { search: 5 }, { search, packs: null }, { search, packs: small() }]) assert.throws(() => createPackSearch(semantics, options), { code: "ICON_PACK_INVALID" })
   assert.throws(() => createPackSearch(null, { search }), { code: "ICON_PACK_INVALID" })
 })
 
