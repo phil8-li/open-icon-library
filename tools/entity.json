@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-24",
+  "updatedDate": "2026-12-25",
   "name": "Open Icon Library",
   "siteName": "Open Icon Library",
   "packageName": "@phil8-li/open-icon-library",
@@ -20,6 +20,11 @@
   "operatingSystem": "Cross-platform",
   "softwareRequirements": "Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react",
   "softwareVersion": "0.2.0",
+  "programmingLanguage": [
+    "JavaScript",
+    "TypeScript",
+    "SVG"
+  ],
   "license": "https://opensource.org/licenses/MIT",
   "licenseName": "MIT",
   "codeRepository": "https://github.com/phil8-li/open-icon-library",
@@ -34,11 +39,13 @@
   "testFileCount": 16,
   "owner": {
     "type": "Person",
-    "name": "Haoyang (Phil) Li",
-    "alternateName": "phil8-li",
-    "url": "https://github.com/phil8-li",
+    "name": "Phil Li",
+    "alternateName": "Haoyang Li",
+    "handle": "phil8-li",
+    "url": "https://www.haoyangli.com",
     "sameAs": [
-      "https://github.com/phil8-li"
+      "https://github.com/phil8-li",
+      "https://www.linkedin.com/in/haoyang-li/"
     ]
   },
   "sameAs": [
