@@ -10,6 +10,8 @@ export interface LanguagePack {
   object?: Record<string, string>
   choice?: Record<string, string>
   missing?: Record<string, string>
+  /** Single-character morpheme or direction roots, used only when full terms do not match. */
+  root?: Record<string, string>
   alias?: Record<string, string>
   abbreviation?: Record<string, string>
   skip?: string[]
@@ -21,7 +23,7 @@ export interface LanguagePack {
 export type MatchStatus = "match" | "ambiguous" | "weak" | "no-match"
 
 export interface MatchReason {
-  kind: "action" | "light" | "object" | "choice" | "english"
+  kind: "action" | "light" | "object" | "choice" | "root" | "related" | "english"
   term: string
   /** What the user typed, if it is not `term`. */
   from?: string

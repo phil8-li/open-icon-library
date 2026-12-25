@@ -36,9 +36,9 @@ Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 ic
 | --- | --- |
 | `./motion` | 22,289 / 7,608 B (6,014 B in 0.1.0) |
 | `./search` | 6,894 / 3,063 B |
-| `./search-packs` (0.3.0) | 8,934 / 4,053 B |
-| `./packs/zh-CN` (0.3.0), UTF-8 (`charset: "utf8"`) | 15,474 / 8,895 B |
-| `./packs/zh-CN` (0.3.0), default ASCII (`\uXXXX` escapes) | 24,696 / 9,622 B |
+| `./search-packs` (0.3.0) | 12,708 / 5,485 B |
+| `./packs/zh-CN` (0.3.0), UTF-8 (`charset: "utf8"`) | 16,202 / 9,118 B |
+| `./packs/zh-CN` (0.3.0), default ASCII (`\uXXXX` escapes) | 25,601 / 9,848 B |
 | `semantics.json` | 88,644 / 21,040 B |
 | `./sprite` | 3,100 / 1,673 B |
 | `./stroke` | 207 / 175 B |

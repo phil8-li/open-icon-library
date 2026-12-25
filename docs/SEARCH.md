@@ -143,7 +143,7 @@ To unload a pack, build the function again without it, or call the old `search`.
 
 `direction` is `mirror` for the 27 icons that flip in a layout from right to left, and `keep` for all others. Undo, refresh, the clock, the magnifying glass and the check mark never flip.
 
-Each reason has the `kind` of the word (`action`, `light`, `object`, `choice` or `english`) and its `term`. When the user typed something else, `from` has it, and `via` says how it led to the term: `alias`, `abbreviation` or `english`.
+Each reason has the `kind` of the word (`action`, `light`, `object`, `choice`, `root`, `related` or `english`) and its `term`. When the user typed something else, `from` has it, and `via` says how it led to the term: `alias`, `abbreviation` or `english`.
 
 A score is good for the order in one answer. It is not a probability, and you cannot compare it with a score of `./search`.
 
@@ -151,12 +151,13 @@ A score is good for the order in one answer. It is not a probability, and you ca
 
 1. The first 200 characters go through NFKC, small letters and the `fold` table. Runs of whitespace collapse to one space and are trimmed before spaces between Chinese characters are dropped.
 2. Without a Chinese character, abbreviations are written out and the English search answers. A row stays out when its only matched words have three letters or fewer and start no known word, so `ＡＢＣ` gives nothing. Missing concepts such as `pause` or `redo` mark the status `weak` (keeping the English rows), and tied top scores on a `choice` alias such as `cancel` mark the status `ambiguous`. English-only queries do not parse `not` or `or` clauses.
-3. In Chinese text the longest known term is taken first, from left to right. `取消固定` is one term and not `取消`. English words go to the English search; an unknown Chinese prefix with only a non-action English noun drops to `no-match`.
+3. In Chinese text the longest known term is taken first, from left to right. `取消固定` is one term and not `取消`. English words go to the English search; an unknown Chinese prefix with only a non-action English noun (`地铁 ticket`, `火星飞船 file`) drops to `no-match`. Unmatched Han characters fall back to optional single-character `root` morphemes only when guarded by a directional prefix (`往`/`朝`/`向`), another Chinese pack span, two agreeing roots (`查寻`, `标星`, `改写`), or a trailing resultative complement with zero unknown characters (`删去`, `存好`, `锁住`, `停掉`), scored at `0.75` so they never outrank explicit full words.
 4. After a word such as `不要`, negated terms are excluded up to a `resume` word (`而是`, `要`, `只`) or punctuation. When a negated clause has a verb, only the verb is excluded so a resumed clause can still affirm a repeated object (`不是上传附件而是添加附件` gives `paperclip`). Without a verb, the negated object itself is excluded (`不要附件` gives `no-match`).
 5. `还是`, `或` and `/` split the request into alternatives, and each keeps its primary icon (a single verb governing two coordinated objects, such as `上传图片或视频`, stays one request; `附件还是搜索` stays `ambiguous`). Under a `category` filter, a demoted secondary icon far below the top score does not create false ambiguity.
-6. The first verb leads. Things after it add up to 0.30 for an icon that they also name, so a helper never ties or overtakes the primary icon. With a light verb such as `添加`, or without a verb, the last thing leads: `添加附件` is the paperclip, and `图片文件夹` is a folder.
-7. A direct term counts 1, an alias or an English word 0.95, an abbreviation 0.9. The second and later icons of a term count 0.65. Unknown characters lower the score (capped gently on action leads for conversational sentences, and kept strict after a standalone object so `手机壳` gives `no-match`). Rows under 0.5 stay out, or under 0.4 when a verb leads.
-8. The order is by score, then icons without `sameAs`, then ids by code point.
+6. The first verb leads. Things after it add up to 0.30 for an icon that they also name, so a helper never ties or overtakes the primary icon. With a light verb such as `添加`, or without a verb, the last thing leads: `添加附件` is the paperclip, and `图片文件夹` is a folder. When a clause has both a verb and an object (such as `删除这个文件`, `编辑当前文档`, or `新建一个文件夹`), a compound bridge lookup on the English index surfaces dedicated compound icons (`file-x-2`, `file-pen`, `folder-plus`) alongside the lead without breaking primary-action priority.
+7. A direct term counts 1, an alias or an English word 0.95, an abbreviation 0.9, and a single-character `root` 0.75. The second and later icons of a term count 0.65. Unknown characters lower the score (capped gently on action leads for conversational sentences, and kept strict after a standalone object so `手机壳` gives `no-match`). Rows under 0.5 stay out, or under 0.4 when a verb leads.
+8. Broad single-term lookups with `status: "match"` and fewer than 3 hits backfill up to 3 related neighbors from icon variants, curated `avoid` neighbors, and the English index, scored at most `0.62×` the top score and tagged `{ kind: "related", term, via: "english" }`. Multi-span qualified phrases (such as `撤销编辑`) do not backfill.
+9. The order is by score, then icons without `sameAs`, then ids by code point.
 
 There is no guess for a Chinese typing mistake, because one other character often makes another real word. Known mistakes such as `撤消` are aliases.
 
@@ -170,6 +171,7 @@ A pack is a plain object, so it can live in your app. `search-packs.d.mts` has t
 | `action`, `light`, `object` | A word and its icon ids in one string, best first: `{ 保存: "save" }`. `light` is a verb that says little without its thing: add, open, view |
 | `choice` | A word with several equal meanings. The status is `ambiguous` |
 | `missing` | A concept without an icon, with related ids or an empty string |
+| `root` | Single Han-character morphemes or directions (`{ 删: "trash-2", 左: "arrow-left chevron-left" }`), activated only under strict guards when full terms do not match |
 | `alias` | Another way to write a term: `{ 撤消: "撤销" }` |
 | `abbreviation` | A short Latin form and its English word: `{ del: "delete" }` |
 | `fold` | Pairs of characters in one string: one to replace, then its replacement. Write all other fields with the replacement |
