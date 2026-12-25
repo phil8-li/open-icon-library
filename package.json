@@ -1,6 +1,6 @@
 {
   "name": "@phil8-li/open-icon-library",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Open-source monochrome SVG, subset sprite, and tree-shakable React interface icon library (175 glyphs, 208 React exports, 0 runtime dependencies).",
   "homepage": "https://phil8-li.github.io/open-icon-library/",
   "bin": {

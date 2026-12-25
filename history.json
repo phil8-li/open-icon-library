@@ -221,6 +221,15 @@
       },
       "deprecated": {},
       "removed": []
+    },
+    {
+      "version": "0.3.0",
+      "date": null,
+      "commit": null,
+      "added": {},
+      "redrawn": {},
+      "deprecated": {},
+      "removed": []
     }
   ]
 }

@@ -19,7 +19,7 @@
   "applicationSubCategory": "Icon library",
   "operatingSystem": "Cross-platform",
   "softwareRequirements": "Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react",
-  "softwareVersion": "0.2.0",
+  "softwareVersion": "0.3.0",
   "license": "https://opensource.org/licenses/MIT",
   "licenseName": "MIT",
   "codeRepository": "https://github.com/phil8-li/open-icon-library",
