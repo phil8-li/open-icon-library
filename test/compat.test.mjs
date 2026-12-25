@@ -178,6 +178,9 @@ test("packed archive fulfills 100% of the 0.1.0 contract and ships zero unreacha
     )
     const { files } = Array.isArray(packed) ? packed[0] : packed
     const paths = new Set(files.map((f) => f.path))
+    // The limit of AGENTS.md. Another npm version gives a few hundred bytes more or less.
+    const { size } = Array.isArray(packed) ? packed[0] : packed
+    assert.ok(size <= 162_000, `the archive has ${size} B; the limit is 162,000 B`)
     const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"))
 
     assert.deepEqual(
@@ -274,6 +277,8 @@ createMotionController(options).dispose()
     writeFileSync(join(appDir, "new-consumer.ts"), `
 import { createIconSearch, type IconMatch, type IconRecord, type IconSearch, type IconSemantics } from "@phil8-li/open-icon-library/search"
 import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: "json" }
+import { createPackSearch, type LanguagePack, type MatchReason, type MatchStatus, type PackMatch, type PackResult, type PackSearch } from "@phil8-li/open-icon-library/search-packs"
+import zhCN from "@phil8-li/open-icon-library/packs/zh-CN"
 import { createSprite, type SpriteIcon, type SpriteOptions } from "@phil8-li/open-icon-library/sprite"
 import { createMotionController, type MotionError, type MotionErrorCode } from "@phil8-li/open-icon-library/motion"
 
@@ -281,6 +286,15 @@ const mine: IconRecord = { title: "Kite", category: "tools", objects: ["kite"] }
 const data: IconSemantics = { ...semantics, icons: { ...semantics.icons, kite: mine } }
 const search: IconSearch = createIconSearch(data)
 export const found: IconMatch[] = search("delete", { limit: 3 })
+const own: LanguagePack = { schemaVersion: 1, locale: "zh-app", object: { 风筝: "kite" }, root: { 筝: "kite" }, skip: ["的"] }
+const find: PackSearch = createPackSearch(data, { search, packs: [zhCN, own] })
+const answer: PackResult = find("撤销编辑", { limit: 3, category: "actions" })
+export const status: MatchStatus = answer.status
+export const best: PackMatch | undefined = answer.matches[0]
+export const reasons: MatchReason[] = best?.reasons ?? []
+export const kinds: MatchReason["kind"][] = ["action", "light", "object", "choice", "root", "related", "english"]
+export const flips: boolean = best?.direction === "mirror"
+export const asked: string[] = [...answer.ambiguous, ...answer.missing.flatMap((gap) => [gap.term, ...gap.nearest])]
 const icons: SpriteIcon[] = [{ name: "search", svg: '<svg viewBox="0 0 24 24"></svg>' }]
 const spriteOptions: SpriteOptions = { compact: true, cssStroke: true }
 export const sprite: string = createSprite(icons, new Set(["search"]), spriteOptions)
@@ -288,6 +302,12 @@ const seen: MotionErrorCode[] = []
 createMotionController({ onError: (error: MotionError) => seen.push(error.code) }).dispose()
 // @ts-expect-error a wrong option must not compile, so that a missing declaration cannot pass as "any"
 search("delete", { limit: "3" })
+// @ts-expect-error the answer is an object, not a list
+find("delete").map((match) => match)
+// @ts-expect-error ids stand in one string
+createPackSearch(data, { search, packs: [{ schemaVersion: 1, locale: "x", action: { a: ["bell"] } }] })
+// @ts-expect-error the English search is required
+createPackSearch(data, { packs: [zhCN] })
 `)
     for (const [module, moduleResolution] of [["esnext", "bundler"], ["nodenext", "nodenext"]]) {
       const compilerOptions = { strict: true, noEmit: true, module, moduleResolution, target: "es2022", lib: ["es2022", "dom", "dom.iterable"] }

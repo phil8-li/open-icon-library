@@ -2,6 +2,20 @@
 
 What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists each drawing that a release added or changed. For the steps of an upgrade, read [docs/MIGRATION.md](docs/MIGRATION.md).
 
+## [0.3.0] - not released
+
+### Added
+
+- **Search with Chinese words.** `./search-packs` (`createPackSearch`) reads language packs on top of the English search, and `./packs/zh-CN` is the first one. It reads Simplified Chinese, traditional characters, and Chinese mixed with English. `open-icons find <words> --lang zh-CN` does the same in a terminal. You can write a pack of your own.
+- **An answer that says how sure it is.** `status` tells a match from an open question, a weak one and none. `reasons` say why an icon matched, `direction` whether it may flip, and `missing` names a concept that no icon shows, such as pause or redo.
+- Two error codes: `ICON_PACK_VERSION` and `ICON_PACK_INVALID`.
+
+### Changed
+
+- The package grew from 141.4 kB to 161.4 kB packed. The engine (`./search-packs`, 5,485 B gzip, including multi-span compound bridging, single-character root fallback, and single-term Top-3 related backfill) and the hardened zh-CN pack (`./packs/zh-CN`, 9,119 B UTF-8 gzip / 9,876 B default ASCII gzip via Node default zlib, or 9,118 B / 9,848 B at `gzip -9`, including 505 Traditional-to-Simplified fold pairs, negative-state vocabulary, single-character roots, and IME homophones) are most of it. For that reason the archive limit moved from 145,000 B to 155,000 B for the initial pack draft and to 162,000 B for the hardened pack. An app that does not import the new entries gets no byte more.
+
+`./search`, `semantics.json` and `open-icons find` without `--lang` give the same results as in 0.2.0. No drawing changed.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

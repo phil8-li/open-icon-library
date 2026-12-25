@@ -1,0 +1,45 @@
+# Disclosed diagnostics / 合成评测，非人工标注. task<TAB>query<TAB>acceptable ids<TAB>family<TAB>lexical roots
+# The first 21 are the reproduction panel, in order. '-' requires an empty list. Not holdout data.
+find-content	search	search	english	search
+find-content	搜索	search	headline	搜索
+find-content	查找	search	simplified	查找
+find-content	搜索文件	search	simplified	搜索,文件
+find-content	文件 search	search	mixed	文件,search
+undo-edit	撤销	rotate-ccw	headline	撤销
+navigate-back	返回	arrow-left	headline	返回
+navigate-back	上一步	arrow-left,chevron-left,rotate-ccw	ambiguous	上一步
+redo-edit	重做	-	missing-ui	重做
+download-fetch	下載	mac-app-download	traditional	下載
+delete-item	删除	trash-2	simplified	删除
+remove-item	移除	minus-circle	simplified	移除
+download-fetch	下载	mac-app-download	headline	下载
+upload-data	上传	upload-cloud	simplified	上传
+warn-user	警告	triangle-alert	headline	警告
+retry-request	重试	refresh-cw	headline	重试
+attach-document	附件	paperclip	headline	附件
+notify-user	提醒	bell	headline	提醒
+noise	ＡＢＣ	-	fullwidth	abc
+undo-edit	undo	rotate-ccw	english	undo
+navigate-back	go back	arrow-left	english	go,back
+navigate-back	返回上一页	arrow-left	simplified	返回,上一页
+undo-edit	撤销编辑	rotate-ccw	simplified	撤销,编辑
+find-content	搜尋	search	traditional	搜尋
+undo-edit	撤銷	rotate-ccw	traditional	撤銷
+delete-item	刪除	trash-2	traditional	刪除
+save-work	儲存	save	traditional	儲存
+send-message	傳送	paper-plane,paper-plane-filled	traditional	傳送
+navigate-back	上一頁	arrow-left,chevron-left	traditional	上一頁
+open-document	檔案	file	traditional	檔案
+retry-request	重試	refresh-cw	traditional	重試
+find-content	ＳＥＡＲＣＨ	search	fullwidth	search
+navigate-back	返回　上一页	arrow-left	whitespace	返回,上一页
+undo-edit	撤销 edit	rotate-ccw	mixed	撤销,edit
+download-fetch	下载 PDF	mac-app-download	mixed	下载,pdf
+navigate-back	Go Back	arrow-left	mixed-case	go,back
+find-content	SeArCh	search	mixed-case	search
+delete-item	del	trash-2	abbreviation	del
+remove-item	rm	minus-circle,trash-2	abbreviation	rm
+download-fetch	dl	mac-app-download	abbreviation	dl
+upload-data	ul	upload-cloud	abbreviation	ul
+navigate-back	prev	arrow-left,chevron-left	abbreviation	prev
+warn-user	warn	triangle-alert	abbreviation	warn
