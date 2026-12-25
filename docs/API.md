@@ -84,7 +84,7 @@ console.log(search("throw this away", { limit: 1 })[0].id) // trash-2
 
 ### Search in other languages
 
-`createPackSearch(semantics, { search, packs })` returns a `PackSearch`: `find(query, { limit, category })`. It takes the function from `createIconSearch`, so load a pack only when you need it. The `PackResult` is an object and not an array: `{ status, matches, ambiguous, missing }`. `status` is a `MatchStatus`, and each `PackMatch` is an `IconMatch` with `direction` and a list of `MatchReason`. [Other languages](SEARCH.md#other-languages) explains the fields, the order and how to write a pack.
+`createPackSearch(semantics, { search, packs })` returns a `PackSearch`: `find(query, { limit, category })`. It takes the function from `createIconSearch`, so load a pack only when you need it. Each `LanguagePack` supplies word maps (`action`, `light`, `object`, `choice`, `missing`, optional single-character `root` morphemes, `alias`, `abbreviation`) and control lists (`skip`, `negate`, `resume`, `either`). The `PackResult` is an object and not an array: `{ status, matches, ambiguous, missing }`. `status` is a `MatchStatus`, and each `PackMatch` is an `IconMatch` with `direction` and a list of `MatchReason`. [Other languages](SEARCH.md#other-languages) explains the fields, the order and how to write a pack.
 
 ```js
 import { createIconSearch } from "@phil8-li/open-icon-library/search"

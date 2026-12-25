@@ -31,7 +31,7 @@
   "pinnedVersion": "0.2.0",
   "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/5c5d40e5c5b47e22133363849acd099394b70f99",
   "publishedOnNpm": false,
-  "testCount": 202,
+  "testCount": 205,
   "testFileCount": 17,
   "owner": {
     "type": "Person",
@@ -74,8 +74,8 @@
     "fullBundleBytes": "43,718 B",
     "singleIconShare": "2.43%",
     "tarballFiles": 574,
-    "tarballPacked": "158.8 kB",
-    "tarballUnpacked": "771.8 kB",
+    "tarballPacked": "161.4 kB",
+    "tarballUnpacked": "781.3 kB",
     "packageFilesEntries": 26,
     "rtlMirrored": 27,
     "animatedStories": 175,
@@ -129,7 +129,7 @@
     "Automatic compact 16 px master swap in React for positive sizes <= 16, CSS-safe proportional child stroke scaling, opt-in directional RTL mirroring (27 directional glyphs only), automatic aria-hidden/focusable on decorative icons, and role=\"img\" on labeled icons",
     "Single SearchIcon minified ESM import measures 1,063 B (693 B gzip) versus 43,718 B (13,249 B gzip) for export * using esbuild 0.28.1 with React external (2.43% of full bundle) and sideEffects: false",
     "Optional standalone zero-dependency ./motion entrypoint with default-static binding, live prefers-reduced-motion, IntersectionObserver + visibilitychange offscreen pausing, stories that play on a copy beside the host's icon, and an onError callback (0 leaked timers or observers after 200 x 100 cycles in a mock DOM)",
-    "Zero runtime dependencies and a strict 26-entry package.json#files allowlist (574 files, 158.8 kB packed, 771.8 kB unpacked) including ./inventory.json, ./history.json, ./excluded.json, and bin/open-icons.mjs",
+    "Zero runtime dependencies and a strict 26-entry package.json#files allowlist (574 files, 161.4 kB packed, 781.3 kB unpacked) including ./inventory.json, ./history.json, ./excluded.json, and bin/open-icons.mjs",
     "Repository-only 9,280-line dependency-free animation engine with 175 spring-physics stories (1:1 parity with icons.json), 3 story-ladder rungs, 8 motion classes, and prefers-reduced-motion support",
     "Repository-only design-direction matrix with 137 original SVG specimens across 4 inspired families (47 Instagram-inspired, 32 ChatGPT-inspired, 31 Edits-inspired, 27 Threads-inspired) and 67 comparison rows",
     "6 MIT-licensed agent skills (33 files) and 10 Node scripts for syncing derived assets, tracking release drawing history, building the consistency inventory, auditing SVG geometry, checking small-size optics, scoring the search, stress-testing motion lifecycles, and rendering headless Chrome review sheets and frame strips"

@@ -286,12 +286,13 @@ const mine: IconRecord = { title: "Kite", category: "tools", objects: ["kite"] }
 const data: IconSemantics = { ...semantics, icons: { ...semantics.icons, kite: mine } }
 const search: IconSearch = createIconSearch(data)
 export const found: IconMatch[] = search("delete", { limit: 3 })
-const own: LanguagePack = { schemaVersion: 1, locale: "zh-app", object: { 风筝: "kite" }, skip: ["的"] }
+const own: LanguagePack = { schemaVersion: 1, locale: "zh-app", object: { 风筝: "kite" }, root: { 筝: "kite" }, skip: ["的"] }
 const find: PackSearch = createPackSearch(data, { search, packs: [zhCN, own] })
 const answer: PackResult = find("撤销编辑", { limit: 3, category: "actions" })
 export const status: MatchStatus = answer.status
 export const best: PackMatch | undefined = answer.matches[0]
 export const reasons: MatchReason[] = best?.reasons ?? []
+export const kinds: MatchReason["kind"][] = ["action", "light", "object", "choice", "root", "related", "english"]
 export const flips: boolean = best?.direction === "mirror"
 export const asked: string[] = [...answer.ambiguous, ...answer.missing.flatMap((gap) => [gap.term, ...gap.nearest])]
 const icons: SpriteIcon[] = [{ name: "search", svg: '<svg viewBox="0 0 24 24"></svg>' }]
