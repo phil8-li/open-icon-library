@@ -109,6 +109,78 @@ So use the rule as a reason to look, not as a filter. Before you take an icon, r
 
 A field-weighted BM25F scorer lives in `scripts/search-eval.mjs` as a control. Coverage ranking was chosen over BM25F because scores are naturally bounded in `[0, 1]`, multi-word phrase matches resolve near-neighbour confusions cleanly, and prefix/typo fallback handles incomplete or misspelled queries without an extra index.
 
+## Other languages
+
+`./search` knows English words. `./search-packs` adds the words of other languages from **packs**, and `./packs/zh-CN` is the first pack: Simplified Chinese, with traditional characters and common regional words. Both are new in 0.3.0. An app that does not import them does not load them.
+
+```js
+import { createIconSearch } from "@phil8-li/open-icon-library/search"
+import { createPackSearch } from "@phil8-li/open-icon-library/search-packs"
+import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: "json" }
+
+const search = createIconSearch(semantics)
+const { default: zhCN } = await import("@phil8-li/open-icon-library/packs/zh-CN")
+const find = createPackSearch(semantics, { search, packs: [zhCN] })
+
+const { status, matches } = find("撤销编辑")
+console.log(status, matches[0].id, matches[0].reasons) // match rotate-ccw [ { kind: 'action', term: '撤销' } ]
+console.log(find("删除还是移除").ambiguous) // [ 'minus-circle', 'trash-2' ]
+console.log(find("暂停").missing) // [ { term: '暂停', nearest: [ 'circle-stop', 'play' ] } ]
+```
+
+In a terminal: `npx --no open-icons find 撤销编辑 --lang zh-CN`.
+
+To unload a pack, build the function again without it, or call the old `search`. There is no global state. With `packs: []` the rows, scores and order are those of `search`.
+
+### The answer
+
+| Field | Content |
+| --- | --- |
+| `status` | `match`: the words fit. `ambiguous`: several icons fit equally, so ask the user. `weak`: look before you use it, because the first score is under 0.5 or a part of the request has no icon. `no-match`: `matches` is empty |
+| `matches` | The rows of `./search`, each with `direction` and `reasons` |
+| `ambiguous` | The ids that fit equally, also those after `limit`. Empty with any other status |
+| `missing` | Concepts that no icon shows, such as pause and redo. `nearest` has related ids for a person to read. **Do not draw them as the answer:** a stop icon is not a pause icon |
+
+`direction` is `mirror` for the 27 icons that flip in a layout from right to left, and `keep` for all others. Undo, refresh, the clock, the magnifying glass and the check mark never flip.
+
+Each reason has the `kind` of the word (`action`, `light`, `object`, `choice`, `root`, `related` or `english`) and its `term`. When the user typed something else, `from` has it, and `via` says how it led to the term: `alias`, `abbreviation` or `english`.
+
+A score is good for the order in one answer. It is not a probability, and you cannot compare it with a score of `./search`.
+
+### How a request is read
+
+1. The first 200 characters go through NFKC, small letters and the `fold` table. Runs of whitespace collapse to one space and are trimmed before spaces between Chinese characters are dropped.
+2. Without a Chinese character, abbreviations are written out and the English search answers. A row stays out when its only matched words have three letters or fewer and start no known word, so `ＡＢＣ` gives nothing. Missing concepts such as `pause` or `redo` mark the status `weak` (keeping the English rows), and tied top scores on a `choice` alias such as `cancel` mark the status `ambiguous`. English-only queries do not parse `not` or `or` clauses.
+3. In Chinese text the longest known term is taken first, from left to right. `取消固定` is one term and not `取消`. English words go to the English search; an unknown Chinese prefix with only a non-action English noun (`地铁 ticket`, `火星飞船 file`) drops to `no-match`. Unmatched Han characters fall back to optional single-character `root` morphemes only when guarded by a directional prefix (`往`/`朝`/`向`), another Chinese pack span, two agreeing roots (`查寻`, `标星`, `改写`), or a trailing resultative complement with zero unknown characters (`删去`, `存好`, `锁住`, `停掉`), scored at `0.75` so they never outrank explicit full words.
+4. After a word such as `不要`, negated terms are excluded up to a `resume` word (`而是`, `要`, `只`) or punctuation. When a negated clause has a verb, only the verb is excluded so a resumed clause can still affirm a repeated object (`不是上传附件而是添加附件` gives `paperclip`). Without a verb, the negated object itself is excluded (`不要附件` gives `no-match`).
+5. `还是`, `或` and `/` split the request into alternatives, and each keeps its primary icon (a single verb governing two coordinated objects, such as `上传图片或视频`, stays one request; `附件还是搜索` stays `ambiguous`). Under a `category` filter, a demoted secondary icon far below the top score does not create false ambiguity.
+6. The first verb leads. Things after it add up to 0.30 for an icon that they also name, so a helper never ties or overtakes the primary icon. With a light verb such as `添加`, or without a verb, the last thing leads: `添加附件` is the paperclip, and `图片文件夹` is a folder. When a clause has both a verb and an object (such as `删除这个文件`, `编辑当前文档`, or `新建一个文件夹`), a compound bridge lookup on the English index surfaces dedicated compound icons (`file-x-2`, `file-pen`, `folder-plus`) alongside the lead without breaking primary-action priority.
+7. A direct term counts 1, an alias or an English word 0.95, an abbreviation 0.9, and a single-character `root` 0.75. The second and later icons of a term count 0.65. Unknown characters lower the score (capped gently on action leads for conversational sentences, and kept strict after a standalone object so `手机壳` gives `no-match`). Rows under 0.5 stay out, or under 0.4 when a verb leads.
+8. Broad single-term lookups with `status: "match"` and fewer than 3 hits backfill up to 3 related neighbors from icon variants, curated `avoid` neighbors, and the English index, scored at most `0.62×` the top score and tagged `{ kind: "related", term, via: "english" }`. Multi-span qualified phrases (such as `撤销编辑`) do not backfill.
+9. The order is by score, then icons without `sameAs`, then ids by code point.
+
+There is no guess for a Chinese typing mistake, because one other character often makes another real word. Known mistakes such as `撤消` are aliases.
+
+### Write a pack
+
+A pack is a plain object, so it can live in your app. `search-packs.d.mts` has the type `LanguagePack`.
+
+| Field | Content |
+| --- | --- |
+| `schemaVersion`, `locale` | `1`, and a tag such as `zh-CN` |
+| `action`, `light`, `object` | A word and its icon ids in one string, best first: `{ 保存: "save" }`. `light` is a verb that says little without its thing: add, open, view |
+| `choice` | A word with several equal meanings. The status is `ambiguous` |
+| `missing` | A concept without an icon, with related ids or an empty string |
+| `root` | Single Han-character morphemes or directions (`{ 删: "trash-2", 左: "arrow-left chevron-left" }`), activated only under strict guards when full terms do not match |
+| `alias` | Another way to write a term: `{ 撤消: "撤销" }` |
+| `abbreviation` | A short Latin form and its English word: `{ del: "delete" }` |
+| `fold` | Pairs of characters in one string: one to replace, then its replacement. Write all other fields with the replacement |
+| `skip`, `negate`, `resume`, `either` | Lists of words: without meaning, "not", "but", "or" |
+
+`createPackSearch` checks each pack and copies it. A mistake throws [`ICON_PACK_INVALID`](LIMITS.md#errors) and names the word. With two packs, the first one wins for a word that both have. The engine reads text with Chinese characters; a pack for another script needs a change of the engine.
+
+The zh-CN pack was written with invented requests in `zh-probes.tsv`, `zh-confusions.tsv` and `zh-tuning.tsv`. **Nobody who speaks the language has judged it.** Its author did not read `zh-blind.tsv` or `zh-blind-v2.tsv`. Aggregate family scores from the first run on `zh-blind.tsv` informed subsequent hardening, so `zh-blind-v2.tsv` (and `zh-unrelated-v2.tsv`) serve as the independent post-hardening blind panel. If you add words because of a miss in either blind file, it is no longer blind. [The evaluation](../test/fixtures/search/zh-evaluation.md) explains the sets.
+
 ## Extending with host data
 
 Merge custom icons or product-specific vocabulary into a shallow copy before calling `createIconSearch`:
@@ -141,6 +213,7 @@ const search = createIconSearch({
 ```sh
 node scripts/search-eval.mjs
 node --test test/search.test.mjs
+node --test test/search-packs.test.mjs
 ```
 
 The first command scores the sets in `test/fixtures/search/` and times the engine. The second one fails when a set falls below its limit: 95% in the first five for `tuning.tsv` and `blind.tsv`, 90% in the right order for `confusions.tsv`. The results are in [PERFORMANCE.md](PERFORMANCE.md#search-quality).

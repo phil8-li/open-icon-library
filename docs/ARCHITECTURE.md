@@ -17,7 +17,8 @@ history.json ─────────┘                      react.mjs, reac
         │              audit-icons.mjs + raster.mjs ── build-inventory.mjs ──> inventory.json
         └── build-history.mjs adds the digests of an open release to history.json
 
-semantics.json ──(the caller passes it in)──> search.mjs
+semantics.json ──(the caller passes it in)──> search.mjs ──(the caller passes it in)──> search-packs.mjs
+packs/<language>.mjs ──(the caller passes it in)────────────────────────────────────────────^
 icons.json ──────(the caller passes it in)──> sprite.mjs ──> a sprite with your icons
 tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, llms.txt, compare/, blocks of index.html
 ```
@@ -30,7 +31,7 @@ tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, ll
 | --- | --- | --- |
 | `icons/<id>.mjs` | `create-icon.mjs`, `stroke.mjs`, React | One component. The generator picks `createSimpleIcon` for a flat drawing with one master, and `createIcon` for a 16 px master, a mirror, groups or its own paint |
 | `react.mjs` | all icon modules | Names only. A bundler drops what you do not import |
-| `sprite.mjs`, `search.mjs`, `stroke.mjs`, `motion.mjs` | nothing | Each one stands alone |
+| `sprite.mjs`, `search.mjs`, `search-packs.mjs`, `packs/*.mjs`, `stroke.mjs`, `motion.mjs` | nothing | Each one stands alone |
 | `bin/open-icons.mjs` | `sprite.mjs`, `search.mjs`, the JSON files | Reads and writes files, so that the runtime parts never do. Loads only the command that you run |
 
 ## Who owns what
@@ -59,6 +60,8 @@ tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, ll
 
 - **Search takes its data as an argument.** The cost is visible in your bundle, and you can add your own icons. An entry with the data inside would hide 88 kB.
 - **Search ranks by the share of the request that a record covers.** BM25F, the usual formula, stays in `scripts/search-eval.mjs` as a control. It found 99.67% on the tuning set, against 100%.
+- **A language is a pack beside the English search, not a part of it.** Nobody pays for a language that they do not load, and the English results cannot change. The cost is a second function with an object as its answer.
+- **A Chinese request without an icon gives no icon.** Pause names stop and play as related, and does not return them. A wrong icon that looks sure is worse than none.
 - **A story plays on a copy beside your icon.** To move the icon itself would change nodes that React owns. The cost is one more child in the slot.
 - **The geometry check has its own small rasteriser.** A browser in CI is a large download, and its pixels change with each version. The rasteriser was compared with Chromium on all 194 drawings.
 - **A closed release cannot change its drawings.** Before 0.2.0, one version number stood for several different sets of drawings.

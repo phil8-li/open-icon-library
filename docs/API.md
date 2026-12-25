@@ -9,6 +9,8 @@ Error codes, limits and what to do about them are in [LIMITS.md](LIMITS.md).
 | `…/icons/<id>` | `default` and the React names of that icon | yes |
 | `…/sprite` | `createSprite`, types `SpriteIcon`, `SpriteOptions` | no |
 | `…/search` | `createIconSearch`, types `IconSemantics`, `IconRecord`, `IconMatch`, `IconSearch` | no |
+| `…/search-packs` | `createPackSearch`, types `LanguagePack`, `PackSearch`, `PackResult`, `PackMatch`, `MatchReason`, `MatchStatus` | no |
+| `…/packs/zh-CN` | `default`, a `LanguagePack` with Simplified Chinese words | no |
 | `…/motion` | `createMotionController`, `MotionStoryRun`, `prefersReducedMotion`, and the types [below](#motion) | no |
 | `…/stroke` | `resolveIconStroke`, `isPositive` | no |
 | `…/svg/<id>.svg`, `…/svg/compact/<id>.svg` | the drawings as files | no |
@@ -78,6 +80,20 @@ import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: 
 
 const search = createIconSearch(semantics)
 console.log(search("throw this away", { limit: 1 })[0].id) // trash-2
+```
+
+### Search in other languages
+
+`createPackSearch(semantics, { search, packs })` returns a `PackSearch`: `find(query, { limit, category })`. It takes the function from `createIconSearch`, so load a pack only when you need it. Each `LanguagePack` supplies word maps (`action`, `light`, `object`, `choice`, `missing`, optional single-character `root` morphemes, `alias`, `abbreviation`) and control lists (`skip`, `negate`, `resume`, `either`). The `PackResult` is an object and not an array: `{ status, matches, ambiguous, missing }`. `status` is a `MatchStatus`, and each `PackMatch` is an `IconMatch` with `direction` and a list of `MatchReason`. [Other languages](SEARCH.md#other-languages) explains the fields, the order and how to write a pack.
+
+```js
+import { createIconSearch } from "@phil8-li/open-icon-library/search"
+import { createPackSearch } from "@phil8-li/open-icon-library/search-packs"
+import zhCN from "@phil8-li/open-icon-library/packs/zh-CN"
+import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: "json" }
+
+const find = createPackSearch(semantics, { search: createIconSearch(semantics), packs: [zhCN] })
+console.log(find("返回上一页").matches[0].id) // arrow-left
 ```
 
 ## Motion
@@ -168,6 +184,7 @@ console.log(readFileSync(file, "utf8").startsWith("<svg"), inventory.aliases.Sea
 
 ```sh
 npx --no open-icons find delete item --limit 3 --category actions --json
+npx --no open-icons find 撤销编辑 --lang zh-CN
 npx --no open-icons sprite --scan src --names bell --compact --css-stroke --out public/icons.svg
 npx --no open-icons sprite --scan src --names bell --compact --css-stroke --out public/icons.svg --check
 ```
@@ -178,6 +195,7 @@ npx --no open-icons sprite --scan src --names bell --compact --css-stroke --out 
 | `--limit <n>` | 1 to 50, default 5 |
 | `--category <id>` | One of `actions`, `communication`, `files`, `foundation`, `layout`, `navigation`, `status`, `tools` |
 | `--json` | An array with `id`, `score`, `title`, `category`, `matched`, `react`, `module`, `svg`, `sprite`, and the hints of the record. `react` is the name to import from `…/react`. A deprecated icon has `deprecated` with the id to use |
+| `--lang <id>` | Also reads the words of a language. The only id is `zh-CN`. With `--json` the output is the object `{ status, matches, ambiguous, missing }`, and each match also has `direction` and `reasons`. An open question or weak match is named on standard error in text mode, and missing concepts are named on standard error in both text and `--json` modes |
 
 | `sprite` | |
 | --- | --- |

@@ -106,7 +106,7 @@ Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIco
 
 ### Are the 175 animated icon stories included in the npm package?
 
-They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 23-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.
+They are not part of the package: the 175 spring-physics stories live under site/engine/, outside the 26-entry package.json#files allowlist, and no package entry reaches them, so they never enter an app bundle. The pinned commit address downloads the whole repository, so their files do land in node_modules; an archive made with npm pack leaves them out. An optional standalone zero-dependency ./motion runtime (7.6 kB min gzip) is included separately for consumers who want lazy on-demand story loading with reduced-motion and offscreen pausing.
 
 ### What are the four design-direction studies, and are they affiliated with those brands?
 
