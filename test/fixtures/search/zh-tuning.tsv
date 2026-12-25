@@ -1,0 +1,44 @@
+# Development examples / 合成评测，非人工标注. task<TAB>query<TAB>acceptable ids<TAB>family<TAB>lexical roots
+# Used to write packs/zh-CN.mjs. '-' requires an empty list. Shares no root with zh-blind.tsv.
+find-content	搜索聊天	search	simplified	搜索,聊天
+find-content	搜素	search	typo	搜素
+find-content	查找联系人	search	simplified	查找,联系人
+navigate-back	返会	arrow-left	typo	返会
+undo-edit	撤消	rotate-ccw	typo	撤消
+undo-edit	undo 编辑	rotate-ccw	mixed	undo,编辑
+undo-edit	不是返回，是撤销	rotate-ccw	negated	返回,撤销
+delete-item	删处	trash-2	typo	删处
+delete-item	永久删除邮件	trash-2	simplified	删除,邮件
+delete-item	文件 delete	trash-2	mixed	文件,delete
+delete-item	不删除文件	-	negated	删除,文件
+remove-item	从列表里移除邮件	minus-circle	simplified	列表,移除,邮件
+remove-item	删除还是移除	trash-2,minus-circle	ambiguous	删除,移除
+save-work	保寸	save	typo	保寸
+save-work	儲存草稿	save	traditional	儲存,草稿
+save-work	保存还是下载	save,mac-app-download	ambiguous	保存,下载
+download-fetch	下栽	mac-app-download	typo	下栽
+download-fetch	下载邮件	mac-app-download	simplified	下载,邮件
+send-message	发松	paper-plane,paper-plane-filled	typo	发松
+send-message	傳送訊息	paper-plane,paper-plane-filled	traditional	傳送,訊息
+send-message	不发送	-	negated	发送
+share-content	分向	share	typo	分向
+share-content	不要上传或下载，只分享	share	negated	上传,下载,分享
+retry-request	重事	refresh-cw	typo	重事
+attach-document	附键	paperclip	typo	附键
+attach-document	添加邮件附件	paperclip	simplified	邮件,附件
+notify-user	提心	bell	typo	提心
+notify-user	提醒日历	bell	simplified	提醒,日历
+warn-user	敬告	triangle-alert	typo	敬告
+stop-run	停只	circle-stop	typo	停只
+stop-run	停止播放	circle-stop	simplified	停止,播放
+pause-run	暂停下载	-	missing-ui	暂停,下载
+pause-run	播放器暂停按钮	-	missing-ui	播放器,暂停
+reply-comment	回复消息	corner-up-left	simplified	回复,消息
+unpin-item	取消固定消息	pin-off	simplified	取消固定,消息
+upload-data	上传邮件或视频	upload-cloud	simplified	上传,邮件,视频
+play-media	播放视频教程	play,play-circle	simplified	播放,视频,教程
+archive-item	归档而不是删除	archive	negated	归档,删除
+disclose-item	向右展开评论	chevron-right,disclosure-caret	simplified	向右,展开,评论
+disconnect	断开网络连接	wifi-off	simplified	断开,网络,连接
+noise	地图册	-	unrelated	地图册
+noise	闹钟电量	-	unrelated	闹钟,电量

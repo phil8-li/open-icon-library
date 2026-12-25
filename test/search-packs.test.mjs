@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 import { createIconSearch } from "../search.mjs"
+import zhCN from "../packs/zh-CN.mjs"
 import { createPackSearch } from "../search-packs.mjs"
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
@@ -30,6 +31,7 @@ const small = () => ({
 })
 const make = (...packs) => createPackSearch(semantics, { search, packs })
 const find = make(small())
+const zh = make(zhCN)
 
 test("without a pack the rows, scores and order are those of the English search", () => {
   const packs = []
@@ -313,4 +315,86 @@ test("a request of 100 KB takes at most 5 ms", () => {
     }).sort((a, b) => a - b)
     assert.ok(times[5] <= 5, `${part}: ${times[5].toFixed(2)} ms`) // A low rank, because another process can stop any run.
   }
+})
+
+test("every term, alias and icon of the zh-CN pack is reachable", () => {
+  const seen = new Set()
+  for (const kind of ["action", "light", "object", "choice"]) {
+    for (const [term, value] of Object.entries(zhCN[kind])) {
+      const { status, matches } = zh(term, { limit: 50 })
+      assert.deepEqual([status, matches.map((match) => match.id)[0]], kind === "choice" ? ["ambiguous", value.split(" ")[0]] : ["match", value.split(" ")[0]], term)
+      for (const { id } of matches) seen.add(id)
+    }
+  }
+  assert.deepEqual(icons.map((icon) => icon.name).filter((name) => !seen.has(name)), [])
+  for (const [term, nearest] of Object.entries(zhCN.missing)) assert.deepEqual(zh(term), { status: "no-match", matches: [], ambiguous: [], missing: [{ term, nearest: nearest.split(" ").filter(Boolean) }] })
+  for (const [from, to] of Object.entries(zhCN.alias)) {
+    if (/^[a-z]/.test(from)) continue
+    const [typed, meant] = [zh(from), zh(to)]
+    assert.deepEqual([typed.status, ids(typed), typed.missing], [meant.status, ids(meant), meant.missing], from)
+  }
+  // The tables are text, so a word that stands twice in one of them would hide the first one.
+  const source = read("packs/zh-CN.mjs")
+  for (const [, name, table] of source.matchAll(/(\w+): words\(`\n([^`]*)`\)/g)) {
+    assert.equal(table.trim().split("\n").flatMap((line) => line.split(":")[1].trim().split(" ")).length, Object.keys(zhCN[name]).length, name)
+  }
+})
+
+test("each fold of the zh-CN pack leads to a character that the pack uses, and traditional text finds the same icons", () => {
+  const pairs = Array.from(zhCN.fold.matchAll(/(.)(.)/gu), ([, from, to]) => [from, to])
+  const words = ["action", "light", "object", "choice", "missing", "alias"].flatMap((field) => Object.keys(zhCN[field]))
+  const used = new Set([...words, ...zhCN.skip, ...zhCN.negate, ...zhCN.resume, ...zhCN.either].join(""))
+  assert.deepEqual(pairs.filter(([from, to]) => from === to || !used.has(to) || used.has(from)), [])
+  assert.equal(new Set(pairs.map(([from]) => from)).size, pairs.length)
+  const back = new Map(pairs.map(([from, to]) => [to, from]))
+  for (const word of words) assert.deepEqual(zh([...word].map((c) => back.get(c) ?? c).join("")), zh(word), word)
+})
+
+test("the disclosed zh-CN requests and the examples used for the pack are answered", () => {
+  const check = (query, want, rivals = []) => {
+    const found = ids(zh(query, { limit: 50 }))
+    if (want === "-") return assert.deepEqual(found, [], query)
+    assert.ok(want.split(",").includes(found[0]), `${query}: ${found[0]}`)
+    for (const rival of rivals) assert.notEqual(found[0], rival)
+  }
+  for (const [, query, want] of [...rows("zh-probes.tsv"), ...rows("zh-tuning.tsv")]) check(query, want)
+  for (const [query, want, rivals] of rows("zh-confusions.tsv")) check(query, want, rivals.split(","))
+})
+
+test("the required contrasts have the right status, first icon and direction", () => {
+  for (const [query, status, id, direction] of [
+    ["搜索", "match", "search", "keep"], ["提醒", "match", "bell", "keep"], ["撤销", "match", "rotate-ccw", "keep"], ["附件", "match", "paperclip", "keep"],
+    ["返回", "match", "arrow-left", "mirror"], ["下载", "match", "mac-app-download", "keep"], ["警告", "match", "triangle-alert", "keep"], ["重试", "match", "refresh-cw", "keep"],
+    ["返回上一页", "match", "arrow-left", "mirror"], ["撤销编辑", "match", "rotate-ccw", "keep"],
+    ["永久删除", "match", "trash-2", "keep"], ["从列表移除", "match", "minus-circle", "keep"],
+    ["保存草稿", "match", "save", "keep"], ["下载到本地", "match", "mac-app-download", "keep"],
+    ["发送消息", "match", "paper-plane", "mirror"], ["分享链接", "match", "share", "keep"],
+    ["停止生成", "match", "circle-stop", "keep"], ["暂停播放", "no-match"],
+    ["向右展开", "match", "chevron-right", "mirror"], ["断开网络", "match", "wifi-off", "keep"], ["添加附件", "match", "paperclip", "keep"],
+    ["回车提交", "match", "corner-down-left", "mirror"], ["取消固定", "match", "pin-off", "keep"], ["文件 search", "match", "search", "keep"],
+    ["上一步", "ambiguous", "arrow-left", "mirror"], ["取消", "ambiguous", "circle-stop", "keep"], ["重做", "no-match"], ["ＡＢＣ", "no-match"],
+  ]) {
+    const result = zh(query)
+    assert.deepEqual([result.status, result.matches[0]?.id, result.matches[0]?.direction], [status, id, direction], query)
+  }
+  assert.deepEqual(zh("上一步").ambiguous, ["arrow-left", "rotate-ccw"])
+  assert.deepEqual(zh("取消").ambiguous, ["circle-stop", "rotate-ccw", "x"])
+  assert.deepEqual(zh("暂停播放").missing, [{ term: "暂停", nearest: ["circle-stop", "play"] }])
+  assert.deepEqual(zh("重做").missing, [{ term: "重做", nearest: ["rotate-ccw"] }])
+})
+
+test("with the zh-CN pack every English request keeps its rows", () => {
+  const plain = (list) => list.map(({ id, score, matched, record }) => ({ id, score, matched, record }))
+  for (const file of ["tuning.tsv", "blind.tsv", "confusions.tsv"]) {
+    for (const [query] of rows(file)) for (const limit of [undefined, 50]) assert.deepEqual(plain(zh(query, { limit }).matches), search(query, { limit }), query)
+  }
+  // Things that the catalog lacks may only lose rows.
+  let lost = 0
+  for (const [query] of rows("absent.txt")) {
+    const before = search(query, { limit: 50 })
+    const after = plain(zh(query, { limit: 50 }).matches)
+    assert.deepEqual(after, before.filter((match) => after.some(({ id }) => id === match.id)), query)
+    lost += before.length > after.length
+  }
+  assert.equal(lost, 4)
 })
