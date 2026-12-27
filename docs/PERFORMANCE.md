@@ -2,7 +2,7 @@
 
 All numbers are **development-machine numbers**: Apple M5 Pro, 15 cores, 48 GB, macOS 27.2, Node 24.24.0. They are not from a phone or from real users.
 
-- Before: `0.1.0`, commit `7a5bd00`. After: `0.2.0`, commit `b707348` for the sizes, times and memory, and `932b147` for the clicks in the last table. No drawing changed between these two.
+- Before: `0.1.0`, commit `9165c7a`. After: `0.2.0`, commit `df2f5a8` for the sizes, times and memory, and `64e1624` for the clicks in the last table. No drawing changed between these two.
 - Sizes are minified with esbuild 0.28.1 with React left out, then `gzip -9`. Bytes and counts are exact, so one run is enough (n = 1).
 - Other work ran on the machine during the timing, with a load average of 10 to 45 on 15 cores. Read a time as an upper guide, not as the speed of an idle machine.
 
@@ -55,7 +55,7 @@ node --test --test-reporter=tap test/tree-shaking.test.mjs
 node bin/open-icons.mjs sprite --names search,menu,x,plus,settings,chevron-down,check,trash-2,pencil,home --out icons.svg
 ```
 
-The first command prints every row for 10, 40 and 100 icons of 0.2.0, and fails when this table is wrong. The icons are in [`test/fixtures/app-icons.txt`](../test/fixtures/app-icons.txt). For 0.1.0, bundle the same names from an install of `7a5bd00`; its sprite is always the whole `sprite.svg`.
+The first command prints every row for 10, 40 and 100 icons of 0.2.0, and fails when this table is wrong. The icons are in [`test/fixtures/app-icons.txt`](../test/fixtures/app-icons.txt). For 0.1.0, bundle the same names from an install of `9165c7a`; its sprite is always the whole `sprite.svg`.
 
 ## Search quality
 

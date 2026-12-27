@@ -105,3 +105,8 @@ Follow the seven steps in [docs/HANDOFF.md](docs/HANDOFF.md#release). Do not pus
 - **`blind.tsv` is a guard, not a training set.** New requests go to `tuning.tsv`. The same holds for `zh-blind.tsv`, `zh-blind-v2.tsv`, `zh-unrelated-v2.tsv` and `zh-tuning.tsv`: do not read the blind or unrelated holdout files to write a pack.
 
 Use made-up or openly licensed data. Do not write private addresses or local paths into the repository.
+
+## Git identity
+
+- Never commit with an `@google.com` email. Use `phil8-li <phil8-li@users.noreply.github.com>` as the author and committer of every commit.
+- Before you commit, check `git config user.email`. If it ends in `@google.com`, run `git config user.email phil8-li@users.noreply.github.com` in this repository.

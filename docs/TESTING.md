@@ -15,7 +15,7 @@ Use Node.js 22, 24 or 26. Run `npm ci` once, then run the commands from the root
 
 The site has two checks of its own: `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
 
-The downgrade rehearsal needs commit `7a5bd00` in your clone. In a shallow clone it is skipped, and the test output says so.
+The downgrade rehearsal needs commit `9165c7a` in your clone. In a shallow clone it is skipped, and the test output says so.
 
 ## Which test guards what
 

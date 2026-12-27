@@ -241,7 +241,7 @@ test("tools/entity.json script count and head metadata stay in sync with repo", 
   const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
   const scripts = readdirSync(join(ROOT, "scripts")).filter((f) => f.endsWith(".mjs"))
   assert.equal(entity.counts.scripts, scripts.length, `expected ${scripts.length} scripts in tools/entity.json`)
-  assert.notEqual(entity.headShortSha, "7725695", "tools/entity.json headShortSha must not be stale 7725695")
+  assert.notEqual(entity.headShortSha, "ad1b405", "tools/entity.json headShortSha must not be stale ad1b405")
 })
 
 test("motion.mjs handles 1,000 simultaneous mounts with O(active) global control ops and zero leaks", () => {

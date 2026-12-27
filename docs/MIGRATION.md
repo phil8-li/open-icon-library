@@ -13,7 +13,7 @@ To go back to 0.2.0, remove the imports of `./search-packs` and `./packs/zh-CN`,
 
 ## Upgrade from 0.1.0 to 0.2.0
 
-Install the pinned commit from the [README](../README.md#install). Code for 0.1.0 (`7a5bd00`) compiles and runs without a change: every id, all 208 React exports, each file in `svg/`, each sprite id and each entry stay.
+Install the pinned commit from the [README](../README.md#install). Code for 0.1.0 (`9165c7a`) compiles and runs without a change: every id, all 208 React exports, each file in `svg/`, each sprite id and each entry stay.
 
 Look at these points once:
 
@@ -35,7 +35,7 @@ Then, if you use the whole `sprite.svg`, build one with only your icons. The [RE
 The library stores no data, so nothing is lost. Remove the new parts from your code first, then install the old commit:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/7a5bd004d5d39de3ba06283eeafe904f64bfc40d
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9165c7a2023da943fdf1c4021238a51e8acc8adf
 ```
 
 | You use | Under 0.1.0 | Do this first |

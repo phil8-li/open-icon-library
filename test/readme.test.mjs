@@ -149,7 +149,7 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
       }
     }
     assert.ok(
-      readFileSync(join(dir, "docs/MIGRATION.md"), "utf8").includes("7a5bd004d5d39de3ba06283eeafe904f64bfc40d"),
+      readFileSync(join(dir, "docs/MIGRATION.md"), "utf8").includes("9165c7a2023da943fdf1c4021238a51e8acc8adf"),
       "0.1.0 downgrade command in docs/MIGRATION.md must remain intact",
     )
     execFileSync(process.execPath, ["tools/aeo-gen.mjs", "--check"], { cwd: dir, stdio: "pipe" })

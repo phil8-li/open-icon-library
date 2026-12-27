@@ -53,5 +53,5 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 
 ## [0.1.0] - 2026-12-23
 
-- Closed baseline at commit `7a5bd004d5d39de3ba06283eeafe904f64bfc40d`: 175 primary SVG masters, 2 compact 16 px masters (`thumbs-up`, `thumbs-down`), 175-symbol `sprite.svg`, 208 React 18+ exports (`./react` and `./icons/*`), `./stroke`, `./motion`, `./icons.json`, `./inventory.json`, and `./coverage.json`.
+- Closed baseline at commit `9165c7a2023da943fdf1c4021238a51e8acc8adf`: 175 primary SVG masters, 2 compact 16 px masters (`thumbs-up`, `thumbs-down`), 175-symbol `sprite.svg`, 208 React 18+ exports (`./react` and `./icons/*`), `./stroke`, `./motion`, `./icons.json`, `./inventory.json`, and `./coverage.json`.
 - **Historical note:** An earlier git tag `v0.1.0` (`42d85a1`) and the previous README pin (`81779ac`) pointed to earlier states with different drawings and fewer entry points while `package.json` remained `0.1.0`. From `0.2.0` forward, `history.json` locks every closed release's drawing digests and requires raising `package.json#version` before changing drawings.

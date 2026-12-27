@@ -10,7 +10,7 @@ The package is not on the npm registry. Use the address in the [README](../READM
 
 ### `ERR_PACKAGE_PATH_NOT_EXPORTED`
 
-The installed commit has no such entry. Run `npm ls @phil8-li/open-icon-library` to see its version. Commits before `193b07c` lack at least one of `./icons/*`, `./motion`, `./stroke` and `./inventory.json`. Version 0.1.0 has no `./sprite`, `./search`, `./semantics.json`, `./history.json` and `./excluded.json`. There is no root entry either: import `…/react`, not the bare name.
+The installed commit has no such entry. Run `npm ls @phil8-li/open-icon-library` to see its version. Commits before `77bdfb8` lack at least one of `./icons/*`, `./motion`, `./stroke` and `./inventory.json`. Version 0.1.0 has no `./sprite`, `./search`, `./semantics.json`, `./history.json` and `./excluded.json`. There is no root entry either: import `…/react`, not the bare name.
 
 ### The installed folder is larger than the package
 
