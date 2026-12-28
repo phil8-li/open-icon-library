@@ -7,7 +7,7 @@
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-25
+- **Last updated:** 2026-12-28
 
 ## How Open Icon Library compares with peer icon libraries
 

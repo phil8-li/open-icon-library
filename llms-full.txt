@@ -5,7 +5,7 @@
 - **Canonical website:** https://phil8-li.github.io/open-icon-library/
 - **Source repository:** https://github.com/phil8-li/open-icon-library
 - **Concise index:** https://phil8-li.github.io/open-icon-library/llms.txt
-- **Last updated:** 2026-12-25
+- **Last updated:** 2026-12-28
 
 ---
 
@@ -23,7 +23,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-25
+- **Last updated:** 2026-12-28
 
 ## Verified library facts
 
@@ -156,7 +156,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-25
+- Last updated: 2026-12-28
 
 ## 1. Check prerequisites
 
@@ -316,7 +316,7 @@ Open:
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-25
+- **Last updated:** 2026-12-28
 
 ## How Open Icon Library compares with peer icon libraries
 

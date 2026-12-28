@@ -333,7 +333,14 @@ function checkArchetypes() {
   if (!FOOTER_ARCH_RE.test(footer)) errs.push(`DESIGN.md: invalid footer_archetype "${footer}" (expected F1-F11)`);
   if (!closing) errs.push("DESIGN.md: missing closing_device");
 
-  for (const dead of ["site/landing/shaders.js", "site/landing/family-shader.js"]) {
+  const page = read("index.html");
+  for (const marker of ["data-hero", "data-paper", 'id="footer-stage"']) {
+    if (page.match(new RegExp(` ${marker}(?=[\\s>])`, "g"))?.length !== 1) errs.push(`expected one ${marker}`);
+  }
+  for (const file of ["InstrumentSans-wdth-wght-latin.woff2", "FragmentMono-latin.woff2"]) {
+    if (!exists(`site/fonts/${file}`) || !page.includes(file)) errs.push(`missing font: ${file}`);
+  }
+  for (const dead of ["site/landing/shaders.js", "site/landing/shader.js", "site/landing/family-shader.js"]) {
     if (exists(dead)) errs.push(`orphaned WebGL shader file still present: ${dead}`);
   }
   record("hero-footer-archetypes", errs.length === 0, errs.length ? errs.join("; ") : `${hero} + ${footer}, 0 orphaned shaders`);
@@ -449,7 +456,7 @@ function checkPackageFiles() {
 }
 
 function checkBudget() {
-  const core = ["index.html", "site/styles/tokens.css", "site/landing/styles.css", "site/landing/app.js"];
+  const core = ["index.html", "site/styles/tokens.css", "site/landing/styles.css", "site/landing/app.js", "site/landing/family-motion.js"];
   let total = 0;
   for (const rel of core) total += fs.statSync(path.join(ROOT, rel)).size;
   const kib = total / 1024;

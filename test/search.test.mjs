@@ -322,11 +322,11 @@ test("engine contract: limits, truncation, deterministic order, match kinds, phr
   assert.equal(multiHit?.id, "multi-word");
   assert.deepEqual(multiHit.matched, ["open", "door"]);
 
-  // Site search regressions: tile focus survives redraw and set filter searches per category (not after a 50-item global cut).
+  // The site now uses one ungrouped grid; keyboard navigation follows the ranked list.
   const appJs = read("site/landing/app.js");
-  assert.match(appJs, /focusedIcon/);
-  assert.match(appJs, /restoreFocus\?\.focus/);
-  assert.match(appJs, /browserState\.groupBy === "set"[\s\S]*?for \(const cat of CATEGORY_ORDER\)/);
+  assert.match(appJs, /createIconSearch\(semantics\)/);
+  assert.match(appJs, /grid\.replaceChildren\(\.\.\.visible\)/);
+  assert.match(appJs, /focusable\(target\);\s*target\.focus\(\)/);
   const productSet = new Set(icons.filter((i) => i.set === "product").map((i) => i.name));
   const perCatProduct = new Set();
   for (const cat of CATEGORY_ORDER) {

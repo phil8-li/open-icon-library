@@ -1,11 +1,8 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-family>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <title>Open Icon Library — 175 SVG and React Interface Glyphs</title>
   <meta name="description" content="Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.">
@@ -22,884 +19,644 @@
   <meta property="og:image" content="https://phil8-li.github.io/open-icon-library/site/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Open Icon Library Swiss architectural directory and interactive 24-unit drafting-grid glyph specimens">
+  <meta property="og:image:alt" content="Compass on a white drafting tile between two curved walls of dark icon buttons.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Open Icon Library — 175 SVG and React Interface Glyphs">
   <meta name="twitter:description" content="175 monochrome interface glyphs on a 24-unit grid, 208 tree-shakable React exports, and 175 spring-physics animated stories.">
   <meta name="twitter:image" content="https://phil8-li.github.io/open-icon-library/site/assets/og.jpg">
-  <meta name="twitter:image:alt" content="Open Icon Library Swiss architectural directory and interactive 24-unit drafting-grid glyph specimens">
-  <!-- AEO:JSONLD:START -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-icon-library/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-icon-library/#website","url":"https://phil8-li.github.io/open-icon-library/","name":"Open Icon Library","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-icon-library/#author"}},{"@type":"SoftwareApplication","@id":"https://phil8-li.github.io/open-icon-library/#software","name":"Open Icon Library","alternateName":"@phil8-li/open-icon-library","description":"Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.","disambiguatingDescription":"Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 19 compact 16 px masters, a 175-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 208 tree-shakable React 18+ exports (175 unique forwardRef components and 33 legacy aliases), 175 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Icon library","operatingSystem":"Cross-platform","softwareRequirements":"Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react","softwareVersion":"0.3.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://phil8-li.github.io/open-icon-library/","downloadUrl":"https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1","codeRepository":"https://github.com/phil8-li/open-icon-library","featureList":["175 monochrome currentColor master SVG icons plus 19 compact 16 px masters with zero hard-coded colors","170 of 175 glyphs on a 0 0 24 24 viewBox, 166 of 169 stroked glyphs at 2.0u effective stroke width, and 100% round caps and joins","Pure subset SVG sprite builder (./sprite) and open-icons CLI (--names, --scan, --compact, --css-stroke, --check) plus a zero-layout-shift combined sprite.svg","Offline search from plain English words (./search with ./semantics.json, and open-icons find): 175 records with actions, objects, states, a suggested label and use-that-one hints, 3,063 B gzip for the engine and 21,040 B gzip for the data. ./search-packs with ./packs/zh-CN also reads Chinese words, and names a concept that has no icon","208 tree-shakable React 18+ named exports (175 unique forwardRef components and 33 legacy alias re-exports) plus 175 direct per-icon subpath modules (./icons/*) with TypeScript declarations","Automatic compact 16 px master swap in React for positive sizes <= 16, CSS-safe proportional child stroke scaling, opt-in directional RTL mirroring (27 directional glyphs only), automatic aria-hidden/focusable on decorative icons, and role=\"img\" on labeled icons","Single SearchIcon minified ESM import measures 1,063 B (693 B gzip) versus 43,718 B (13,249 B gzip) for export * using esbuild 0.28.1 with React external (2.43% of full bundle) and sideEffects: false","Optional standalone zero-dependency ./motion entrypoint with default-static binding, live prefers-reduced-motion, IntersectionObserver + visibilitychange offscreen pausing, stories that play on a copy beside the host's icon, and an onError callback (0 leaked timers or observers after 200 x 100 cycles in a mock DOM)","Zero runtime dependencies and a strict 26-entry package.json#files allowlist (574 files, 161.4 kB packed, 781.3 kB unpacked) including ./inventory.json, ./history.json, ./excluded.json, and bin/open-icons.mjs","Repository-only 9,280-line dependency-free animation engine with 175 spring-physics stories (1:1 parity with icons.json), 3 story-ladder rungs, 8 motion classes, and prefers-reduced-motion support","Repository-only design-direction matrix with 137 original SVG specimens across 4 inspired families (47 Instagram-inspired, 32 ChatGPT-inspired, 31 Edits-inspired, 27 Threads-inspired) and 67 comparison rows","6 MIT-licensed agent skills (33 files) and 10 Node scripts for syncing derived assets, tracking release drawing history, building the consistency inventory, auditing SVG geometry, checking small-size optics, scoring the search, stress-testing motion lifecycles, and rendering headless Chrome review sheets and frame strips"],"author":{"@id":"https://phil8-li.github.io/open-icon-library/#author"},"publisher":{"@id":"https://phil8-li.github.io/open-icon-library/#author"},"sameAs":["https://github.com/phil8-li/open-icon-library","https://phil8-li.github.io/open-icon-library/"],"dateModified":"2026-12-25"},{"@type":"SoftwareSourceCode","@id":"https://phil8-li.github.io/open-icon-library/#source-code","name":"Open Icon Library","description":"Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.","codeRepository":"https://github.com/phil8-li/open-icon-library","programmingLanguage":["JavaScript","TypeScript","SVG"],"license":"https://opensource.org/licenses/MIT","version":"0.3.0","runtimePlatform":"Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react","targetProduct":{"@id":"https://phil8-li.github.io/open-icon-library/#software"},"author":{"@id":"https://phil8-li.github.io/open-icon-library/#author"},"url":"https://phil8-li.github.io/open-icon-library/","dateModified":"2026-12-25"},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-icon-library/#webpage","url":"https://phil8-li.github.io/open-icon-library/","name":"Open Icon Library — 175 SVG and React Interface Glyphs","description":"Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.","isPartOf":{"@id":"https://phil8-li.github.io/open-icon-library/#website"},"about":{"@id":"https://phil8-li.github.io/open-icon-library/#software"},"inLanguage":"en","dateModified":"2026-12-25"}]}</script>
-  <!-- AEO:JSONLD:END -->
-  <link rel="preload" href="./site/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./site/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    document.documentElement.classList.add("js-ready");
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    if (!location.hash) window.scrollTo(0, 0);
-    try {
-      var t = localStorage.getItem("oil-theme");
-      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-    } catch (e) {}
-  </script>
+  <meta name="twitter:image:alt" content="Compass on a white drafting tile between two curved walls of dark icon buttons.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#080808">
+  <link rel="preload" href="./site/fonts/InstrumentSans-wdth-wght-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./site/fonts/FragmentMono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./site/styles/tokens.css">
   <link rel="stylesheet" href="./site/landing/styles.css">
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <!-- Shared UI icons and reusable 24x24 drafting keyline overlay (currentColor, zero external requests) -->
-  <svg class="visually-hidden" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="ic-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-        <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"></circle>
-      </symbol>
-      <symbol id="ic-github" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
-      </symbol>
-      <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="8" y="8" width="13" height="13" rx="2.5"></rect>
-        <path d="M5 16H4.5A2.5 2.5 0 0 1 2 13.5v-9A2.5 2.5 0 0 1 4.5 2h9A2.5 2.5 0 0 1 16 4.5V5"></path>
-      </symbol>
-      <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m4.5 12.5 5 5L19.5 7"></path>
-      </symbol>
-      <symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m6 6 12 12M18 6 6 18"></path>
-      </symbol>
-      <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="10.5" cy="10.5" r="7.5"></circle>
-        <path d="m16.2 16.2 4.8 4.8"></path>
-      </symbol>
-      <symbol id="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m6 9 6 6 6-6"></path>
-      </symbol>
-      <pattern id="draft-grid-pat" width="1" height="1" patternUnits="userSpaceOnUse">
-        <path d="M 1 0 L 0 0 0 1" fill="none" stroke="var(--keyline-grid)" stroke-width="0.08"></path>
-      </pattern>
-      <pattern id="draft-major-pat" width="4" height="4" patternUnits="userSpaceOnUse">
-        <path d="M 4 0 L 0 0 0 4" fill="none" stroke="var(--keyline-major)" stroke-width="0.11"></path>
-      </pattern>
-      <symbol id="ic-keyline-overlay" viewBox="0 0 24 24">
-        <rect width="24" height="24" fill="url(#draft-grid-pat)"></rect>
-        <rect width="24" height="24" fill="url(#draft-major-pat)"></rect>
-        <rect x="0.15" y="0.15" width="23.7" height="23.7" fill="none" stroke="var(--keyline-major)" stroke-width="0.22"></rect>
-        <line x1="0" y1="0" x2="24" y2="24" stroke="var(--keyline-major)" stroke-width="0.12"></line>
-        <line x1="24" y1="0" x2="0" y2="24" stroke="var(--keyline-major)" stroke-width="0.12"></line>
-        <rect x="2" y="2" width="20" height="20" fill="none" stroke="var(--keyline-accent)" stroke-width="0.24" stroke-dasharray="0.7 0.45"></rect>
-        <circle cx="12" cy="12" r="10" fill="none" stroke="var(--keyline-accent)" stroke-width="0.22"></circle>
-        <rect x="4" y="2" width="16" height="20" rx="1" fill="none" stroke="var(--keyline-alt)" stroke-width="0.14"></rect>
-        <rect x="2" y="4" width="20" height="16" rx="1" fill="none" stroke="var(--keyline-alt)" stroke-width="0.14"></rect>
-        <rect x="3" y="3" width="18" height="18" rx="1" fill="none" stroke="var(--keyline-alt)" stroke-width="0.14"></rect>
-      </symbol>
-    </defs>
-  </svg>
-
-  <!-- Integrated 1px hairline top metadata directory rail -->
-  <header class="dir-rail" id="dir-rail">
-    <div class="wrap-wide dir-rail-inner">
-      <a class="rail-brand" href="#top" id="nav-brand-link">
-        <svg width="20" height="20" aria-hidden="true"><use href="#ic-mark"></use></svg>
-        <span class="rail-brand-name">Open Icon Library</span>
-      </a>
-
-      <div class="rail-specs" aria-hidden="true">
-        <span>175 GLYPHS</span>
-        <span class="rail-dot">·</span>
-        <span>208 EXPORTS</span>
-        <span class="rail-dot">·</span>
-        <span>24×24</span>
-        <span class="rail-dot">·</span>
-        <span>2.0u</span>
-      </div>
-
-      <nav class="rail-links" aria-label="Primary">
-        <a class="rail-link" href="#browse" aria-current="page">Catalog</a>
-        <a class="rail-link" href="./site/animated.html">Animated</a>
-        <a class="rail-link" href="./site/directions.html">Directions</a>
-        <a class="rail-link rail-link--gh" href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-
-      <div class="rail-actions">
-        <button
-          type="button"
-          class="rail-install"
-          data-copy
-          data-copy-text="npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1"
-          aria-label="Copy npm install tarball command"
-        >
-          <span class="rail-install-code">npm i …488104d</span>
-          <svg class="ic-copy" width="14" height="14" aria-hidden="true"><use href="#ic-copy"></use></svg>
-          <svg class="ic-check" width="14" height="14" aria-hidden="true"><use href="#ic-check"></use></svg>
-        </button>
-        <a class="nav-icon-btn rail-gh-mobile" href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener" aria-label="Open Icon Library on GitHub">
-          <svg width="16" height="16" aria-hidden="true"><use href="#ic-github"></use></svg>
-        </a>
-        <button id="theme-toggle" type="button" class="nav-icon-btn js-theme-toggle" aria-label="Switch to dark theme"></button>
-      </div>
-    </div>
-  </header>
-
-  <main id="main" tabindex="-1">
-    <!-- H9: Swiss Architectural Directory, Hairline Index & Live 4x3 Specimen Drafting Grid -->
-    <section id="top" class="hero" aria-labelledby="hero-heading">
-      <div class="wrap-wide">
-        <div class="swiss-frame">
-          <span class="reg-mark reg-mark--tl" aria-hidden="true">+</span>
-          <span class="reg-mark reg-mark--tr" aria-hidden="true">+</span>
-          <span class="reg-mark reg-mark--bl" aria-hidden="true">+</span>
-          <span class="reg-mark reg-mark--br" aria-hidden="true">+</span>
-
-          <div class="swiss-grid">
-            <!-- Left architectural directory rail -->
-            <div class="dir-col-left" data-act="1">
-              <div class="dir-cell dir-head">
-                <p class="dir-index-meta">INDEX 001–175 · 24×24 · 2.0u · MIT</p>
-                <h1 id="hero-heading" tabindex="-1">Monochrome 24px interface glyphs.</h1>
-                <p class="dir-summary">175 monochrome 24×24 SVG icons · 208 tree-shakable React exports · MIT</p>
-                <p class="dir-provenance">Open Icon Library is an open-source icon library by Haoyang (Phil) Li (phil8-li), shipping standalone SVGs, a combined sprite, React components, and 175 animated stories.</p>
-              </div>
-
-              <div class="dir-cell dir-filter">
-                <form class="hero-search-form" id="hero-search-form" role="search">
-                  <div class="hero-search-wrap">
-                    <svg class="search-icon" aria-hidden="true"><use href="#ic-search"></use></svg>
-                    <label class="visually-hidden" for="hero-search">Search 175 icons by name, alias, or set</label>
-                    <input
-                      id="hero-search"
-                      type="search"
-                      class="hero-search-input"
-                      placeholder="Filter 175 icons…"
-                      autocomplete="off"
-                      autocorrect="off"
-                      autocapitalize="none"
-                      spellcheck="false"
-                    >
-                  </div>
-                  <button type="submit" class="btn btn-primary hero-jump-btn">Browse 175 <span aria-hidden="true">→</span></button>
-                </form>
-
-                <div class="dir-set-jumps" role="group" aria-label="Jump to icon set">
-                  <button type="button" class="set-jump" data-jump-set="core">Core <span>112</span></button>
-                  <button type="button" class="set-jump" data-jump-set="product">Product <span>28</span></button>
-                  <button type="button" class="set-jump" data-jump-set="lucide">Lucide <span>26</span></button>
-                  <button type="button" class="set-jump" data-jump-set="foundation">Foundation <span>9</span></button>
-                </div>
-              </div>
-
-              <div class="dir-cell dir-install">
-                <div class="dir-install-head">
-                  <span class="dir-install-label">PACKAGE · 574 FILES · 161.4 kB</span>
-                  <a class="dir-install-link" href="./setup.md">setup.md <span aria-hidden="true">→</span></a>
-                </div>
-                <div class="dir-install-box">
-                  <code class="dir-install-cmd">npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d…</code>
-                  <button
-                    type="button"
-                    class="copy-btn"
-                    data-copy
-                    data-copy-text="npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1"
-                    aria-label="Copy pinned tarball install command"
-                  >
-                    <svg class="ic-copy" width="15" height="15" aria-hidden="true"><use href="#ic-copy"></use></svg>
-                    <svg class="ic-check" width="15" height="15" aria-hidden="true"><use href="#ic-check"></use></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right 4x3 live specimen drafting grid -->
-            <div class="dir-col-right" data-act="2" data-hero-anchor>
-              <div class="specimen-bar">
-                <span class="specimen-bar-title">SPECIMEN GRID · 12 / 175</span>
-                <div class="specimen-bar-tools">
-                  <button type="button" class="specimen-mode-btn" id="hero-all-keylines" aria-pressed="false">All keylines</button>
-                  <a class="specimen-lab-link" href="./site/animated.html">Animated lab <span aria-hidden="true">→</span></a>
-                </div>
-              </div>
-
-              <div class="specimen-grid" id="specimen-grid" data-all-keylines="false" role="group" aria-label="Interactive 24x24 icon drafting specimens">
-                <button type="button" class="specimen-cell" data-specimen="pen-tool" data-export="PenToolIcon" data-keyline="true" aria-pressed="true" aria-label="pen-tool: toggle 24x24 keylines and copy PenToolIcon React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">01</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="4" rx="1.5"></rect><path d="M8.5 6.5 5.6 12c-.4.7-.4 1.4.1 2.1l6.3 7.4 6.3-7.4c.5-.7.5-1.4.1-2.1l-2.9-5.5"></path><path d="M12 14.25v7.25"></path><circle cx="12" cy="12" r="2.25"></circle></svg></span>
-                  </span>
-                  <span class="specimen-name">pen-tool</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="search" data-export="SearchIcon" data-keyline="false" aria-pressed="false" aria-label="search: toggle 24x24 keylines and copy SearchIcon React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">02</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 16.5 21 21"></path><circle cx="10.5" cy="10.5" r="8"></circle></svg></span>
-                  </span>
-                  <span class="specimen-name">search</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="bell" data-export="Bell" data-keyline="false" aria-pressed="false" aria-label="bell: toggle 24x24 keylines and copy Bell React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">03</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 20.5a3 3 0 0 0 5 0"></path><path d="M5.5 9.5a6.5 6.5 0 0 1 13 0v2.5c0 1.6.7 2.6 1.8 3.6.7.6.3 1.4-.7 1.4H4.4c-1 0-1.4-.8-.7-1.4 1.1-1 1.8-2 1.8-3.6Z"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">bell</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="aperture" data-export="Aperture" data-keyline="false" aria-pressed="false" aria-label="aperture: toggle 24x24 keylines and copy Aperture React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">04</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5c0-2 1-3 3-3h2.2l1.3-2.2c.4-.6.9-.8 1.5-.8h4c.6 0 1.1.2 1.5.8l1.3 2.2H19c2 0 3 1 3 3v8c0 2-1 3-3 3H5c-2 0-3-1-3-3Z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg></span>
-                  </span>
-                  <span class="specimen-name">aperture</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="globe" data-export="Globe" data-keyline="false" aria-pressed="false" aria-label="globe: toggle 24x24 keylines and copy Globe React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">05</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><path d="M2.5 12h19M12 2.5c-5 5-5 14 0 19 5-5 5-14 0-19Z"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">globe</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="paper-plane" data-export="PaperPlaneIcon" data-keyline="false" aria-pressed="false" aria-label="paper-plane: toggle 24x24 keylines and copy PaperPlaneIcon React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">06</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5 3.33 9.7Q2 9 3.42 8.5L20.58 2.5Q22 2 21.5 3.42L15.5 20.58Q15 22 14.3 20.67Z"></path><path d="M10.5 13.5 21.5 2.5"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">paper-plane</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="folder-open" data-export="FolderOpenIcon" data-keyline="false" aria-pressed="false" aria-label="folder-open: toggle 24x24 keylines and copy FolderOpenIcon React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">07</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-folder-state="open"><path d="M2 10V6c0-1.1.4-2 1.5-2h4c.7 0 1.1.2 1.5.8L11 7h9c1.1 0 2 .9 2 2v1.5"></path><path d="M2 18l4.6-6.3c.5-.8 1.3-1.2 2.2-1.2H20c1.3 0 2.2 1.2 1.9 2.5l-1.3 5.1c-.3 1.2-1.1 1.9-2.4 1.9H4c-1.1 0-2-.9-2-2Z"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">folder-open</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="layers-3" data-export="Layers3" data-keyline="false" aria-pressed="false" aria-label="layers-3: toggle 24x24 keylines and copy Layers3 React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">08</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 7-4c.7-.4 1.3-.4 2 0l7 4c1.3.7 1.3 1.3 0 2l-7 4c-.7.4-1.3.4-2 0l-7-4c-1.3-.7-1.3-1.3 0-2ZM3 13l8 4c.7.4 1.3.4 2 0l8-4M3 17l8 4c.7.4 1.3.4 2 0l8-4"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">layers-3</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="heart" data-export="Heart" data-keyline="false" aria-pressed="false" aria-label="heart: toggle 24x24 keylines and copy Heart React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">09</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.1-2-2.9-3-5-3C4.2 4 2 6.2 2 9.2c0 4.1 4.3 7.6 8.6 10.9.8.6 2 .6 2.8 0C17.7 16.8 22 13.3 22 9.2 22 6.2 19.8 4 17 4c-2.1 0-3.9 1-5 3Z"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">heart</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="lock" data-export="Lock" data-keyline="false" aria-pressed="false" aria-label="lock: toggle 24x24 keylines and copy Lock React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">10</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"></path><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></span>
-                  </span>
-                  <span class="specimen-name">lock</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="mail" data-export="Mail" data-keyline="false" aria-pressed="false" aria-label="mail: toggle 24x24 keylines and copy Mail React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">11</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 7.5 8.3 5.5c1 .7 1.4.7 2.4 0l8.3-5.5"></path><rect x="2" y="4" width="20" height="16" rx="3"></rect></svg></span>
-                  </span>
-                  <span class="specimen-name">mail</span>
-                </button>
-
-                <button type="button" class="specimen-cell" data-specimen="shield-check" data-export="ShieldCheckIcon" data-keyline="false" aria-pressed="false" aria-label="shield-check: toggle 24x24 keylines and copy ShieldCheckIcon React import">
-                  <span class="specimen-cell-head" aria-hidden="true"><span class="specimen-idx">12</span><span class="specimen-dot"></span></span>
-                  <span class="specimen-stage" aria-hidden="true">
-                    <svg class="specimen-keyline" viewBox="0 0 24 24"><use href="#ic-keyline-overlay"></use></svg>
-                    <span class="specimen-glyph"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
-                  </span>
-                  <span class="specimen-name">shield-check</span>
-                </button>
-              </div>
-
-              <div class="specimen-readout">
-                <code id="specimen-code" class="specimen-code">&lt;PenToolIcon /&gt; · 24×24 · 2.0u</code>
-                <span id="specimen-status" class="specimen-status" role="status" aria-live="polite">Click any glyph for keylines &amp; React import</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Unified 175-Icon Interactive Browser -->
-    <section id="browse" class="section" aria-labelledby="browse-heading">
-      <div class="wrap-wide">
-        <div class="section-head">
-          <h2 id="browse-heading">Browse all 175 glyphs</h2>
-          <p>Filter by name, set, or React alias. At 16 px, 19 dense glyphs swap automatically to their compact masters.</p>
-        </div>
-
-        <div class="browser-toolbar">
-          <div class="search-wrap">
-            <svg class="search-icon" aria-hidden="true"><use href="#ic-search"></use></svg>
-            <label class="visually-hidden" for="icon-search">Search icons by name, alias, or set</label>
-            <input
-              id="icon-search"
-              type="search"
-              class="ctrl-search"
-              placeholder="Search name, alias, or set"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-            >
-          </div>
-
-          <span class="ctrl-select-wrap">
-            <label class="visually-hidden" for="icon-group">Group or filter icons</label>
-            <select id="icon-group" class="ctrl-select">
-              <optgroup label="Group by">
-                <option value="set:all">Group by set</option>
-                <option value="category:all">Group by category</option>
-                <option value="alpha:all">All A–Z</option>
-              </optgroup>
-              <optgroup label="Single set">
-                <option value="set:core">Core (112)</option>
-                <option value="set:product">Product (28)</option>
-                <option value="set:lucide">Lucide (26)</option>
-                <option value="set:foundation">Foundation (9)</option>
-              </optgroup>
-            </select>
-            <svg class="ctrl-select-chevron" aria-hidden="true"><use href="#ic-chevron"></use></svg>
-          </span>
-
-          <div id="size-seg" class="ctrl-seg ctrl-seg--labeled" role="group" aria-labelledby="size-seg-label">
-            <span class="ctrl-seg-label" id="size-seg-label">Size</span>
-            <button type="button" data-size="16" aria-pressed="false">16</button>
-            <button type="button" data-size="20" aria-pressed="false">20</button>
-            <button type="button" data-size="24" aria-pressed="true">24</button>
-            <button type="button" data-size="32" aria-pressed="false">32</button>
-          </div>
-
-          <div id="stroke-seg" class="ctrl-seg ctrl-seg--labeled" role="group" aria-labelledby="stroke-seg-label">
-            <span class="ctrl-seg-label" id="stroke-seg-label">Stroke</span>
-            <button type="button" data-stroke="1.5" aria-pressed="false">1.5</button>
-            <button type="button" data-stroke="2" aria-pressed="true">2.0</button>
-          </div>
-
-          <button type="button" id="animate-toggle" class="switch-btn" role="switch" aria-checked="false">
-            <span class="switch-track" aria-hidden="true"></span>
-            <span>Animate on hover</span>
-          </button>
-
-          <output id="icon-count" class="browser-count" aria-live="polite">175 icons</output>
-        </div>
-
-        <div id="icon-groups" class="icon-groups">
-          <div class="empty-state">Loading the 175-icon catalog…</div>
-        </div>
-        <noscript>
-          <!-- AEO:CATALOG:START -->
-          <p class="paths-note">Static catalog index (175 glyphs across 4 sets). Open the raw <a href="./icons.json">icons.json catalog</a> or <a href="./sprite.svg">SVG sprite</a> directly.</p>
-          <p class="paths-note"><strong>Core (112):</strong> aperture, archive, arrow-left, arrow-right, arrow-up, arrow-up-right, at-sign, bar-chart-3, bell, blocks, bookmark, bot, briefcase, bug, building-2, calendar, check, chevron-down, chevron-left, chevron-right, chevrons-up-down, circle-alert, circle-check, circle-stop, circle-x, clapperboard, clipboard-check, clock, columns-2, contact-round, copy, corner-up-left, ellipsis, external-link, eye, file, file-code-2, file-pen, file-text, file-x-2, flag, folder, folder-plus, git-branch, git-fork, git-pull-request, globe, hammer, hand, heart, history, home, image, invite-person, layers-3, layout-template, lightbulb, link-2, list-checks, list-collapse, loader-circle, lock, mail, map, map-pin, menu, message-circle, microphone, minus, moon, music-2, overview-grid, panel-left, panel-right, panel-top-open, paper-plane, pen-tool, pencil, phone, pin, pin-off, play, play-circle, plus, power, presentation, qr-code, refresh-cw, rotate-ccw, rows-3, save, search, settings, share, shield-alert, sign-in-door, sliders, sliders-horizontal, smartphone, smile, smile-plus, sparkles, square, square-pen, star, table-2, trash-2, triangle-alert, upload-cloud, users, wand-2, x.</p>
-          <p class="paths-note"><strong>Product (28):</strong> assistant-monogram-cc, assistant-monogram-g, assistant-monogram-m, chat-collapse, chat-expand, disclosure-caret, download-chevron, download-shield, folder-open, mac-app-download, panel-left-open, panel-right-open, pin-filled, project-command, shared-space, source-app-artifact, source-app-doc, source-dashboard, source-diff, source-experiment, source-link, source-visualization, source-wiki, star-filled, system-appearance, task-inline-check, task-selection-check, workspace-folder.</p>
-          <p class="paths-note"><strong>Lucide (26):</strong> book-open, brain-circuit, circle-dot, circle-help, code-2, compass, corner-down-left, flask-conical, gauge, grip, info, layers, minus-circle, move, palette, paper-plane-filled, paperclip, route, shield-check, square-plus, sun, target, thumbs-down, thumbs-up, unplug, wifi-off.</p>
-          <p class="paths-note"><strong>Foundation (9):</strong> content-quote, corner-radius, easing-curve, icon-keyline, spacing-gap, theme-contrast, type-scale, ui-text-scale, viewport-resize.</p>
-          <!-- AEO:CATALOG:END -->
-        </noscript>
-      </div>
-    </section>
-
-    <!-- Showcase Highlights Band -->
-    <section id="explore" class="section section--tight" aria-labelledby="explore-heading">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 id="explore-heading">Motion stories, directions, and skills</h2>
-          <p>Beyond static SVGs, the repository includes 175 animated micro-interactions, four inspired direction studies, and six MIT-licensed agent skills.</p>
-        </div>
-
-        <div class="showcase-grid reveal">
-          <article class="showcase-card">
-            <h3>Animated icon laboratory</h3>
-            <p>175 spring-physics stories across 3 story-ladder rungs and 8 motion classes (280 to 1,060 ms, median 720 ms). Hover or tap a tile to preview.</p>
-            <div class="anim-samples" id="anim-samples" role="group" aria-label="Interactive animation samples">
-              <button type="button" class="anim-sample" data-sample-icon="bell" data-fx-host>
-                <span class="icon-slot" aria-hidden="true"></span>
-                <span class="anim-sample-name">bell</span>
-                <span class="anim-sample-rung">R1 · once</span>
-              </button>
-              <button type="button" class="anim-sample" data-sample-icon="folder-open" data-fx-host>
-                <span class="icon-slot" aria-hidden="true"></span>
-                <span class="anim-sample-name">folder-open</span>
-                <span class="anim-sample-rung">R2 · holds</span>
-              </button>
-              <button type="button" class="anim-sample" data-sample-icon="heart" data-fx-host>
-                <span class="icon-slot" aria-hidden="true"></span>
-                <span class="anim-sample-name">heart</span>
-                <span class="anim-sample-rung">R2 · holds</span>
-              </button>
-              <button type="button" class="anim-sample" data-sample-icon="trash-2" data-fx-host>
-                <span class="icon-slot" aria-hidden="true"></span>
-                <span class="anim-sample-name">trash-2</span>
-                <span class="anim-sample-rung">R1 · holds</span>
-              </button>
-              <button type="button" class="anim-sample" data-sample-icon="mail" data-fx-host>
-                <span class="icon-slot" aria-hidden="true"></span>
-                <span class="anim-sample-name">mail</span>
-                <span class="anim-sample-rung">R1 · holds</span>
-              </button>
-              <button type="button" class="anim-sample" data-sample-icon="shield-check" data-fx-host>
-                <span class="icon-slot" aria-hidden="true"></span>
-                <span class="anim-sample-name">shield-check</span>
-                <span class="anim-sample-rung">R3 · once</span>
-              </button>
-            </div>
-            <a class="card-link" href="./site/animated.html">Open Animated Lab <span class="arrow" aria-hidden="true">→</span></a>
-          </article>
-
-          <article class="showcase-card">
-            <h3>Four direction studies</h3>
-            <p>137 original SVG specimens across 67 comparison rows. Each family is an independent inspired exercise with no affiliation or endorsement.</p>
-            <div class="dir-preview" id="dir-preview" role="region" aria-label="Four inspired direction families comparing home, heart, and bell">
-              <div class="dir-col" data-dir-fam="instagram">
-                <span class="dir-col-title">Instagram-inspired</span>
-                <div class="dir-col-glyphs" aria-hidden="true"></div>
-                <span class="dir-col-meta">2.0u · 47</span>
-              </div>
-              <div class="dir-col" data-dir-fam="chatgpt">
-                <span class="dir-col-title">ChatGPT-inspired</span>
-                <div class="dir-col-glyphs" aria-hidden="true"></div>
-                <span class="dir-col-meta">1.6u · 32</span>
-              </div>
-              <div class="dir-col" data-dir-fam="edits">
-                <span class="dir-col-title">Edits-inspired</span>
-                <div class="dir-col-glyphs" aria-hidden="true"></div>
-                <span class="dir-col-meta">2.5u · 31</span>
-              </div>
-              <div class="dir-col" data-dir-fam="threads">
-                <span class="dir-col-title">Threads-inspired</span>
-                <div class="dir-col-glyphs" aria-hidden="true"></div>
-                <span class="dir-col-meta">2.0u · 27</span>
-              </div>
-            </div>
-            <a class="card-link" href="./site/directions.html">Open Direction Matrix <span class="arrow" aria-hidden="true">→</span></a>
-          </article>
-        </div>
-
-        <div class="ledger reveal">
-          <div>
-            <h3>Tree-shaken React bundle size</h3>
-            <p class="ledger-note">Measured with esbuild 0.28.1 (minified ESM, React external). Every component uses pure factory annotations so bundlers drop unused drawings.</p>
-            <div class="shake-bars">
-              <div class="shake-row">
-                <div class="shake-label">
-                  <code>import { SearchIcon }</code>
-                  <span>1,063 B (2.43%)</span>
-                </div>
-                <div class="shake-track"><div class="shake-fill shake-fill--single"></div></div>
-              </div>
-              <div class="shake-row">
-                <div class="shake-label">
-                  <code>export * (all 208 exports)</code>
-                  <span>43,718 B (43.7 KB)</span>
-                </div>
-                <div class="shake-track"><div class="shake-fill shake-fill--full"></div></div>
-              </div>
-            </div>
-            <p class="shake-foot">Packed archive: 574 files (161.4 kB packed, 0 runtime dependencies) with 100% 3-way parity across SVG, sprite, <code>./react</code>, and <code>./icons/*</code>.</p>
-          </div>
-
-          <div>
-            <h3>Six reusable agent skills</h3>
-            <p class="ledger-note">33 MIT-licensed Markdown references and helper scripts under <code>skills/</code> for drawing, auditing, and animating new glyphs.</p>
-            <ul class="skills-list">
-              <li>
-                <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-design/SKILL.md" target="_blank" rel="noopener">
-                  <span class="skill-name">open-icon-design</span>
-                  <span class="skill-desc">24-unit grid, squircle corners, audit loop</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-animation/SKILL.md" target="_blank" rel="noopener">
-                  <span class="skill-name">open-icon-animation</span>
-                  <span class="skill-desc">Flat-ink invariants, 3-rung stories, physics</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-instagram/SKILL.md" target="_blank" rel="noopener">
-                  <span class="skill-name">icon-direction-instagram</span>
-                  <span class="skill-desc">Primary voice, 2.0u (inspired study)</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-threads/SKILL.md" target="_blank" rel="noopener">
-                  <span class="skill-name">icon-direction-threads</span>
-                  <span class="skill-desc">Conversation voice, 2.0u (inspired study)</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-edits/SKILL.md" target="_blank" rel="noopener">
-                  <span class="skill-name">icon-direction-edits</span>
-                  <span class="skill-desc">Heavy creator voice, 2.5u (inspired study)</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/icon-direction-chatgpt/SKILL.md" target="_blank" rel="noopener">
-                  <span class="skill-name">icon-direction-chatgpt</span>
-                  <span class="skill-desc">Light assistant voice, 1.6u (inspired study)</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Verified Facts Strip -->
-    <section id="facts" class="section section--tight" aria-labelledby="facts-heading">
-      <div class="wrap">
-        <h2 id="facts-heading" class="visually-hidden">Verified library facts</h2>
-        <dl class="facts reveal">
-          <div>
-            <dt>175</dt>
-            <dd>Master SVG glyphs, plus 19 compact 16 px masters</dd>
-          </div>
-          <div>
-            <dt>208</dt>
-            <dd>React named exports (175 components, 33 aliases)</dd>
-          </div>
-          <div>
-            <dt>175</dt>
-            <dd>Spring-physics animated stories across 3 rungs</dd>
-          </div>
-          <div>
-            <dt>1,063 B</dt>
-            <dd>Single-icon minified ESM import (vs 43,718 B full)</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- Compatibility, Honest Limitations & Docs -->
-    <section id="compatibility" class="section section--tight" aria-labelledby="compat-heading">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 id="compat-heading">Compatibility, limits, and documentation</h2>
-          <p>Test results for release 0.2.0 (pre-1.0 MIT release, zero runtime dependencies), from <a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/COMPATIBILITY.md" target="_blank" rel="noopener">docs/COMPATIBILITY.md</a>. Page updated <time datetime="2026-12-25">2026-12-25</time>.</p>
-        </div>
-
-        <div class="compat-table-wrap reveal" tabindex="0" role="region" aria-label="Compatibility matrix">
-          <table class="compat-table">
-            <caption>Open Icon Library 0.2.0 runtime and browser compatibility</caption>
-            <thead>
-              <tr>
-                <th scope="col">Environment</th>
-                <th scope="col">Status</th>
-                <th scope="col">What was tested</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Node.js (CLI &amp; tests)</th>
-                <td>Tested</td>
-                <td>Node.js 22.24, 24.24, 26.8 (ESM + JSON imports)</td>
-              </tr>
-              <tr>
-                <th scope="row">React</th>
-                <td>Tested</td>
-                <td>React 18.3.1 &amp; 19.2.4 SSR + hydration (208 exports); React 17/Preact unsupported</td>
-              </tr>
-              <tr>
-                <th scope="row">TypeScript</th>
-                <td>Tested</td>
-                <td>5.9.3 strict with bundler, node16, or nodenext (legacy node10 unsupported)</td>
-              </tr>
-              <tr>
-                <th scope="row">HTML, Vue, Svelte, Angular</th>
-                <td>Expected</td>
-                <td>Plain SVG files &amp; subset sprites (<code>open-icons sprite --scan</code>); no framework wrappers</td>
-              </tr>
-              <tr>
-                <th scope="row">Browsers &amp; a11y</th>
-                <td>Partial</td>
-                <td>Headless Chromium 153 &amp; macOS WKWebView tested; Safari, Firefox, phones, screen readers not tested</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="compat-grid reveal">
-          <div class="compat-card">
-            <h3>Maturity and honest limitations</h3>
-            <ul class="compat-list">
-              <li><strong>Pre-1.0 (0.3.0 on main; 0.2.0 pinned tarball):</strong> Not published on the public npm registry. Pin the commit tarball URL and commit your lockfile.</li>
-              <li><strong>175 monochrome 24-unit glyphs:</strong> Focused on product UI. No brand logos, no duotone or multi-color fills, and no native SwiftUI/Compose packages.</li>
-              <li><strong>Search &amp; test scope:</strong> Offline search defaults to English with an opt-in <code>zh-CN</code> language pack (<code>./packs/zh-CN</code> via <code>./search-packs</code>). Safari, Firefox, mobile browsers, Windows High Contrast, and screen readers have not been tested.</li>
-              <li><strong>Zero runtime network or tracking:</strong> Package modules make no requests; site analytics in <code>track.js</code> stay inert unless configured.</li>
-            </ul>
-          </div>
-          <div class="compat-card">
-            <h3>Docs, support, and contributing</h3>
-            <p class="compat-note">Reference manuals and test suites live alongside the masters in the GitHub repository.</p>
-            <ul class="compat-links">
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/COMPATIBILITY.md" target="_blank" rel="noopener">Compatibility matrix</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/LIMITS.md" target="_blank" rel="noopener">Limits and errors</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/API.md" target="_blank" rel="noopener">API reference</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/ACCESSIBILITY.md" target="_blank" rel="noopener">Accessibility and RTL</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/OPTICS.md" target="_blank" rel="noopener">Optics rules</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/MOTION.md" target="_blank" rel="noopener">Motion guide</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/docs/SEARCH.md" target="_blank" rel="noopener">Offline search</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing guide</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/issues" target="_blank" rel="noopener">Support and issues</a></li>
-              <li><a href="./llms.txt">llms.txt for agents</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Twin Get Started Cards -->
-    <section id="start" class="section section--tight" aria-labelledby="start-heading">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 id="start-heading">Install with React, SVG, or locally</h2>
-          <p>Install from the <a href="https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1">pinned GitHub tarball</a> documented in README.md (not on the npm registry). The animation engine remains inside this repository.</p>
-        </div>
-
-        <div class="paths reveal">
-          <div class="path-card">
-            <h3>Install the package</h3>
-            <p>Zero runtime dependencies with optional peer <code>react &gt;= 18</code>. Ships SVGs, <code>sprite.svg</code>, <code>icons.json</code>, <code>./icons/*</code>, <code>./motion</code>, and 208 React exports.</p>
-            <div class="snippet-group">
-              <div class="snippet-box">
-                <span class="snippet-label">React</span>
-                <pre><code>import { SearchIcon } from "@phil8-li/open-icon-library/react"
-&lt;button aria-label="Search"&gt;&lt;SearchIcon size={16} /&gt;&lt;/button&gt;</code></pre>
-              </div>
-              <div class="snippet-box">
-                <span class="snippet-label">HTML sprite</span>
-                <pre><code>&lt;svg width="16" height="16" aria-hidden="true"&gt;
-  &lt;use href="#icon-search"&gt;&lt;/use&gt;
-&lt;/svg&gt;</code></pre>
-              </div>
-            </div>
-            <div class="path-cmd">
-              <pre><span class="t-cmd"><span class="seg">npm install</span> <span class="seg">https://codeload.github.com/</span><wbr><span class="seg">phil8-li/</span><wbr><span class="seg">open-icon-library/</span><wbr><span class="seg">tar.gz/</span><wbr><span class="seg">488104d2551ca4f768c5</span><wbr><span class="seg">ad3f11edea47dc2ffba1</span></span></pre>
-              <button type="button" class="copy-btn" data-copy data-copy-text="npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1" aria-label="Copy npm install tarball command">
-                <svg class="ic-copy" width="15" height="15" aria-hidden="true"><use href="#ic-copy"></use></svg>
-                <svg class="ic-check" width="15" height="15" aria-hidden="true"><use href="#ic-check"></use></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="path-card">
-            <h3>Clone and run locally</h3>
-            <p>Browse all 175 glyphs, the animated laboratory, and the direction matrix locally on port 4190, or run the 205-test suite.</p>
-            <ul class="route-list">
-              <li><code>/</code><span>Unified landing and catalog</span></li>
-              <li><code>/site/animated.html</code><span>Animated icon laboratory</span></li>
-              <li><code>/site/directions.html</code><span>4-family direction matrix</span></li>
-            </ul>
-            <div class="path-cmd">
-              <pre><span class="t-cmd"><span class="seg">git clone</span> <span class="seg">https://github.com/</span><wbr><span class="seg">phil8-li/</span><wbr><span class="seg">open-icon-library.git</span></span><span class="t-cmd">cd open-icon-library &amp;&amp; npm install</span><span class="t-cmd">npm run dev</span></pre>
-              <button type="button" class="copy-btn" data-copy data-copy-text="git clone https://github.com/phil8-li/open-icon-library.git&#10;cd open-icon-library &amp;&amp; npm install&#10;npm run dev" aria-label="Copy clone and run commands">
-                <svg class="ic-copy" width="15" height="15" aria-hidden="true"><use href="#ic-copy"></use></svg>
-                <svg class="ic-check" width="15" height="15" aria-hidden="true"><use href="#ic-check"></use></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p class="paths-note">Using a coding agent? Read the <a href="./setup.md">step-by-step setup guide</a> or review <a href="./compare/">format comparisons</a>.</p>
-      </div>
-    </section>
-
-    <!-- 3-Column Contribute Cards -->
-    <section id="contribute" class="section section--tight" aria-labelledby="contribute-heading">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 id="contribute-heading">Contribute a glyph or fix</h2>
-          <p>Run <code>node scripts/sync-assets.mjs</code> after editing SVGs and verify asset parity, animation schemas, stroke scaling, motion lifecycles, and tree-shaking across 205 tests.</p>
-        </div>
-
-        <ol class="ways reveal">
-          <li>
-            <a href="https://github.com/phil8-li/open-icon-library/issues" target="_blank" rel="noopener">
-              <span class="way-num" aria-hidden="true">1</span>
-              <h3>Report an issue</h3>
-              <p>Flag a missing viewBox attribute, misaligned 16 px stroke, or broken animation story with its glyph name.</p>
-              <span class="way-cta">Open GitHub Issues <span class="arrow" aria-hidden="true">→</span></span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">
-              <span class="way-num" aria-hidden="true">2</span>
-              <h3>Follow CONTRIBUTING.md</h3>
-              <p>Add reviewed SVG files under <code>svg/</code>, regenerate derived files, and confirm all 205 <code>npm test</code> checks pass.</p>
-              <span class="way-cta">Read contributing guide <span class="arrow" aria-hidden="true">→</span></span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/phil8-li/open-icon-library/issues/new" target="_blank" rel="noopener">
-              <span class="way-num" aria-hidden="true">3</span>
-              <h3>Request a glyph</h3>
-              <p>Propose a new monochrome interface glyph or animation story for review against the 24-unit keyline grid.</p>
-              <span class="way-cta">Suggest an icon <span class="arrow" aria-hidden="true">→</span></span>
-            </a>
-          </li>
-        </ol>
-      </div>
-    </section>
-  </main>
-
-  <!-- F4: Architectural Hairline Broadsheet & Blueprint Grid Footer -->
-  <footer id="footer" class="bp-footer">
-    <h2 class="visually-hidden">Blueprint directory and license</h2>
-    <div class="wrap-wide">
-      <div class="bp-sheet">
-        <span class="reg-mark reg-mark--tl" aria-hidden="true">+</span>
-        <span class="reg-mark reg-mark--tr" aria-hidden="true">+</span>
-        <span class="reg-mark reg-mark--bl" aria-hidden="true">+</span>
-        <span class="reg-mark reg-mark--br" aria-hidden="true">+</span>
-
-        <div class="bp-header">
-          <div class="bp-brand">
-            <svg width="20" height="20" aria-hidden="true"><use href="#ic-mark"></use></svg>
-            <span class="bp-title">Open Icon Library</span>
-            <span class="bp-rev">SPEC SHEET · v0.3.0</span>
-          </div>
-          <p class="bp-telemetry">175 GLYPHS · 208 EXPORTS · 24×24 · 2.0u · MIT</p>
-        </div>
-
-        <div class="bp-grid">
-          <div class="bp-cell">
-            <div class="bp-cell-head">
-              <span class="bp-cell-num" aria-hidden="true">01</span>
-              <h3>CDN &amp; Tarball</h3>
-            </div>
-            <p class="bp-cell-meta">574 files · 161.4 kB packed · pin <code>488104d</code></p>
-            <button
-              type="button"
-              class="bp-copy-pill"
-              data-copy
-              data-copy-text="npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1"
-              aria-label="Copy pinned tarball npm install command"
-            >
-              <span>Copy tarball install</span>
-              <svg class="ic-copy" width="14" height="14" aria-hidden="true"><use href="#ic-copy"></use></svg>
-              <svg class="ic-check" width="14" height="14" aria-hidden="true"><use href="#ic-check"></use></svg>
-            </button>
-            <ul class="bp-links">
-              <li><a href="./setup.md">Setup guide (setup.md)</a></li>
-              <li><a href="./index.md">Markdown index (index.md)</a></li>
-              <li><a href="./llms.txt">LLM index (llms.txt)</a></li>
-              <li><a href="./compare/">Compare icon libraries</a></li>
-            </ul>
-          </div>
-
-          <div class="bp-cell">
-            <div class="bp-cell-head">
-              <span class="bp-cell-num" aria-hidden="true">02</span>
-              <h3>React Package</h3>
-            </div>
-            <p class="bp-cell-meta">208 exports · 1,063 B single ESM · 0 deps</p>
-            <ul class="bp-links">
-              <li><a href="#browse">Browse 175 icons</a></li>
-              <li><a href="./site/animated.html">Animated lab (175)</a></li>
-              <li><a href="./site/directions.html">Direction matrix (137)</a></li>
-              <li><a href="#start">Install &amp; code snippets</a></li>
-              <li><a href="#explore">Tree-shaking &amp; skills</a></li>
-            </ul>
-          </div>
-
-          <div class="bp-cell">
-            <div class="bp-cell-head">
-              <span class="bp-cell-num" aria-hidden="true">03</span>
-              <h3>Drafting Spec</h3>
-            </div>
-            <dl class="bp-specs">
-              <div><dt>Grid</dt><dd>24×24 · 2.0u</dd></div>
-              <div><dt>Strokes</dt><dd>Round caps &amp; joins</dd></div>
-              <div><dt>Compact</dt><dd>19 × 16px masters</dd></div>
-              <div><dt>Tests</dt><dd>205 / 205 passing</dd></div>
-            </dl>
-            <ul class="bp-links bp-links--compact">
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-design/SKILL.md" target="_blank" rel="noopener">Icon design skill</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/skills/open-icon-animation/SKILL.md" target="_blank" rel="noopener">Icon animation skill</a></li>
-            </ul>
-          </div>
-
-          <div class="bp-cell">
-            <div class="bp-cell-head">
-              <span class="bp-cell-num" aria-hidden="true">04</span>
-              <h3>Open Craft &amp; MIT</h3>
-            </div>
-            <p class="bp-cell-meta">By <a href="https://www.haoyangli.com" target="_blank" rel="noopener">Phil Li</a> (Haoyang Li) · MIT License</p>
-            <ul class="bp-links">
-              <li><a href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener">GitHub repository</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing guide</a></li>
-              <li><a href="https://github.com/phil8-li/open-icon-library/issues" target="_blank" rel="noopener">Report an issue</a></li>
-              <li><a href="https://phil8-li.github.io/open-design-system/" target="_blank" rel="noopener">Open Design System</a></li>
-              <li><a href="https://phil8-li.github.io/open-illustration/" target="_blank" rel="noopener">Open Illustration</a></li>
-              <li><a href="https://phil8-li.github.io/open-note-editor/" target="_blank" rel="noopener">Open Note Editor</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="bp-bottom">
-          <details class="bp-notices">
-            <summary>License &amp; attribution notices · MIT / ISC / Feather / OFL</summary>
-            <div class="bp-notices-body">
-              <p>Copyright © 2026 Haoyang Li. Original glyphs, animation engine, skills, and site are released under the <a href="https://github.com/phil8-li/open-icon-library/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.</p>
-              <p>29 icons are derived from Lucide (ISC License, Copyright © 2026 Lucide Icons and Contributors), including 7 derived from Feather Icons (MIT License, Copyright © 2013–present Cole Bemis). See <a href="https://github.com/phil8-li/open-icon-library/blob/main/LICENSE-lucide.txt" target="_blank" rel="noopener">LICENSE-lucide.txt</a>.</p>
-              <p>Self-hosted Instrument Sans and Inter fonts are licensed under the SIL Open Font License 1.1.</p>
-              <p>The four design-direction families are independent inspired exercises with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.</p>
-            </div>
-          </details>
-
-          <a class="bp-back-top" id="back-to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Docked icon inspector -->
-  <aside id="inspector" class="inspector-dock" aria-label="Selected icon details" hidden>
-    <div class="insp-stage">
-      <button id="insp-preview" type="button" class="insp-preview" data-fx-host aria-label="Replay icon preview"></button>
-      <div class="insp-true">
-        <div id="insp-true-row" class="insp-true-row" aria-hidden="true"></div>
-        <div class="insp-true-labels" aria-hidden="true"><span>16</span><span>20</span><span>24</span></div>
-      </div>
-    </div>
-    <div class="insp-meta">
-      <div class="insp-head">
-        <span id="insp-name" class="insp-name"></span>
-        <span id="insp-facts" class="insp-facts"></span>
-      </div>
-      <p id="insp-alias" class="insp-alias"></p>
-    </div>
-    <div class="insp-actions">
-      <button id="copy-name-btn" type="button" class="btn btn-secondary btn-sm">Copy name</button>
-      <button id="copy-react-btn" type="button" class="btn btn-secondary btn-sm">Copy React</button>
-      <button id="copy-svg-btn" type="button" class="btn btn-primary btn-sm">Copy SVG</button>
-      <button id="insp-close-btn" type="button" class="nav-icon-btn" aria-label="Close inspector">
-        <svg width="16" height="16" aria-hidden="true"><use href="#ic-close"></use></svg>
-      </button>
-    </div>
-  </aside>
-
-  <!-- Mounted empty polite live region for copy announcements -->
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-
+  <!-- AEO:JSONLD:START -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-icon-library/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-icon-library/#website","url":"https://phil8-li.github.io/open-icon-library/","name":"Open Icon Library","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-icon-library/#author"}},{"@type":"SoftwareApplication","@id":"https://phil8-li.github.io/open-icon-library/#software","name":"Open Icon Library","alternateName":"@phil8-li/open-icon-library","description":"Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.","disambiguatingDescription":"Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 19 compact 16 px masters, a 175-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 208 tree-shakable React 18+ exports (175 unique forwardRef components and 33 legacy aliases), 175 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Icon library","operatingSystem":"Cross-platform","softwareRequirements":"Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react","softwareVersion":"0.3.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://phil8-li.github.io/open-icon-library/","downloadUrl":"https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1","codeRepository":"https://github.com/phil8-li/open-icon-library","featureList":["175 monochrome currentColor master SVG icons plus 19 compact 16 px masters with zero hard-coded colors","170 of 175 glyphs on a 0 0 24 24 viewBox, 166 of 169 stroked glyphs at 2.0u effective stroke width, and 100% round caps and joins","Pure subset SVG sprite builder (./sprite) and open-icons CLI (--names, --scan, --compact, --css-stroke, --check) plus a zero-layout-shift combined sprite.svg","Offline search from plain English words (./search with ./semantics.json, and open-icons find): 175 records with actions, objects, states, a suggested label and use-that-one hints, 3,063 B gzip for the engine and 21,040 B gzip for the data. ./search-packs with ./packs/zh-CN also reads Chinese words, and names a concept that has no icon","208 tree-shakable React 18+ named exports (175 unique forwardRef components and 33 legacy alias re-exports) plus 175 direct per-icon subpath modules (./icons/*) with TypeScript declarations","Automatic compact 16 px master swap in React for positive sizes <= 16, CSS-safe proportional child stroke scaling, opt-in directional RTL mirroring (27 directional glyphs only), automatic aria-hidden/focusable on decorative icons, and role=\"img\" on labeled icons","Single SearchIcon minified ESM import measures 1,063 B (693 B gzip) versus 43,718 B (13,249 B gzip) for export * using esbuild 0.28.1 with React external (2.43% of full bundle) and sideEffects: false","Optional standalone zero-dependency ./motion entrypoint with default-static binding, live prefers-reduced-motion, IntersectionObserver + visibilitychange offscreen pausing, stories that play on a copy beside the host's icon, and an onError callback (0 leaked timers or observers after 200 x 100 cycles in a mock DOM)","Zero runtime dependencies and a strict 26-entry package.json#files allowlist (574 files, 161.4 kB packed, 781.3 kB unpacked) including ./inventory.json, ./history.json, ./excluded.json, and bin/open-icons.mjs","Repository-only 9,280-line dependency-free animation engine with 175 spring-physics stories (1:1 parity with icons.json), 3 story-ladder rungs, 8 motion classes, and prefers-reduced-motion support","Repository-only design-direction matrix with 137 original SVG specimens across 4 inspired families (47 Instagram-inspired, 32 ChatGPT-inspired, 31 Edits-inspired, 27 Threads-inspired) and 67 comparison rows","6 MIT-licensed agent skills (33 files) and 10 Node scripts for syncing derived assets, tracking release drawing history, building the consistency inventory, auditing SVG geometry, checking small-size optics, scoring the search, stress-testing motion lifecycles, and rendering headless Chrome review sheets and frame strips"],"author":{"@id":"https://phil8-li.github.io/open-icon-library/#author"},"publisher":{"@id":"https://phil8-li.github.io/open-icon-library/#author"},"sameAs":["https://github.com/phil8-li/open-icon-library","https://phil8-li.github.io/open-icon-library/"],"dateModified":"2026-12-28"},{"@type":"SoftwareSourceCode","@id":"https://phil8-li.github.io/open-icon-library/#source-code","name":"Open Icon Library","description":"Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.","codeRepository":"https://github.com/phil8-li/open-icon-library","programmingLanguage":["JavaScript","TypeScript","SVG"],"license":"https://opensource.org/licenses/MIT","version":"0.3.0","runtimePlatform":"Node.js 22, 24, or 26 for CLI and tests; React 18+ optional peer for @phil8-li/open-icon-library/react","targetProduct":{"@id":"https://phil8-li.github.io/open-icon-library/#software"},"author":{"@id":"https://phil8-li.github.io/open-icon-library/#author"},"url":"https://phil8-li.github.io/open-icon-library/","dateModified":"2026-12-28"},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-icon-library/#webpage","url":"https://phil8-li.github.io/open-icon-library/","name":"Open Icon Library — 175 SVG and React Interface Glyphs","description":"Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, a combined sprite, 208 React exports, and 175 animated stories. MIT licensed.","isPartOf":{"@id":"https://phil8-li.github.io/open-icon-library/#website"},"about":{"@id":"https://phil8-li.github.io/open-icon-library/#software"},"inLanguage":"en","dateModified":"2026-12-28"}]}</script>
+  <!-- AEO:JSONLD:END -->
   <script type="module" src="./site/landing/app.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav dir-rail" data-nav data-on="stage">
+  <div class="nav-id">
+    <a class="nav-home" href="https://www.haoyangli.com/"><span aria-hidden="true">←&nbsp;</span>Phil Li</a>
+    <a class="nav-name" href="#top">Open Icon Library</a>
+  </div>
+  <nav class="nav-links" aria-label="Page">
+    <a href="#demo" data-wide>Demo</a>
+    <a href="#start">How to use it</a>
+    <a href="https://github.com/phil8-li/open-icon-library">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" data-hero data-tilt-area>
+    <div class="hero-scene" data-hero-scene>
+      <div class="hero-copy">
+        <h1 class="poster-title">Open Icon Library</h1>
+        <p class="hero-value">175 interface icons drawn on one <span class="measure">24-pixel</span> grid, for React and plain SVG.</p>
+        <p class="hero-by">An open-source icon library by Haoyang (Phil) Li. MIT licensed.</p>
+      </div>
+      <div class="hero-stage" id="hero-stage" data-stage-tilt>
+        <div class="keyboard" role="group" aria-label="Choose an icon">
+          <div class="draft" aria-hidden="true">
+            <svg class="guides" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".075">
+              <defs><pattern id="unit" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1"/></pattern></defs>
+              <rect width="24" height="24" fill="url(#unit)" stroke="none" opacity=".2"/>
+              <path d="M12 0V24M0 12H24M0 0L24 24M24 0L0 24"/>
+              <rect x="4.4" y="4.4" width="15.2" height="15.2"/>
+              <rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2"/>
+              <circle cx="12" cy="12" r="3.2"/>
+            </svg>
+            <div class="drawing" data-icon="compass"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path></svg></div>
+          </div>
+          <div class="column left outer">
+            <button class="key" type="button" data-icon="bell" aria-label="bell" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bell"></use></svg></button>
+            <button class="key" type="button" data-icon="layers-3" aria-label="layers-3" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-layers-3"></use></svg></button>
+            <button class="key" type="button" data-icon="bookmark" aria-label="bookmark" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bookmark"></use></svg></button>
+          </div>
+          <div class="column left mid">
+            <button class="key" type="button" data-icon="heart" aria-label="heart" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-heart"></use></svg></button>
+            <button class="key" type="button" data-icon="globe" aria-label="globe" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-globe"></use></svg></button>
+            <button class="key" type="button" data-icon="mail" aria-label="mail" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-mail"></use></svg></button>
+          </div>
+          <div class="column left inner">
+            <button class="key" type="button" data-icon="search" aria-label="search" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-search"></use></svg></button>
+            <button class="key" type="button" data-icon="pen-tool" aria-label="pen-tool" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-pen-tool"></use></svg></button>
+            <button class="key" type="button" data-icon="lock" aria-label="lock" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-lock"></use></svg></button>
+          </div>
+          <div class="column right inner">
+            <button class="key" type="button" data-icon="sparkles" aria-label="sparkles" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-sparkles"></use></svg></button>
+            <button class="key" type="button" data-icon="paper-plane" aria-label="paper-plane" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-paper-plane"></use></svg></button>
+            <button class="key" type="button" data-icon="shield-check" aria-label="shield-check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-shield-check"></use></svg></button>
+          </div>
+          <div class="column right mid">
+            <button class="key" type="button" data-icon="moon" aria-label="moon" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-moon"></use></svg></button>
+            <button class="key" type="button" data-icon="folder-open" aria-label="folder-open" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-folder-open"></use></svg></button>
+            <button class="key" type="button" data-icon="microphone" aria-label="microphone" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-microphone"></use></svg></button>
+          </div>
+          <div class="column right outer">
+            <button class="key" type="button" data-icon="play" aria-label="play" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-play"></use></svg></button>
+            <button class="key" type="button" data-icon="aperture" aria-label="aperture" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-aperture"></use></svg></button>
+            <button class="key" type="button" data-icon="palette" aria-label="palette" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-palette"></use></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-act">
+        <div class="hero-actions">
+          <button class="btn" type="button" id="hero-run" data-copy disabled>Copy Compass SVG</button>
+          <a class="link" href="#start">Use it in your project</a>
+        </div>
+        <p class="hero-status" id="hero-status" role="status"><span id="specimen-status" aria-live="polite">Choose a tile to change the icon</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="paper" data-paper>
+    <section class="section wrap" id="demo" aria-labelledby="demo-title">
+      <div class="section-head">
+        <h2 class="section-title" id="demo-title">Find an icon</h2>
+        <p class="section-lead">Search by name or describe an action, like “delete item”.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-index" id="browse">
+          <input class="field" type="search" id="icon-search" aria-label="Search icons" placeholder="Search icons" autocomplete="off" disabled>
+          <output class="meta" id="icon-count" for="icon-search">175 icons</output>
+          <div class="demo-thumbs" role="group" aria-label="Icons" data-index>
+            <!-- AEO:CATALOG:START -->
+            <button type="button" data-value="aperture" aria-label="aperture" title="aperture" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-aperture"></use></svg></button>
+            <button type="button" data-value="archive" aria-label="archive" title="archive" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-archive"></use></svg></button>
+            <button type="button" data-value="arrow-left" aria-label="arrow-left" title="arrow-left" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-arrow-left"></use></svg></button>
+            <button type="button" data-value="arrow-right" aria-label="arrow-right" title="arrow-right" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-arrow-right"></use></svg></button>
+            <button type="button" data-value="arrow-up" aria-label="arrow-up" title="arrow-up" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-arrow-up"></use></svg></button>
+            <button type="button" data-value="arrow-up-right" aria-label="arrow-up-right" title="arrow-up-right" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-arrow-up-right"></use></svg></button>
+            <button type="button" data-value="assistant-monogram-cc" aria-label="assistant-monogram-cc" title="assistant-monogram-cc" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-assistant-monogram-cc"></use></svg></button>
+            <button type="button" data-value="assistant-monogram-g" aria-label="assistant-monogram-g" title="assistant-monogram-g" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-assistant-monogram-g"></use></svg></button>
+            <button type="button" data-value="assistant-monogram-m" aria-label="assistant-monogram-m" title="assistant-monogram-m" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-assistant-monogram-m"></use></svg></button>
+            <button type="button" data-value="at-sign" aria-label="at-sign" title="at-sign" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-at-sign"></use></svg></button>
+            <button type="button" data-value="bar-chart-3" aria-label="bar-chart-3" title="bar-chart-3" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bar-chart-3"></use></svg></button>
+            <button type="button" data-value="bell" aria-label="bell" title="bell" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bell"></use></svg></button>
+            <button type="button" data-value="blocks" aria-label="blocks" title="blocks" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-blocks"></use></svg></button>
+            <button type="button" data-value="book-open" aria-label="book-open" title="book-open" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-book-open"></use></svg></button>
+            <button type="button" data-value="bookmark" aria-label="bookmark" title="bookmark" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bookmark"></use></svg></button>
+            <button type="button" data-value="bot" aria-label="bot" title="bot" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bot"></use></svg></button>
+            <button type="button" data-value="brain-circuit" aria-label="brain-circuit" title="brain-circuit" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-brain-circuit"></use></svg></button>
+            <button type="button" data-value="briefcase" aria-label="briefcase" title="briefcase" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-briefcase"></use></svg></button>
+            <button type="button" data-value="bug" aria-label="bug" title="bug" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-bug"></use></svg></button>
+            <button type="button" data-value="building-2" aria-label="building-2" title="building-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-building-2"></use></svg></button>
+            <button type="button" data-value="calendar" aria-label="calendar" title="calendar" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-calendar"></use></svg></button>
+            <button type="button" data-value="chat-collapse" aria-label="chat-collapse" title="chat-collapse" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-chat-collapse"></use></svg></button>
+            <button type="button" data-value="chat-expand" aria-label="chat-expand" title="chat-expand" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-chat-expand"></use></svg></button>
+            <button type="button" data-value="check" aria-label="check" title="check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-check"></use></svg></button>
+            <button type="button" data-value="chevron-down" aria-label="chevron-down" title="chevron-down" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-chevron-down"></use></svg></button>
+            <button type="button" data-value="chevron-left" aria-label="chevron-left" title="chevron-left" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-chevron-left"></use></svg></button>
+            <button type="button" data-value="chevron-right" aria-label="chevron-right" title="chevron-right" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-chevron-right"></use></svg></button>
+            <button type="button" data-value="chevrons-up-down" aria-label="chevrons-up-down" title="chevrons-up-down" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-chevrons-up-down"></use></svg></button>
+            <button type="button" data-value="circle-alert" aria-label="circle-alert" title="circle-alert" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-circle-alert"></use></svg></button>
+            <button type="button" data-value="circle-check" aria-label="circle-check" title="circle-check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-circle-check"></use></svg></button>
+            <button type="button" data-value="circle-dot" aria-label="circle-dot" title="circle-dot" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-circle-dot"></use></svg></button>
+            <button type="button" data-value="circle-help" aria-label="circle-help" title="circle-help" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-circle-help"></use></svg></button>
+            <button type="button" data-value="circle-stop" aria-label="circle-stop" title="circle-stop" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-circle-stop"></use></svg></button>
+            <button type="button" data-value="circle-x" aria-label="circle-x" title="circle-x" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-circle-x"></use></svg></button>
+            <button type="button" data-value="clapperboard" aria-label="clapperboard" title="clapperboard" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-clapperboard"></use></svg></button>
+            <button type="button" data-value="clipboard-check" aria-label="clipboard-check" title="clipboard-check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-clipboard-check"></use></svg></button>
+            <button type="button" data-value="clock" aria-label="clock" title="clock" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-clock"></use></svg></button>
+            <button type="button" data-value="code-2" aria-label="code-2" title="code-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-code-2"></use></svg></button>
+            <button type="button" data-value="columns-2" aria-label="columns-2" title="columns-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-columns-2"></use></svg></button>
+            <button type="button" data-value="compass" aria-label="compass" title="compass" aria-pressed="true" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-compass"></use></svg></button>
+            <button type="button" data-value="contact-round" aria-label="contact-round" title="contact-round" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-contact-round"></use></svg></button>
+            <button type="button" data-value="content-quote" aria-label="content-quote" title="content-quote" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-content-quote"></use></svg></button>
+            <button type="button" data-value="copy" aria-label="copy" title="copy" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-copy"></use></svg></button>
+            <button type="button" data-value="corner-down-left" aria-label="corner-down-left" title="corner-down-left" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-corner-down-left"></use></svg></button>
+            <button type="button" data-value="corner-radius" aria-label="corner-radius" title="corner-radius" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-corner-radius"></use></svg></button>
+            <button type="button" data-value="corner-up-left" aria-label="corner-up-left" title="corner-up-left" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-corner-up-left"></use></svg></button>
+            <button type="button" data-value="disclosure-caret" aria-label="disclosure-caret" title="disclosure-caret" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-disclosure-caret"></use></svg></button>
+            <button type="button" data-value="download-chevron" aria-label="download-chevron" title="download-chevron" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-download-chevron"></use></svg></button>
+            <button type="button" data-value="download-shield" aria-label="download-shield" title="download-shield" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-download-shield"></use></svg></button>
+            <button type="button" data-value="easing-curve" aria-label="easing-curve" title="easing-curve" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-easing-curve"></use></svg></button>
+            <button type="button" data-value="ellipsis" aria-label="ellipsis" title="ellipsis" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-ellipsis"></use></svg></button>
+            <button type="button" data-value="external-link" aria-label="external-link" title="external-link" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-external-link"></use></svg></button>
+            <button type="button" data-value="eye" aria-label="eye" title="eye" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-eye"></use></svg></button>
+            <button type="button" data-value="file" aria-label="file" title="file" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-file"></use></svg></button>
+            <button type="button" data-value="file-code-2" aria-label="file-code-2" title="file-code-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-file-code-2"></use></svg></button>
+            <button type="button" data-value="file-pen" aria-label="file-pen" title="file-pen" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-file-pen"></use></svg></button>
+            <button type="button" data-value="file-text" aria-label="file-text" title="file-text" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-file-text"></use></svg></button>
+            <button type="button" data-value="file-x-2" aria-label="file-x-2" title="file-x-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-file-x-2"></use></svg></button>
+            <button type="button" data-value="flag" aria-label="flag" title="flag" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-flag"></use></svg></button>
+            <button type="button" data-value="flask-conical" aria-label="flask-conical" title="flask-conical" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-flask-conical"></use></svg></button>
+            <button type="button" data-value="folder" aria-label="folder" title="folder" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-folder"></use></svg></button>
+            <button type="button" data-value="folder-open" aria-label="folder-open" title="folder-open" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-folder-open"></use></svg></button>
+            <button type="button" data-value="folder-plus" aria-label="folder-plus" title="folder-plus" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-folder-plus"></use></svg></button>
+            <button type="button" data-value="gauge" aria-label="gauge" title="gauge" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-gauge"></use></svg></button>
+            <button type="button" data-value="git-branch" aria-label="git-branch" title="git-branch" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-git-branch"></use></svg></button>
+            <button type="button" data-value="git-fork" aria-label="git-fork" title="git-fork" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-git-fork"></use></svg></button>
+            <button type="button" data-value="git-pull-request" aria-label="git-pull-request" title="git-pull-request" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-git-pull-request"></use></svg></button>
+            <button type="button" data-value="globe" aria-label="globe" title="globe" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-globe"></use></svg></button>
+            <button type="button" data-value="grip" aria-label="grip" title="grip" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-grip"></use></svg></button>
+            <button type="button" data-value="hammer" aria-label="hammer" title="hammer" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-hammer"></use></svg></button>
+            <button type="button" data-value="hand" aria-label="hand" title="hand" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-hand"></use></svg></button>
+            <button type="button" data-value="heart" aria-label="heart" title="heart" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-heart"></use></svg></button>
+            <button type="button" data-value="history" aria-label="history" title="history" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-history"></use></svg></button>
+            <button type="button" data-value="home" aria-label="home" title="home" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-home"></use></svg></button>
+            <button type="button" data-value="icon-keyline" aria-label="icon-keyline" title="icon-keyline" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-icon-keyline"></use></svg></button>
+            <button type="button" data-value="image" aria-label="image" title="image" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-image"></use></svg></button>
+            <button type="button" data-value="info" aria-label="info" title="info" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-info"></use></svg></button>
+            <button type="button" data-value="invite-person" aria-label="invite-person" title="invite-person" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-invite-person"></use></svg></button>
+            <button type="button" data-value="layers" aria-label="layers" title="layers" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-layers"></use></svg></button>
+            <button type="button" data-value="layers-3" aria-label="layers-3" title="layers-3" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-layers-3"></use></svg></button>
+            <button type="button" data-value="layout-template" aria-label="layout-template" title="layout-template" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-layout-template"></use></svg></button>
+            <button type="button" data-value="lightbulb" aria-label="lightbulb" title="lightbulb" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-lightbulb"></use></svg></button>
+            <button type="button" data-value="link-2" aria-label="link-2" title="link-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-link-2"></use></svg></button>
+            <button type="button" data-value="list-checks" aria-label="list-checks" title="list-checks" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-list-checks"></use></svg></button>
+            <button type="button" data-value="list-collapse" aria-label="list-collapse" title="list-collapse" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-list-collapse"></use></svg></button>
+            <button type="button" data-value="loader-circle" aria-label="loader-circle" title="loader-circle" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-loader-circle"></use></svg></button>
+            <button type="button" data-value="lock" aria-label="lock" title="lock" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-lock"></use></svg></button>
+            <button type="button" data-value="mac-app-download" aria-label="mac-app-download" title="mac-app-download" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-mac-app-download"></use></svg></button>
+            <button type="button" data-value="mail" aria-label="mail" title="mail" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-mail"></use></svg></button>
+            <button type="button" data-value="map" aria-label="map" title="map" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-map"></use></svg></button>
+            <button type="button" data-value="map-pin" aria-label="map-pin" title="map-pin" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-map-pin"></use></svg></button>
+            <button type="button" data-value="menu" aria-label="menu" title="menu" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-menu"></use></svg></button>
+            <button type="button" data-value="message-circle" aria-label="message-circle" title="message-circle" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-message-circle"></use></svg></button>
+            <button type="button" data-value="microphone" aria-label="microphone" title="microphone" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-microphone"></use></svg></button>
+            <button type="button" data-value="minus" aria-label="minus" title="minus" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-minus"></use></svg></button>
+            <button type="button" data-value="minus-circle" aria-label="minus-circle" title="minus-circle" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-minus-circle"></use></svg></button>
+            <button type="button" data-value="moon" aria-label="moon" title="moon" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-moon"></use></svg></button>
+            <button type="button" data-value="move" aria-label="move" title="move" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-move"></use></svg></button>
+            <button type="button" data-value="music-2" aria-label="music-2" title="music-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-music-2"></use></svg></button>
+            <button type="button" data-value="overview-grid" aria-label="overview-grid" title="overview-grid" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-overview-grid"></use></svg></button>
+            <button type="button" data-value="palette" aria-label="palette" title="palette" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-palette"></use></svg></button>
+            <button type="button" data-value="panel-left" aria-label="panel-left" title="panel-left" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-panel-left"></use></svg></button>
+            <button type="button" data-value="panel-left-open" aria-label="panel-left-open" title="panel-left-open" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-panel-left-open"></use></svg></button>
+            <button type="button" data-value="panel-right" aria-label="panel-right" title="panel-right" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-panel-right"></use></svg></button>
+            <button type="button" data-value="panel-right-open" aria-label="panel-right-open" title="panel-right-open" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-panel-right-open"></use></svg></button>
+            <button type="button" data-value="panel-top-open" aria-label="panel-top-open" title="panel-top-open" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-panel-top-open"></use></svg></button>
+            <button type="button" data-value="paper-plane" aria-label="paper-plane" title="paper-plane" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-paper-plane"></use></svg></button>
+            <button type="button" data-value="paper-plane-filled" aria-label="paper-plane-filled" title="paper-plane-filled" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-paper-plane-filled"></use></svg></button>
+            <button type="button" data-value="paperclip" aria-label="paperclip" title="paperclip" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-paperclip"></use></svg></button>
+            <button type="button" data-value="pen-tool" aria-label="pen-tool" title="pen-tool" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-pen-tool"></use></svg></button>
+            <button type="button" data-value="pencil" aria-label="pencil" title="pencil" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-pencil"></use></svg></button>
+            <button type="button" data-value="phone" aria-label="phone" title="phone" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-phone"></use></svg></button>
+            <button type="button" data-value="pin" aria-label="pin" title="pin" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-pin"></use></svg></button>
+            <button type="button" data-value="pin-filled" aria-label="pin-filled" title="pin-filled" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-pin-filled"></use></svg></button>
+            <button type="button" data-value="pin-off" aria-label="pin-off" title="pin-off" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-pin-off"></use></svg></button>
+            <button type="button" data-value="play" aria-label="play" title="play" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-play"></use></svg></button>
+            <button type="button" data-value="play-circle" aria-label="play-circle" title="play-circle" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-play-circle"></use></svg></button>
+            <button type="button" data-value="plus" aria-label="plus" title="plus" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-plus"></use></svg></button>
+            <button type="button" data-value="power" aria-label="power" title="power" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-power"></use></svg></button>
+            <button type="button" data-value="presentation" aria-label="presentation" title="presentation" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-presentation"></use></svg></button>
+            <button type="button" data-value="project-command" aria-label="project-command" title="project-command" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-project-command"></use></svg></button>
+            <button type="button" data-value="qr-code" aria-label="qr-code" title="qr-code" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-qr-code"></use></svg></button>
+            <button type="button" data-value="refresh-cw" aria-label="refresh-cw" title="refresh-cw" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-refresh-cw"></use></svg></button>
+            <button type="button" data-value="rotate-ccw" aria-label="rotate-ccw" title="rotate-ccw" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-rotate-ccw"></use></svg></button>
+            <button type="button" data-value="route" aria-label="route" title="route" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-route"></use></svg></button>
+            <button type="button" data-value="rows-3" aria-label="rows-3" title="rows-3" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-rows-3"></use></svg></button>
+            <button type="button" data-value="save" aria-label="save" title="save" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-save"></use></svg></button>
+            <button type="button" data-value="search" aria-label="search" title="search" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-search"></use></svg></button>
+            <button type="button" data-value="settings" aria-label="settings" title="settings" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-settings"></use></svg></button>
+            <button type="button" data-value="share" aria-label="share" title="share" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-share"></use></svg></button>
+            <button type="button" data-value="shared-space" aria-label="shared-space" title="shared-space" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-shared-space"></use></svg></button>
+            <button type="button" data-value="shield-alert" aria-label="shield-alert" title="shield-alert" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-shield-alert"></use></svg></button>
+            <button type="button" data-value="shield-check" aria-label="shield-check" title="shield-check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-shield-check"></use></svg></button>
+            <button type="button" data-value="sign-in-door" aria-label="sign-in-door" title="sign-in-door" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-sign-in-door"></use></svg></button>
+            <button type="button" data-value="sliders" aria-label="sliders" title="sliders" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-sliders"></use></svg></button>
+            <button type="button" data-value="sliders-horizontal" aria-label="sliders-horizontal" title="sliders-horizontal" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-sliders-horizontal"></use></svg></button>
+            <button type="button" data-value="smartphone" aria-label="smartphone" title="smartphone" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-smartphone"></use></svg></button>
+            <button type="button" data-value="smile" aria-label="smile" title="smile" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-smile"></use></svg></button>
+            <button type="button" data-value="smile-plus" aria-label="smile-plus" title="smile-plus" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-smile-plus"></use></svg></button>
+            <button type="button" data-value="source-app-artifact" aria-label="source-app-artifact" title="source-app-artifact" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-app-artifact"></use></svg></button>
+            <button type="button" data-value="source-app-doc" aria-label="source-app-doc" title="source-app-doc" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-app-doc"></use></svg></button>
+            <button type="button" data-value="source-dashboard" aria-label="source-dashboard" title="source-dashboard" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-dashboard"></use></svg></button>
+            <button type="button" data-value="source-diff" aria-label="source-diff" title="source-diff" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-diff"></use></svg></button>
+            <button type="button" data-value="source-experiment" aria-label="source-experiment" title="source-experiment" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-experiment"></use></svg></button>
+            <button type="button" data-value="source-link" aria-label="source-link" title="source-link" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-link"></use></svg></button>
+            <button type="button" data-value="source-visualization" aria-label="source-visualization" title="source-visualization" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-visualization"></use></svg></button>
+            <button type="button" data-value="source-wiki" aria-label="source-wiki" title="source-wiki" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-source-wiki"></use></svg></button>
+            <button type="button" data-value="spacing-gap" aria-label="spacing-gap" title="spacing-gap" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-spacing-gap"></use></svg></button>
+            <button type="button" data-value="sparkles" aria-label="sparkles" title="sparkles" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-sparkles"></use></svg></button>
+            <button type="button" data-value="square" aria-label="square" title="square" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-square"></use></svg></button>
+            <button type="button" data-value="square-pen" aria-label="square-pen" title="square-pen" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-square-pen"></use></svg></button>
+            <button type="button" data-value="square-plus" aria-label="square-plus" title="square-plus" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-square-plus"></use></svg></button>
+            <button type="button" data-value="star" aria-label="star" title="star" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-star"></use></svg></button>
+            <button type="button" data-value="star-filled" aria-label="star-filled" title="star-filled" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-star-filled"></use></svg></button>
+            <button type="button" data-value="sun" aria-label="sun" title="sun" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-sun"></use></svg></button>
+            <button type="button" data-value="system-appearance" aria-label="system-appearance" title="system-appearance" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-system-appearance"></use></svg></button>
+            <button type="button" data-value="table-2" aria-label="table-2" title="table-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-table-2"></use></svg></button>
+            <button type="button" data-value="target" aria-label="target" title="target" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-target"></use></svg></button>
+            <button type="button" data-value="task-inline-check" aria-label="task-inline-check" title="task-inline-check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-task-inline-check"></use></svg></button>
+            <button type="button" data-value="task-selection-check" aria-label="task-selection-check" title="task-selection-check" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-task-selection-check"></use></svg></button>
+            <button type="button" data-value="theme-contrast" aria-label="theme-contrast" title="theme-contrast" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-theme-contrast"></use></svg></button>
+            <button type="button" data-value="thumbs-down" aria-label="thumbs-down" title="thumbs-down" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-thumbs-down"></use></svg></button>
+            <button type="button" data-value="thumbs-up" aria-label="thumbs-up" title="thumbs-up" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-thumbs-up"></use></svg></button>
+            <button type="button" data-value="trash-2" aria-label="trash-2" title="trash-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-trash-2"></use></svg></button>
+            <button type="button" data-value="triangle-alert" aria-label="triangle-alert" title="triangle-alert" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-triangle-alert"></use></svg></button>
+            <button type="button" data-value="type-scale" aria-label="type-scale" title="type-scale" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-type-scale"></use></svg></button>
+            <button type="button" data-value="ui-text-scale" aria-label="ui-text-scale" title="ui-text-scale" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-ui-text-scale"></use></svg></button>
+            <button type="button" data-value="unplug" aria-label="unplug" title="unplug" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-unplug"></use></svg></button>
+            <button type="button" data-value="upload-cloud" aria-label="upload-cloud" title="upload-cloud" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-upload-cloud"></use></svg></button>
+            <button type="button" data-value="users" aria-label="users" title="users" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-users"></use></svg></button>
+            <button type="button" data-value="viewport-resize" aria-label="viewport-resize" title="viewport-resize" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-viewport-resize"></use></svg></button>
+            <button type="button" data-value="wand-2" aria-label="wand-2" title="wand-2" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-wand-2"></use></svg></button>
+            <button type="button" data-value="wifi-off" aria-label="wifi-off" title="wifi-off" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-wifi-off"></use></svg></button>
+            <button type="button" data-value="workspace-folder" aria-label="workspace-folder" title="workspace-folder" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-workspace-folder"></use></svg></button>
+            <button type="button" data-value="x" aria-label="x" title="x" aria-pressed="false" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-x"></use></svg></button>
+            <!-- AEO:CATALOG:END -->
+          </div>
+          <noscript><p>Read the <a href="./index.md">icon list</a> or download the <a href="./sprite.svg">SVG sprite</a>. Search, motion and copy need JavaScript.</p></noscript>
+        </div>
+        <div>
+          <div class="demo-preview stage-frame" id="demo-preview">
+            <div id="preview" aria-hidden="true"><svg><use href="./sprite.svg#icon-compass"></use></svg></div>
+            <div class="sizes meta" aria-hidden="true">
+              <span><svg width="24" height="24"><use href="./sprite.svg#icon-compass"></use></svg>24 px</span>
+              <span hidden>16 px</span>
+            </div>
+          </div>
+          <div class="demo-bar">
+            <p class="meta" id="demo-status" role="status">Compass</p>
+            <button class="link" type="button" id="play" disabled>Play motion</button>
+            <button class="link" type="button" id="demo-copy" data-copy disabled>Copy SVG</button>
+            <button class="link" type="button" id="copy-react" data-copy disabled>Copy React import</button>
+          </div>
+          <p class="meta" id="toast" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="start" aria-labelledby="start-title">
+      <div class="section-head">
+        <h2 class="section-title" id="start-title">How to use it</h2>
+        <p class="section-lead">Install from GitHub. The package name is not on the npm registry.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div>
+            <h3 class="sub-title">Install the pinned commit</h3>
+            <p>Use Node.js 22, 24 or 26. <span id="pin-version">The pinned commit is version 0.2.0. The current source is 0.3.0.</span></p>
+          </div>
+          <figure class="code">
+            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy="npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1" aria-label="Copy install command" data-copy-install>Copy</button></figcaption>
+            <pre data-wrap><code id="install-cmd">npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1</code></pre>
+          </figure>
+        </li>
+        <li class="step">
+          <div>
+            <h3 class="sub-title">Add a React toolbar</h3>
+            <p>Use React 18 or newer. Import one icon by path or several by name. Give each button a label that describes its action.</p>
+          </div>
+          <figure class="code">
+            <figcaption class="code-bar"><span>Toolbar.tsx</span><button class="copy" type="button" data-copy data-copy-from="#quickstart" aria-label="Copy Toolbar.tsx">Copy</button></figcaption>
+            <pre tabindex="0" role="region" aria-label="Toolbar.tsx"><code id="quickstart">import Trash from "@phil8-li/open-icon-library/icons/trash-2"
+import { ArrowRight, Search } from "@phil8-li/open-icon-library/react"
+
+export function Toolbar({ isRtl = false }) {
+  return (
+    &lt;div&gt;
+      &lt;button type="button" aria-label="Delete"&gt;&lt;Trash size={16} /&gt;&lt;/button&gt;
+      &lt;button type="button" aria-label="Search"&gt;&lt;Search size={16} /&gt;&lt;/button&gt;
+      &lt;button type="button" aria-label="Next"&gt;
+        &lt;ArrowRight size={16} rtl={isRtl} /&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  )
+}</code></pre>
+          </figure>
+        </li>
+        <li class="step">
+          <div>
+            <h3 class="sub-title">Or build an SVG sprite</h3>
+            <p>For plain HTML, put <code>#icon-search</code> in a <code>&lt;use&gt;</code> link to the sprite. Run this where you have <code>src</code> and <code>public</code> folders.</p>
+          </div>
+          <figure class="code">
+            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy data-copy-from="#sprite-cmd" aria-label="Copy sprite command">Copy</button></figcaption>
+            <pre data-wrap><code id="sprite-cmd">npx --no open-icons sprite --scan src --names search,menu,x --out public/icons.svg</code></pre>
+          </figure>
+        </li>
+      </ol>
+      <div class="steps-foot">
+        <a class="link" href="./setup.md">Setup guide for people and coding agents</a>
+        <a class="link" href="https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1">Download the pinned source</a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="compatibility" aria-labelledby="scope-title">
+      <div class="section-head">
+        <h2 class="section-title" id="scope-title">What it does and where it stops</h2>
+      </div>
+      <div class="scope">
+        <div><h3 class="sub-title">It does</h3><ul>
+          <li>Draws monochrome icons in your text color.</li>
+          <li>Switches to a simpler drawing at 16 px or below in React when one exists.</li>
+          <li>Builds a sprite from just the icons your app uses.</li>
+        </ul></div>
+        <div><h3 class="sub-title">It does not do</h3><ul>
+          <li>Provide brand logos or multicolor artwork.</li>
+          <li>Name your controls or decide which way your interface reads.</li>
+          <li>Include the motion stories in the package. Those live in the repository.</li>
+        </ul></div>
+      </div>
+      <div class="steps-foot">
+        <a class="link" href="./compare/">Compare the alternatives</a>
+        <a class="link" href="./site/animated.html">Animated icons</a>
+        <a class="link" href="https://github.com/phil8-li/open-icon-library/blob/main/docs/COMPATIBILITY.md">Tested versions and limits</a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="contribute" aria-labelledby="contribute-title">
+      <div class="strip">
+        <h2 class="sub-title" id="contribute-title">Open source, MIT licensed</h2>
+        <ul class="facts" id="facts"><li>v0.3.0</li>
+          <li><b>175</b> icons</li>
+          <li><b>19</b> small-size drawings</li>
+          <li><b>693 B</b> gzip for Search in React</li>
+          <li><b>0</b> runtime dependencies</li>
+        </ul>
+        <div class="strip-links">
+          <a class="link" href="https://github.com/phil8-li/open-icon-library/blob/main/CONTRIBUTING.md">Contribute</a>
+          <a class="link" href="https://github.com/phil8-li/open-icon-library/issues">Report an issue</a>
+          <button class="link" type="button" data-copy="git clone https://github.com/phil8-li/open-icon-library.git" data-copy-text="git clone">Copy clone command</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer stage-section" id="footer" data-tilt-area>
+  <div class="footer-scene" id="footer-stage" data-stage-tilt>
+    <div class="field-of-icons" aria-hidden="true">
+      <!-- FIELD:START -->
+      <svg><use href="./sprite.svg#icon-aperture"></use></svg>
+      <svg><use href="./sprite.svg#icon-archive"></use></svg>
+      <svg><use href="./sprite.svg#icon-arrow-left"></use></svg>
+      <svg><use href="./sprite.svg#icon-arrow-right"></use></svg>
+      <svg><use href="./sprite.svg#icon-arrow-up"></use></svg>
+      <svg><use href="./sprite.svg#icon-arrow-up-right"></use></svg>
+      <svg><use href="./sprite.svg#icon-assistant-monogram-cc"></use></svg>
+      <svg><use href="./sprite.svg#icon-assistant-monogram-g"></use></svg>
+      <svg><use href="./sprite.svg#icon-assistant-monogram-m"></use></svg>
+      <svg><use href="./sprite.svg#icon-at-sign"></use></svg>
+      <svg><use href="./sprite.svg#icon-bar-chart-3"></use></svg>
+      <svg><use href="./sprite.svg#icon-bell"></use></svg>
+      <svg><use href="./sprite.svg#icon-blocks"></use></svg>
+      <svg><use href="./sprite.svg#icon-book-open"></use></svg>
+      <svg><use href="./sprite.svg#icon-bookmark"></use></svg>
+      <svg><use href="./sprite.svg#icon-bot"></use></svg>
+      <svg><use href="./sprite.svg#icon-brain-circuit"></use></svg>
+      <svg><use href="./sprite.svg#icon-briefcase"></use></svg>
+      <svg><use href="./sprite.svg#icon-bug"></use></svg>
+      <svg><use href="./sprite.svg#icon-building-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-calendar"></use></svg>
+      <svg><use href="./sprite.svg#icon-chat-collapse"></use></svg>
+      <svg><use href="./sprite.svg#icon-chat-expand"></use></svg>
+      <svg><use href="./sprite.svg#icon-check"></use></svg>
+      <svg><use href="./sprite.svg#icon-chevron-down"></use></svg>
+      <svg><use href="./sprite.svg#icon-chevron-left"></use></svg>
+      <svg><use href="./sprite.svg#icon-chevron-right"></use></svg>
+      <svg><use href="./sprite.svg#icon-chevrons-up-down"></use></svg>
+      <svg><use href="./sprite.svg#icon-circle-alert"></use></svg>
+      <svg><use href="./sprite.svg#icon-circle-check"></use></svg>
+      <svg><use href="./sprite.svg#icon-circle-dot"></use></svg>
+      <svg><use href="./sprite.svg#icon-circle-help"></use></svg>
+      <svg><use href="./sprite.svg#icon-circle-stop"></use></svg>
+      <svg><use href="./sprite.svg#icon-circle-x"></use></svg>
+      <svg><use href="./sprite.svg#icon-clapperboard"></use></svg>
+      <svg><use href="./sprite.svg#icon-clipboard-check"></use></svg>
+      <svg><use href="./sprite.svg#icon-clock"></use></svg>
+      <svg><use href="./sprite.svg#icon-code-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-columns-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-mac-app-download"></use></svg>
+      <svg><use href="./sprite.svg#icon-contact-round"></use></svg>
+      <svg><use href="./sprite.svg#icon-content-quote"></use></svg>
+      <svg><use href="./sprite.svg#icon-copy"></use></svg>
+      <svg><use href="./sprite.svg#icon-corner-down-left"></use></svg>
+      <svg><use href="./sprite.svg#icon-corner-radius"></use></svg>
+      <svg><use href="./sprite.svg#icon-corner-up-left"></use></svg>
+      <svg><use href="./sprite.svg#icon-disclosure-caret"></use></svg>
+      <svg><use href="./sprite.svg#icon-download-chevron"></use></svg>
+      <svg><use href="./sprite.svg#icon-download-shield"></use></svg>
+      <svg><use href="./sprite.svg#icon-easing-curve"></use></svg>
+      <svg><use href="./sprite.svg#icon-ellipsis"></use></svg>
+      <svg><use href="./sprite.svg#icon-external-link"></use></svg>
+      <svg><use href="./sprite.svg#icon-eye"></use></svg>
+      <svg><use href="./sprite.svg#icon-file"></use></svg>
+      <svg><use href="./sprite.svg#icon-file-code-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-file-pen"></use></svg>
+      <svg><use href="./sprite.svg#icon-file-text"></use></svg>
+      <svg><use href="./sprite.svg#icon-file-x-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-flag"></use></svg>
+      <svg><use href="./sprite.svg#icon-flask-conical"></use></svg>
+      <svg><use href="./sprite.svg#icon-folder"></use></svg>
+      <svg><use href="./sprite.svg#icon-folder-open"></use></svg>
+      <svg><use href="./sprite.svg#icon-folder-plus"></use></svg>
+      <svg><use href="./sprite.svg#icon-gauge"></use></svg>
+      <svg><use href="./sprite.svg#icon-git-branch"></use></svg>
+      <svg><use href="./sprite.svg#icon-git-fork"></use></svg>
+      <svg><use href="./sprite.svg#icon-git-pull-request"></use></svg>
+      <svg><use href="./sprite.svg#icon-globe"></use></svg>
+      <svg><use href="./sprite.svg#icon-grip"></use></svg>
+      <svg><use href="./sprite.svg#icon-hammer"></use></svg>
+      <svg><use href="./sprite.svg#icon-hand"></use></svg>
+      <svg><use href="./sprite.svg#icon-heart"></use></svg>
+      <svg><use href="./sprite.svg#icon-history"></use></svg>
+      <svg><use href="./sprite.svg#icon-home"></use></svg>
+      <svg><use href="./sprite.svg#icon-icon-keyline"></use></svg>
+      <svg><use href="./sprite.svg#icon-image"></use></svg>
+      <svg><use href="./sprite.svg#icon-info"></use></svg>
+      <svg><use href="./sprite.svg#icon-invite-person"></use></svg>
+      <svg><use href="./sprite.svg#icon-layers"></use></svg>
+      <svg><use href="./sprite.svg#icon-layers-3"></use></svg>
+      <svg><use href="./sprite.svg#icon-layout-template"></use></svg>
+      <svg><use href="./sprite.svg#icon-lightbulb"></use></svg>
+      <svg><use href="./sprite.svg#icon-link-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-list-checks"></use></svg>
+      <svg><use href="./sprite.svg#icon-list-collapse"></use></svg>
+      <svg><use href="./sprite.svg#icon-loader-circle"></use></svg>
+      <svg><use href="./sprite.svg#icon-lock"></use></svg>
+      <svg class="lit"><use href="./sprite.svg#icon-compass"></use></svg>
+      <svg><use href="./sprite.svg#icon-mail"></use></svg>
+      <svg><use href="./sprite.svg#icon-map"></use></svg>
+      <svg><use href="./sprite.svg#icon-map-pin"></use></svg>
+      <svg><use href="./sprite.svg#icon-menu"></use></svg>
+      <svg><use href="./sprite.svg#icon-message-circle"></use></svg>
+      <svg><use href="./sprite.svg#icon-microphone"></use></svg>
+      <svg><use href="./sprite.svg#icon-minus"></use></svg>
+      <svg><use href="./sprite.svg#icon-minus-circle"></use></svg>
+      <svg><use href="./sprite.svg#icon-moon"></use></svg>
+      <svg><use href="./sprite.svg#icon-move"></use></svg>
+      <svg><use href="./sprite.svg#icon-music-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-overview-grid"></use></svg>
+      <svg><use href="./sprite.svg#icon-palette"></use></svg>
+      <svg><use href="./sprite.svg#icon-panel-left"></use></svg>
+      <svg><use href="./sprite.svg#icon-panel-left-open"></use></svg>
+      <svg><use href="./sprite.svg#icon-panel-right"></use></svg>
+      <svg><use href="./sprite.svg#icon-panel-right-open"></use></svg>
+      <svg><use href="./sprite.svg#icon-panel-top-open"></use></svg>
+      <svg><use href="./sprite.svg#icon-paper-plane"></use></svg>
+      <svg><use href="./sprite.svg#icon-paper-plane-filled"></use></svg>
+      <svg><use href="./sprite.svg#icon-paperclip"></use></svg>
+      <svg><use href="./sprite.svg#icon-pen-tool"></use></svg>
+      <svg><use href="./sprite.svg#icon-pencil"></use></svg>
+      <svg><use href="./sprite.svg#icon-phone"></use></svg>
+      <svg><use href="./sprite.svg#icon-pin"></use></svg>
+      <svg><use href="./sprite.svg#icon-pin-filled"></use></svg>
+      <svg><use href="./sprite.svg#icon-pin-off"></use></svg>
+      <svg><use href="./sprite.svg#icon-play"></use></svg>
+      <svg><use href="./sprite.svg#icon-play-circle"></use></svg>
+      <svg><use href="./sprite.svg#icon-plus"></use></svg>
+      <svg><use href="./sprite.svg#icon-power"></use></svg>
+      <svg><use href="./sprite.svg#icon-presentation"></use></svg>
+      <svg><use href="./sprite.svg#icon-project-command"></use></svg>
+      <svg><use href="./sprite.svg#icon-qr-code"></use></svg>
+      <svg><use href="./sprite.svg#icon-refresh-cw"></use></svg>
+      <svg><use href="./sprite.svg#icon-rotate-ccw"></use></svg>
+      <svg><use href="./sprite.svg#icon-route"></use></svg>
+      <svg><use href="./sprite.svg#icon-rows-3"></use></svg>
+      <svg><use href="./sprite.svg#icon-save"></use></svg>
+      <svg><use href="./sprite.svg#icon-search"></use></svg>
+      <svg><use href="./sprite.svg#icon-settings"></use></svg>
+      <svg><use href="./sprite.svg#icon-share"></use></svg>
+      <svg><use href="./sprite.svg#icon-shared-space"></use></svg>
+      <svg><use href="./sprite.svg#icon-shield-alert"></use></svg>
+      <svg><use href="./sprite.svg#icon-shield-check"></use></svg>
+      <svg><use href="./sprite.svg#icon-sign-in-door"></use></svg>
+      <svg><use href="./sprite.svg#icon-sliders"></use></svg>
+      <svg><use href="./sprite.svg#icon-sliders-horizontal"></use></svg>
+      <svg><use href="./sprite.svg#icon-smartphone"></use></svg>
+      <svg><use href="./sprite.svg#icon-smile"></use></svg>
+      <svg><use href="./sprite.svg#icon-smile-plus"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-app-artifact"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-app-doc"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-dashboard"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-diff"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-experiment"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-link"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-visualization"></use></svg>
+      <svg><use href="./sprite.svg#icon-source-wiki"></use></svg>
+      <svg><use href="./sprite.svg#icon-spacing-gap"></use></svg>
+      <svg><use href="./sprite.svg#icon-sparkles"></use></svg>
+      <svg><use href="./sprite.svg#icon-square"></use></svg>
+      <svg><use href="./sprite.svg#icon-square-pen"></use></svg>
+      <svg><use href="./sprite.svg#icon-square-plus"></use></svg>
+      <svg><use href="./sprite.svg#icon-star"></use></svg>
+      <svg><use href="./sprite.svg#icon-star-filled"></use></svg>
+      <svg><use href="./sprite.svg#icon-sun"></use></svg>
+      <svg><use href="./sprite.svg#icon-system-appearance"></use></svg>
+      <svg><use href="./sprite.svg#icon-table-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-target"></use></svg>
+      <svg><use href="./sprite.svg#icon-task-inline-check"></use></svg>
+      <svg><use href="./sprite.svg#icon-task-selection-check"></use></svg>
+      <svg><use href="./sprite.svg#icon-theme-contrast"></use></svg>
+      <svg><use href="./sprite.svg#icon-thumbs-down"></use></svg>
+      <svg><use href="./sprite.svg#icon-thumbs-up"></use></svg>
+      <svg><use href="./sprite.svg#icon-trash-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-triangle-alert"></use></svg>
+      <svg><use href="./sprite.svg#icon-type-scale"></use></svg>
+      <svg><use href="./sprite.svg#icon-ui-text-scale"></use></svg>
+      <svg><use href="./sprite.svg#icon-unplug"></use></svg>
+      <svg><use href="./sprite.svg#icon-upload-cloud"></use></svg>
+      <svg><use href="./sprite.svg#icon-users"></use></svg>
+      <svg><use href="./sprite.svg#icon-viewport-resize"></use></svg>
+      <svg><use href="./sprite.svg#icon-wand-2"></use></svg>
+      <svg><use href="./sprite.svg#icon-wifi-off"></use></svg>
+      <svg><use href="./sprite.svg#icon-workspace-folder"></use></svg>
+      <svg><use href="./sprite.svg#icon-x"></use></svg>
+      <!-- FIELD:END -->
+    </div>
+  </div>
+  <div class="footer-close">
+    <h2 class="poster-title">Every icon shares one grid.</h2>
+    <button class="btn" type="button" id="footer-run" data-copy disabled>Copy Compass for React</button>
+  </div>
+  <div class="utility">
+    <nav aria-label="Project">
+      <ul>
+        <li><a href="https://github.com/phil8-li/open-icon-library">GitHub</a></li>
+        <li><a href="./setup.md">Setup guide</a></li>
+        <li><a href="./compare/">Compare</a></li>
+        <li><a href="./index.md">Markdown page</a></li>
+        <li><a href="./llms.txt">llms.txt</a></li>
+        <li><a href="https://github.com/phil8-li/open-icon-library/issues">Issues</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Open source by Phil Li">
+
+      <details open data-more>
+      <summary>More open source</summary>
+      <ul>
+
+        <li><a href="https://phil8-li.github.io/open-design-system/">Design System</a></li>
+        <li><span aria-current="page">Icon Library</span></li>
+        <li><a href="https://phil8-li.github.io/open-illustration/">Illustration</a></li>
+        <li><a href="https://phil8-li.github.io/open-note-editor/">Note Editor</a></li>
+        <li><a href="https://phil8-li.github.io/open-local-voice-runtime/">Local Voice Runtime</a></li>
+        <li><a href="https://phil8-li.github.io/open-answer-markdown/">Answer Markdown</a></li>
+        <li><a href="https://phil8-li.github.io/open-genui-protocol/">GenUI Protocol</a></li>
+        <li><a href="https://phil8-li.github.io/open-ios-web-shell/">iOS Web Shell</a></li>
+        <li><a href="https://phil8-li.github.io/open-resumable-chat-stream/">Resumable Chat Stream</a></li>
+        <li><a href="https://www.haoyangli.com/">haoyangli.com</a></li>
+      </ul>
+      </details>
+    </nav>
+    <div class="utility-end">
+      <details class="notices">
+        <summary>Licenses and notices</summary>
+        <p>Copyright © 2026 Haoyang Li. Original glyphs, animation engine, skills and site are released under the <a href="https://github.com/phil8-li/open-icon-library/blob/main/LICENSE">MIT License</a>.</p>
+        <p>This page uses <a href="./site/fonts/OFL-InstrumentSans.txt">Instrument Sans</a> and <a href="./site/fonts/OFL-FragmentMono.txt">Fragment Mono</a>, both under the SIL Open Font License 1.1.</p>
+        <p>The other studies use <a href="./site/fonts/LICENSE-Inter.txt">Inter</a> under the same license.</p>
+        <table>
+          <caption>Icon credits from <a href="./LICENSE-lucide.txt">LICENSE-lucide.txt</a></caption>
+          <thead><tr><th scope="col">Source</th><th scope="col">License</th><th scope="col">Copyright</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">29 icons from Lucide</th><td>ISC</td><td>© 2026 Lucide Icons and Contributors</td></tr>
+            <tr><th scope="row">Of those, 7 from Feather Icons</th><td>MIT</td><td>© 2013–present Cole Bemis</td></tr>
+          </tbody>
+        </table>
+        <p>The four design-direction families are independent inspired exercises with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.</p>
+      </details>
+      <a href="#top">Back to top <span aria-hidden="true">&nbsp;↑</span></a>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
