@@ -519,5 +519,8 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .doc .col-featured + * { padding-inline-start: 12px; }
 .doc .table th:first-child { position: sticky; inset-inline-start: 0; background: var(--paper); max-width: 9rem; }
 .doc .table :is(th, td) { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .doc :is(.doc-meta, .meta-strip, nav.meta) a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 @media (max-width: 680px) { .nav [href="../#demo"] { display: none; } }
 @media (min-width: 720px) { .doc .narrow-hint { display: none; } }
