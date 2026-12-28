@@ -100,16 +100,26 @@ test("the counts in tools/entity.json are the counts of the checkout", () => {
 
 test("the landing page shows the current numbers and drawings", () => {
   const home = read("index.html").replace(/<script[\s\S]*?<\/script>/g, "")
-  const { counts, testCount, softwareVersion } = entity
-  for (const [text, times] of [
-    [`${counts.tarballFiles} FILES · ${counts.tarballPacked}`, 1], [`${counts.tarballFiles} files · ${counts.tarballPacked} packed`, 1], [`${counts.tarballFiles} files (${counts.tarballPacked} packed`, 1],
-    [`${counts.singleIconBytes} (${counts.singleIconShare})`, 1], [counts.fullBundleBytes, 2], [`v${softwareVersion}`, 1],
-    [`${counts.compactMasters} × 16px masters`, 1], [`plus ${counts.compactMasters} compact 16 px masters`, 1], [`${counts.compactMasters} dense glyphs`, 1],
-    [`${testCount} / ${testCount} passing`, 1], [`across ${testCount} tests`, 1], [`all ${testCount} <code>`, 1], [`the ${testCount}-test suite`, 1],
-  ]) assert.equal(home.split(text).length - 1, times, `index.html: "${text}"`)
-  const specimens = [...home.matchAll(/data-specimen="([a-z0-9-]+)"[\s\S]*?<span class="specimen-glyph">(<svg[\s\S]*?<\/svg>)<\/span>/g)]
-  assert.equal(specimens.length, 12)
-  for (const [, name, svg] of specimens) assert.equal(svg, read(`svg/${name}.svg`).trim(), `${name} in the hero`)
+  const { counts, softwareVersion } = entity
+  const facts = home.match(/<ul class="facts".*?<\/ul>/s)[0].replace(/<[^>]*>/g, "")
+  for (const text of [`v${softwareVersion}`, `${counts.masterSvgs} icons`, `${counts.compactMasters} small-size drawings`,
+    "693 B gzip for Search in React", "0 runtime dependencies"]) assert.ok(facts.includes(text), text)
+  const specimens = [...home.matchAll(/class="key" type="button" data-icon="([a-z0-9-]+)"[^>]*><svg[^>]*><use href=".\/sprite.svg#icon-([^"]+)"/g)]
+  assert.equal(specimens.length, 18)
+  assert.equal(new Set(specimens.map(match => match[1])).size, 18)
+  for (const [, name, symbol] of specimens) {
+    assert.equal(name, symbol)
+    assert.ok(icons.some(icon => icon.name === name))
+  }
+  assert.ok(home.includes(read("svg/compass.svg").trim()))
+  const catalog = home.split("<!-- AEO:CATALOG:START -->")[1].split("<!-- AEO:CATALOG:END -->")[0]
+  const field = home.split("<!-- FIELD:START -->")[1].split("<!-- FIELD:END -->")[0]
+  const ids = icons.map(icon => icon.name)
+  const spriteNames = html => [...html.matchAll(/sprite.svg#icon-([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual([...catalog.matchAll(/data-value="([^"]+)"/g)].map(match => match[1]), ids)
+  assert.deepEqual(spriteNames(catalog), ids)
+  assert.deepEqual(spriteNames(field).sort(), ids)
+  assert.equal(spriteNames(field)[Math.floor(ids.length / 2)], "compass")
 })
 
 test("the gates run, and do not pass in silence, when the checkout is reached through a link", () => {

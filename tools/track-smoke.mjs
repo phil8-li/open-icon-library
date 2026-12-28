@@ -142,7 +142,7 @@ async function run() {
       })
       await page.goto(base + "/?utm_source=x&utm_campaign=oil-launch-v1", { waitUntil: "networkidle" })
       await page.waitForFunction(() => performance.getEntriesByType("resource").some((e) => e.name.includes("track.js")))
-      await page.locator('[data-copy][data-copy-text*="npm install"]').first().click()
+      await page.locator('[data-copy][data-copy-install]').first().click()
       const noop = await page.evaluate(async () => {
         const m = await import("./site/landing/track.js")
         const ret = m.initTracking()
@@ -203,7 +203,7 @@ async function run() {
       // Passive click & Tab/Escape keydown inside demo region must NOT trigger demo:interaction
       await page.evaluate(() => {
         document.getElementById("browse").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-        const btn = document.getElementById("hero-all-keylines")
+        const btn = document.getElementById("hero-run")
         btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }))
         btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
       })
@@ -216,12 +216,12 @@ async function run() {
       await page.locator('a[href="./compare/"]').first().click()
       await page.locator('a[href="./setup.md"]').first().click()
       await page.locator(`a[href^="https://codeload.github.com/${REPO_SLUG}/tar.gz/"]`).first().click()
-      await page.locator('[data-copy][data-copy-text*="npm install"]').first().click()
+      await page.locator('[data-copy][data-copy-install]').first().click()
       const cloneBtn = await page.locator('[data-copy][data-copy-text*="git clone"]').first().elementHandle()
       await cloneBtn.click()
       await cloneBtn.click()
-      await page.locator("[data-specimen]").first().click()
-      await page.locator("#hero-all-keylines").click()
+      await page.locator("#demo .demo-thumbs button").first().click()
+      await page.locator("#demo-copy").click()
 
       // Synthetic anchors for download:dmg, download:zip, click:releases, and #readme exclusion
       await page.evaluate((slug) => {
@@ -351,7 +351,7 @@ async function run() {
         const m = await import("./site/landing/track.js")
         const started = m.initTracking({ siteCode: "smoke-test" })
         const injected = m.injectGoatCounter("smoke-test")
-        document.querySelector('[data-copy][data-copy-text*="npm install"]').click()
+        document.querySelector('[data-copy][data-copy-install]').click()
         return {
           started,
           injected,
@@ -427,7 +427,7 @@ async function run() {
       await page.evaluate(async () => {
         const m = await import("./site/landing/track.js")
         m.initTracking({ siteCode: "smoke-flush" })
-        document.querySelector('[data-copy][data-copy-text*="npm install"]').click()
+        document.querySelector('[data-copy][data-copy-install]').click()
       })
       await page.waitForFunction(
         () => Array.isArray(window.__flushed) &&

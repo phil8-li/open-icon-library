@@ -136,11 +136,13 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
       const text = readFileSync(join(dir, f), "utf8")
       assert.equal(text.includes(before.pinnedSha), false, `${f} still contains old pinned SHA`)
     }
-    // The page also shows the short form, which no search for the full SHA finds.
+    // Check the copy button, printed command and direct download individually.
     const home = readFileSync(join(dir, "index.html"), "utf8")
     assert.equal(home.includes(before.pinnedSha.slice(0, 7)), false, "index.html still shows the old short SHA")
-    assert.equal(home.split(nextSha.slice(0, 7) + "…").length - 1, 1, "the hero command shows the short SHA")
-    assert.ok(home.includes(`npm i …${nextSha.slice(0, 7)}<`) && home.includes(`pin <code>${nextSha.slice(0, 7)}</code>`))
+    assert.ok(home.includes(`data-copy="${after.installCommand}"`))
+    assert.ok(home.includes(`<code id="install-cmd">${after.installCommand}</code>`))
+    assert.ok(home.includes(`href="${after.downloadUrl}"`))
+    assert.ok(home.includes(`<span id="pin-version">Version ${after.pinnedVersion}.</span>`))
     for (const f of ["index.md", "setup.md"]) {
       for (const line of readFileSync(join(dir, f), "utf8").split("\n")) {
         if (line.includes(after.pinnedShortSha) && !line.includes("codeload") && before.pinnedDate) {

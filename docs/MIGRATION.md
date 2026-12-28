@@ -4,6 +4,8 @@
 
 Your code needs no change. No drawing, id, React name or entry changed, and `./search`, `semantics.json` and `open-icons find` without `--lang` give the same results.
 
+On the website, open `#demo` to search and preview an icon. Existing `#browse` links still work. Use the arrow keys to move through results and Enter to select one.
+
 New, if you want them: [search with Chinese words](SEARCH.md#other-languages). Two points to know:
 
 1. `createPackSearch` returns an object with `status` and `matches`, and `createIconSearch` still returns an array. Read `.matches` where you change from one to the other, and handle `ambiguous` and `missing`.

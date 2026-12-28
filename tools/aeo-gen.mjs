@@ -242,36 +242,34 @@ function injectHomeJsonLd(html, entity, dateModified) {
 
 function injectHomeInstallPin(html, entity) {
   const urlRe = new RegExp(`(https://codeload\\.github\\.com/${entity.repoSlug}/tar\\.gz/)[0-9a-f]{40}`, "g")
-  let next = html.replace(urlRe, entity.downloadUrl)
-  // Three labels show the short form: the rail button, the command in the hero, and the footer.
-  const short = entity.pinnedSha.slice(0, 7)
-  next = next
-    .replace(/(tar\.gz\/)[0-9a-f]{7}(…)/g, `$1${short}$2`)
-    .replace(/(npm i …)[0-9a-f]{7}\b/g, `$1${short}`)
-    .replace(/(pin <code>)[0-9a-f]{7}(<\/code>)/g, `$1${short}$2`)
-  const sha = entity.pinnedSha
-  if (/^[0-9a-f]{40}$/.test(sha)) {
-    next = next.replace(
-      /(<span class="seg">tar\.gz\/<\/span><wbr><span class="seg">)[0-9a-f]{20}(<\/span><wbr><span class="seg">)[0-9a-f]{20}(<\/span>)/,
-      `$1${sha.slice(0, 20)}$2${sha.slice(20)}$3`,
-    )
-  }
-  return next
+  const pin = entity.pinnedVersion === entity.softwareVersion ? `Version ${entity.pinnedVersion}.` :
+    `The pinned commit is version ${entity.pinnedVersion}. The current source is ${entity.softwareVersion}.`
+  return html.replace(urlRe, entity.downloadUrl)
+    .replace(/<span id="pin-version">[^<]*<\/span>/, `<span id="pin-version">${pin}</span>`)
 }
 
 function injectHomeCatalog(html, icons) {
-  if (!html.includes(CATALOG_START) || !html.includes(CATALOG_END)) return html
-  const groups = groupIconNamesBySet(icons)
-  const lines = [CATALOG_START]
-  lines.push(`          <p class="paths-note">Static catalog index (${icons.length} glyphs across ${groups.length} sets). Open the raw <a href="./icons.json">icons.json catalog</a> or <a href="./sprite.svg">SVG sprite</a> directly.</p>`)
-  for (const g of groups) {
-    lines.push(`          <p class="paths-note"><strong>${escapeHtml(g.label)} (${g.names.length}):</strong> ${escapeHtml(g.names.join(", "))}.</p>`)
-  }
-  lines.push(`          ${CATALOG_END}`)
-  return replaceMarkedBlock(html, CATALOG_START, CATALOG_END, lines.join("\n"))
+  const names = icons.map(({ name }) => escapeHtml(name))
+  const thumbs = names.map(name =>
+    `            <button type="button" data-value="${name}" aria-label="${name}" title="${name}" aria-pressed="${name === "compass"}" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-${name}"></use></svg></button>`
+  )
+  const grid = replaceMarkedBlock(html, CATALOG_START, CATALOG_END,
+    [CATALOG_START, ...thumbs, `            ${CATALOG_END}`].join("\n"))
+
+  // A single lit drawing stays in the center of both the wide and narrow fields.
+  const middle = Math.floor(names.length / 2)
+  const compass = names.indexOf("compass")
+  if (compass < 0) throw new Error("Missing default compass drawing")
+  names[compass] = names[middle]
+  names[middle] = "compass"
+  const field = names.map(name =>
+    `      <svg${name === "compass" ? ' class="lit"' : ''}><use href="./sprite.svg#icon-${name}"></use></svg>`
+  )
+  const start = "<!-- FIELD:START -->"
+  const end = "<!-- FIELD:END -->"
+  return replaceMarkedBlock(grid, start, end, [start, ...field, `      ${end}`].join("\n"))
 }
 
-// Between two releases the pin is behind the checkout, and a reader must know which entries it lacks.
 function pinNote({ pinnedVersion, softwareVersion }) {
   return pinnedVersion === softwareVersion ? "" : ` This commit is version ${pinnedVersion}. Entries marked "New in ${softwareVersion}" come with the next pin.`
 }
@@ -673,7 +671,7 @@ function buildCompareJsonLd(entity, dateModified) {
   }
 }
 
-function buildCompareHtml(entity, dateModified) {
+function buildCompareHtml(entity, dateModified, home) {
   const { title, desc, data } = buildCompareJsonLd(entity, dateModified)
   const safeJson = JSON.stringify(data, null, 2).replace(/<\/script/gi, "<\\/script")
   const longDate = formatLongDate(dateModified)
@@ -682,70 +680,74 @@ function buildCompareHtml(entity, dateModified) {
   const compCols = entity.comparison.columns
   const compHead = compCols
     .map((col) => col.highlight
-      ? `                <th scope="col" class="col-featured"><span class="featured-tag"><span class="featured-dot" aria-hidden="true"></span>${escapeHtml(col.label)}</span></th>`
-      : `                <th scope="col">${escapeHtml(col.label)}</th>`)
+      ? `            <th scope="col" class="col-featured">${escapeHtml(col.label)}</th>`
+      : `            <th scope="col">${escapeHtml(col.label)}</th>`)
     .join("\n")
 
   const compRows = entity.comparison.rows
     .map((row) => {
       const cells = compCols
         .map((col) => col.highlight
-          ? `                <td class="col-featured">${escapeHtml(row[col.key])}</td>`
-          : `                <td>${escapeHtml(row[col.key])}</td>`)
+          ? `            <td class="col-featured">${escapeHtml(row[col.key])}</td>`
+          : `            <td>${escapeHtml(row[col.key])}</td>`)
         .join("\n")
-      return `              <tr>\n                <th scope="row">${escapeHtml(row.label)}</th>\n${cells}\n              </tr>`
+      return `          <tr>\n            <th scope="row">${escapeHtml(row.label)}</th>\n${cells}\n          </tr>`
     })
     .join("\n")
 
   const formatRows = entity.formats
     .map((f) => [
-      "              <tr>",
-      `                <th scope="row">${escapeHtml(f.surface)}</th>`,
-      `                <td>${escapeHtml(f.count)}</td>`,
-      `                <td>${escapeHtml(f.inTarball)}</td>`,
-      `                <td>${escapeHtml(f.compactSwap)}</td>`,
-      `                <td>${escapeHtml(f.bestFor)}</td>`,
-      "              </tr>",
+      "          <tr>",
+      `            <th scope="row">${escapeHtml(f.surface)}</th>`,
+      `            <td>${escapeHtml(f.count)}</td>`,
+      `            <td>${escapeHtml(f.inTarball)}</td>`,
+      `            <td>${escapeHtml(f.compactSwap)}</td>`,
+      `            <td>${escapeHtml(f.bestFor)}</td>`,
+      "          </tr>",
     ].join("\n"))
     .join("\n")
 
   const runtimeRows = entity.runtimes
     .map((rt) => [
-      "              <tr>",
-      `                <th scope="row">${escapeHtml(rt.name)}</th>`,
-      `                <td><code>${escapeHtml(rt.entry)}</code></td>`,
-      `                <td>${escapeHtml(rt.requirements)}</td>`,
-      `                <td>${escapeHtml(rt.notes)}</td>`,
-      "              </tr>",
+      "          <tr>",
+      `            <th scope="row">${escapeHtml(rt.name)}</th>`,
+      `            <td><code>${escapeHtml(rt.entry)}</code></td>`,
+      `            <td>${escapeHtml(rt.requirements)}</td>`,
+      `            <td>${escapeHtml(rt.notes)}</td>`,
+      "          </tr>",
     ].join("\n"))
     .join("\n")
 
   const fitsHtml = entity.whenItFits
-    .map((item, idx) => {
-      const span = idx === entity.whenItFits.length - 1 && entity.whenItFits.length % 2 === 1 ? " span-2" : ""
-      return `          <article class="fit-cell${span}">\n            <h3>${escapeHtml(item.title)}</h3>\n            <p>${escapeHtml(item.body)}</p>\n          </article>`
-    })
+    .map(({ title, body }) => `    <h3>${escapeHtml(title)}</h3>\n    <p>${escapeHtml(body)}</p>`)
     .join("\n")
-
   const altHtml = entity.whenAnotherFits
-    .map((item) => `          <div class="alt-row">\n            <h3 class="alt-name">${escapeHtml(item.name)}</h3>\n            <p class="alt-body">${escapeHtml(item.body)}</p>\n          </div>`)
+    .map(({ name, body }) => `    <h3>${escapeHtml(name)}</h3>\n    <p>${escapeHtml(body)}</p>`)
+    .join("\n")
+  const faqHtml = entity.faq
+    .map(({ q, a }) => `    <article class="qa-item">\n      <h3>${escapeHtml(q)}</h3>\n      <p class="qa-a">${escapeHtml(a)}</p>\n    </article>`)
     .join("\n")
 
-  const faqHtml = entity.faq
-    .map(({ q, a }) => `          <article class="qa-item">\n            <h3>${escapeHtml(q)}</h3>\n            <p class="qa-a">${escapeHtml(a)}</p>\n          </article>`)
-    .join("\n")
+  // Share the homepage notices and project links. Only Back to top stays local.
+  const start = home.indexOf('  <div class="utility">')
+  const end = home.indexOf("</footer>")
+  if (start < 0 || end <= start) throw new Error("Missing homepage footer utility")
+  const utility = home.slice(start, end)
+    .replace('<span aria-current="page">Icon Library</span>', '<a href="../">Icon Library</a>')
+    .replace('<a href="./compare/">Compare</a>', '<span aria-current="page">Compare</span>')
+    .replaceAll('href="./', 'href="../')
+    .replaceAll(/href="#(?!top")/g, 'href="../#')
 
   return `<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-family>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="${escapeHtml(entity.compareUrl)}">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="../site/favicon.svg">
@@ -765,713 +767,141 @@ function buildCompareHtml(entity, dateModified) {
   <meta name="twitter:description" content="${escapeHtml(desc)}">
   <meta name="twitter:image" content="${escapeHtml(entity.ogImage)}">
   <meta name="twitter:image:alt" content="${escapeHtml(entity.ogImageAlt)}">
-  <link rel="preload" href="../site/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../site/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    try {
-      var t = localStorage.getItem("oil-theme");
-      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-    } catch (e) {}
-  </script>
+  <link rel="preload" href="../site/fonts/InstrumentSans-wdth-wght-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../site/fonts/FragmentMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../site/styles/tokens.css">
+  <link rel="stylesheet" href="../site/landing/styles.css">
   <script type="application/ld+json">
 ${safeJson}
   </script>
-  <link rel="stylesheet" href="../site/styles/tokens.css">
-  <style>
-    /* All color, font, radius, and spacing tokens come from ../site/styles/tokens.css. */
-    *, *::before, *::after { box-sizing: border-box; }
-    html {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      -webkit-text-size-adjust: 100%;
-      -webkit-tap-highlight-color: transparent;
-      scroll-behavior: smooth;
-      scroll-padding-block-start: 80px;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-    }
-    body {
-      margin: 0;
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font: 400 1rem/1.625 var(--font);
-      font-feature-settings: "cv11", "ss01";
-      overflow-x: clip;
-    }
-    main { width: 100%; outline: none; }
-    svg { display: block; }
-    a {
-      color: var(--accent-text);
-      text-underline-offset: 0.22em;
-      text-decoration-thickness: 1px;
-      transition: color var(--dur-fast) var(--ease-hover);
-    }
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-      border-radius: 6px;
-    }
-    .skip-link {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      z-index: 120;
-      padding: 10px 16px;
-      border-radius: var(--radius-control);
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-on);
-      font-size: 0.875rem;
-      font-weight: 500;
-      text-decoration: none;
-      transform: translateY(-180%);
-      transition: transform var(--dur-fast) var(--ease-out);
-    }
-    .skip-link:focus-visible { transform: translateY(0); }
-    .wrap {
-      width: 100%;
-      max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
-      margin-inline: auto;
-      padding-inline: var(--gutter);
-    }
-    .site-nav {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--nav-frost);
-      -webkit-backdrop-filter: var(--frost);
-      backdrop-filter: var(--frost);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 20px;
-      min-height: 64px;
-      padding-block: 10px;
-      flex-wrap: wrap;
-    }
-    .brand-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 36px;
-      text-decoration: none;
-      font: 600 0.9375rem/1 var(--display);
-      letter-spacing: -0.015em;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .crumb-sep {
-      color: var(--text-3);
-      font-family: var(--mono);
-      font-size: 0.8125rem;
-    }
-    .crumb-cur {
-      color: var(--text-2);
-      font-size: 0.875rem;
-      white-space: nowrap;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 4px 10px;
-      flex-wrap: wrap;
-    }
-    .nav-links a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 36px;
-      padding: 0 8px;
-      border-radius: var(--radius-tab);
-      text-decoration: none;
-      color: var(--text-2);
-      font-size: 0.875rem;
-      font-weight: 500;
-      white-space: nowrap;
-      touch-action: manipulation;
-      transition: color var(--dur-fast) var(--ease-hover), background-color var(--dur-fast) var(--ease-hover);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .nav-links a:hover {
-        color: var(--text);
-        background: var(--state-hover);
-      }
-      .btn-primary:hover {
-        background: var(--btn-primary-hover);
-      }
-      .btn-secondary:hover,
-      .icon-btn:hover {
-        background: var(--state-hover);
-      }
-      .footer-links a:hover {
-        color: var(--text);
-        text-decoration: underline;
-      }
-    }
-    .nav-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--text);
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background-color var(--dur-fast) var(--ease-hover);
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 18px;
-      border-radius: var(--radius-control);
-      border: 1px solid transparent;
-      font: 500 0.9375rem/1 var(--font);
-      letter-spacing: -0.01em;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background-color var(--dur-fast) var(--ease-hover), border-color var(--dur-fast) var(--ease-hover);
-    }
-    .btn-sm { min-height: 36px; padding: 0 14px; font-size: 0.875rem; }
-    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-on); }
-    .btn-secondary { background: transparent; color: var(--text); border-color: var(--line-strong); }
-    .band {
-      width: 100%;
-      padding-block: clamp(40px, 5.5vw, 72px);
-      border-bottom: 1px solid var(--line);
-      overflow-x: clip;
-    }
-    .band-0 { background: var(--bg); }
-    .band-1 { background: var(--surface); }
-    .hero { padding-block: clamp(44px, 6vw, 80px) clamp(36px, 5vw, 60px); }
-    .eyebrow-crumb {
-      margin: 0 0 14px;
-      font-size: 0.875rem;
-      color: var(--text-3);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .eyebrow-crumb a { color: var(--text-2); text-decoration: none; }
-    h1 {
-      margin: 0 0 16px;
-      font: 500 clamp(2rem, 4.4vw, 3.25rem)/1.12 var(--display);
-      letter-spacing: -0.035em;
-      color: var(--text);
-      text-wrap: balance;
-      max-width: 24ch;
-    }
-    .lead {
-      margin: 0 0 24px;
-      font-size: clamp(1rem, 1.25vw, 1.125rem);
-      line-height: 1.62;
-      color: var(--text-2);
-      max-width: 72ch;
-      text-wrap: pretty;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-      font-size: 0.875rem;
-      color: var(--text-3);
-    }
-    .meta-strip a { color: var(--text-2); }
-    .section-head { margin-bottom: 24px; }
-    h2 {
-      margin: 0 0 10px;
-      font: 500 clamp(1.5rem, 2.8vw, 2.25rem)/1.16 var(--display);
-      letter-spacing: -0.03em;
-      color: var(--text);
-      text-wrap: balance;
-    }
-    .section-summary {
-      margin: 0;
-      font-size: 0.96875rem;
-      line-height: 1.6;
-      color: var(--text-2);
-      max-width: 72ch;
-      text-wrap: pretty;
-    }
-    h3 {
-      margin: 0 0 8px;
-      font: 600 1.0625rem/1.35 var(--display);
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-    .scroll-hint {
-      display: none;
-      margin: 0 0 10px;
-      font-family: var(--mono);
-      font-size: 0.8125rem;
-      color: var(--text-3);
-    }
-    @media (max-width: 1120px) { .scroll-hint { display: block; } }
-    .scroll-hint--md { display: none; }
-    @media (max-width: 780px) { .scroll-hint--md { display: block; } }
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-shot);
-      background: var(--bg);
-    }
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      text-align: left;
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-    caption {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
-    .compare-table { min-width: 1040px; font-size: 0.84375rem; line-height: 1.48; }
-    .support-table { min-width: 720px; }
-    thead th {
-      padding: 13px 14px;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--text);
-      border-bottom: 1px solid var(--line-strong);
-      vertical-align: bottom;
-      background: var(--bg);
-    }
-    tbody th, tbody td {
-      padding: 12px 14px;
-      vertical-align: top;
-      border-bottom: 1px solid var(--line);
-    }
-    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-    tbody th {
-      font-weight: 500;
-      color: var(--text);
-      width: 168px;
-    }
-    tbody td { color: var(--text-2); }
-    .compare-table thead th:first-child,
-    .compare-table tbody th,
-    .support-table thead th:first-child,
-    .support-table tbody th {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: var(--bg);
-      border-right: 1px solid var(--line);
-    }
-    .compare-table .col-featured {
-      background: var(--accent-soft);
-      color: var(--text);
-      border-left: 1px solid var(--line-strong);
-      border-right: 1px solid var(--line-strong);
-    }
-    .compare-table thead .col-featured {
-      box-shadow: inset 0 2px 0 0 var(--accent);
-    }
-    .featured-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--accent-text);
-    }
-    .featured-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: var(--radius-full);
-      background: var(--accent);
-      flex: none;
-    }
-    .table-note {
-      margin: 14px 0 0;
-      font-size: 0.875rem;
-      line-height: 1.55;
-      color: var(--text-3);
-      max-width: 84ch;
-    }
-    code {
-      font-family: var(--mono);
-      font-size: 0.875em;
-      color: var(--text);
-      word-break: break-word;
-    }
-    .fit-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-frame);
-      overflow: hidden;
-      background: var(--bg);
-    }
-    .fit-cell {
-      padding: 24px;
-      border-bottom: 1px solid var(--line);
-      min-width: 0;
-    }
-    .fit-cell:nth-child(odd) { border-right: 1px solid var(--line); }
-    .fit-cell:nth-last-child(-n+2) { border-bottom: 0; }
-    .fit-cell.span-2 { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
-    .fit-cell p {
-      margin: 0;
-      font-size: 0.9375rem;
-      line-height: 1.6;
-      color: var(--text-2);
-      text-wrap: pretty;
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 760px) {
-      .fit-grid { grid-template-columns: minmax(0, 1fr); }
-      .fit-cell:nth-child(odd) { border-right: 0; }
-      .fit-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
-      .fit-cell:last-child { border-bottom: 0; }
-      .fit-cell.span-2 { grid-column: auto; }
-    }
-    .alt-heading { margin-top: 40px; margin-bottom: 18px; }
-    .alt-list {
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-frame);
-      overflow: hidden;
-      background: var(--bg);
-    }
-    .alt-row {
-      display: grid;
-      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
-      gap: 8px 24px;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--line);
-    }
-    .alt-row:last-child { border-bottom: 0; }
-    .alt-name {
-      margin: 0;
-      font: 600 0.96875rem/1.4 var(--display);
-      color: var(--text);
-    }
-    .alt-body {
-      margin: 0;
-      font-size: 0.9375rem;
-      line-height: 1.6;
-      color: var(--text-2);
-      text-wrap: pretty;
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 680px) {
-      .alt-row { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
-    }
-    .sub-heading { margin: 32px 0 12px; }
-    .qa-list { border-top: 1px solid var(--line-strong); }
-    .qa-item { padding-block: 18px; border-bottom: 1px solid var(--line); }
-    .qa-item h3 { margin: 0 0 8px; font-size: 1.09375rem; font-weight: 500; }
-    .qa-a {
-      margin: 0;
-      font-size: 0.96875rem;
-      line-height: 1.65;
-      color: var(--text-2);
-      max-width: 78ch;
-      text-wrap: pretty;
-      overflow-wrap: anywhere;
-    }
-    .site-footer {
-      background: var(--bg);
-      padding-block: clamp(36px, 5vw, 56px);
-    }
-    .footer-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px 24px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--line);
-    }
-    .footer-links {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 20px;
-      font-size: 0.875rem;
-    }
-    .footer-links a {
-      color: var(--text-2);
-      text-decoration: none;
-      min-height: 32px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .footer-meta {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px 18px;
-      font-size: 0.84375rem;
-      color: var(--text-3);
-    }
-    .footer-meta a { color: var(--text-2); }
-    @media (max-width: 640px) {
-      .nav-inner { gap: 8px 10px; }
-      .brand { font-size: 0.875rem; gap: 6px; }
-      .crumb-sep, .crumb-cur { display: none; }
-      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--line); gap: 2px 6px; }
-      .nav-links a { padding: 0 6px; font-size: 0.8125rem; }
-      .btn-sm { padding: 0 11px; font-size: 0.8125rem; }
-      .compare-table tbody th,
-      .support-table tbody th { width: 132px; }
-    }
-  </style>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-nav">
-    <div class="wrap nav-inner">
-      <div class="brand-group">
-        <a class="brand" href="../index.html">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-            <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"></circle>
-          </svg>
-          <span>${escapeHtml(entity.name)}</span>
-        </a>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb-cur">Compare</span>
-      </div>
-      <nav class="nav-links" aria-label="Comparison sections">
-        <a href="#comparison">Libraries</a>
-        <a href="#formats">Formats</a>
-        <a href="#fit">Fit</a>
-        <a href="#runtimes">Runtimes</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-      <div class="nav-actions">
-        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark theme">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
-        </button>
-        <a class="btn btn-primary btn-sm" href="../index.html#browse">Browse icons</a>
-      </div>
+<header class="nav" data-nav data-on="paper">
+  <div class="nav-id">
+    <a class="nav-home" href="${escapeHtml(entity.owner.url)}"><span aria-hidden="true">←&nbsp;</span>${escapeHtml(entity.owner.name)}</a>
+    <a class="nav-name" href="../">${escapeHtml(entity.name)}</a>
+  </div>
+  <nav class="nav-links" aria-label="Comparison sections">
+    <a href="#comparison">Libraries</a>
+    <a href="#formats" data-wide>Formats</a>
+    <a href="#fit" data-wide>Fit</a>
+    <a href="#runtimes" data-wide>Runtimes</a>
+    <a href="#faq">FAQ</a>
+    <a href="../#demo" data-wide>Browse icons</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <article class="wrap doc">
+    <nav class="meta" aria-label="Breadcrumb">
+      <a href="../">${escapeHtml(entity.name)}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Compare</span>
+    </nav>
+    <h1 class="section-title" id="page-title">Compare ${escapeHtml(entity.name)} with peer icon libraries</h1>
+    <p class="lead">${escapeHtml(entity.name)} is an open-source monochrome SVG and React icon library by ${escapeHtml(entity.owner.name)} (${escapeHtml(entity.owner.alternateName)}), released under the MIT License. It ships ${c.masterSvgs} master glyphs, ${c.compactMasters} compact 16 px masters, a combined SVG sprite, and ${c.reactExports} tree-shakable React exports, alongside repository-only animated stories and authoring skills.</p>
+    <div class="steps-foot">
+      <a class="link" href="../#demo">Browse ${c.masterSvgs} icons</a>
+      <a class="link" href="../site/animated.html">Animated lab</a>
+      <a class="link" href="../site/directions.html">Direction matrix</a>
+      <a class="link" href="../setup.md">Setup guide</a>
+      <a class="link" href="${escapeHtml(entity.codeRepository)}" target="_blank" rel="noopener">GitHub</a>
     </div>
-  </header>
+    <div class="doc-meta">
+      <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
+      <span>MIT License · ${c.singleIconBytes} single React import · 0 runtime deps</span>
+      <a href="index.md">Read as Markdown</a>
+      <a href="../llms.txt">llms.txt</a>
+    </div>
 
-  <main id="main" tabindex="-1">
-    <section class="band band-0 hero" aria-labelledby="page-title">
-      <div class="wrap">
-        <nav class="eyebrow-crumb" aria-label="Breadcrumb">
-          <a href="../index.html">${escapeHtml(entity.name)}</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">Compare</span>
-        </nav>
-        <h1 id="page-title">Compare ${escapeHtml(entity.name)} with peer icon libraries</h1>
-        <p class="lead">${escapeHtml(entity.name)} is an open-source monochrome SVG and React icon library by ${escapeHtml(entity.owner.name)} (${escapeHtml(entity.owner.alternateName)}), released under the MIT License. It ships ${c.masterSvgs} master glyphs, ${c.compactMasters} compact 16 px masters, a combined SVG sprite, and ${c.reactExports} tree-shakable React exports, alongside repository-only animated stories and authoring skills.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="../index.html#browse">Browse ${c.masterSvgs} icons</a>
-          <a class="btn btn-secondary" href="../site/animated.html">Animated lab</a>
-          <a class="btn btn-secondary" href="../site/directions.html">Direction matrix</a>
-          <a class="btn btn-secondary" href="../setup.md">Setup guide</a>
-          <a class="btn btn-secondary" href="${escapeHtml(entity.codeRepository)}" target="_blank" rel="noopener">GitHub</a>
-        </div>
-        <div class="meta-strip">
-          <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
-          <span>MIT License · ${c.singleIconBytes} single React import · 0 runtime deps</span>
-          <a href="index.md">Read as Markdown</a>
-          <a href="../llms.txt">llms.txt</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-1" id="comparison" aria-labelledby="h-comparison">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-comparison">How ${escapeHtml(entity.name)} compares with peer icon libraries</h2>
-          <p class="section-summary">Side-by-side overview of grid geometry, catalog scale, compact 16 px masters, package distribution, framework wrappers, animation support, and licensing.</p>
-        </div>
-        <p class="scroll-hint" aria-hidden="true">Scroll horizontally to view all columns →</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Icon libraries comparison table">
-          <table class="compare-table">
-            <caption>Comparison of Open Icon Library, Lucide, Heroicons, Phosphor Icons, Radix Icons, Tabler Icons, and Font Awesome</caption>
-            <thead>
-              <tr>
-                <th scope="col">Dimension</th>
+    <h2 id="comparison"><span id="h-comparison">How ${escapeHtml(entity.name)} compares with peer icon libraries</span></h2>
+    <p>Side-by-side overview of grid geometry, catalog scale, compact 16 px masters, package distribution, framework wrappers, animation support, and licensing.</p>
+    <p class="meta" aria-hidden="true">Scroll horizontally to view all columns →</p>
+    <div class="table" tabindex="0" role="region" aria-label="Icon libraries comparison table">
+      <table class="compare-table">
+        <caption class="sr-only">Comparison of Open Icon Library, Lucide, Heroicons, Phosphor Icons, Radix Icons, Tabler Icons, and Font Awesome</caption>
+        <thead>
+          <tr>
+            <th scope="col">Dimension</th>
 ${compHead}
-              </tr>
-            </thead>
-            <tbody>
+          </tr>
+        </thead>
+        <tbody>
 ${compRows}
-            </tbody>
-          </table>
-        </div>
-        <p class="table-note">${escapeHtml(entity.comparison.note)}</p>
-      </div>
-    </section>
-
-    <section class="band band-0" id="formats" aria-labelledby="h-formats">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-formats">Which delivery format fits your project</h2>
-          <p class="section-summary">The packed archive keeps a strict ${c.packageFilesEntries ?? 19}-entry allowlist (${c.tarballFiles} files, ${c.tarballPacked} packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
-        </div>
-        <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Delivery formats comparison table">
-          <table class="support-table">
-            <caption>Delivery formats and repository surfaces in Open Icon Library</caption>
-            <thead>
-              <tr>
-                <th scope="col">Surface</th>
-                <th scope="col">Count</th>
-                <th scope="col">In tarball</th>
-                <th scope="col">16 px compact swap</th>
-                <th scope="col">Best for</th>
-              </tr>
-            </thead>
-            <tbody>
-${formatRows}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-1" id="fit" aria-labelledby="h-fit">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-fit">When ${escapeHtml(entity.name)} fits best</h2>
-          <p class="section-summary">Designed for teams and builders who want a focused monochrome glyph set, predictable React tree-shaking, and documented drawing rules.</p>
-        </div>
-        <div class="fit-grid">
-${fitsHtml}
-        </div>
-
-        <div class="section-head alt-heading">
-          <h2 id="h-alternatives">When another icon library fits better</h2>
-          <p class="section-summary">Pick one of these libraries when catalog breadth, public npm installation, or multi-weight coverage matters more than a focused set.</p>
-        </div>
-        <div class="alt-list">
-${altHtml}
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-0" id="runtimes" aria-labelledby="h-runtimes">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-runtimes">Supported runtimes, frameworks, and coding agents</h2>
-          <p class="section-summary">Consume React components directly, use raw SVGs or the inline sprite in any framework, or follow the Markdown runbooks with a coding agent.</p>
-        </div>
-        <p class="scroll-hint scroll-hint--md" aria-hidden="true">Scroll horizontally to view all columns →</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Supported runtimes and frameworks table">
-          <table class="support-table">
-            <caption>Runtimes, frameworks, and coding agents supported by Open Icon Library</caption>
-            <thead>
-              <tr>
-                <th scope="col">Environment</th>
-                <th scope="col">Entry point</th>
-                <th scope="col">Requirements</th>
-                <th scope="col">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-${runtimeRows}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-1" id="faq" aria-labelledby="h-faq">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-faq">Frequently asked questions about ${escapeHtml(entity.name)}</h2>
-          <p class="section-summary">Direct answers covering installation, tarball pinning, React exports, tree-shaking, compact masters, animations, direction studies, skills, and licensing.</p>
-        </div>
-        <div class="qa-list">
-${faqHtml}
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-row">
-        <a class="brand" href="../index.html">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-            <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"></circle>
-          </svg>
-          <span>${escapeHtml(entity.name)}</span>
-        </a>
-        <ul class="footer-links">
-          <li><a href="../index.html">Home</a></li>
-          <li><a href="../site/animated.html">Animated lab</a></li>
-          <li><a href="../site/directions.html">Direction matrix</a></li>
-          <li><a href="../setup.md">Setup guide</a></li>
-          <li><a href="../index.md">Markdown index</a></li>
-          <li><a href="index.md">Compare as Markdown</a></li>
-          <li><a href="../llms.txt">llms.txt</a></li>
-          <li><a href="${escapeHtml(entity.codeRepository)}" target="_blank" rel="noopener">GitHub</a></li>
-        </ul>
-      </div>
-      <div class="footer-meta">
-        <span>${escapeHtml(entity.name)} by <a href="${escapeHtml(entity.owner.url)}" target="_blank" rel="noopener">${escapeHtml(entity.owner.name)}</a> (${escapeHtml(entity.owner.alternateName)}) · <a href="${escapeHtml(entity.codeRepository)}/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Lucide (ISC) and Feather (MIT) notices in <a href="${escapeHtml(entity.codeRepository)}/blob/main/LICENSE-lucide.txt" target="_blank" rel="noopener">LICENSE-lucide.txt</a></span>
-        <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
-      </div>
+        </tbody>
+      </table>
     </div>
-  </footer>
+    <p class="meta">${escapeHtml(entity.comparison.note)}</p>
 
-  <script type="module">
-    import { initTheme } from "../site/catalog-meta.mjs";
-    initTheme(document.getElementById("theme-toggle"));
-  </script>
-  <script type="module">const t=()=>import("../site/landing/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
+    <h2 id="formats"><span id="h-formats">Which delivery format fits your project</span></h2>
+    <p>The packed archive keeps a strict ${c.packageFilesEntries ?? 19}-entry allowlist (${c.tarballFiles} files, ${c.tarballPacked} packed). Animated stories, direction specimens, and agent skills stay inside the GitHub repository.</p>
+    <p class="meta narrow-hint" aria-hidden="true">Scroll horizontally to view all columns →</p>
+    <div class="table" tabindex="0" role="region" aria-label="Delivery formats comparison table">
+      <table>
+        <caption class="sr-only">Delivery formats and repository surfaces in Open Icon Library</caption>
+        <thead>
+          <tr>
+            <th scope="col">Surface</th>
+            <th scope="col">Count</th>
+            <th scope="col">In tarball</th>
+            <th scope="col">16 px compact swap</th>
+            <th scope="col">Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+${formatRows}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fit"><span id="h-fit">When ${escapeHtml(entity.name)} fits best</span></h2>
+    <p>Designed for teams and builders who want a focused monochrome glyph set, predictable React tree-shaking, and documented drawing rules.</p>
+${fitsHtml}
+
+    <h2 id="alternatives"><span id="h-alternatives">When another icon library fits better</span></h2>
+    <p>Pick one of these libraries when catalog breadth, public npm installation, or multi-weight coverage matters more than a focused set.</p>
+${altHtml}
+
+    <h2 id="runtimes"><span id="h-runtimes">Supported runtimes, frameworks, and coding agents</span></h2>
+    <p>Consume React components directly, use raw SVGs or the inline sprite in any framework, or follow the Markdown runbooks with a coding agent.</p>
+    <p class="meta narrow-hint" aria-hidden="true">Scroll horizontally to view all columns →</p>
+    <div class="table" tabindex="0" role="region" aria-label="Supported runtimes and frameworks table">
+      <table>
+        <caption class="sr-only">Runtimes, frameworks, and coding agents supported by Open Icon Library</caption>
+        <thead>
+          <tr>
+            <th scope="col">Environment</th>
+            <th scope="col">Entry point</th>
+            <th scope="col">Requirements</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+${runtimeRows}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq"><span id="h-faq">Frequently asked questions about ${escapeHtml(entity.name)}</span></h2>
+    <p>Direct answers covering installation, tarball pinning, React exports, tree-shaking, compact masters, animations, direction studies, skills, and licensing.</p>
+${faqHtml}
+  </article>
+</main>
+
+<footer class="footer stage-section" id="footer" data-compact>
+${utility}</footer>
+<script type="module">
+  import { initFamily } from "../site/landing/family-motion.js";
+  initFamily();
+</script>
+<script type="module">const t=()=>import("../site/landing/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
 </body>
 </html>
 `
 }
+
 
 function buildCompareMd(entity, dateModified) {
   const cols = entity.comparison.columns
@@ -1598,7 +1028,7 @@ function run() {
     [path.join(ROOT, "setup.md"), setupMd],
     [path.join(ROOT, "llms.txt"), buildLlmsTxt(entity)],
     [path.join(ROOT, "llms-full.txt"), buildLlmsFullTxt(entity, dateModified, indexMd, setupMd, compareMd)],
-    [path.join(ROOT, "compare", "index.html"), buildCompareHtml(entity, dateModified)],
+    [path.join(ROOT, "compare", "index.html"), buildCompareHtml(entity, dateModified, nextIndex)],
     [path.join(ROOT, "compare", "index.md"), compareMd],
     [path.join(ROOT, "robots.txt"), buildRobotsTxt(entity)],
     [path.join(ROOT, "sitemap.xml"), buildSitemapXml(entity, dateModified)],
