@@ -127,6 +127,8 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .hero-status { min-height: 1.5em; color: var(--on-stage-3); font: 400 var(--text-meta) / 1.5 var(--font-mono); }
 .hero-scene[data-title="bottom"] { grid-template: "stage" minmax(300px, 1fr) "copy" auto "act" auto / minmax(0, 1fr); }
 .hero-scene[data-title="bottom"] .hero-act { margin-top: 18px; }
+/* Scene shadows stay behind the text and buttons next to them. */
+.hero-act, .footer-close { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   /* Keyboard focus jumps, so smooth scrolling never leaves the focused control off screen. */
@@ -189,6 +191,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .demo-preview { display: grid; min-height: clamp(360px, 44vw, 600px); padding: clamp(24px, 5vw, 64px); align-items: center; }
 .demo-preview > * { min-width: 0; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 16px; color: var(--ink-3); }
+.demo-bar .link { color: var(--ink); }
 
 /* ---------- Quickstart ---------- */
 .steps { border-top: 1px solid var(--rule-strong); }
@@ -393,8 +396,8 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 /* The catalog keeps the static drawings in the same order as the search results. */
 .demo-index { border: 0; grid-template-columns: minmax(0, 1fr); }
 .demo-index output { padding: 13px 4px; color: var(--ink-2); }
-.demo-thumbs { --thumb: 52px; max-height: clamp(264px, calc(44vw - 96px), 488px); }
-.demo-thumbs button { position: relative; color: var(--ink-2); }
+.demo-thumbs { position: relative; --thumb: 52px; max-height: clamp(264px, calc(44vw - 96px), 488px); }
+.demo-thumbs button { justify-content: center; color: var(--ink-2); }
 .demo-thumbs button::after, .demo-thumbs button[hidden] { display: none; }
 .demo-thumbs button:focus-visible { outline-offset: -3px; }
 .demo-thumbs button:hover { background: var(--rule); }
@@ -404,7 +407,6 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .sizes { display: flex; align-items: center; gap: 28px; color: var(--on-stage-3); }
 .sizes span:not([hidden]) { display: flex; align-items: center; gap: 10px; min-height: 24px; }
 .sizes svg { color: var(--on-stage); }
-.demo-bar .link { color: var(--ink); }
 #demo-status { margin-right: auto; }
 #toast { color: var(--ink-2); }
 @media (max-width: 860px) {

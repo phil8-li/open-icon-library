@@ -138,7 +138,7 @@ function enableSearch(icons, rank) {
     if (event.key === "Enter") visible[0]?.click();
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      visible[0]?.focus();
+      grid.querySelector('[tabindex="0"]')?.focus();
     }
   });
   search.addEventListener("input", () => {
@@ -156,9 +156,16 @@ function enableSearch(icons, rank) {
     document.querySelector("#icon-count").textContent = visible.length
       ? `${visible.length} icon${visible.length === 1 ? "" : "s"}` : "No icons found. Try another word.";
   });
-  focusable(visible[0]);
   for (const button of visible) button.disabled = false;
   search.disabled = false;
+
+  // Only scroll the thumbnail pane. Leave the page and keyboard focus in the hero.
+  return name => {
+    const tile = buttons.get(name);
+    if (!grid.contains(tile)) return;
+    focusable(tile);
+    grid.scrollTop = tile.offsetTop - (grid.clientHeight - tile.offsetHeight) / 2;
+  };
 }
 
 async function readData(file) {
@@ -172,8 +179,9 @@ async function initCatalog() {
     readData("../../icons.json"), readData("../../semantics.json"), import("../../search.mjs"),
   ]);
   const byName = new Map(icons.map(icon => [icon.name, icon]));
-  enableSearch(icons, createIconSearch(semantics));
+  const centerTile = enableSearch(icons, createIconSearch(semantics));
   select(byName.get(selected));
+  centerTile(selected);
   play.disabled = false;
   grid.addEventListener("index:change", event => select(byName.get(event.detail.value)));
   for (const key of keys) {
@@ -181,6 +189,7 @@ async function initCatalog() {
     key.addEventListener("click", () => {
       const name = key.dataset.icon === selected ? "compass" : key.dataset.icon;
       select(byName.get(name));
+      centerTile(name);
       announce(`${name} selected`);
     });
   }
