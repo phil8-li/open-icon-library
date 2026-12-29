@@ -128,7 +128,7 @@ export function readRecords(rootDir) {
     .map((file) => [file.slice(0, -".head.mjs".length), readFileSync(at("_stories", file), "utf8")]))
   const known = new Map([...groups].map(([group, head]) => [group, headNames(head)]))
   // For each helper, a pattern of a call: "lerp(", but not "x.lerp(".
-  const builders = new Map([...builderNames(readFileSync(join(rootDir, BUILDERS), "utf8"))].map((name) => [name, new RegExp(`(?<![.\\w$])${name}\\(`)]))
+  const builders = new Map([...builderNames(readFileSync(join(rootDir, BUILDERS), "utf8"))].map((name) => [name, new RegExp(`(?<![.\\w$])${name.replace(/\$/g, "\\$")}\\(`)]))
 
   const problems = []
   const records = []

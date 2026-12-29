@@ -352,7 +352,7 @@ export const STORIES = {
     },
   },
 
-  // 89. moon (CROWN JEWEL — pure-flat @matteodotsui partial eclipse shadow glide + quiet flat star glint)
+  // 89. moon (CROWN JEWEL — pure-flat partial eclipse shadow glide + quiet flat star glint)
   moon: {
     rung: 2,
     motionClass: "rotational",

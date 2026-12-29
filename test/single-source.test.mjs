@@ -139,7 +139,9 @@ test("the record in CONTRIBUTING.md is all that a new icon needs, and without it
   const inventory = JSON.parse(read("inventory.json"))
   assert.equal(inventory.summary.totalIcons, size)
   assert.ok(inventory.rtlMirrored.includes("align-left"))
-  assert.deepEqual(Object.keys(JSON.parse(read("history.json")).releases.at(-1).added), ["align-left", "align-left@16"])
+  const prevAdded = Object.keys(JSON.parse(before["history.json"]).releases.at(-1).added)
+  const nextAdded = Object.keys(JSON.parse(read("history.json")).releases.at(-1).added)
+  assert.deepEqual(nextAdded.filter((k) => !prevAdded.includes(k)), ["align-left", "align-left@16"])
 
   const load = (file) => import(pathToFileURL(join(dir, file)).href)
   assert.equal((await load("react.mjs")).AlignLeft.displayName, "align-left")

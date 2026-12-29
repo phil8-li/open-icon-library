@@ -1,6 +1,6 @@
 /**
  * Open Icon Library stories — category: drawing ({{groupCount}} icons).
- * Pure-flat monochrome ink storytelling (@matteodotsui standard, L-19, L-20, L-33, L-36, L-59..L-62):
+ * Pure-flat monochrome ink storytelling (flat-ink standard, L-19, L-20, L-33, L-36, L-59..L-62):
  * - Zero scale() on stroked shapes; zero glass, 3D shading, glows, or gradients
  * - Exact SVG geometry, true directional flow, coupled sub-parts, and calm "Ma" beats
  */

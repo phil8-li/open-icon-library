@@ -1,6 +1,6 @@
 /** Open Icon Library stories — category: containers ({{groupCount}} icons). */
 /**
- * Pure-flat @matteodotsui storytelling standard (L-59..L-62):
+ * Pure-flat storytelling standard (L-59..L-62):
  * - Pure flat `currentColor` ink only; zero glows, gradients, shadows, 3D, or stroke scaling
  * - True SVG anatomy: `<mask>` geometric occlusion, coupled 2-body springs, welded path morphs, real hinges
  * - Zero wrong-way wind-ups (`anticipate: 0`, L-43), calm Ma breath at the iconic silhouette beat (L-61)

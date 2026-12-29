@@ -1,6 +1,6 @@
 /** Open Icon Library stories — category: signals ({{groupCount}} icons). */
 /**
- * Pure-flat @matteodotsui storytelling animations for the signals category.
+ * Pure-flat storytelling animations for the signals category.
  * Built strictly on the icon-animation skill (Story -> Clarity -> Delight; L-01..L-62):
  * - Pure flat currentColor ink only (zero gradients, glows, shadows, or stroke scaling)
  * - Exact SVG geometry, child indices, subpaths, and pivot origins
