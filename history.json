@@ -227,7 +227,10 @@
       "date": null,
       "commit": null,
       "added": {},
-      "redrawn": {},
+      "redrawn": {
+        "paper-plane": "ec7f41c566a03eae",
+        "paper-plane-filled": "9c73baeceb8f0a2b"
+      },
       "deprecated": {},
       "removed": []
     }

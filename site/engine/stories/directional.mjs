@@ -492,9 +492,9 @@ export const STORIES = {
 
   // 99. paper-plane (banks smoothly out through clip while a fresh copy glides in from lower-left — L-50)
   "paper-plane": departingPlaneStory({
-    // Nose crease (8.5,12.9) -> (15.7,8.4) = unit (+0.848, -0.530); distance 30 clears 24x24 clip completely
+    // Crease (6.9,13) -> (15.8,8) points -29.3°, and so does the round nose; (24.5, -13.9) = -29.6° clears the 24x24 clip
     dx: 24.5,
-    dy: -24.5,
+    dy: -13.9,
     bankDeg: -9,
     enterDeg: 6,
     means: "a paper plane: it banks out along its nose as a fresh plane glides in",
@@ -709,14 +709,14 @@ export const STORIES = {
     },
   },
 
-  // 163. paper-plane-filled (banks smoothly out along 45° nose while fresh copy glides in — L-50)
+  // 163. paper-plane-filled (banks smoothly out along its 30° nose while fresh copy glides in — L-50)
   "paper-plane-filled": departingPlaneStory({
-    // Nose crease (10.914,13.086) -> (21.854,2.147) = exact 45° up-right; (24.5, -24.5) clears 24x24 clip cleanly
+    // Open crease (6.813,13.334) -> (15.980,8.135) points -29.6°, and so does the round nose; same exit as the outline
     dx: 24.5,
-    dy: -24.5,
+    dy: -13.9,
     bankDeg: -9,
     enterDeg: 6,
-    means: "a filled paper plane: it banks out along its 45-degree nose as a fresh plane glides in",
+    means: "a filled paper plane: it banks out along its nose as a fresh plane glides in",
     says: "The filled plane banks smoothly out top-right through the frame while a fresh copy slides in from the left edge and levels to rest.",
     whyRung: "Exact sibling of paper-plane: banks out cleanly through a clip while a fresh copy glides in with no blank gap (L-43, L-46, L-47, L-50).",
   }),

@@ -16,17 +16,19 @@ All numbers are **development-machine numbers**: Apple M5 Pro, 15 cores, 48 GB, 
 | 10 icons, sprite | 58,609 / 11,023 B | 3,137 / 841 B |
 | 10 icons, sprite and `<Icon>` | none | 3,411 / 1,069 B |
 | 10 icons, sprite with `--compact` and `<Icon>` | none | 3,411 / 1,069 B |
-| 40 icons, React modules | 9,494 / 3,797 B | 9,713 / 3,863 B |
-| 40 icons, sprite | 58,609 / 11,023 B | 12,177 / 2,381 B |
-| 40 icons, sprite and `<Icon>` | none | 12,451 / 2,609 B |
-| 40 icons, sprite with `--compact` and `<Icon>` | none | 12,989 / 2,674 B |
-| 100 icons, React modules | 21,887 / 7,120 B | 23,276 / 7,369 B |
-| 100 icons, sprite | 58,609 / 11,023 B | 30,838 / 5,167 B |
-| 100 icons, sprite and `<Icon>` | none | 31,112 / 5,395 B |
-| 100 icons, sprite with `--compact` and `<Icon>` | none | 34,905 / 5,686 B |
-| `sprite.svg`, all icons | 58,609 / 11,023 B | 56,607 / 9,944 B |
+| 40 icons, React modules | 9,494 / 3,797 B | 9,723 / 3,863 B |
+| 40 icons, sprite | 58,609 / 11,023 B | 12,179 / 2,381 B |
+| 40 icons, sprite and `<Icon>` | none | 12,453 / 2,609 B |
+| 40 icons, sprite with `--compact` and `<Icon>` | none | 12,991 / 2,674 B |
+| 100 icons, React modules | 21,887 / 7,120 B | 23,286 / 7,369 B |
+| 100 icons, sprite | 58,609 / 11,023 B | 30,840 / 5,167 B |
+| 100 icons, sprite and `<Icon>` | none | 31,114 / 5,395 B |
+| 100 icons, sprite with `--compact` and `<Icon>` | none | 34,907 / 5,686 B |
+| `sprite.svg`, all icons | 58,609 / 11,023 B | 56,566 / 9,944 B |
 
 `<Icon>` is the [component of the README](../README.md#or-use-it-in-html-vue-svelte-or-a-template). The React modules hold the drawings for 16 px, and a sprite has them only with `--compact`. Of the 10, 40 and 100 icons, 0, 2 and 12 have one.
+
+The raw bytes under "After" include the two paper planes of 0.3.0. They moved a row by 41 B at most. The gzip values are from 0.2.0: the planes move them by 26 B at most, less than two builds of zlib differ.
 
 Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 icons grew by 3.5%, because the 16 px masters are a second drawing.
 
@@ -42,7 +44,7 @@ Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 ic
 | `semantics.json` | 88,644 / 21,040 B |
 | `./sprite` | 3,100 / 1,673 B |
 | `./stroke` | 207 / 175 B |
-| `./react` with all 208 names | 43,718 / 13,249 B |
+| `./react` with all 208 names | 43,696 / 13,249 B |
 
 `./motion` missed its goal of 6,700 B. The extra code gives the copy its own ids, follows your changes and reports errors. A test fails when an optional entry grows by more than 3%.
 

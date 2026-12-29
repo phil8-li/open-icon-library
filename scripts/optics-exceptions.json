@@ -1,6 +1,9 @@
 [
   {"glyph":"download-chevron","rule":"stroke","value":2.55,"reason":"Drawn as 1.7 on a 16-unit grid. The native stroke width is published, and hosts scale from it."},
   {"glyph":"layers-3","rule":"merged@20","value":0.41,"reason":"The three layers are 1.6u apart. They stay separate at 20 px, with less margin than the rule asks for."},
+  {"glyph":"paper-plane","rule":"edge","value":0.39,"reason":"Supplied artwork. The left wing reaches x 0.39. The ink stays inside the canvas."},
+  {"glyph":"paper-plane-filled","rule":"edge","value":0.4,"reason":"Supplied artwork. The rounded nose reaches x 23.60. The ink stays inside the canvas."},
+  {"glyph":"paper-plane-filled","rule":"weight","value":0.462,"reason":"A solid selected state is heavier than an outline. The 2u crease stays open to the outside from 16 px."},
   {"glyph":"play","rule":"centre","value":2.1,"reason":"Optical shift. A triangle has most of its ink at the left, so its box sits to the right."},
   {"glyph":"qr-code","rule":"closed@20","value":0.502,"reason":"The four small squares are 1.5u wide inside. They stay open at 20 px, with no margin. Larger squares would close the gaps between them."},
   {"glyph":"source-app-artifact","rule":"closed@12","value":0.267,"reason":"The spark inside the page has a counter of 1.1u². Chromium draws its middle open at this size, and the page outline carries the meaning."},
