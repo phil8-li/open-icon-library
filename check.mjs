@@ -334,9 +334,11 @@ function checkArchetypes() {
   if (!closing) errs.push("DESIGN.md: missing closing_device");
 
   const page = read("index.html");
-  for (const marker of ["data-hero", "data-paper", 'id="footer-stage"']) {
+  for (const marker of ["data-hero", "data-paper", "data-beat", 'id="footer-stage"']) {
     if (page.match(new RegExp(` ${marker}(?=[\\s>])`, "g"))?.length !== 1) errs.push(`expected one ${marker}`);
   }
+  const factItems = page.match(/<ul class="facts" id="facts">([\s\S]*?)<\/ul>/)?.[1].match(/<li\b/g) || [];
+  if (factItems.length !== 4) errs.push(`expected 4 items in #facts, found ${factItems.length}`);
   for (const file of ["InstrumentSans-wdth-wght-latin.woff2", "FragmentMono-latin.woff2"]) {
     if (!exists(`site/fonts/${file}`) || !page.includes(file)) errs.push(`missing font: ${file}`);
   }
