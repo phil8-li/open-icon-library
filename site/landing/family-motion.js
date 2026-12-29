@@ -17,7 +17,7 @@ export function initScroll() {
   const beats = [...document.querySelectorAll("[data-beat]")].map((root) => ({
     root, pin: root.querySelector(".beat-pin"),
     frames: [...root.querySelectorAll(".beat-stage > *")], buttons: [...root.querySelectorAll(".beat-nav button")],
-  }));
+  })).filter(b => b.pin && b.frames.length > 0);
   if (!main || !paper) return;
 
   // The height with the phone's address bar open. It does not change while the bar slides away, so no pin flips mid-scroll.
@@ -25,13 +25,16 @@ export function initScroll() {
   probe.style.cssText = "position:absolute;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
   document.body.append(probe);
 
-  let target = 0, x = 0, last = 0, frame = 0, queued = false;
+  hero?.style.setProperty("--hero-scale", "1");
+  hero?.style.setProperty("--hero-p", "0");
+  let canUnder = false, target = 0, x = 0, last = 0, frame = 0, queued = false;
   const settle = (now) => {
     const k = 1 - Math.exp(-Math.min(64, now - last) / 40); // about 40 ms: follows the wheel, hides its steps
     last = now;
     x += (target - x) * k;
     if (Math.abs(target - x) < 0.0005) x = target;
     hero.style.setProperty("--hero-scale", (1 - 0.2 * x).toFixed(4));
+    hero.style.setProperty("--hero-p", x.toFixed(4));
     frame = x === target ? 0 : requestAnimationFrame(settle);
   };
 
@@ -51,7 +54,7 @@ export function initScroll() {
     show(beat, i);
   };
 
-  // One read per frame. Layout classes are never changed here.
+  // One read per frame. Both footer positions reserve the same space.
   const read = () => {
     queued = false;
     const vh = innerHeight, still = reduce.matches;
@@ -64,11 +67,23 @@ export function initScroll() {
     }
     if (hero) {
       target = still ? 0 : clamp(1 - top / vh);
-      if (still) { x = 0; hero.style.setProperty("--hero-scale", "1"); }
+      if (still) { x = 0; hero.style.setProperty("--hero-scale", "1"); hero.style.setProperty("--hero-p", "0"); }
       else if (!frame && target !== x) { last = performance.now(); frame = requestAnimationFrame(settle); }
     }
     for (const beat of beats) if (beat.root.classList.contains("is-pinned")) step(beat);
-    if (footer) footer.style.setProperty("--foot", still ? "1" : clamp((vh - end) / Math.min(vh, footer.offsetHeight)).toFixed(3));
+    if (footer) {
+      const under = footer.classList.contains("is-under");
+      const wantUnder = canUnder && end < vh * (under ? 2.6 : 2.2);
+      if (under !== wantUnder) {
+        // Move behind the paper without painting an offscreen layout shift.
+        if (end > vh) {
+          footer.style.visibility = "hidden";
+          requestAnimationFrame(() => requestAnimationFrame(() => { footer.style.visibility = ""; }));
+        }
+        footer.classList.toggle("is-under", wantUnder);
+      }
+      footer.style.setProperty("--foot", still ? "1" : clamp((vh - end) / Math.min(vh, footer.offsetHeight)).toFixed(3));
+    }
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(read); } };
 
@@ -83,15 +98,8 @@ export function initScroll() {
       html.classList.toggle("hero-flows", still || hero.offsetHeight > vh + 1);
     }
     // A pinned footer taller than the screen would hide its own top for good. That one scrolls normally.
-    const under = Boolean(footer) && !still && footer.offsetHeight <= small;
-    if (footer && footer.classList.contains("is-under") !== under) {
-      // The footer moves behind the page, where nobody sees it. Hide it for two frames, or browsers count a layout shift.
-      if (main.getBoundingClientRect().bottom > vh) {
-        footer.style.visibility = "hidden";
-        requestAnimationFrame(() => requestAnimationFrame(() => { footer.style.visibility = ""; }));
-      }
-      footer.classList.toggle("is-under", under);
-    }
+    canUnder = Boolean(footer) && !still && footer.offsetHeight <= small;
+    if (footer && !canUnder) footer.classList.remove("is-under");
     for (const beat of beats) {
       beat.root.style.setProperty("--steps", beat.frames.length);
       beat.root.classList.add("is-pinned");
