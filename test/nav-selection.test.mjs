@@ -510,6 +510,15 @@ function createMockEnv({ reducedMotion = false } = {}) {
 // ---------------------------------------------------------------------------
 
 test("valueAt evaluates exact keyframes, segment smoothstep 3u^2 - 2u^3, and clamps cleanly", () => {
+  assert.deepEqual(NAV_KEYS, {
+    door: [[0, 0], [136, 1], [174, 1], [307, -0.075], [365, 0]],
+    upperWing: [[0, 0], [115, 1], [153, 1], [290, -0.09], [362, 0]],
+    lowerWing: [[0, 0], [28, 0], [150, 1], [173, 1], [322, -0.06], [380, 0]],
+    clapper: [[0, 0], [78, -15], [180, 10], [268, -4], [352, 0]],
+    body: [[0, 0], [45, 0], [132, -9], [238, 5], [320, -1.4], [380, 0]],
+    search: [[0, 0], [110, -5], [130, -5], [260, 3.5], [270, 3.5], [370, 0], [380, 0]],
+  })
+
   for (const [name, keys] of Object.entries(NAV_KEYS)) {
     for (const [t, expected] of keys) {
       assert.equal(valueAt(keys, t), expected, `${name} key at ${t}ms must be exact`)
@@ -1178,9 +1187,11 @@ test("Enabling prefers-reduced-motion before or mid-run stops motion immediately
     assert.equal(bellOriginalSvg.style.getPropertyValue("display"), "")
 
     // Subsequent click while reduced motion is ON mounts exact selected glyph with 0 motion
+    const playsBeforeReduced = host.getPlayCount()
     buttons.get("search").click()
     const searchOriginalSvg = slots.get("search").children[0]
     assert.equal(host.getActiveTab(), "search")
+    assert.equal(host.getPlayCount(), playsBeforeReduced)
     assert.equal(host.getStats().activeRuns, 0)
     assert.equal(env.frames.size, 0)
     assert.equal(nav.querySelectorAll("[data-fx-active]").length, 0)

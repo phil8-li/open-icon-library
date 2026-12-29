@@ -193,7 +193,7 @@ fixed: today no story leaves the viewBox by more than 0.4u.
 
 | Finding | Stories (observed) |
 | --- | --- |
-| Pop flag: 57% change in 10 ms at 160 ms | `paper-plane` (a thin line that moves more than its own width per sample) |
+| Pop flag: 57% change in 10 ms at 170 ms | `paper-plane` (a thin line that moves more than its own width per sample) |
 | Less than 50% of the ink in one frame | `eye` (29% at 120 ms: the blink is the story) |
 | Less than 12% change at the peak | `calendar`, `circle-check`, `circle-x`, `download-shield`, `file-x-2`, `folder-plus`, `info`, `message-circle`, `shield-alert`, `shield-check`, `source-app-doc`, `square-plus`, `triangle-alert` |
 | Added marks thinner than 2u | `icon-keyline` (1.1–1.2), `moon`, `smartphone` (1.5), `lightbulb` (1.5–1.8), `microphone`, `phone`, `qr-code` (1.6), `aperture` (1) |

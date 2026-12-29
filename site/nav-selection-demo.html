@@ -183,7 +183,9 @@
       color: var(--text);
     }
 
-    .action-btn:hover { background: var(--state-hover); }
+    @media (hover: hover) and (pointer: fine) {
+      .action-btn:hover { background: var(--state-hover); }
+    }
 
     .segmented button:focus-visible,
     .action-btn:focus-visible,
@@ -307,7 +309,9 @@
       cursor: pointer;
     }
 
-    .bottom-dock .nav-btn:hover { background: var(--item-hover-bg); }
+    @media (hover: hover) and (pointer: fine) {
+      .bottom-dock .nav-btn:hover { background: var(--item-hover-bg); }
+    }
     .bottom-dock .nav-btn[data-selected="true"] {
       color: var(--item-active);
       background: var(--item-active-bg);
@@ -346,7 +350,9 @@
       cursor: pointer;
     }
 
-    .left-rail .nav-btn:hover { background: var(--item-hover-bg); }
+    @media (hover: hover) and (pointer: fine) {
+      .left-rail .nav-btn:hover { background: var(--item-hover-bg); }
+    }
     .left-rail .nav-btn[data-selected="true"] {
       color: var(--item-active);
       background: var(--item-active-bg);
@@ -397,6 +403,16 @@
       text-align: center;
       pointer-events: none;
       box-shadow: 0 0 0 1.5px var(--chrome-bg);
+    }
+
+    #nav-demo-root[data-size="16"] .bottom-dock .nav-badge {
+      top: -6px;
+      right: -9px;
+      min-width: 13px;
+      height: 13px;
+      line-height: 13px;
+      padding: 0 3px;
+      font-size: 9px;
     }
 
     .left-rail .nav-badge {

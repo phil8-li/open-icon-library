@@ -93,6 +93,7 @@ export function createNavSelectionHost({
   initialBadge = 1,
   staticComparison = false,
   onSelect = null,
+  onRunStateChange = null,
 } = {}) {
   if (!icons || typeof icons !== "object") {
     throw new Error("createNavSelectionHost: icons map is required.")
@@ -222,9 +223,24 @@ export function createNavSelectionHost({
     let run = null
     let played = false
     if (animate && !isStatic && newSlot) {
-      playCount += 1
-      played = true
       run = controller.play(newSlot)
+      if (run && typeof run.then === "function") {
+        run.then((resolved) => {
+          if (resolved) {
+            playCount += 1
+            if (typeof resolved.onDone === "function") {
+              resolved.onDone(() => onRunStateChange?.())
+            }
+            onRunStateChange?.()
+          }
+        })
+      } else if (run) {
+        playCount += 1
+        played = true
+        if (typeof run.onDone === "function") {
+          run.onDone(() => onRunStateChange?.())
+        }
+      }
     }
 
     onSelect?.({ id: tabId, previousId, source, played, run })
@@ -444,7 +460,11 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
     if (scrubReadout) scrubReadout.textContent = "0 ms"
     state.scrubMs = 0
     if (play && state.mode !== "before") {
-      return specimenController.play(specimenSlot)
+      const specimenRun = specimenController.play(specimenSlot)
+      if (specimenRun && typeof specimenRun.onDone === "function") {
+        specimenRun.onDone(() => updateTelemetry())
+      }
+      return specimenRun
     }
     return null
   }
@@ -454,7 +474,7 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
   const railNodes = collectNavNodes(doc.querySelector('[data-testid="left-rail"]'))
   const railStaticNodes = collectNavNodes(doc.querySelector('[data-testid="left-rail-static"]'))
 
-  const onHostSelect = (sourceName, counterpartStatic, counterpartAnimated) => ({
+  const onHostSelect = (sourceName, counterpartStatic) => ({
     id,
     source,
     played,
@@ -464,9 +484,6 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
       syncing = true
       try {
         counterpartStatic?.restore(id)
-        if (counterpartAnimated && state.mode === "compare") {
-          counterpartAnimated.select(id, { animate: source === "click", source })
-        }
         mountSpecimen(id, { play: source === "click" && played })
       } finally {
         syncing = false
@@ -482,7 +499,8 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
     initialBadge: state.badge,
     staticComparison: state.mode === "before",
     controllerOptions: { playbackRate: state.rate },
-    onSelect: (evt) => onHostSelect("Bottom dock", dockStatic, null)(evt),
+    onSelect: (evt) => onHostSelect("Bottom dock", dockStatic)(evt),
+    onRunStateChange: updateTelemetry,
   })
 
   const dockStatic = createNavSelectionHost({
@@ -495,8 +513,8 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
       if (!syncing && evt.source === "click") {
         syncing = true
         try {
-          dock.select(evt.id, { animate: state.mode !== "before", source: "click" })
-          mountSpecimen(evt.id, { play: state.mode !== "before" })
+          const res = dock.select(evt.id, { animate: state.mode !== "before", source: "click" })
+          mountSpecimen(evt.id, { play: Boolean(res?.played) })
         } finally {
           syncing = false
         }
@@ -512,7 +530,8 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
     initialBadge: state.badge,
     staticComparison: state.mode === "before",
     controllerOptions: { playbackRate: state.rate },
-    onSelect: (evt) => onHostSelect("Left rail", railStatic, null)(evt),
+    onSelect: (evt) => onHostSelect("Left rail", railStatic)(evt),
+    onRunStateChange: updateTelemetry,
   })
 
   const railStatic = createNavSelectionHost({
@@ -525,8 +544,8 @@ export async function mountNavDemoPage(doc = document, { icons: injectedIcons = 
       if (!syncing && evt.source === "click") {
         syncing = true
         try {
-          rail.select(evt.id, { animate: state.mode !== "before", source: "click" })
-          mountSpecimen(evt.id, { play: state.mode !== "before" })
+          const res = rail.select(evt.id, { animate: state.mode !== "before", source: "click" })
+          mountSpecimen(evt.id, { play: Boolean(res?.played) })
         } finally {
           syncing = false
         }

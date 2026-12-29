@@ -137,7 +137,7 @@ Open:
 | `open-icons` | `bin/open-icons.mjs` | Package CLI (`open-icons find`, `open-icons sprite`). |
 | `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |
 | `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |
-| `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (33 files) for drawing and animating glyphs. |
+| `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (34 files) for drawing and animating glyphs. |
 | `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |
 | `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |
 | `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |
