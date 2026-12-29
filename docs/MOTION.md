@@ -40,6 +40,55 @@ export function MenuButton() {
 `bind()` returns its own clean-up function, so the effect needs nothing more. A click during the story ends the story and
 shows the new icon in the next frame.
 
+## Example: play once when a tab is selected
+
+Your app owns the selected state. The story starts after the right icon is in place, so a story that does not start changes
+nothing. Bind each slot once with `hover: false`, which adds no pointer listeners:
+
+```js
+import { createMotionController } from "@phil8-li/open-icon-library/motion"
+
+// tabs: { id: { button, slot, story, outline, filled } }, the last two are SVG strings
+export function createTabs(tabs, first) {
+  const motion = createMotionController({ stories: Object.fromEntries(Object.entries(tabs).map(([id, tab]) => [id, tab.story])) })
+  let current = null
+
+  function select(id, { play = false } = {}) {
+    if (id === current) return
+    const old = tabs[current]
+    if (old) {
+      motion.stop(old.slot)
+      old.slot.innerHTML = old.outline
+      old.button.removeAttribute("aria-current")
+    }
+    current = id
+    const next = tabs[id]
+    next.slot.innerHTML = next.filled
+    next.button.setAttribute("aria-current", "page")
+    if (play) motion.play(next.slot)
+  }
+
+  for (const [id, { button, slot, outline }] of Object.entries(tabs)) {
+    slot.innerHTML = outline
+    motion.bind(button, slot, id, { hover: false })
+    button.addEventListener("click", () => select(id, { play: true }))
+  }
+  select(first)
+  return { select, dispose: () => motion.dispose() }
+}
+```
+
+- Stop the old icon first, then change both icons, then play. Do it in one task, so that no frame shows two selected tabs.
+- Call `select(id)` without `play` when you load a page or restore a route. Focus, a new badge count and a click on the
+  selected tab start nothing.
+- A native `<button>` gives one `click` for a pointer, Enter and Space. Add no key handler.
+- Put a badge beside the slot, not in it. The slot has only the icon.
+- `play()` gives `null` with reduced motion or a hidden tab. The selected icon is already there. A `stop()` also drops a story that
+  is still loading, so a late file cannot start on a tab that is no longer selected.
+
+The package has no stories of its own. The players and stories of the website (`site/engine/`, `playSlot`) are not in the package.
+[The animation skill](../skills/open-icon-animation/references/selection-motion.md) has four stories for this moment.
+
 ## Who owns which node
 
 | Node | Owner | What the runtime does with it |
