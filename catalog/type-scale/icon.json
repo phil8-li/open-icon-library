@@ -1,0 +1,20 @@
+{
+  "set": "foundation",
+  "aliases": ["TypeScaleIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Typography",
+    "category": "foundation",
+    "actions": ["format text", "change font", "resize text"],
+    "objects": ["font", "typography", "typeface", "letters", "aa", "heading", "text size", "style"],
+    "intents": ["change font size", "typography settings", "pick typeface"],
+    "label": "Typography",
+    "avoid": [
+      { "when": "adjust interface caption or UI label size", "use": "ui-text-scale" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 16
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Hand"],
+  "source": "authored",
+  "meaning": {
+    "title": "Hand",
+    "category": "communication",
+    "actions": ["pan", "grab", "stop", "raise hand", "wave", "hold", "pause", "greet"],
+    "objects": ["palm", "gesture", "cursor", "hello", "manual"],
+    "states": ["waiting", "manual"],
+    "intents": ["pan canvas", "raise hand in meeting", "hold or stop"],
+    "label": "Pan or raise hand",
+    "avoid": [
+      { "when": "move an element with directional arrows", "use": "move" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

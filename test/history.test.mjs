@@ -29,6 +29,10 @@ function copyRepo(label, { includeGit = false, includeAeo = false, includeInvent
     "sprite.mjs",
     "svg",
     "scripts",
+    "catalog",
+    "semantics.json",
+    "site/catalog-meta.mjs",
+    "site/engine",
   ]
   if (includeInventory) {
     items.push("create-icon.mjs", "stroke.mjs")
@@ -160,7 +164,7 @@ test("build-history enforces closed releases, new versions, deprecations/removal
 test("a deprecation is checked before its release closes, and find and the React types show it", () => {
   const dir = copyRepo("deprecate", { includeGit: false, includeInventory: true })
   try {
-    for (const file of ["bin", "search.mjs", "semantics.json", "inventory.json"]) cpSync(join(ROOT, file), join(dir, file), { recursive: true })
+    for (const file of ["bin", "search.mjs", "inventory.json"]) cpSync(join(ROOT, file), join(dir, file), { recursive: true })
     const path = join(dir, "history.json")
     const clean = readFileSync(path, "utf8")
     const deprecate = (deprecated) => {
@@ -225,13 +229,12 @@ test("a deprecation is checked before its release closes, and find and the React
 test("sync-assets Lucide guard catches committed redraws in a 1-commit clone and supports --modified and --authored", () => {
   const dir = copyRepo("lucide", { includeGit: true })
   try {
-    const file = join(dir, "svg/compass.svg")
     const catalogPath = join(dir, "icons.json")
-    const oldSvg = readFileSync(file, "utf8").trim()
+    const oldSvg = readFileSync(join(dir, "svg/compass.svg"), "utf8").trim()
     const nextSvg = oldSvg.replace('r="10"', 'r="9"')
     assert.notEqual(nextSvg, oldSvg)
 
-    writeFileSync(file, nextSvg + "\n")
+    for (const file of ["catalog/compass/icon.svg", "svg/compass.svg"]) writeFileSync(join(dir, file), nextSvg + "\n")
     writeFileSync(catalogPath, readFileSync(catalogPath, "utf8").replace(JSON.stringify(oldSvg), JSON.stringify(nextSvg)))
     execFileSync("git", ["add", "-A"], { cwd: dir })
     execFileSync(
@@ -269,10 +272,9 @@ test("two clean rebuilds without git or prior generated outputs give identical b
   const dir = copyRepo("repro", { includeGit: false })
   try {
     const cleanBuild = () => {
-      rmSync(join(dir, "sprite.svg"), { force: true })
-      rmSync(join(dir, "react.mjs"), { force: true })
-      rmSync(join(dir, "react.d.mts"), { force: true })
-      rmSync(join(dir, "icons"), { recursive: true, force: true })
+      for (const file of ["svg", "icons", "icons.json", "semantics.json", "site/engine/stories", "sprite.svg", "react.mjs", "react.d.mts"]) {
+        rmSync(join(dir, file), { recursive: true, force: true })
+      }
       const s = runNode(["scripts/sync-assets.mjs"], dir)
       assert.equal(s.ok, true, s.out)
       const h = runNode(["scripts/build-history.mjs"], dir)
@@ -297,7 +299,7 @@ test("two clean rebuilds without git or prior generated outputs give identical b
 test("sync-assets preserves upstream.changes after a release closes and merges later --modified parts", () => {
   const dir = copyRepo("preserve-changes", { includeGit: false })
   try {
-    const file = join(dir, "svg/compass.svg")
+    const file = join(dir, "catalog/compass/icon.svg")
     const catalogPath = join(dir, "icons.json")
     const pkgPath = join(dir, "package.json")
 
@@ -315,7 +317,7 @@ test("sync-assets preserves upstream.changes after a release closes and merges l
     // Later compact modification in 0.3.0 must merge into ["primary", "compact"] rather than overwrite
     const pkg = JSON.parse(readFileSync(pkgPath, "utf8"))
     writeFileSync(pkgPath, JSON.stringify({ ...pkg, version: "0.3.0" }, null, 2) + "\n")
-    writeFileSync(join(dir, "svg/compact/compass.svg"), readFileSync(file, "utf8"))
+    writeFileSync(join(dir, "catalog/compass/icon-16.svg"), readFileSync(file, "utf8"))
     assert.equal(runNode(["scripts/sync-assets.mjs", "--modified", "compass"], dir).ok, true)
     const afterCompact = JSON.parse(readFileSync(catalogPath, "utf8")).find((i) => i.name === "compass")
     assert.deepEqual(afterCompact.upstream.changes, ["primary", "compact"])
@@ -327,7 +329,7 @@ test("sync-assets preserves upstream.changes after a release closes and merges l
 test("rolling back a 16 px compact master succeeds and records <name>@16 in removed", () => {
   const dir = copyRepo("compact-rollback", { includeGit: false, includeInventory: true })
   try {
-    rmSync(join(dir, "svg/compact/thumbs-up.svg"))
+    rmSync(join(dir, "catalog/thumbs-up/icon-16.svg"))
     const syncRes = runNode(["scripts/sync-assets.mjs"], dir)
     assert.equal(syncRes.ok, true, syncRes.out)
     const invRes = runNode(["scripts/build-inventory.mjs"], dir)
@@ -341,7 +343,7 @@ test("rolling back a 16 px compact master succeeds and records <name>@16 in remo
     // An adjusted Lucide drawing without its 16 px master no longer records a change of that master
     const gauge = () => JSON.parse(readFileSync(join(dir, "icons.json"), "utf8")).find((i) => i.name === "gauge")
     assert.deepEqual(gauge().upstream.changes, ["primary", "compact"])
-    rmSync(join(dir, "svg/compact/gauge.svg"))
+    rmSync(join(dir, "catalog/gauge/icon-16.svg"))
     assert.equal(runNode(["scripts/sync-assets.mjs"], dir).ok, true)
     assert.deepEqual(gauge().upstream.changes, ["primary"])
 

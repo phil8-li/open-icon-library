@@ -34,7 +34,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 43,718 B for `export *` (2.43%, measured with esbuild 0.28.1, `react` external).
 - **Package archive:** 574 files (161.4 kB packed, 781.3 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 236 tests across 19 files (`npm test`).
+- **Tests:** 243 tests across 20 files (`npm test`).
 
 ## Motion stories, directions, and agent skills (repository-only)
 
@@ -283,7 +283,7 @@ Open:
 | `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |
 | `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |
 | `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (34 files) for drawing and animating glyphs. |
-| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |
+| `scripts/sync-assets.mjs` | Repository only | Regenerates `svg/`, `icons.json`, `semantics.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*` and the stories from the records in `catalog/`. |
 | `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |
 | `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |
 
@@ -293,7 +293,7 @@ Open:
 - Do **not** substitute `npm install @phil8-li/open-icon-library` (returns 404 on the npm registry).
 - Do **not** guess missing React export names; check `node_modules/@phil8-li/open-icon-library/react.d.mts` or `icons.json`.
 - If `npm test` fails with `ERR_MODULE_NOT_FOUND` for `react` or `esbuild`, run `npm ci` first (both are in `devDependencies`).
-- If `scripts/sync-assets.mjs --check` fails after editing `svg/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).
+- If `scripts/sync-assets.mjs --check` fails after editing `catalog/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).
 - If `tools/aeo-gen.mjs --check` fails after editing `tools/entity.json`, `icons.json`, or `index.html`, run `node tools/aeo-gen.mjs`.
 
 ## Related links
@@ -427,4 +427,4 @@ Under skills/, the repository ships 6 MIT-licensed skill directories (34 files t
 
 ### How do I contribute a new icon or verify the repository locally?
 
-Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.
+Clone the repository, add or edit one folder under catalog/ (icon.json, icon.svg, story.mjs and an optional icon-16.svg), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.

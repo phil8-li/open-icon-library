@@ -1,0 +1,27 @@
+{
+  "set": "lucide",
+  "aliases": ["PaperPlaneFilledIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "send",
+    "version": "1.22.0",
+    "changes": ["primary"]
+  },
+  "rtl": true,
+  "meaning": {
+    "title": "Send filled",
+    "category": "communication",
+    "actions": ["send", "submit", "dispatch", "deliver", "post"],
+    "objects": ["message", "airplane", "aeroplane", "prompt"],
+    "states": ["active", "ready", "solid", "sent", "delivered", "submitted"],
+    "intents": ["active send button", "send chat message"],
+    "label": "Send",
+    "variants": {
+      "outline": "paper-plane"
+    }
+  },
+  "story": {
+    "group": "directional",
+    "order": 24
+  }
+}

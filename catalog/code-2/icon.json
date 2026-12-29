@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["Code2"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "code-xml",
+    "version": "1.22.0",
+    "sha256": "cd6c36ece1f9214aecaee87a9b09595cdb985f00bab8beb0136ad065ee811bac"
+  },
+  "meaning": {
+    "title": "Code",
+    "category": "tools",
+    "actions": ["develop", "program", "embed", "inspect", "script", "format"],
+    "objects": ["brackets", "html", "xml", "syntax", "developer", "programming", "snippet", "markup", "api", "source"],
+    "intents": ["view source code", "insert code snippet", "developer mode", "embed html"],
+    "label": "Code",
+    "avoid": [
+      { "when": "open a source code file document", "use": "file-code-2" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 3
+  }
+}

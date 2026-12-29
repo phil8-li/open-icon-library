@@ -1,0 +1,26 @@
+{
+  "set": "core",
+  "aliases": ["PaperPlaneIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Send",
+    "category": "communication",
+    "actions": ["send", "submit", "dispatch", "deliver", "publish", "post", "broadcast", "fly"],
+    "objects": ["message", "airplane", "aeroplane", "telegram", "reply", "direct message", "paper airplane", "outbox", "courier"],
+    "states": ["sent", "delivered", "dispatched", "submitted"],
+    "intents": ["send message", "submit chat prompt", "deliver email"],
+    "label": "Send",
+    "avoid": [
+      { "when": "open a share sheet or export link", "use": "share" },
+      { "when": "open email inbox", "use": "mail" }
+    ],
+    "variants": {
+      "filled": "paper-plane-filled"
+    }
+  },
+  "story": {
+    "group": "directional",
+    "order": 16
+  }
+}

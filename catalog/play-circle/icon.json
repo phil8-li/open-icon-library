@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["PlayCircle"],
+  "source": "authored",
+  "meaning": {
+    "title": "Play button",
+    "category": "tools",
+    "actions": ["watch", "stream", "preview", "start video", "run"],
+    "objects": ["video", "tutorial", "demo", "player", "media", "podcast", "trailer"],
+    "states": ["playable", "playing", "ready"],
+    "intents": ["watch demo video", "play tutorial", "start media player"],
+    "label": "Play video",
+    "avoid": [
+      { "when": "place a compact play icon inside a toolbar", "use": "play" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

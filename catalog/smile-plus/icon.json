@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["SmilePlus"],
+  "source": "authored",
+  "meaning": {
+    "title": "Add reaction",
+    "category": "communication",
+    "actions": ["react", "add emoji", "respond"],
+    "objects": ["reaction", "emoji", "face", "emoticon"],
+    "intents": ["add emoji reaction", "react to message"],
+    "label": "Add reaction",
+    "avoid": [
+      { "when": "show a plain smiley face", "use": "smile" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

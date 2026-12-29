@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Rows3"],
+  "source": "authored",
+  "meaning": {
+    "title": "Rows",
+    "category": "layout",
+    "actions": ["switch to list", "stack horizontally", "view rows"],
+    "objects": ["list", "lines", "bars", "horizontal", "table rows", "feed", "stack"],
+    "intents": ["switch to list view", "show horizontal rows"],
+    "label": "List view",
+    "avoid": [
+      { "when": "open the main site navigation menu", "use": "menu" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 23
+  }
+}

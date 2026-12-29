@@ -1,0 +1,18 @@
+{
+  "set": "product",
+  "aliases": ["WorkspaceFolderIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Workspace folder",
+    "category": "files",
+    "actions": ["open workspace", "manage project"],
+    "objects": ["directory", "project", "files", "repository", "collection"],
+    "intents": ["open project workspace", "browse workspace folder"],
+    "label": "Workspace folder",
+    "sameAs": "folder"
+  },
+  "story": {
+    "group": "containers",
+    "order": 27
+  }
+}

@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// Regenerates the derived glyph assets from the SVG sources so a redraw is a
-// one-file edit followed by `node scripts/sync-assets.mjs`.
+// Generates every file that comes from the icon records in catalog/, so that a new or changed icon is an edit of one
+// folder, followed by `node scripts/sync-assets.mjs`.
 //
-//   svg/<name>.svg          -> icons.json `svg`, sprite.svg symbol
-//   svg/compact/<name>.svg  -> icons.json `compactSvg`
+//   catalog/<id>/  -> svg/, svg/compact/, icons.json, semantics.json, site/engine/stories/, the categories of
+//                     site/catalog-meta.mjs (see build-from-records.mjs)
+//                  -> sprite.svg, icons/*.mjs, icons/*.d.mts, react.mjs, react.d.mts, `source` in coverage.json
 //
-//   icons.json aliases/rtl -> icons/*.mjs, icons/*.d.mts, react.mjs, react.d.mts
-//
-// The catalog controls both sprite and React export order.
+// The order of the ids controls both sprite and React export order.
 //
 // Options
 //   --check                 exit 1 (writing nothing) when any derived file is stale
@@ -16,15 +15,17 @@
 //                           `upstream` block and flip the coverage.json source.
 //   --modified a,b,...      keep Lucide attribution on adjusted drawings and
 //                           record `upstream.changes` ("primary" and/or "compact").
+//   Both options change catalog/<id>/icon.json.
 //
-// Guard: a glyph whose catalog source is still "lucide" may not change shape
+// Guard: a glyph whose record still says "lucide" may not change shape
 // relative to the last closed release in history.json unless it is listed in
 // --authored or --modified (or already declares the changed part in upstream.changes).
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { SPRITE_ROOT, spriteSymbol } from "../sprite.mjs"
+import { iconRow, readRecords, renderSources, writeRecordJson } from "./build-from-records.mjs"
 import { deprecatedIcons, drawingDigest, lastClosedRelease } from "./build-history.mjs"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
@@ -110,35 +111,22 @@ function reactMaster(svg) {
 
 // ---------------------------------------------------------------- sources
 
-const icons = JSON.parse(read("icons.json"))
-const coverage = JSON.parse(read("coverage.json"))
-const names = new Set(icons.map(icon => icon.name))
-if (names.size !== icons.length) fail("duplicate glyph name")
-const exports = new Set()
-for (const { name, aliases, rtl } of icons) {
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) fail(`invalid glyph name: ${name}`)
-  if (!aliases.length) fail(`${name}: expected at least one React alias`)
-  if (rtl !== undefined && rtl !== true) fail(`${name}: rtl must be true or omitted`)
-  for (const alias of aliases) {
-    if (!/^[A-Z][A-Za-z0-9]*$/.test(alias) || exports.has(alias)) fail(`${name}: invalid or duplicate export ${alias}`)
-    exports.add(alias)
-  }
+let catalog
+try {
+  catalog = readRecords(root)
+} catch (error) {
+  fail(error.message.replaceAll("\n", "\nsync-assets: "))
 }
-
-const sources = readdirSync(path("svg")).filter(file => file.endsWith(".svg")).map(file => file.slice(0, -4))
-for (const name of sources) if (!names.has(name)) fail(`svg/${name}.svg has no icons.json entry (add name, set, aliases, source first)`)
-const compactSources = existsSync(path("svg/compact"))
-  ? readdirSync(path("svg/compact")).filter(file => file.endsWith(".svg")).map(file => file.slice(0, -4))
-  : []
-for (const name of compactSources) if (!names.has(name)) fail(`svg/compact/${name}.svg has no icons.json entry`)
+const { records } = catalog
+const names = new Set(records.map((record) => record.id))
+const coverage = JSON.parse(read("coverage.json"))
 
 for (const name of authored) {
   if (modified.has(name)) fail(`${name}: cannot pass in both --authored and --modified`)
-  const icon = icons.find(entry => entry.name === name)
-  if (!icon) fail(`--authored ${name}: unknown glyph`)
+  if (!names.has(name)) fail(`--authored ${name}: unknown glyph`)
 }
 for (const name of modified) {
-  const icon = icons.find(entry => entry.name === name)
+  const icon = records.find(entry => entry.id === name)
   if (!icon) fail(`--modified ${name}: unknown glyph`)
   if (icon.source !== "lucide") fail(`--modified ${name}: only Lucide glyphs can record upstream.changes`)
 }
@@ -155,17 +143,13 @@ try {
   fail(error.message)
 }
 
-// ---------------------------------------------------------------- icons.json + coverage.json
+// ---------------------------------------------------------------- credit
 
-for (const icon of icons) {
-  const file = `svg/${icon.name}.svg`
-  if (!existsSync(path(file))) fail(`${icon.name}: missing ${file}`)
-  icon.svg = read(file).trim()
-  const compactFile = `svg/compact/${icon.name}.svg`
-  if (existsSync(path(compactFile))) icon.compactSvg = read(compactFile).trim()
-  else delete icon.compactSvg
-
-  if (authored.has(icon.name) && icon.source === "lucide") {
+const credit = (record) => JSON.stringify([record.set, record.source, record.upstream])
+const edited = []
+for (const icon of records) {
+  const before = credit(icon)
+  if (authored.has(icon.id) && icon.source === "lucide") {
     icon.source = "authored"
     if (icon.set === "lucide") icon.set = "core"
     delete icon.upstream
@@ -178,9 +162,9 @@ for (const icon of icons) {
   }
 
   if (icon.source === "lucide" && closed) {
-    const closedPrimary = closed.state.get(icon.name)
+    const closedPrimary = closed.state.get(icon.id)
     if (closedPrimary !== undefined) {
-      const closedCompact = closed.state.get(`${icon.name}@16`)
+      const closedCompact = closed.state.get(`${icon.id}@16`)
       const currentPrimary = drawingDigest(icon.svg)
       const currentCompact = icon.compactSvg ? drawingDigest(icon.compactSvg) : undefined
       const changedParts = []
@@ -188,9 +172,9 @@ for (const icon of icons) {
       if (currentCompact !== undefined && currentCompact !== closedCompact) changedParts.push("compact")
 
       if (changedParts.length > 0) {
-        if (modified.has(icon.name) && !check) {
+        if (modified.has(icon.id) && !check) {
           if (!icon.upstream || typeof icon.upstream !== "object") {
-            fail(`${icon.name}: missing upstream metadata for --modified`)
+            fail(`${icon.id}: missing upstream metadata for --modified`)
           }
           const prev = Array.isArray(icon.upstream.changes) ? icon.upstream.changes : []
           icon.upstream.changes = ["primary", "compact"].filter(
@@ -201,15 +185,20 @@ for (const icon of icons) {
           const missing = changedParts.filter((part) => !declared.includes(part))
           if (missing.length > 0) {
             fail(
-              `${icon.name} is a Lucide drawing whose ${missing.join(" and ")} changed since ${closed.release.version}; ` +
-              `pass --authored ${icon.name} to re-attribute or --modified ${icon.name} to record upstream.changes`,
+              `${icon.id} is a Lucide drawing whose ${missing.join(" and ")} changed since ${closed.release.version}; ` +
+              `pass --authored ${icon.id} to re-attribute or --modified ${icon.id} to record upstream.changes`,
             )
           }
         }
       }
     }
   }
+
+  if (credit(icon) !== before) edited.push(icon)
 }
+if (check && edited.length) fail(`${edited.map((icon) => `catalog/${icon.id}/icon.json`).join(", ")}: the credit does not fit the drawings (run node scripts/sync-assets.mjs)`)
+const sources = renderSources(catalog, { catalogMeta: read("site/catalog-meta.mjs") })
+const icons = records.map(iconRow)
 const sourceByName = new Map(icons.map(icon => [icon.name, icon.source]))
 for (const row of coverage) {
   if (row.asset) {
@@ -233,9 +222,9 @@ const generated = "// Generated by scripts/sync-assets.mjs.\n"
 const modules = {}
 const barrel = []
 for (const { name, svg, compactSvg, aliases, rtl } of icons) {
-  const master = reactMaster(parseSvg(svg, `svg/${name}.svg`))
+  const master = reactMaster(parseSvg(svg, `catalog/${name}/icon.svg`))
   const drawing = [master]
-  if (compactSvg) drawing.push(reactMaster(parseSvg(compactSvg, `svg/compact/${name}.svg`)))
+  if (compactSvg) drawing.push(reactMaster(parseSvg(compactSvg, `catalog/${name}/icon-16.svg`)))
   const data = JSON.stringify(drawing)
 
   // Select at generation time so a flat icon doesn't pull in the general renderer.
@@ -272,24 +261,55 @@ export type LucideIcon = ForwardRefExoticComponent<IconProps & RefAttributes<SVG
 // ---------------------------------------------------------------- write
 
 const outputs = {
-  "icons.json": JSON.stringify(icons, null, 2) + "\n",
+  ...Object.fromEntries([...sources].map(([file, { text }]) => [file, text])),
   "coverage.json": JSON.stringify(coverage, null, 2) + "\n",
   "sprite.svg": sprite,
   "react.mjs": generated + barrel.join(""),
   "react.d.mts": declarations,
   ...modules,
 }
-if (existsSync(path("icons"))) {
-  for (const file of readdirSync(path("icons"))) {
-    if (!modules[`icons/${file}`]) fail(`unexpected file icons/${file}; remove stale modules before publishing`)
-  }
+
+// Files of an icon that has no record any more. Delete only what this script wrote: a drawing that is not in the last
+// icons.json is new work in the wrong place.
+const last = new Map()
+try {
+  for (const { name, svg, compactSvg } of JSON.parse(read("icons.json"))) last.set(`svg/${name}.svg`, svg).set(`svg/compact/${name}.svg`, compactSvg)
+} catch {
+  // A missing or broken icons.json: then every such drawing counts as new work.
 }
+const orphans = ["svg", "svg/compact", "icons"].flatMap((dir) => existsSync(path(dir))
+  ? readdirSync(path(dir), { withFileTypes: true }).filter((entry) => entry.isFile() && !entry.name.startsWith(".")).map((entry) => `${dir}/${entry.name}`)
+  : []).filter((file) => !Object.hasOwn(outputs, file))
+for (const file of orphans) {
+  const ours = file.startsWith("icons/") ? read(file).startsWith(generated) : read(file).trim() === last.get(file)
+  if (ours) continue
+  if (!file.endsWith(".svg")) fail(`unexpected file ${file}; remove stale modules before publishing`)
+  const id = file.split("/").at(-1).slice(0, -4)
+  fail(`${file} has no record. Move it to catalog/${id}/${file.startsWith("svg/compact/") ? "icon-16.svg" : "icon.svg"}; CONTRIBUTING.md shows the other files of a record`)
+}
+
 const stale = Object.entries(outputs).filter(([file, text]) => !existsSync(path(file)) || read(file) !== text).map(([file]) => file)
 if (check) {
-  if (stale.length) fail(`stale: ${stale.join(", ")} (run node scripts/sync-assets.mjs)`)
+  const reasons = [
+    ...stale.map((file) => sources.has(file) ? `${file} differs from ${sources.get(file).from}` : file),
+    ...orphans.map((file) => `${file} has no record`),
+  ]
+  if (reasons.length) fail(`stale: ${reasons.join(", ")} (edit catalog/, then run node scripts/sync-assets.mjs)`)
   console.log("sync-assets: all derived assets are up to date")
 } else {
-  mkdirSync(path("icons"), { recursive: true })
-  for (const file of stale) writeFileSync(path(file), outputs[file])
-  console.log(stale.length ? `sync-assets: updated ${stale.join(", ")}` : "sync-assets: no changes")
+  // Do not overwrite work: a drawing that differs from its record and from the last icons.json was edited by hand.
+  const byHand = stale.filter((file) => file.startsWith("svg/") && existsSync(path(file)) && read(file).trim() !== last.get(file))
+  if (byHand.length) fail(byHand.map((file) => `${file} was edited by hand. Move the edit to ${sources.get(file).from}, or delete ${file} to drop it`).join("\nsync-assets: "))
+  for (const icon of edited) writeRecordJson(root, icon)
+  for (const file of stale) {
+    mkdirSync(dirname(path(file)), { recursive: true })
+    writeFileSync(path(file), outputs[file])
+  }
+  for (const file of orphans) rmSync(path(file))
+  const changes = [
+    ...(edited.length ? [`edited ${edited.map((icon) => `catalog/${icon.id}/icon.json`).join(", ")}`] : []),
+    ...(stale.length ? [`updated ${stale.join(", ")}`] : []),
+    ...(orphans.length ? [`removed ${orphans.join(", ")}`] : []),
+  ]
+  console.log(`sync-assets: ${changes.join("; ") || "no changes"}`)
 }

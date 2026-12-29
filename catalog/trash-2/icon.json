@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Trash2", "Trash2Icon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Trash",
+    "category": "actions",
+    "actions": ["delete", "remove", "discard", "erase", "destroy", "purge", "wipe", "dispose", "throw away", "get rid", "clear", "drop"],
+    "objects": ["bin", "garbage", "rubbish", "wastebasket", "trashcan", "recycle bin", "dump", "dustbin", "trash bin", "waste", "can"],
+    "states": ["deleted"],
+    "intents": ["delete permanently", "move to trash", "remove item forever", "get rid of item"],
+    "label": "Delete",
+    "avoid": [
+      { "when": "close a dialog or dismiss a notice", "use": "x" },
+      { "when": "archive an item to keep it for later", "use": "archive" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 25
+  }
+}

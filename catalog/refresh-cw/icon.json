@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["RefreshCw"],
+  "source": "authored",
+  "meaning": {
+    "title": "Refresh",
+    "category": "actions",
+    "actions": ["reload", "sync", "synchronise", "synchronize", "retry", "try again", "update", "renew", "fetch again"],
+    "objects": ["cycle", "loop", "circular arrow", "sync"],
+    "states": ["syncing", "refreshing", "reloading", "updating", "outdated", "stale"],
+    "intents": ["reload page", "refresh data", "sync now", "retry failed request", "try again"],
+    "label": "Refresh",
+    "avoid": [
+      { "when": "undo the last edit or revert", "use": "rotate-ccw" },
+      { "when": "indicate background loading in progress", "use": "loader-circle" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

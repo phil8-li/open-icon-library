@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["BrainCircuitIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "brain-circuit",
+    "version": "1.22.0"
+  },
+  "meaning": {
+    "title": "AI brain",
+    "category": "tools",
+    "actions": ["reason", "think", "train", "infer", "process"],
+    "objects": ["ai", "intelligence", "machine learning", "neural", "model", "memory", "cognition", "smart"],
+    "intents": ["configure ai model", "show deep reasoning", "machine learning settings"],
+    "label": "AI intelligence",
+    "avoid": [
+      { "when": "show a chatbot or assistant", "use": "bot" },
+      { "when": "highlight a smart suggestion or ai magic", "use": "sparkles" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 3
+  }
+}

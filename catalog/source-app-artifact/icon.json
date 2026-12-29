@@ -1,0 +1,18 @@
+{
+  "set": "product",
+  "aliases": ["SourceAppArtifactIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Generated artifact",
+    "category": "files",
+    "actions": ["generate", "preview output", "open deliverable"],
+    "objects": ["document", "file", "sparkle", "deliverable", "ai output", "report", "build"],
+    "states": ["generated"],
+    "intents": ["open generated artifact", "view ai document output"],
+    "label": "Artifact"
+  },
+  "story": {
+    "group": "signals",
+    "order": 30
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Copy", "CopyIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Copy",
+    "category": "files",
+    "actions": ["duplicate", "clone", "replicate", "yank", "copy to clipboard"],
+    "objects": ["sheets", "pages", "clipboard", "duplicate", "twin"],
+    "intents": ["copy text to clipboard", "copy to clipboard", "duplicate this item", "clone entry"],
+    "label": "Copy",
+    "avoid": [
+      { "when": "confirm that text was copied", "use": "clipboard-check" },
+      { "when": "manage stacked design layers", "use": "layers-3" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 5
+  }
+}

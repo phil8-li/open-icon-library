@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["History"],
+  "source": "authored",
+  "meaning": {
+    "title": "History",
+    "category": "tools",
+    "actions": ["review past", "restore version", "audit", "rewind", "browse recent"],
+    "objects": ["changelog", "revisions", "activity", "log", "timeline", "past", "versions", "backups", "clock"],
+    "states": ["previous", "recent"],
+    "intents": ["view version history", "check activity log", "restore earlier version"],
+    "label": "History",
+    "avoid": [
+      { "when": "undo the single most recent edit", "use": "rotate-ccw" },
+      { "when": "show current time or duration", "use": "clock" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

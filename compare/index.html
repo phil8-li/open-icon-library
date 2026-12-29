@@ -268,7 +268,7 @@
           "name": "How do I contribute a new icon or verify the repository locally?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs."
+            "text": "Clone the repository, add or edit one folder under catalog/ (icon.json, icon.svg, story.mjs and an optional icon-16.svg), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs."
           }
         }
       ]
@@ -649,7 +649,7 @@
     </article>
     <article class="qa-item">
       <h3>How do I contribute a new icon or verify the repository locally?</h3>
-      <p class="qa-a">Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored &lt;name&gt; to re-attribute or --modified &lt;name&gt; to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.</p>
+      <p class="qa-a">Clone the repository, add or edit one folder under catalog/ (icon.json, icon.svg, story.mjs and an optional icon-16.svg), run node scripts/sync-assets.mjs (pass --authored &lt;name&gt; to re-attribute or --modified &lt;name&gt; to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.</p>
     </article>
   </article>
 </main>

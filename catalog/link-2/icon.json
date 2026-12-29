@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Link2", "Link2Icon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Link",
+    "category": "actions",
+    "actions": ["connect", "attach url", "copy url", "bind", "chain", "hyperlink", "reference"],
+    "objects": ["url", "hyperlink", "chain", "permalink", "uri", "web address", "connection", "anchor"],
+    "states": ["linked", "connected"],
+    "intents": ["copy link", "insert hyperlink", "attach url", "connect resources"],
+    "label": "Copy link",
+    "avoid": [
+      { "when": "open a link in a new external browser tab", "use": "external-link" },
+      { "when": "disconnect or unplug an integration", "use": "unplug" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 6
+  }
+}

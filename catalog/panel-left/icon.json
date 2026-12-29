@@ -1,0 +1,25 @@
+{
+  "set": "core",
+  "aliases": ["PanelLeftIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Left sidebar",
+    "category": "layout",
+    "actions": ["toggle sidebar", "open drawer", "dock left"],
+    "objects": ["sidebar", "navigation", "pane", "rail", "drawer", "split"],
+    "states": ["closed", "collapsed"],
+    "intents": ["toggle left sidebar", "show navigation pane"],
+    "label": "Left sidebar",
+    "avoid": [
+      { "when": "toggle the right inspector panel", "use": "panel-right" }
+    ],
+    "variants": {
+      "open": "panel-left-open"
+    }
+  },
+  "story": {
+    "group": "containers",
+    "order": 18
+  }
+}

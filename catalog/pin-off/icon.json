@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["PinOffIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Unpin",
+    "category": "actions",
+    "actions": ["unpin", "detach", "release", "unstick", "remove pin"],
+    "objects": ["pushpin", "thumbtack"],
+    "states": ["unpinned", "detached"],
+    "intents": ["unpin item from top", "remove pinned status"],
+    "label": "Unpin",
+    "variants": {
+      "outline": "pin",
+      "filled": "pin-filled"
+    }
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 10
+  }
+}

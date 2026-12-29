@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["DownloadChevronIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Action chevron",
+    "category": "navigation",
+    "actions": ["open", "step forward", "proceed", "continue"],
+    "objects": ["arrow", "angle", "caret", "next"],
+    "intents": ["open download details", "continue to next view"],
+    "label": "Open",
+    "avoid": [
+      { "when": "download a file to device", "use": "mac-app-download" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 23
+  }
+}

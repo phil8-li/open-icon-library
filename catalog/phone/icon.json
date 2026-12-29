@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Phone"],
+  "source": "authored",
+  "meaning": {
+    "title": "Phone",
+    "category": "communication",
+    "actions": ["call", "dial", "ring", "talk", "contact", "answer"],
+    "objects": ["telephone", "handset", "call", "hotline", "support", "number", "voice", "dialler", "dialer", "landline", "receiver", "dialtone", "ringtone"],
+    "intents": ["make a phone call", "call customer support", "contact number"],
+    "label": "Call",
+    "avoid": [
+      { "when": "represent a mobile phone device or app", "use": "smartphone" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 16
+  }
+}

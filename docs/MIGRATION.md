@@ -53,7 +53,7 @@ In 0.1.0 a click that swaps an icon during its story can remove the whole React 
 
 ## Rollback inside this repository
 
-To take back one 16 px master, delete `svg/compact/<id>.svg`. If the release of `package.json#version` is closed in `history.json`, raise `version` first, because a closed release cannot change. Then run:
+To take back one 16 px master, delete `catalog/<id>/icon-16.svg`. If the release of `package.json#version` is closed in `history.json`, raise `version` first, because a closed release cannot change. Then run:
 
 ```sh
 node scripts/sync-assets.mjs

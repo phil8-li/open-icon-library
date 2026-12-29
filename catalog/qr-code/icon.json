@@ -1,0 +1,17 @@
+{
+  "set": "core",
+  "aliases": ["QrCode", "QrCodeIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "QR code",
+    "category": "layout",
+    "actions": ["scan", "pair", "link device", "share mobile"],
+    "objects": ["barcode", "matrix", "scanner", "ticket", "pass", "mobile link", "checkin"],
+    "intents": ["scan qr code", "pair mobile device", "show digital ticket"],
+    "label": "QR code"
+  },
+  "story": {
+    "group": "signals",
+    "order": 17
+  }
+}

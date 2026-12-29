@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["CircleStop"],
+  "source": "authored",
+  "meaning": {
+    "title": "Stop circle",
+    "category": "status",
+    "actions": ["halt", "abort", "cancel", "terminate", "end", "finish"],
+    "objects": ["square", "media", "playback", "recording", "generation"],
+    "states": ["stopped", "halted", "ended", "aborted", "terminated", "paused"],
+    "intents": ["stop generation", "end recording", "halt running task", "stop playback"],
+    "label": "Stop",
+    "avoid": [
+      { "when": "close a modal or dismiss a banner", "use": "x" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 7
+  }
+}

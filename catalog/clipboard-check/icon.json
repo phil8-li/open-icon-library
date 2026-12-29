@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ClipboardCheckIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Clipboard check",
+    "category": "files",
+    "actions": ["paste", "audit", "verify", "inspect", "confirm copy"],
+    "objects": ["checklist", "form", "survey", "report", "tasks", "confirmation", "badge"],
+    "states": ["copied", "verified", "audited", "confirmed"],
+    "intents": ["copied confirmation", "copied to clipboard", "complete checklist", "run compliance audit"],
+    "label": "Copied",
+    "avoid": [
+      { "when": "copy text to clipboard or duplicate an item", "use": "copy" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 8
+  }
+}

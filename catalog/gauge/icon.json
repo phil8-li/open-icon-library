@@ -1,0 +1,27 @@
+{
+  "set": "lucide",
+  "aliases": ["Gauge"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "circle-gauge",
+    "version": "1.22.0",
+    "sha256": "7f487fc98982a87d1290e0a6494546ca6175f0a52bf05625c17ce8ea6336cd9a",
+    "changes": ["primary", "compact"]
+  },
+  "meaning": {
+    "title": "Gauge",
+    "category": "layout",
+    "actions": ["benchmark", "monitor", "measure", "meter"],
+    "objects": ["speedometer", "dial", "meter", "performance", "speed", "dashboard", "quota", "capacity", "latency", "score", "telemetry"],
+    "states": ["fast", "loaded"],
+    "intents": ["check performance metrics", "view usage quota", "monitor speed"],
+    "label": "Performance",
+    "avoid": [
+      { "when": "compare categories on a bar chart", "use": "bar-chart-3" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 5
+  }
+}

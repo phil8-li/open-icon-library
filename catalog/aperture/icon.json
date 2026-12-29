@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Aperture"],
+  "source": "authored",
+  "meaning": {
+    "title": "Camera",
+    "category": "tools",
+    "actions": ["capture", "photograph", "snap", "shoot", "record"],
+    "objects": ["camera", "lens", "photo", "picture", "shutter", "webcam", "screenshot", "selfie", "photocamera", "snapshot", "digicam"],
+    "intents": ["take a photo", "take picture", "open camera", "capture snapshot", "take screenshot"],
+    "label": "Camera",
+    "avoid": [
+      { "when": "browse existing photos or gallery", "use": "image" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

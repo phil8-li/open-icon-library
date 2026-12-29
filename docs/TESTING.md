@@ -12,6 +12,7 @@ Use Node.js 22, 24 or 26. Run `npm ci` once, then run the commands from the root
 | `npm run test:performance` | `search-eval.mjs --timing`, `check-optics.mjs --timing` | Prints the times. It has no time limit that can fail on a busy machine |
 | `npm run test:stress` | 20,000 story starts and stops | No timer, frame, observer or listener stays |
 | `npm run test:soak` | 400,000 of them | The same for longer. It is a fast loop, not hours of real time |
+| `node tools/bench-records.mjs` | A build of 1,750 icons, 20 times | A catalog of ten times the size builds in less than 10 seconds |
 
 The site has two checks of its own: `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
 
@@ -22,6 +23,7 @@ The downgrade rehearsal needs commit `9165c7a` in your clone. In a shallow clone
 | Area | File |
 | --- | --- |
 | Ids, React names, sprite and SVG say the same | `test/icons.test.mjs`, `test/consistency.test.mjs` |
+| Records: same bytes, one folder for a new icon, wrong records | `test/single-source.test.mjs` |
 | Drawing rules and the rasteriser | `test/optics.test.mjs`, [rules](OPTICS.md) |
 | Props, sizes, line widths, ARIA, mirroring | `test/react-runtime.test.mjs`, `test/hardening.test.mjs`, `test/stroke.test.mjs` |
 | Sprite builder and command | `test/sprite.test.mjs` |

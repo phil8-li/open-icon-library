@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Columns2"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Split layout",
+    "category": "layout",
+    "actions": ["split", "arrange", "divide", "compare"],
+    "objects": ["panes", "bento", "dashboard", "grid", "layout", "sidebar", "split view"],
+    "intents": ["switch to split view", "two column layout", "dashboard grid"],
+    "label": "Split layout",
+    "avoid": [
+      { "when": "show a data spreadsheet table", "use": "table-2" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 4
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Layers3"],
+  "source": "authored",
+  "meaning": {
+    "title": "Stack of layers",
+    "category": "layout",
+    "actions": ["stack", "order", "group", "manage depth"],
+    "objects": ["stack", "depth", "z-index", "elevation", "planes", "levels", "tiers", "architecture", "deck"],
+    "intents": ["open layers panel", "view tech stack", "manage elevation and depth"],
+    "label": "Layers",
+    "avoid": [
+      { "when": "copy or duplicate an item", "use": "copy" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 12
+  }
+}

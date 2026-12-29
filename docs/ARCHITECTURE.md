@@ -7,10 +7,12 @@ How the parts fit, who owns what, and which rules hold the library together. To 
 ```text
 EDITED BY HAND                               GENERATED
 
-svg/<id>.svg ─────────┐
-svg/compact/<id>.svg ─┤                      icons.json (svg, compactSvg), coverage.json (source)
-icons.json (names, ───┼─ sync-assets.mjs ──> sprite.svg
-  aliases, licence)   │                      icons/<id>.mjs, icons/<id>.d.mts
+catalog/<id>/                                svg/<id>.svg, svg/compact/<id>.svg
+  icon.json ──────────┐                      icons.json, semantics.json
+  icon.svg ───────────┤                      site/engine/stories/<group>.mjs
+  icon-16.svg ────────┼─ sync-assets.mjs ──> categories in site/catalog-meta.mjs
+  story.mjs ──────────┤                      sprite.svg, coverage.json (source)
+catalog/_stories/ ────┤                      icons/<id>.mjs, icons/<id>.d.mts
 history.json ─────────┘                      react.mjs, react.d.mts
         │                                          │
         │                                          v
@@ -23,7 +25,7 @@ icons.json ──────(the caller passes it in)──> sprite.mjs ──>
 tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, llms.txt, compare/, blocks of index.html
 ```
 
-`sync-assets.mjs` reads `history.json` for two reasons: a Lucide drawing that differs from the last closed release needs a decision about its credit, and the React types mark a deprecated icon.
+`sync-assets.mjs` gets the records from `build-from-records.mjs`, which checks them and renders each file in memory. `sync-assets.mjs` compares the result with the disk, and writes only what differs. It reads `history.json` for two reasons: a Lucide drawing that differs from the last closed release needs a decision about its credit, and the React types mark a deprecated icon.
 
 ## Runtime parts
 
@@ -53,11 +55,28 @@ tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, ll
 | I3 host nodes stay | React removes a node that it thinks is still there. In 0.1.0 a story moved that node, and one click could remove the whole React root | `test/motion-host.test.mjs`: 2,000 random sessions against a model of the slot |
 | I4 old names stay | Products pin ids for years | `test/compat.test.mjs` with `test/fixtures/contract-0.1.0.json` |
 | I5 checked drawings | A closed hole at 12 px is easy to miss by eye | `scripts/check-optics.mjs`, `test/optics.test.mjs` |
-| I6 sources only | A build from a fresh clone must give the same bytes | `test/history.test.mjs` builds twice without git and without old output |
+| I6 sources only | A build from a fresh clone must give the same bytes | `test/single-source.test.mjs` builds from the records alone and compares every file. `test/history.test.mjs` builds twice without git and without old output |
 | I7 one owner for a rule | Two copies of a rule differ after some time | `test/integration.test.mjs` compares the parts |
+
+## One icon, one record
+
+| Part of the record | What it becomes |
+| --- | --- |
+| The name of the folder | The id everywhere |
+| `icon.svg`, `icon-16.svg` | `svg/`, `svg/compact/`, the sprite, both drawings of the React component |
+| `set`, `aliases`, `source`, `upstream`, `rtl` | A row of `icons.json`, the React names, the mirror list in `inventory.json` |
+| `meaning` | An entry of `semantics.json` and the category on the site. `rtl` adds `direction` |
+| `story.mjs`, `story.group` | An entry of `site/engine/stories/<group>.mjs`, with the imports that it needs |
+
+- **`story.mjs` is one entry of a bigger file.** Helpers of the group stand in `catalog/_stories/<group>.head.mjs`. A helper from `story-builders.mjs` that the group does not import comes from an `import` line in `story.mjs`. A call of a helper that nobody imports stops the build.
+- **`story.order` keeps the first icons where they were**, so the generated files did not change by a byte when the records came. A new story omits it and lands by id.
+- **What is not in a record:** Chinese words (`packs/zh-CN.mjs`), licence notices, optics exceptions, the concepts of `coverage.json`, and `history.json`, which keeps the past and cannot be made from the present.
+
+[CONTRIBUTING.md](../CONTRIBUTING.md#example-a-new-icon) has a complete record and the list of files that nobody edits any more. `node tools/bench-records.mjs` measures a catalog of 1,750 icons.
 
 ## Decisions
 
+- **A record is a folder, not one big file.** Drawing tools open the SVG, `node --check` reads the story, and two people can add icons without a conflict. The cost is about 550 small files. They stay out of the package, and `.gitattributes` keeps them out of the archive of a commit.
 - **Search takes its data as an argument.** The cost is visible in your bundle, and you can add your own icons. An entry with the data inside would hide 88 kB.
 - **Search ranks by the share of the request that a record covers.** BM25F, the usual formula, stays in `scripts/search-eval.mjs` as a control. It found 99.67% on the tuning set, against 100%.
 - **A language is a pack beside the English search, not a part of it.** Nobody pays for a language that they do not load, and the English results cannot change. The cost is a second function with an object as its answer.

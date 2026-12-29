@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["CornerDownLeft"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "corner-down-left",
+    "version": "1.22.0",
+    "sha256": "524586d0aa59bb7224c5332bf78e8617608c39d8b19625679525f4a5d575a3d1"
+  },
+  "rtl": true,
+  "meaning": {
+    "title": "Enter return",
+    "category": "navigation",
+    "actions": ["enter", "return", "submit", "confirm", "send", "newline"],
+    "objects": ["return key", "carriage return", "enter key", "keyboard"],
+    "intents": ["press enter to submit", "insert line break", "confirm command"],
+    "label": "Submit",
+    "avoid": [
+      { "when": "reply to a message", "use": "corner-up-left" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 9
+  }
+}

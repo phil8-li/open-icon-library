@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["SignInDoorIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Sign in",
+    "category": "navigation",
+    "actions": ["log in", "login", "enter", "authenticate", "join", "access", "connect", "register", "sign up"],
+    "objects": ["doorway", "entrance", "portal", "login", "session", "account"],
+    "states": ["signed out", "logged out", "authenticated"],
+    "intents": ["sign in to account", "log in", "enter workspace"],
+    "label": "Sign in",
+    "avoid": [
+      { "when": "log out or shut down", "use": "power" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 19
+  }
+}

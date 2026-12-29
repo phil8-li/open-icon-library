@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ChevronRight", "ChevronRightIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Chevron right",
+    "category": "navigation",
+    "actions": ["drill in", "next", "open submenu", "paginate forward", "slide right"],
+    "objects": ["forward", "breadcrumb", "angle", "submenu", "pager"],
+    "intents": ["next page", "open nested item", "breadcrumb separator"],
+    "label": "Next",
+    "avoid": [
+      { "when": "show a primary directional arrow", "use": "arrow-right" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 7
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "set": "product",
+  "aliases": ["SourceVisualizationIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Source visualization",
+    "category": "layout",
+    "actions": ["visualise", "visualize", "chart", "plot"],
+    "objects": ["chart", "graph", "bars", "metrics", "analytics", "data"],
+    "intents": ["view data visualization", "open chart source"],
+    "label": "Visualization",
+    "sameAs": "bar-chart-3"
+  },
+  "story": {
+    "group": "drawing",
+    "order": 25
+  }
+}

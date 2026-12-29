@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["HammerIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Hammer",
+    "category": "tools",
+    "actions": ["build", "construct", "compile", "repair", "fix", "craft", "forge", "assemble"],
+    "objects": ["tool", "mallet", "workbench", "builder", "maintenance", "carpentry", "gavel", "sledge", "hardware"],
+    "intents": ["run build", "open developer tools", "repair or fix"],
+    "label": "Build",
+    "avoid": [
+      { "when": "open application preferences or settings", "use": "settings" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

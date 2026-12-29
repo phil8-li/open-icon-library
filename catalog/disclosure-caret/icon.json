@@ -1,0 +1,22 @@
+{
+  "set": "product",
+  "aliases": ["DisclosureCaretIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Disclosure triangle",
+    "category": "navigation",
+    "actions": ["expand", "toggle", "reveal", "unfold", "open tree"],
+    "objects": ["triangle", "tree", "arrow", "accordion", "node", "bullet"],
+    "states": ["collapsed"],
+    "intents": ["expand tree node", "toggle disclosure section"],
+    "label": "Toggle section",
+    "avoid": [
+      { "when": "play audio or video media", "use": "play" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 6
+  }
+}

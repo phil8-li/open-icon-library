@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["MapPin"],
+  "source": "authored",
+  "meaning": {
+    "title": "Location pin",
+    "category": "navigation",
+    "actions": ["locate", "drop pin", "check in", "mark place"],
+    "objects": ["location", "place", "address", "marker", "gps", "destination", "store", "venue", "coordinates", "nearby", "pinpoint", "geotag", "spot", "landmark", "waypoint"],
+    "intents": ["pick a location", "show address on map", "find nearby store"],
+    "label": "Location",
+    "avoid": [
+      { "when": "pin a note or message to the top", "use": "pin" },
+      { "when": "view a full folded map", "use": "map" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 14
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Smile"],
+  "source": "authored",
+  "meaning": {
+    "title": "Emoji",
+    "category": "communication",
+    "actions": ["react", "insert emoji", "express"],
+    "objects": ["emoji", "face", "emoticon", "happy", "reaction", "sentiment", "mood", "feedback", "sticker"],
+    "states": ["happy", "positive", "satisfied"],
+    "intents": ["pick an emoji", "positive sentiment", "happy feedback"],
+    "label": "Emoji",
+    "avoid": [
+      { "when": "add a new reaction to a message", "use": "smile-plus" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

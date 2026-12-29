@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Briefcase"],
+  "source": "authored",
+  "meaning": {
+    "title": "Briefcase",
+    "category": "tools",
+    "actions": ["work", "hire", "manage career"],
+    "objects": ["work", "job", "business", "portfolio", "career", "bag", "professional", "project", "suitcase", "luggage", "satchel", "attaché", "attache", "carryall"],
+    "intents": ["view jobs or careers", "open work mode", "manage business account"],
+    "label": "Work",
+    "avoid": [
+      { "when": "represent a company office or organization", "use": "building-2" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

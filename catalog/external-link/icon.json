@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["ExternalLink", "ExternalLinkIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "External link",
+    "category": "navigation",
+    "actions": ["open in new tab", "launch", "visit", "leave site", "pop out"],
+    "objects": ["new tab", "new window", "outbound", "url", "website", "popup"],
+    "intents": ["open in new tab", "visit external website", "launch external page"],
+    "label": "Open in new tab",
+    "avoid": [
+      { "when": "copy or attach an internal link or url", "use": "link-2" },
+      { "when": "share or export content", "use": "share" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 11
+  }
+}

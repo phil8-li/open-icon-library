@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Table2Icon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Table",
+    "category": "layout",
+    "actions": ["tabulate", "view data", "compare rows"],
+    "objects": ["spreadsheet", "grid", "data", "rows", "columns", "cells", "csv", "sheet", "matrix", "database", "records", "workbook", "ledger", "schedule", "timetable"],
+    "intents": ["view data table", "open spreadsheet", "tabular layout"],
+    "label": "Table",
+    "avoid": [
+      { "when": "show a 2x2 card or app grid", "use": "overview-grid" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 21
+  }
+}

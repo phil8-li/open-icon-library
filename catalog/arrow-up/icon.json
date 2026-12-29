@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["ArrowUp"],
+  "source": "authored",
+  "meaning": {
+    "title": "Arrow up",
+    "category": "navigation",
+    "actions": ["scroll to top", "move up", "ascend", "submit", "promote"],
+    "objects": ["top", "north", "ascending", "upvote"],
+    "intents": ["back to top", "jump to top of page", "sort ascending"],
+    "label": "Scroll to top",
+    "avoid": [
+      { "when": "upload files to cloud storage", "use": "upload-cloud" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 3
+  }
+}

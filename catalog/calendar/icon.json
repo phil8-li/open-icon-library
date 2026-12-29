@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["CalendarIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Calendar",
+    "category": "layout",
+    "actions": ["schedule", "book", "plan", "pick date"],
+    "objects": ["date", "event", "appointment", "deadline", "agenda", "day", "month", "year", "planner", "schedule", "timetable", "diary", "almanac", "due date"],
+    "states": ["scheduled", "upcoming", "overdue", "due", "planned", "booked", "past due"],
+    "intents": ["pick a date", "schedule a meeting", "view upcoming events"],
+    "label": "Calendar",
+    "avoid": [
+      { "when": "show time of day or duration", "use": "clock" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 3
+  }
+}

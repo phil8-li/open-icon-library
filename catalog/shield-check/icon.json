@@ -1,0 +1,27 @@
+{
+  "set": "lucide",
+  "aliases": ["ShieldCheck", "ShieldCheckIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "shield-check",
+    "version": "1.22.0",
+    "sha256": "228bd6db10a36b74f263e4e0ecb51ba01db7d5d5db574afc617171bb50d1345b"
+  },
+  "meaning": {
+    "title": "Security verified",
+    "category": "status",
+    "actions": ["protect", "verify", "trust", "secure", "guard", "certify"],
+    "objects": ["security", "protection", "safety", "trust", "compliance", "antivirus", "privacy", "certificate", "warranty", "emblem", "crest", "armor", "armour"],
+    "states": ["verified", "safe", "protected", "secure", "trusted", "compliant"],
+    "intents": ["verified secure", "security check passed", "protected account"],
+    "label": "Verified secure",
+    "avoid": [
+      { "when": "indicate a locked or private resource", "use": "lock" },
+      { "when": "show general task completion", "use": "circle-check" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 19
+  }
+}

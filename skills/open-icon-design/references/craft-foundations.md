@@ -225,6 +225,6 @@ by order, so keep element order stable when you redraw.
 
 | Target | Path | Canvas / stroke | Rules that bind |
 |---|---|---|---|
-| Library glyph | `svg/<name>.svg` | 24u / 2u | everything in this file and the audit |
-| Compact master | `svg/compact/<name>.svg`, `system-appearance` | as tested (e.g. 20u / 1.75) | same skeleton as the 24u parent; tests in `test/icons.test.mjs` |
+| Library glyph | `catalog/<name>/icon.svg` | 24u / 2u | everything in this file and the audit |
+| Compact master | `catalog/<name>/icon-16.svg`, `system-appearance` | as tested (e.g. 20u / 1.75) | same skeleton as the 24u parent; tests in `test/icons.test.mjs` |
 | Direction specimen | `site/directions/<family>/<concept>.svg` | 24u viewBox; stroke and character per the direction skill | §§ 1–2, 5–9 mechanics; stroke, footprint and corners follow the direction |

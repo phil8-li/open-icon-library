@@ -41,7 +41,7 @@ a departure on selection says that a message was sent.
 
 ### 2. Existing story reuse: is there already a right answer?
 
-Open the entry in `site/engine/stories/*.mjs`. Read `means`, `says` and `animate`, then render it (§4).
+Open `catalog/<name>/story.mjs`. Read `means`, `says` and `animate`, then render it (§4).
 
 | Finding | Decision |
 | --- | --- |
@@ -113,7 +113,7 @@ App code uses only the left column. `play()` needs a bound slot. It gives `null`
 with reduced motion, and that is a correct result. [docs/MOTION.md](../../docs/MOTION.md) has the host contract.
 
 A site story is `{ rung, motionClass, means, says, whyRung, holds, duration, animate(svg, ctx) }` in
-`site/engine/stories/<motionClass>.mjs`. `npm test` checks that every icon has one.
+`catalog/<name>/story.mjs`. `node scripts/sync-assets.mjs` copies it to `site/engine/stories/`. `npm test` checks that every icon has one.
 
 ## 3. Non-negotiables (every frame, 16–32 px)
 

@@ -1,0 +1,23 @@
+{
+  "set": "core",
+  "aliases": ["X", "XIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Close",
+    "category": "actions",
+    "actions": ["close", "dismiss", "cancel", "exit", "clear", "reject", "shut", "abort", "hide", "remove"],
+    "objects": ["cross", "multiply", "close button", "modal", "dialog"],
+    "states": ["closed", "dismissed"],
+    "intents": ["close modal or dialog", "dismiss notification", "cancel action"],
+    "label": "Close",
+    "avoid": [
+      { "when": "permanently delete an item to trash", "use": "trash-2" },
+      { "when": "show a circled error or failed status", "use": "circle-x" },
+      { "when": "stop media playback or generation", "use": "circle-stop" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 23
+  }
+}

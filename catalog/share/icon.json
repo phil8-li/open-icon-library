@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Share"],
+  "source": "authored",
+  "meaning": {
+    "title": "Share",
+    "category": "actions",
+    "actions": ["export", "send out", "publish", "forward", "distribute", "post"],
+    "objects": ["share sheet", "outbox", "export", "social", "link"],
+    "states": ["shared", "public", "exported", "published"],
+    "intents": ["share with others", "export document", "open share sheet"],
+    "label": "Share",
+    "avoid": [
+      { "when": "send a chat message", "use": "paper-plane" },
+      { "when": "open a link in a new tab", "use": "external-link" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 18
+  }
+}

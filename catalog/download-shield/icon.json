@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["DownloadShieldIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Security notice shield",
+    "category": "status",
+    "actions": ["warn", "protect", "verify download", "quarantine"],
+    "objects": ["security", "exclamation", "warning", "guard", "safety", "antivirus", "scan"],
+    "states": ["unverified", "unsafe", "warning", "quarantined", "suspicious", "flagged"],
+    "intents": ["download security warning", "unverified installer alert"],
+    "label": "Security warning",
+    "avoid": [
+      { "when": "show a general security threat alert", "use": "shield-alert" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 29
+  }
+}

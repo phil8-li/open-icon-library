@@ -1,0 +1,22 @@
+{
+  "set": "product",
+  "aliases": ["PanelLeftOpenIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Left sidebar open",
+    "category": "layout",
+    "actions": ["hide sidebar", "collapse left pane"],
+    "objects": ["sidebar", "navigation", "pane", "drawer"],
+    "states": ["expanded", "active", "opened"],
+    "intents": ["collapse open left sidebar", "active left navigation pane"],
+    "label": "Close left sidebar",
+    "variants": {
+      "closed": "panel-left"
+    }
+  },
+  "story": {
+    "group": "containers",
+    "order": 19
+  }
+}

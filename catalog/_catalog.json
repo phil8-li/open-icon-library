@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "navigation": "Navigation & arrows",
+    "files": "Files & folders",
+    "actions": "Actions & editing",
+    "status": "Status & feedback",
+    "communication": "Communication & people",
+    "layout": "Layout & data",
+    "tools": "Tools & media",
+    "foundation": "Design foundations"
+  }
+}

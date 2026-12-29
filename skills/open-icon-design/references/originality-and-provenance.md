@@ -70,7 +70,7 @@ Label every claim:
 
 ## Catalog and licence bookkeeping
 
-- New glyph: `source: "authored"` in `icons.json`. It needs no upstream block.
+- New glyph: `source: "authored"` in `catalog/<name>/icon.json`. It needs no upstream block.
 - A Lucide glyph you redraw from scratch on our grid becomes authored
   (`node scripts/sync-assets.mjs --authored <name>` drops the upstream hash and
   updates coverage). A Lucide glyph that's only *adjusted* (nudged, rescaled,

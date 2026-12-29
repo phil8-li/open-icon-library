@@ -10,6 +10,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 - **An answer that says how sure it is.** `status` tells a match from an open question, a weak one and none. `reasons` say why an icon matched, `direction` whether it may flip, and `missing` names a concept that no icon shows, such as pause or redo.
 - **Navigation selection motion demo and skill v2.** Added an isolated 380 ms selection-motion fixture (`site/nav-selection-demo.html`, `site/nav-selection-stories.mjs`, `site/nav-selection-demo.mjs`) using the public `./motion` runtime for Home, Chats, Notifications, and Search, plus a trigger-first selection workflow in `skills/open-icon-animation/` (`references/selection-motion.md`) and held-story arrival measurement in `scripts/render-frames.mjs`.
 - Two error codes: `ICON_PACK_VERSION` and `ICON_PACK_INVALID`.
+- For maintainers: **one icon, one record.** `catalog/<id>/` holds the names, the drawings, the search words and the story of an icon, and `sync-assets.mjs` writes `svg/`, `icons.json`, `semantics.json`, the stories and the rest from it. No published file changed by a byte. `tools/bench-records.mjs` times a build of 1,750 icons.
 
 ### Changed
 

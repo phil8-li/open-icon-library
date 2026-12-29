@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Bug"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bug",
+    "category": "tools",
+    "actions": ["debug", "diagnose", "report issue", "troubleshoot", "inspect"],
+    "objects": ["defect", "issue", "error", "insect", "beetle", "glitch", "crash", "fault"],
+    "states": ["broken", "buggy"],
+    "intents": ["report a bug", "open debugger", "track software defects"],
+    "label": "Report bug",
+    "avoid": [
+      { "when": "show a general warning banner", "use": "triangle-alert" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 2
+  }
+}

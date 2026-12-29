@@ -1,0 +1,22 @@
+{
+  "set": "product",
+  "aliases": ["PanelRightOpenIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Right sidebar open",
+    "category": "layout",
+    "actions": ["hide inspector", "collapse right pane"],
+    "objects": ["inspector", "sidebar", "details", "pane"],
+    "states": ["expanded", "active", "opened"],
+    "intents": ["close right inspector panel", "active details sidebar"],
+    "label": "Close right sidebar",
+    "variants": {
+      "closed": "panel-right"
+    }
+  },
+  "story": {
+    "group": "containers",
+    "order": 21
+  }
+}

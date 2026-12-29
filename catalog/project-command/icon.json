@@ -1,0 +1,17 @@
+{
+  "set": "product",
+  "aliases": ["ProjectCommandIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Command key",
+    "category": "tools",
+    "actions": ["run command", "open palette", "trigger shortcut"],
+    "objects": ["shortcut", "hotkey", "keyboard", "cmd", "looped square", "palette", "action", "terminal", "macro"],
+    "intents": ["open command palette", "keyboard shortcuts", "quick actions"],
+    "label": "Command"
+  },
+  "story": {
+    "group": "drawing",
+    "order": 19
+  }
+}

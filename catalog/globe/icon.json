@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Globe"],
+  "source": "authored",
+  "meaning": {
+    "title": "Globe",
+    "category": "navigation",
+    "actions": ["translate", "localise", "localize", "publish", "browse web"],
+    "objects": ["world", "earth", "web", "internet", "language", "locale", "region", "i18n", "international", "domain", "network", "website", "planet", "sphere", "atlas", "worldwide"],
+    "states": ["public", "global", "online"],
+    "intents": ["change language", "select region or locale", "publish publicly to web"],
+    "label": "Language and web",
+    "avoid": [
+      { "when": "view a street map or geography", "use": "map" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

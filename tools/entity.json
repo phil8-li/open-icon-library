@@ -36,8 +36,8 @@
   "pinnedVersion": "0.2.0",
   "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1",
   "publishedOnNpm": false,
-  "testCount": 236,
-  "testFileCount": 19,
+  "testCount": 243,
+  "testFileCount": 20,
   "owner": {
     "type": "Person",
     "name": "Phil Li",
@@ -103,7 +103,7 @@
     "directionRows": 67,
     "skills": 6,
     "skillFiles": 34,
-    "scripts": 10
+    "scripts": 11
   },
   "svgOnlyNames": [],
   "compactMasterNames": [
@@ -523,7 +523,7 @@
     },
     {
       "q": "How do I contribute a new icon or verify the repository locally?",
-      "a": "Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs."
+      "a": "Clone the repository, add or edit one folder under catalog/ (icon.json, icon.svg, story.mjs and an optional icon-16.svg), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs."
     }
   ]
 }

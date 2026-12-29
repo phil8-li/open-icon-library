@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Image"],
+  "source": "authored",
+  "meaning": {
+    "title": "Image",
+    "category": "tools",
+    "actions": ["insert picture", "upload photo", "browse gallery"],
+    "objects": ["photo", "picture", "gallery", "media", "thumbnail", "illustration", "artwork", "graphic", "landscape", "jpg", "png", "photograph", "snapshot", "bitmap", "canvas", "poster"],
+    "intents": ["add an image", "open photo gallery", "upload picture"],
+    "label": "Image",
+    "avoid": [
+      { "when": "take a new photo with a camera", "use": "aperture" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

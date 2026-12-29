@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Smartphone", "SmartphoneIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Smartphone",
+    "category": "tools",
+    "actions": ["preview mobile", "sync device"],
+    "objects": ["mobile", "phone", "cellphone", "handset", "device", "app", "screen", "responsive", "portable", "touch", "handheld", "cell", "cellular", "pocket device"],
+    "intents": ["mobile view", "connect mobile device", "responsive phone preview"],
+    "label": "Mobile device",
+    "avoid": [
+      { "when": "place a voice phone call", "use": "phone" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 20
+  }
+}

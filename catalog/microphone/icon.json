@@ -1,0 +1,27 @@
+{
+  "set": "core",
+  "aliases": ["VoiceIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "mic",
+    "version": "1.22.0",
+    "sha256": "9df6e3017c3fa11790474ee115daffb9b09df638c46163b3ba7105b957bd4340",
+    "changes": ["compact"]
+  },
+  "meaning": {
+    "title": "Microphone",
+    "category": "communication",
+    "actions": ["speak", "record", "dictate", "talk", "transcribe", "listen"],
+    "objects": ["voice", "mic", "audio", "podcast", "speech", "input", "recording", "dictation", "recorder", "studio mic"],
+    "states": ["listening", "recording"],
+    "intents": ["voice input", "start audio recording", "dictate message"],
+    "label": "Voice input",
+    "avoid": [
+      { "when": "play music or audio tracks", "use": "music-2" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 15
+  }
+}

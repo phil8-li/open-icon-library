@@ -1,0 +1,27 @@
+{
+  "set": "lucide",
+  "aliases": ["Unplug"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "unplug",
+    "version": "1.22.0",
+    "sha256": "8c929304d2e497f790f1ad344deb6a98c92d988f8c5e83ec8dd4b450b1923d58"
+  },
+  "meaning": {
+    "title": "Disconnect",
+    "category": "actions",
+    "actions": ["disconnect", "detach", "unlink", "revoke", "disable", "pull plug"],
+    "objects": ["plug", "cable", "connector", "socket", "integration", "api", "power"],
+    "states": ["disconnected", "offline", "unlinked", "detached"],
+    "intents": ["disconnect integration", "unplug device", "unlink account"],
+    "label": "Disconnect",
+    "avoid": [
+      { "when": "shut down or turn off power", "use": "power" },
+      { "when": "show no wireless internet signal", "use": "wifi-off" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 17
+  }
+}

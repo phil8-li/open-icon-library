@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["BookOpen", "BookOpenIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "book-open-text",
+    "version": "1.22.0",
+    "sha256": "f79a88ae8e69405751af3bb3d10bcd67558c35bafab1e02ca490c10e6671f064"
+  },
+  "meaning": {
+    "title": "Open book",
+    "category": "files",
+    "actions": ["read", "learn", "study", "browse docs"],
+    "objects": ["documentation", "docs", "guide", "manual", "handbook", "knowledge", "wiki", "reference", "library", "tutorial", "textbook", "dictionary", "encyclopedia", "ebook", "novel", "volume"],
+    "intents": ["read documentation", "open user guide", "browse knowledge base"],
+    "label": "Documentation",
+    "avoid": [
+      { "when": "open a single text document or note", "use": "file-text" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 2
+  }
+}

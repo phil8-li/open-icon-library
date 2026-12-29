@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["LoaderCircle", "LoaderCircleIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Spinner",
+    "category": "status",
+    "actions": ["load", "wait", "process", "sync", "fetch", "buffer"],
+    "objects": ["spinner", "throbber", "progress", "activity", "ring"],
+    "states": ["loading", "busy", "pending", "processing", "working", "fetching", "buffering", "spinning", "in progress"],
+    "intents": ["show loading state", "operation in progress", "please wait"],
+    "label": "Loading",
+    "avoid": [
+      { "when": "manually reload or refresh a page", "use": "refresh-cw" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}
