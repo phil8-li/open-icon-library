@@ -8,7 +8,7 @@ builders, `physics.mjs`, and measured frame strips (`scripts/render-frames.mjs -
 - **derived**: computed from those numbers (medians, counts)
 - **inferred**: our interpretation of intent; treat it as guidance
 
-Re-measure after changing stories:
+Re-measure after changing stories, and update §4 in the same change:
 `node scripts/render-frames.mjs --all --analyze-only --metrics /tmp/m.json`.
 
 ---
@@ -25,8 +25,8 @@ The grammar comes from four habits that recur across the set (observed):
 | --- | --- | --- |
 | **Anchor + actor**: a frame, tray, ring, body or axle holds while one part acts | `wrapPart(subset)` / `explodePath` + transforms on that subset only | ~80% of stories move a subset, not the whole glyph |
 | **First move goes the meaning's way**: no wind-up against the direction | `anticipate: 0` on every `lunge`; `followPair` tip leads | all 24 directional stories |
-| **Apex breath ("Ma")**: a short hold at the defining pose | `hold: 150–180` in `lunge`/`breathe`; `hold` set in 60+ calls | most one-shots |
-| **Exact rest**: the last frame is the static icon | `sampleKeyframes` pins the last 20 ms; `_restoreRest` swaps back the original SVG | 175/175. Measured `endDiff = 0` for every one-shot except 3 (see §8) |
+| **Apex breath ("Ma")**: a short hold at the defining pose | `hold: 150–180` in `lunge`/`breathe`; `hold` set in 105 places | most one-shots |
+| **Exact rest**: the last frame is the static icon | `sampleKeyframes` pins the last 20 ms; `_restoreRest` swaps back the original SVG | 175/175: the original node and markup are back after every run. The last moving frame differs by ≤ 0.8% (`endDiff`; the tool flags 1%) |
 
 ## 2. Verbs (what the icons do)
 
@@ -54,12 +54,13 @@ Every story follows one of seven shapes (observed):
 
 1. **Lunge & return** (one-shot): act → breathe → spring home. Used by directional
    glyphs, tools and gestures. `lunge(d, {out≈165, hold≈150, spring: home})`.
-2. **Open & hold** (`holds: true`): arrive at the open pose in 340–420 ms and
-   stay there while hovered. On leave the clock runs in reverse at 1.4×. Used by
-   containers and panels (17 of the 30 container stories).
+2. **Open & hold** (`holds: true`): a clock of 340–420 ms, with the open pose
+   visible at about 220 ms, that stays there while hovered. On leave the clock runs in reverse at 1.4×. Used by
+   containers and panels (18 of the 30 container stories).
 3. **Coupled pendulum**: a driver swings first and the driven body answers 35–55
-   ms later on a slower period (`bell`: clapper 240 ms period, shell 310 ms
-   starting at +55 ms).
+   ms later on a slower period (`bell`: clapper 240 ms period, shell 340 ms
+   starting at +55 ms; the navigation variant uses +45 ms, see
+   [selection-motion.md](selection-motion.md)).
 4. **Emit from source**: marks appear at the physical source and travel outward
    (`microphone` arcs at the grille, `lightbulb` rays, `message-circle` typing
    dots staggered 80 ms).
@@ -73,41 +74,66 @@ Every story follows one of seven shapes (observed):
 
 ## 4. Timing and rhythm (measured)
 
-All values are derived from `render-frames --all --metrics`. The clock runs at
-1× and frames are sampled every 10 ms.
+Derived from `render-frames --all --metrics`: all 175 stories, 1×, a sample every
+10 ms with the exact end, the 48 px primary master in Chrome. Percentiles use linear
+interpolation. Three different clocks have three rows:
+
+- **Declared duration**: `story.duration` in the source.
+- **Playback clock**: `clockMs`, when the run ends or holds. Equal to the declared
+  duration for all 175 stories today; a longer track or morph would extend it.
+- **Visible settle / arrival**: `settleMs`. One-shots: the last sample more than 2%
+  of the rest ink away from rest. Held: the first sample from which every later one
+  stays within 2% of the held pose.
 
 | | p10 | median | p90 |
 | --- | --- | --- | --- |
-| One-shot total clock (139 stories) | 700 ms | **780 ms** | 880 ms |
-| One-shot peak pose | 80 ms | **180 ms** | 330 ms |
-| One-shot visible settle (last frame >2% off rest) | — | **620 ms** | — |
-| Held story arrival (36 stories) | 340 ms | **380 ms** | 500 ms |
+| One-shot declared duration (137 stories) | 620 ms | **740 ms** | 860 ms |
+| One-shot playback clock | 620 ms | **740 ms** | 860 ms |
+| One-shot peak pose | 110 ms | **180 ms** | 300 ms |
+| One-shot visible settle | 370 ms | **610 ms** | 754 ms |
+| Held declared duration (38 stories) | 334 ms | **380 ms** | 500 ms |
+| Held playback clock | 334 ms | **380 ms** | 500 ms |
+| Held visible arrival | 151 ms | **220 ms** | 372 ms |
+| Settle or arrival at 16, 20 and 24 px, and of the 16 px masters | *unmeasured* | *unmeasured* | *unmeasured* |
+| Wall-clock time on a display; visible close after leave | *unmeasured* | *unmeasured* | *unmeasured* |
+
+Visible values depend on the 2% line. A second measurement with a 288 px raster gives
+the same medians at 2%; at 1% / 5% it gives 620 / 570 ms for one-shots and 230 / 170 ms
+for held stories.
+
+An older version of this table said 139 / 36 stories and 780 ms. Those were the
+stories before a refinement pass changed them. It also gave the held clock as the
+arrival, because the tool copied one into the other.
 
 The lexicon that produces this rhythm (counted from the story source):
 
 | Parameter | Common values | Role |
 | --- | --- | --- |
-| Drive `out` | 150, **165–170**, 190, 210 ms | time to the defining pose |
+| Drive `out` | 150, **165–170**, 180–190, 210 ms | time to the defining pose |
 | Apex `hold` | **150–180** ms (110 for brisk, 200 for gestures) | the "Ma" breath |
 | Follow-through `lag` | **26–28** ms | arrow tail behind tip |
 | Cascade stagger `at` | 30–65 ms (80 for typing dots) | sequential parts |
-| Return spring | `SPRINGS.home` (2.2 Hz, ζ 0.9) **38×**, `firm` 23×, `brisk` 18×, `soft` 14× | calm landing, almost no rebound |
-| Material springs | `MOTION.detent` 6×, `lid` 3×, `paper` 2× | few stories use them yet (room to grow) |
+| Return spring | `SPRINGS.home` (2.2 Hz, ζ 0.9) **37×**, `firm` 22×, `brisk` 12×, `soft` 11× | calm landing, almost no rebound |
+| Material springs | `MOTION.detent` 7×, `lid` 6×, `paper` 5× | few stories use them yet (room to grow) |
 
 Medians by motion class (derived):
 
-| Class · mode | n | clock | peak | settle | peak change |
+| Class · mode | n | clock | peak | settle (once) or arrival (hold) | peak change |
 | --- | --- | --- | --- | --- | --- |
-| directional · once | 24 | 740 | 170 | 610 | 108% |
-| rotational · once | 16 | 880 | 190 | 760 | 54% |
-| containers · hold | 17 | 340 | 260 | 340 | 46% |
-| containers · once | 13 | 800 | 200 | 660 | 87% |
-| mechanical · once | 16 | 760 | 180 | 620 | 76% |
-| signals · once | 19 | 780 | 170 | 560 | 51% |
-| signals · hold | 10 | 420 | 360 | 420 | 16% |
-| gestures · once | 10 | 780 | 230 | 650 | 78% |
-| drawing · once | 30 | 800 | 110 | 610 | 21% |
-| tools · once | 11 | 800 | 190 | 690 | 94% |
+| containers · hold | 18 | 340 | 230 | 220 | 44% |
+| containers · once | 12 | 800 | 200 | 660 | 75% |
+| directional · once | 24 | 730 | 160 | 600 | 76% |
+| drawing · once | 30 | 700 | 120 | 480 | 21% |
+| gestures · hold | 1 | 340 | 180 | 160 | 151% |
+| gestures · once | 9 | 780 | 220 | 650 | 82% |
+| mechanical · hold | 4 | 360 | 245 | 200 | 70% |
+| mechanical · once | 16 | 760 | 180 | 605 | 54% |
+| rotational · hold | 1 | 500 | 500 | 470 | 95% |
+| rotational · once | 16 | 880 | 220 | 750 | 36% |
+| signals · hold | 10 | 430 | 325 | 250 | 15% |
+| signals · once | 19 | 680 | 140 | 530 | 28% |
+| tools · hold | 4 | 640 | 330 | 615 | 101% |
+| tools · once | 11 | 720 | 180 | 620 | 74% |
 
 *Peak change* is the pixel change from rest at the peak pose, as a fraction of
 the rest ink. Values below ~15% are hard to see at 16 px. Values above 100% mean
@@ -115,13 +141,14 @@ the glyph has moved away from its own footprint.
 
 **Rhythm rule (inferred):** decisive in 150–200 ms, a breath of about 150 ms, home
 by about 620 ms. Stories that peak after 330 ms or settle after 800 ms feel slow
-next to the rest of the set. Stories that peak before 80 ms feel twitchy.
+next to the rest of the set. Stories that peak before 80 ms feel twitchy. This rule is
+for hover. A selection has about 380 ms: see [selection-motion.md](selection-motion.md).
 
 ## 5. Signature moves (what makes ours recognisable)
 
 1. **Tip-leads-tail arrows**: the arrowhead moves first and the shaft follows
    26–28 ms later, so the stroke looks drawn forward instead of slid
-   (`followPair`). Measured peak change ≈ 108%.
+   (`followPair`). Measured median peak change of the class: 76%.
 2. **Anchored frames**: trays, clouds, doors, rings and frames hold perfectly
    still while the arrow or part acts against them (`share`, `upload-cloud`,
    `sign-in-door`, `circle-check`).
@@ -141,10 +168,12 @@ next to the rest of the set. Stories that peak before 80 ms feel twitchy.
 
 | Transition | Rule (observed) |
 | --- | --- |
-| Rest → first frame | Frame 0 must equal the static icon. Measured `startDiff = 0` for 172/175. |
+| Rest → first frame | Frame 0 must equal the static icon. Measured `startDiff` ≤ 0.8% for 175/175 |
 | Enter → peak | Ease out (`out` cubic or `soft`), never linear, never against the direction |
 | Peak → home | Near-critical spring (`home`/`quiet`). Overshoot ≤ ~5% of travel |
+| Hover → start | After 50 ms of intent. Touch never starts a hover story. An early leave lets a one-shot finish |
 | Held → leave | Reverse the same clock at 1.4×. Re-entering mid-reverse resumes from the playhead |
+| Any → reduced motion | Playback stops and the static SVG is back at once |
 | Draw | Retract ≤75 ms, a short empty gap, then draw in writing order. Never jump the dash offset through 0 |
 | Depart | Clip to the viewBox. A fresh copy must be readable before the old one is gone |
 
@@ -156,17 +185,32 @@ next to the rest of the set. Stories that peak before 80 ms feel twitchy.
 - No `scale()` on stroked ink. Size changes are made by moving vertices
   (`concentricHeartD`, `animatePlusArms`).
 
-## 8. Known deviations in the current set (audit, before refinement)
+## 8. Known deviations in the current set
 
-Measured by `render-frames` and confirmed in the source. The refinement pass
-(see the SKILL.md refinement workflow) works from this list.
+Measured by `render-frames` and confirmed in the source. The earlier list (translucent
+fills, a missing first frame, `plus` passing through ×, ink far outside the viewBox) is
+fixed: today no story leaves the viewBox by more than 0.4u.
 
-| Problem | Stories (observed) |
+| Finding | Stories (observed) |
 | --- | --- |
-| Translucent tonal fills (`fill-opacity` 0.2–0.46), which read as grey and break flat ink | `heart`, `home`, `panel-left`, `panel-right`, `panel-top-open` |
-| Added marks thinner than the glyph stroke (1.1–1.75u vs 2u), which go faint at 16 px | `home` (1.75), `search` (1.55), `folder-open` (1.6), `moon` (1.5), `calendar` (1.35), `icon-keyline` (1.1–1.2), `lightbulb` (1.5–1.8), `microphone`, `phone`, `qr-code` (1.6), `smartphone` (1.5), `sparkles` (1.4), `aperture` (0.68) |
-| Frame 0 ≠ rest: the glyph vanishes when hover starts | `bar-chart-3`, `source-dashboard`, `source-visualization` (78% of ink missing at t=0) |
-| Motion contradicts meaning | `plus` passes through a × at 60 ms ("add" reads as "close") |
-| Too little visible change (<12% of ink at peak) | `circle-alert`, `shield-alert`, `download-shield`, `info`, `aperture`, `calendar`, `message-circle` (held dots: 10%) |
-| Ink leaves the viewBox by >1.5u | `search` 3.9u, `refresh-cw`/`rotate-ccw` 3.1u, `history` 2.6u, `pen-tool` 2.4u, `pencil` 5.9u, `clapperboard` 4.9u, `briefcase` 1.9u, `corner-up-left` 1.9u, `hammer` 1.6u |
-| Illegible middle frames | `paper-plane`, `paper-plane-filled`: 250–450 ms show only clipped shards |
+| Pop flag: 57% change in 10 ms at 160 ms | `paper-plane` (a thin line that moves more than its own width per sample) |
+| Less than 50% of the ink in one frame | `eye` (29% at 120 ms: the blink is the story) |
+| Less than 12% change at the peak | `calendar`, `circle-check`, `circle-x`, `download-shield`, `file-x-2`, `folder-plus`, `info`, `message-circle`, `shield-alert`, `shield-check`, `source-app-doc`, `square-plus`, `triangle-alert` |
+| Added marks thinner than 2u | `icon-keyline` (1.1–1.2), `moon`, `smartphone` (1.5), `lightbulb` (1.5–1.8), `microphone`, `phone`, `qr-code` (1.6), `aperture` (1) |
+| One-shots that peak before 80 ms | `smartphone` 30, `layout-template` 50, `content-quote`, `minus-circle` 70 |
+| One-shots that settle after 900 ms | `clock` and `settings` 960 |
+
+A low change is a reason to look at 16 px, not a reason to add amplitude.
+
+## 9. Refinement pass
+
+1. **Audit the set.** `node scripts/render-frames.mjs --all --out-dir <before> --zoom 72 --metrics
+   <before>/metrics.json`. Sort by flags. Score the strips with the rubric in batches of about 12. Keep the
+   `before/` strips: they are the baseline for every later pair.
+2. **Pick targets.** Redo and refine verdicts first, then the icons people see most.
+3. **Prefer shared fixes.** `tickCheckStroke`, `animatePlusArms`, `departingPlaneStory`, `animateBarChart3` and
+   `animateFileCodeBrackets` serve several icons. Re-verify every member of the family.
+4. **Change the story, not only the numbers,** when the verdict is redo, and rewrite `means` / `says` / `whyRung`.
+5. **Pair the evidence.** Same flags, `after/` beside `before/`, one changed variable per round. Keep the approved version.
+6. **After a glyph redraw** (child order, count or coordinates), run `--analyze-only` on the changed names. A story error,
+   `startDiff`/`endDiff` above 1% or 0% change means a stale rig. A wrong part gives **no** flag: also look at the strip.

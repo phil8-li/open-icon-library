@@ -20,13 +20,19 @@
 // 10 ms (see `analyze()` below) and reported in --metrics JSON and on stdout:
 //
 //   peakMs / peakDiff     when the pose is furthest from rest, and how far (fraction of rest ink)
-//   settleMs              last moment the frame differs visibly from rest (one-shots) / arrival (holds)
+//   clockMs               the playback clock of the run (`duration` is what the story declares)
+//   settleMs              one-shots: last sample more than 2% of the rest ink away from rest
+//                         holds: arrival, the first sample from which every later one stays within
+//                         2% of the final held pose. Compare it with clockMs; it is not the clock
 //   startDiff / endDiff   rest fidelity at t=0 and at the end (one-shots must be 0)
 //   maxJump / maxJumpMs   largest change between consecutive 10 ms frames (pops, flashes)
 //   minInk                least ink on screen at any moment (fraction of rest ink; blank frames)
 //   overflow              how far ink leaves the viewBox (24-unit grid units), beyond the rest pose
 //   scaled                elements that carry a scale() transform over stroked ink (stroke invariance)
 //   flags                 human-readable warnings derived from the numbers above
+//
+// The metrics come from the primary master at 48 px, never from a 16 px compact master, and only
+// from ICON_STORIES. A story that lives in an app needs its own harness.
 //
 // The strip + metrics are the evidence for motion review (render → visual critique → fix → re-verify).
 // Keep --frames/--sizes/--zoom/--dpr identical between iterations so before/after strips compare.
@@ -245,8 +251,10 @@ window.analyze = async (name) => {
   let prev = null, maxJump = 0, maxJumpMs = 0, peakDiff = 0, peakMs = 0, overflow = 0, overflowMs = 0, scaled = [], scaledMs = null, minInk = Infinity, minInkMs = 0;
   run.renderAt(0);
   const baseScales = [...run.stageSvg.querySelectorAll("*")].map(scaleOf);
-  for (let t = 0; t <= dur + 0.001; t += 10) {
-    const ms = Math.min(t, dur);
+  const poses = []; // held stories only: every pose, to compare with the last one
+  const steps = Math.ceil(dur / 10);
+  for (let i = 0; i <= steps; i++) {
+    const ms = Math.min(i * 10, dur); // the last sample is exactly the end of the clock
     run.renderAt(ms);
     const a = await raster(bake(run.stageSvg, PAD));
     const dv = diff(a, rest) / restInk;
@@ -258,14 +266,17 @@ window.analyze = async (name) => {
     const ov = overflowUnits(a, vbW) - restOverflow;
     if (ov > overflow) { overflow = ov; overflowMs = ms; }
     if (!scaled.length) { const s = scaledStroke(run.stageSvg, baseScales); if (s.length) { scaled = s; scaledMs = ms; } }
+    if (story.holds) poses.push(a);
     prev = a;
   }
   const startDiff = curve[0][1];
   const endDiff = curve[curve.length - 1][1];
   let settle = 0;
   if (story.holds) {
-    // arrival: first time the pose stays within 2% (of rest ink) of its final held pose
-    settle = dur;
+    // arrival: first sample from which the pose stays within 2% (of rest ink) of the final held pose
+    let i = poses.length - 1;
+    while (i > 0 && diff(poses[i - 1], prev) / restInk <= 0.02) i--;
+    settle = curve[i][0];
   } else {
     for (const [ms, dv] of curve) if (dv > 0.02) settle = ms;
   }
@@ -434,7 +445,7 @@ for (const name of list) {
     continue
   }
   all.push(m)
-  const line = `${name.padEnd(22)} r${m.rung} ${m.holds ? "hold" : "once"} ${String(m.clockMs).padStart(5)}ms peak@${String(m.peakMs).padStart(4)} ${String(Math.round(m.peakDiff * 100)).padStart(3)}% settle ${String(m.settleMs).padStart(4)} ${m.flags.length ? "⚠ " + m.flags.join(" | ") : ""}`
+  const line = `${name.padEnd(22)} r${m.rung} ${m.holds ? "hold" : "once"} ${String(m.clockMs).padStart(5)}ms peak@${String(m.peakMs).padStart(4)} ${String(Math.round(m.peakDiff * 100)).padStart(3)}% ${m.holds ? "arrive" : "settle"} ${String(m.settleMs).padStart(4)} ${m.flags.length ? "⚠ " + m.flags.join(" | ") : ""}`
   console.log(line)
   if (opt.analyzeOnly) continue
   const dur = m.clockMs

@@ -15,4 +15,23 @@ Not every icon should bounce, and not every motion should use a spring. Choose t
 | **Departing craft** | Clipped exit + fresh entry along curved bank | Tangent-coupled bank | `paper-plane`, `send` |
 | **Calm rest recovery** | `settle` | `MOTION.quiet` (`2.4 Hz, ζ 0.95`) | Return leg of one-shot stories |
 
+## Shared builders of the site engine
+
+These live in `site/engine/` and are not part of the package.
+
+| Need | Use |
+| --- | --- |
+| Directional push (tip leads, tail follows) | `followPair` in directional.mjs, `lunge(d, {anticipate: 0})` |
+| Held open / closed state | `go` / `hinge` / `settle(1, {within})` + `holds: true` |
+| Outline → solid state (Instagram voice) | `solidFillStory({ reveal: "bloom" \| "rise" \| "drop" })` in story-builders.mjs |
+| Ringing / hanging parts | `swing`, coupled driver → driven with a 35–55 ms offset |
+| Carried paper | `arcLunge` + `MOTION.paper` |
+| Symmetric turn | `calmTurn(deg)` onto the symmetry angle |
+| Grow-to-add | `animatePlusArms` (arms reach in sequence, a plus in every frame) |
+| Drawing act without a blank frame | re-strike: keep part of the stroke and redraw the rest (`tickCheckStroke`) |
+| Exact keys by elapsed time | `ctx.morph` with the clock in [selection-motion.md](selection-motion.md#1-the-clock) |
+
+Engine source: [physics.mjs](../../../site/engine/physics.mjs) · [player.mjs](../../../site/engine/player.mjs) ·
+[story-builders.mjs](../../../site/engine/story-builders.mjs) · [svg-parts.mjs](../../../site/engine/svg-parts.mjs)
+
 Use `physicalSpring({ mass, stiffness, damping })` when deriving springs directly from physical ratios so heavier assemblies accelerate slower and settle differently from lightweight parts.

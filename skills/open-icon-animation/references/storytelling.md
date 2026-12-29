@@ -5,7 +5,9 @@ It plays in under a second, at 16 px, beside other icons. That leaves no room
 for anything that does not explain the icon.
 
 Use this file together with the measured vocabulary in
-[motion-language.md](motion-language.md).
+[motion-language.md](motion-language.md). It covers hover and state previews. For
+the moment a navigation item becomes selected, see
+[selection-motion.md](selection-motion.md).
 
 ---
 
@@ -58,8 +60,8 @@ Examples: in `bell` the clapper strikes and the shell answers 55 ms later. In
 
 ### Held state: action → defining pose (held)
 For containers and toggles, where the hover preview *is* the state (`holds:
-true`): the drawer opens, the folder opens, the bookmark fills. The story arrives
-in 340–420 ms and stays.
+true`): the drawer opens, the folder opens, the bookmark fills. The clock is 340–420 ms;
+the pose is visible at about 220 ms (median) and stays.
 
 ### Three beats or more
 Very rarely justified at 16 px. If you need three beats, the story is probably
