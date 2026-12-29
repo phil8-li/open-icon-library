@@ -29,7 +29,7 @@ typography:
   font-sans: '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
   font-mono: '"Fragment Mono", ui-monospace, monospace'
   text-hero: "min(10vw, 17.5svh)"
-  text-close: "min(20.6vw, 33svh)"
+  text-close: "min(20.4vw, 33svh)"
   text-section: "clamp(2.25rem, 4.4vw, 4rem)"
   text-value: "clamp(3rem, 7vw, 6.5rem)"
   text-lead: "1.0625rem"
