@@ -26,7 +26,7 @@ const bindings = new WeakMap();
 let pinned = "compass", shown, size = 24;
 let enginePromise, player, stories;
 let currentRun, resumeAfterSeek, restoreTimer;
-let wave;
+let wave, ignoreHover = false;
 
 function loadEngine() {
   if (!enginePromise) {
@@ -114,9 +114,9 @@ function time(ms, duration, state) {
 
 function prepareViewer() {
   const icon = icons.get(shown);
-  slots.forEach((slot, i) => hydrateSlot(slot, icon, [340, 24, 16][i]));
+  slots.forEach((slot, i) => hydrateSlot(slot, icon, [size, 24, 16][i]));
   const story = stories?.[shown];
-  $("#specimen-status").textContent = (story?.says || (reduce.matches ? "Reduced motion is on." : "")).replace(/\s*\(L-\d+[^)]*\)/g, "").trim();
+  $("#specimen-status").textContent = (story?.says || (reduce.matches ? "Reduced motion is on." : "")).replace(/\s*\([^)]*\)/g, "").trim();
   time(0, story?.duration || 1000);
 }
 
@@ -138,11 +138,11 @@ function follow(run) {
   });
 }
 
-async function playViewer(name = shown) {
+async function playViewer(name = shown, restart = true) {
   if (reduce.matches) return;
   try {
     await loadEngine();
-    if (shown === name && !reduce.matches) follow(player.playSlot(slots[0], { releaseAfterHold: true }));
+    if (shown === name && !reduce.matches) follow(player.playSlot(slots[0], { restart, releaseAfterHold: true }));
   } catch { motionError(); }
 }
 
@@ -167,7 +167,7 @@ function select(name, { travel = false, animate = true } = {}) {
       slots[0].animate(frames, 120);
     }
   }
-  if (animate) playViewer(name);
+  if (animate) playViewer(name, false);
 }
 
 function transport() {
@@ -204,21 +204,32 @@ $("#dock-close").addEventListener("click", closeDock);
 // The engine owns 50 ms hover intent, re-entry and smooth release once bound.
 function listen(cell) {
   let timer;
-  cell.addEventListener("pointerenter", event => {
+  const enter = event => {
     if (event.pointerType === "touch") return;
     const inGrid = cell.parentElement === grid;
+    if (inGrid && ignoreHover) {
+      // Suppress the bound player's enter as well, without blocking clicks.
+      event.stopImmediatePropagation();
+      cell.addEventListener("pointermove", enter, { once: true });
+      return;
+    }
     if (cell.parentElement === hero) highlight(hero, cell, true);
     if (inGrid) clearTimeout(restoreTimer);
     timer = setTimeout(async () => {
       if (inGrid) select(cell.dataset.value);
-      if (reduce.matches || bindings.get(cell.querySelector(".tile-slot, .hero-slot") || cell)?.dispose) return;
+      const bound = bindings.get(cell.querySelector(".tile-slot, .hero-slot") || cell)?.dispose;
+      if (reduce.matches || (bound && event.type === "pointerenter")) return;
       try {
         await loadEngine();
         if (cell.matches(":hover") && !reduce.matches) player.playSlot(slotFor(cell), { restart: false });
       } catch { motionError(); }
     }, 50);
+  };
+  cell.addEventListener("pointerenter", enter);
+  cell.addEventListener("pointerleave", () => {
+    clearTimeout(timer);
+    cell.removeEventListener("pointermove", enter);
   });
-  cell.addEventListener("pointerleave", () => clearTimeout(timer));
 }
 
 grid.addEventListener("pointerleave", () => {
@@ -299,6 +310,15 @@ function enableSearch(all, rank, semantics) {
   const names = all.map(icon => icon.name);
   let visible = [...buttons.values()];
   let category = "all";
+  // A jump can move a different tile under a stationary pointer. Wait for
+  // actual pointer movement before resuming hover; touch must stay tappable.
+  function jumpToSheet() {
+    if (!ignoreHover) {
+      ignoreHover = true;
+      addEventListener("pointermove", () => { ignoreHover = false; }, { once: true, capture: true });
+    }
+    $("#demo").scrollIntoView();
+  }
   const focusable = target => {
     for (const button of visible) button.tabIndex = button === target ? 0 : -1;
   };
@@ -342,7 +362,7 @@ function enableSearch(all, rank, semantics) {
   document.addEventListener("keydown", event => {
     if (event.key !== "/" || event.target === search || event.metaKey || event.ctrlKey || event.altKey) return;
     event.preventDefault();
-    $("#demo").scrollIntoView();
+    jumpToSheet();
     search.focus({ preventScroll: true });
   });
   $("#demo-filter").addEventListener("tabs:change", event => {
@@ -355,6 +375,7 @@ function enableSearch(all, rank, semantics) {
     stopWave();
     size = next;
     grid.dataset.size = size;
+    if (icons.get(shown).compactSvg) prepareViewer();
     for (const button of buttons.values()) {
       const slot = button.querySelector(".tile-slot");
       if (bindings.has(slot) || button.hasAttribute("data-compact")) slotFor(button);
@@ -377,6 +398,7 @@ function enableSearch(all, rank, semantics) {
     event.preventDefault();
     const target = visible[Math.min(visible.length - 1, Math.max(0, next))];
     if (!target) return;
+    if (event.key === "Home") jumpToSheet();
     focusable(target);
     target.focus();
   });
@@ -399,18 +421,18 @@ function enableSearch(all, rank, semantics) {
     focusable(button);
     viewer.classList.add("open");
     select(name);
-    if (!reduce.matches && player) player.playSlot(slotFor(button), { releaseAfterHold: true });
+    if (!reduce.matches && player) player.playSlot(slotFor(button), { restart: false, releaseAfterHold: true });
   });
   hero.addEventListener("click", event => {
     const cell = event.target.closest(".hero-cell");
     if (!cell) return;
     if (category !== "all" || search.value) reset();
     const button = buttons.get(cell.dataset.value);
-    $("#demo").scrollIntoView();
+    jumpToSheet();
     button.click();
-    search.focus({ preventScroll: true });
+    button.focus({ preventScroll: true });
   });
-  focusable(visible[0]);
+  focusable(buttons.get(pinned));
   search.disabled = false;
 }
 
@@ -442,7 +464,7 @@ function labels() {
       if (reduce.matches) return;
       const isWave = button.matches(".wave");
       label.animate([{ opacity: 0, translate: "0 40%" }, { opacity: 1, translate: "0 0" }], {
-        duration: isWave ? 160 : 180, delay: isWave ? 0 : 90, fill: "backwards",
+        duration: isWave ? 160 : 180, delay: isWave || label.textContent === button.dataset.rest ? 0 : 90, fill: "backwards",
       });
     });
     observer.observe(button, { childList: true, subtree: true });
