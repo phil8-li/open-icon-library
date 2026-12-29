@@ -26,8 +26,8 @@
       "lucide": 29
     },
     "byPaintMode": {
-      "fill": 6,
-      "mixed": 21,
+      "fill": 7,
+      "mixed": 20,
       "stroke": 148
     },
     "byLicense": {
@@ -4787,14 +4787,14 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
       "opticalCenter": {
-        "dx": 1.82,
-        "dy": -1.82
+        "dx": 0.03,
+        "dy": -1.62
       },
       "boxCenter": {
-        "dx": 0.16,
-        "dy": -0.16
+        "dx": -0.13,
+        "dy": 0.54
       },
-      "inkCoverage": 0.243,
+      "inkCoverage": 0.253,
       "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
@@ -4808,7 +4808,10 @@
       "license": "ISC",
       "upstream": {
         "icon": "send",
-        "version": "1.22.0"
+        "version": "1.22.0",
+        "changes": [
+          "primary"
+        ]
       },
       "svgPath": "svg/paper-plane-filled.svg",
       "compactSvgPath": null,
@@ -4819,19 +4822,19 @@
       "viewBox": "0 0 24 24",
       "width": 24,
       "height": 24,
-      "paintMode": "mixed",
-      "strokeWidth": 2,
-      "strokeLinecap": "round",
-      "strokeLinejoin": "round",
+      "paintMode": "fill",
+      "strokeWidth": null,
+      "strokeLinecap": null,
+      "strokeLinejoin": null,
       "opticalCenter": {
-        "dx": 1.7,
-        "dy": -1.7
+        "dx": 0.79,
+        "dy": -1.75
       },
       "boxCenter": {
-        "dx": 0,
-        "dy": 0
+        "dx": 0.46,
+        "dy": 0.61
       },
-      "inkCoverage": 0.386,
+      "inkCoverage": 0.462,
       "readableFrom": 12,
       "minGap": null,
       "clipsViewBox": false,
