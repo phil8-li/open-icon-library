@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Navigation Selection Motion — Isolated Demo Fixture</title>
+  <meta name="description" content="Isolated runnable fixture for the four 380 ms navigation selection stories using only the public Open Icon Library motion API.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-theme="dark"],
+    html[data-theme="dark"]:root {
+      color-scheme: dark;
+      --bg: #0f0f0f;
+      --surface: #171717;
+      --surface-2: #222226;
+      --text: #f4f4f6;
+      --text-2: #a8abb3;
+      --text-3: #8e929c;
+      --accent: #63afff;
+      --line: rgb(255 255 255 / 0.13);
+      --line-strong: rgb(255 255 255 / 0.25);
+      --state-hover: rgb(255 255 255 / 0.06);
+      --state-pressed: rgb(255 255 255 / 0.12);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      padding: 8px 14px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-on);
+      border-radius: var(--radius-control);
+      text-decoration: none;
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 12px; }
+
+    .demo-page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px var(--gutter) 56px;
+    }
+
+    #nav-demo-root {
+      --nav-icon-size: 20px;
+      --stage-bg: var(--surface);
+      --chrome-bg: var(--bg);
+      --chrome-border: var(--line);
+      --chrome-shadow: 0 10px 30px rgb(10 10 10 / 0.08);
+      --item-idle: var(--text-2);
+      --item-active: var(--text);
+      --item-active-bg: var(--state-pressed);
+      --item-hover-bg: var(--state-hover);
+      --badge-bg: #e11d48;
+      --badge-fg: #ffffff;
+    }
+
+    html[data-theme="dark"] #nav-demo-root {
+      --chrome-bg: #1c1c20;
+      --chrome-shadow: 0 14px 36px rgb(0 0 0 / 0.55);
+    }
+
+    #nav-demo-root[data-surface="tinted"] {
+      --stage-bg: #dbeafe;
+      --chrome-bg: #eff6ff;
+      --chrome-border: rgb(29 78 216 / 0.22);
+      --item-idle: #1e3a5f;
+      --item-active: #0f172a;
+      --item-active-bg: rgb(29 78 216 / 0.14);
+      --item-hover-bg: rgb(29 78 216 / 0.08);
+    }
+
+    .demo-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .demo-title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .demo-lede {
+      margin: 4px 0 0;
+      color: var(--text-2);
+      max-width: 68ch;
+    }
+
+    .demo-badge-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--line);
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: var(--radius-frame);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.01em;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-tab-rail);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+
+    .segmented button,
+    .action-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-tab);
+      cursor: pointer;
+    }
+
+    .segmented button[data-active="true"] {
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    }
+
+    .action-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .action-btn:hover { background: var(--state-hover); }
+
+    .segmented button:focus-visible,
+    .action-btn:focus-visible,
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .surfaces-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    #nav-demo-root[data-layout="dock"] [data-panel="rail"],
+    #nav-demo-root[data-layout="rail"] [data-panel="dock"] {
+      display: none;
+    }
+
+    .surface-card {
+      background: var(--stage-bg);
+      border: 1px solid var(--chrome-border);
+      border-radius: var(--radius-frame);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .surface-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .surface-card-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .surface-card-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .compare-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .compare-rail-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      align-items: flex-start;
+      flex: 1;
+    }
+
+    .compare-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    #nav-demo-root:not([data-mode="compare"]) .compare-static-only {
+      display: none;
+    }
+    #nav-demo-root:not([data-mode="compare"]) .compare-tag {
+      display: none;
+    }
+
+    /* ---------------- Horizontal Mobile Bottom Dock ---------------- */
+    .bottom-dock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 28px;
+      background: var(--chrome-bg);
+      border: 1px solid var(--chrome-border);
+      box-shadow: var(--chrome-shadow);
+    }
+
+    .bottom-dock .nav-btn {
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--item-idle);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      min-width: 68px;
+      min-height: 52px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .bottom-dock .nav-btn:hover { background: var(--item-hover-bg); }
+    .bottom-dock .nav-btn[data-selected="true"] {
+      color: var(--item-active);
+      background: var(--item-active-bg);
+    }
+
+    /* ---------------- Vertical Desktop Left Rail ---------------- */
+    .left-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 216px;
+      padding: 10px;
+      border-radius: 18px;
+      background: var(--chrome-bg);
+      border: 1px solid var(--chrome-border);
+      box-shadow: var(--chrome-shadow);
+    }
+
+    .left-rail .nav-btn {
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--item-idle);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .left-rail .nav-btn:hover { background: var(--item-hover-bg); }
+    .left-rail .nav-btn[data-selected="true"] {
+      color: var(--item-active);
+      background: var(--item-active-bg);
+      font-weight: 600;
+    }
+
+    /* ---------------- Icon slot & fixed sibling badge ---------------- */
+    /* IMPORTANT: Never set CSS stroke/fill/stroke-width on svg here.
+       Master SVG presentation attributes own paint (e.g. paper-plane-filled stroke="none"). */
+    .nav-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--nav-icon-size);
+      height: var(--nav-icon-size);
+      flex: 0 0 auto;
+    }
+
+    .nav-icon-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--nav-icon-size);
+      height: var(--nav-icon-size);
+      line-height: 0;
+    }
+
+    .nav-icon-slot > svg {
+      width: var(--nav-icon-size);
+      height: var(--nav-icon-size);
+      display: block;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -5px;
+      right: -7px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 15px;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 0 0 1.5px var(--chrome-bg);
+    }
+
+    .left-rail .nav-badge {
+      position: static;
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      line-height: 18px;
+      font-size: 11px;
+      box-shadow: none;
+    }
+
+    /* ---------------- Magnified Specimen & Scrubber ---------------- */
+    .specimen-card {
+      margin-top: 20px;
+      background: var(--stage-bg);
+      border: 1px solid var(--chrome-border);
+      border-radius: var(--radius-frame);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px 24px;
+      align-items: center;
+    }
+
+    .specimen-box {
+      width: 128px;
+      height: 128px;
+      border-radius: 16px;
+      background: var(--chrome-bg);
+      border: 1px solid var(--chrome-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--item-active);
+    }
+
+    .specimen-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 96px;
+      height: 96px;
+      line-height: 0;
+    }
+
+    .specimen-slot > svg {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+
+    .specimen-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scrubber-row input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--accent);
+    }
+
+    .telemetry-strip {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      padding: 12px 16px;
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .telemetry-strip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .error-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid #e11d48;
+      background: rgb(225 29 72 / 0.08);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .specimen-card { grid-template-columns: 1fr; justify-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="demo-page" tabindex="-1">
+    <div id="nav-demo-root" data-surface="light" data-layout="both" data-mode="after" data-icon-size="20">
+      <header class="demo-header">
+        <div>
+          <h1 class="demo-title">Navigation Selection Motion</h1>
+          <p class="demo-lede">
+            Isolated fixture using only <code>createMotionController</code>, <code>bind(..., { hover: false })</code>, <code>stop</code>, and <code>play</code>.
+            Four 380 ms selection stories return identically to the static selected glyph.
+          </p>
+        </div>
+        <span class="demo-badge-pill">380 ms · smoothstep · public API only</span>
+      </header>
+
+      <section class="controls-panel" aria-label="Fixture controls">
+        <div class="control-group">
+          <span class="control-label">Surface</span>
+          <div class="segmented" data-group="theme">
+            <button type="button" data-value="light" data-testid="theme-light" aria-pressed="true">Light</button>
+            <button type="button" data-value="dark" data-testid="theme-dark" aria-pressed="false">Dark</button>
+            <button type="button" data-value="tinted" data-testid="theme-tinted" aria-pressed="false">Tinted</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Size</span>
+          <div class="segmented" data-group="size">
+            <button type="button" data-value="16" data-testid="size-16" aria-pressed="false">16 px</button>
+            <button type="button" data-value="20" data-testid="size-20" aria-pressed="true">20 px</button>
+            <button type="button" data-value="24" data-testid="size-24" aria-pressed="false">24 px</button>
+            <button type="button" data-value="48" data-testid="size-48" aria-pressed="false">48 px</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Speed</span>
+          <div class="segmented" data-group="rate">
+            <button type="button" data-value="1" data-testid="rate-1" aria-pressed="true">1×</button>
+            <button type="button" data-value="0.25" data-testid="rate-025" aria-pressed="false">0.25×</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Layout</span>
+          <div class="segmented" data-group="layout">
+            <button type="button" data-value="both" data-testid="layout-both" aria-pressed="true">Both</button>
+            <button type="button" data-value="dock" data-testid="layout-dock" aria-pressed="false">Bottom dock</button>
+            <button type="button" data-value="rail" data-testid="layout-rail" aria-pressed="false">Left rail</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Mode</span>
+          <div class="segmented" data-group="mode">
+            <button type="button" data-value="after" data-testid="mode-after" aria-pressed="true">After (380 ms)</button>
+            <button type="button" data-value="before" data-testid="mode-before" aria-pressed="false">Before (Static)</button>
+            <button type="button" data-value="compare" data-testid="mode-compare" aria-pressed="false">Side-by-side</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="surfaces-grid">
+        <!-- Horizontal Mobile Bottom Dock -->
+        <section class="surface-card" data-panel="dock" aria-label="Horizontal mobile bottom dock">
+          <div class="surface-card-head">
+            <h2>Mobile Bottom Dock</h2>
+            <span class="surface-card-meta">horizontal · pill</span>
+          </div>
+          <div class="compare-stack">
+            <div class="compare-col compare-static-only">
+              <span class="compare-tag">Before — Static Selected</span>
+              <nav class="bottom-dock" data-testid="bottom-dock-static" aria-label="Mobile navigation static comparison">
+                <button type="button" class="nav-btn" data-tab="home">
+                  <span class="nav-icon-wrap"><span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span></span>
+                  <span>Home</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="chats">
+                  <span class="nav-icon-wrap"><span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span></span>
+                  <span>Chats</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="notifications">
+                  <span class="nav-icon-wrap">
+                    <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                    <span class="nav-badge" data-badge="notifications">1</span>
+                  </span>
+                  <span>Alerts</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="search">
+                  <span class="nav-icon-wrap"><span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span></span>
+                  <span>Search</span>
+                </button>
+              </nav>
+            </div>
+
+            <div class="compare-col">
+              <span class="compare-tag">After — 380 ms Selection Motion</span>
+              <nav class="bottom-dock" data-testid="bottom-dock" aria-label="Mobile navigation">
+                <button type="button" class="nav-btn" data-tab="home" data-testid="dock-tab-home">
+                  <span class="nav-icon-wrap"><span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span></span>
+                  <span>Home</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="chats" data-testid="dock-tab-chats">
+                  <span class="nav-icon-wrap"><span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span></span>
+                  <span>Chats</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="notifications" data-testid="dock-tab-notifications">
+                  <span class="nav-icon-wrap">
+                    <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                    <span class="nav-badge" data-badge="notifications" data-testid="dock-badge-notifications">1</span>
+                  </span>
+                  <span>Alerts</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="search" data-testid="dock-tab-search">
+                  <span class="nav-icon-wrap"><span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span></span>
+                  <span>Search</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vertical Desktop Left Rail -->
+        <section class="surface-card" data-panel="rail" aria-label="Vertical desktop left rail">
+          <div class="surface-card-head">
+            <h2>Desktop Left Rail</h2>
+            <span class="surface-card-meta">vertical · sidebar</span>
+          </div>
+          <div class="compare-rail-row">
+            <div class="compare-col compare-static-only">
+              <span class="compare-tag">Before — Static</span>
+              <nav class="left-rail" data-testid="left-rail-static" aria-label="Desktop navigation static comparison">
+                <button type="button" class="nav-btn" data-tab="home">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Home</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="chats">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Chats</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="notifications">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Notifications</span>
+                  <span class="nav-badge" data-badge="notifications">1</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="search">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Search</span>
+                </button>
+              </nav>
+            </div>
+
+            <div class="compare-col">
+              <span class="compare-tag">After — 380 ms</span>
+              <nav class="left-rail" data-testid="left-rail" aria-label="Desktop navigation">
+                <button type="button" class="nav-btn" data-tab="home" data-testid="rail-tab-home">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Home</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="chats" data-testid="rail-tab-chats">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Chats</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="notifications" data-testid="rail-tab-notifications">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Notifications</span>
+                  <span class="nav-badge" data-badge="notifications" data-testid="rail-badge-notifications">1</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="search" data-testid="rail-tab-search">
+                  <span class="nav-icon-slot" data-icon-slot aria-hidden="true"></span>
+                  <span>Search</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Magnified Specimen Stage & Lifecycle Actions -->
+      <section class="specimen-card" data-testid="specimen-stage" aria-label="Magnified inspection stage">
+        <div class="specimen-box">
+          <span class="specimen-slot" data-testid="specimen-slot" aria-hidden="true"></span>
+        </div>
+        <div class="specimen-controls">
+          <div class="surface-card-head">
+            <h2 id="specimen-tab-label">Home (home)</h2>
+            <span class="surface-card-meta" id="scrub-ms">0 ms</span>
+          </div>
+          <div class="scrubber-row">
+            <label for="scrub-range" class="control-label">Scrub (0–380 ms)</label>
+            <input id="scrub-range" type="range" min="0" max="380" step="10" value="0" data-testid="scrub-range">
+            <button type="button" class="action-btn" data-testid="specimen-replay">Replay</button>
+          </div>
+          <div class="scrubber-row">
+            <span class="control-label">No-play checks:</span>
+            <button type="button" class="action-btn" id="btn-badge-inc" data-testid="btn-badge-inc">Badge +1</button>
+            <button type="button" class="action-btn" id="btn-badge-reset" data-testid="btn-badge-reset">Reset badge</button>
+            <button type="button" class="action-btn" id="btn-restore-chats" data-testid="btn-restore-chats">Restore route</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="telemetry-strip" aria-live="polite">
+        <span>Last: <strong data-stat="last-event">Mounted statically (0 plays)</strong></span>
+        <span>Plays: <strong data-stat="plays">0</strong></span>
+        <span>Active runs: <strong data-stat="active-runs">0</strong></span>
+        <span>Reduced motion: <strong data-stat="reduced-motion">no-preference</strong></span>
+      </div>
+      <div id="demo-errors" class="error-banner" role="alert" hidden></div>
+      <span id="demo-status" hidden></span>
+    </div>
+  </main>
+
+  <script type="module" src="./nav-selection-demo.mjs"></script>
+</body>
+</html>
