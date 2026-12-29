@@ -95,7 +95,7 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
-**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. 19 dense icons have such a [16 px master](svg/compact/), and 8 of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id: `<Icon name="gauge-16" size={16} />`. Only these 19 have a `-16` symbol. For all other icons, use the id alone at every size.
+**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. 22 dense icons have such a [16 px master](svg/compact/), and 10 of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id: `<Icon name="gauge-16" size={16} />`. Only these 22 have a `-16` symbol. For all other icons, use the id alone at every size.
 
 ### Optional on-demand motion
 
@@ -129,7 +129,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 | --- | --- |
 | **id** | The name of an icon, for example `arrow-right`. It never changes. One id gives the module, the SVG file and the sprite symbol |
 | **master** | The hand-drawn SVG file on a grid of 24 units. Everything else is generated from it |
-| **16 px master** | A simpler drawing for 16 px and below. 19 dense icons have one. React switches by itself; a sprite needs `--compact` |
+| **16 px master** | A simpler drawing for 16 px and below. 22 dense icons have one. React switches by itself; a sprite needs `--compact` |
 | **alias** | A second React name for the same component, such as `SearchIcon` for `Search` |
 | **meaning** | The words that search uses, in `semantics.json`: actions, objects, states, a suggested label, and "use that icon instead" hints |
 | **mirror rule** | 27 icons point in the reading direction. Only these flip in a right-to-left layout, and only when you ask |
@@ -140,7 +140,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 - An icon is one colour, the colour of the text around it.
 - Search knows English words. With 0.3.0 it can also read [Chinese](docs/SEARCH.md#other-languages). The address above still installs 0.2.0. You can add your own words.
 - A sprite in another file must come from the same origin.
-- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 574 files, 161.4 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 577 files, 161.6 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - Not tested: Safari, Firefox, phones, screen readers, webpack, Rollup and Windows. The [compatibility matrix](docs/COMPATIBILITY.md) says what was.
 
 ## Documents

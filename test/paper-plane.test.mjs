@@ -402,10 +402,10 @@ test("search keeps an empty lens and a handle that ends at 21,21, normal and sel
   }
 })
 
-test("0.3.0 redraws the two planes only, and solids that need their stroke keep it", () => {
+test("0.3.0 redraws the two planes only, adds three 16 px masters, and solids that need their stroke keep it", () => {
   const { releases } = JSON.parse(read("history.json"))
   const at = releases.findIndex((release) => release.version === "0.3.0")
-  assert.deepEqual([Object.keys(releases[at].added), releases[at].removed], [[], []])
+  assert.deepEqual([Object.keys(releases[at].added), releases[at].removed], [["source-app-artifact@16", "users@16", "wifi-off@16"], []])
   assert.deepEqual(Object.keys(releases[at].redrawn), Object.keys(DRAWING), "history.json 0.3.0 redrawn")
   const { state } = foldReleases(releases, at - 1)
   const now = foldReleases(releases, at).state

@@ -115,78 +115,40 @@ export const STORIES = {
   aperture: {
     rung: 2,
     motionClass: "tools",
-    means: "a camera: its six-blade iris shutter closes and opens",
-    says: "The camera dips as its shutter is pressed while six flat blades swirl closed inside the lens to a pinhole, pause, and open back to rest.",
-    whyRung: "A round lens cannot show capture by rotating; a masked flat six-blade iris inside the lens ring acts out the real shutter, and the press dips the body.",
+    means: "a camera: its iris shutter closes and opens",
+    says: "The camera dips as its shutter is pressed while a flat six-sided iris turns closed inside the lens to a 2u opening, pauses, and opens back to rest.",
+    whyRung: "A round lens cannot show capture by rotating; a masked flat iris inside the lens ring acts out the real shutter, and the press dips the body. Thin blade seams are left out: under 2u they blur at 16 px.",
     holds: false,
-    duration: 700,
+    duration: 660,
     animate(svg, ctx) {
       const lens = svg.querySelector("circle");
       if (!lens) return;
-      const cx = Number(lens.getAttribute("cx")) || 12;
-      const cy = Number(lens.getAttribute("cy")) || 12;
-      const r = Number(lens.getAttribute("r")) || 4;
+      const cx = Number(lens.getAttribute("cx"));
+      const cy = Number(lens.getAttribute("cy"));
+      const r = Number(lens.getAttribute("r"));
 
       const { id: maskId, mask } = addMask(svg, { x: cx - r - 2, y: cy - r - 2, width: 2 * r + 4, height: 2 * r + 4, baseFill: "white" });
       const hole = addExtra(mask, "polygon", { points: "", fill: "black", stroke: "none" });
-      const seams = addExtra(mask, "path", {
-        d: "",
-        fill: "none",
-        stroke: "black",
-        "stroke-width": "1",
-        "stroke-linecap": "butt",
-      });
+      // Flat iris disc behind the lens stroke. Its rim hides under the ring's ink, so the open iris shows nothing.
+      const iris = addExtra(svg, "circle", { cx, cy, r, fill: "currentColor", stroke: "none", mask: `url(#${maskId})`, visibility: "hidden" });
+      svg.insertBefore(iris, lens);
 
-      // Flat currentColor iris disc behind the lens stroke (its rim hides under the ring's ink)
-      const irisDisc = addExtra(svg, "circle", {
-        cx: String(cx),
-        cy: String(cy),
-        r: String(r),
-        fill: "currentColor",
-        stroke: "none",
-        mask: `url(#${maskId})`,
-        opacity: "0",
-      });
-      svg.insertBefore(irisDisc, lens);
-
-      // Shutter press: the whole camera dips 0.6u and comes back up
       const body = wrapWhole(svg, [12, 12]);
-      ctx.track(body, { y: keys([[0, 0], [130, 0.6], [300, 0]], "inOut") }, 700);
+      ctx.track(body, { y: keys([[0, 0], [140, 0.8], [200, 0.8], [360, 0]], "inOut") }, 660);
 
-      const close = (ms) => {
-        if (ms <= 0) return 0;
-        if (ms < 150) return EASES.out(ms / 150);
-        if (ms < 320) return 1;
-        if (ms < 620) return 1 - EASES.inOut((ms - 320) / 300);
-        return 0;
-      };
-
+      const close = keys([[0, 0], [30, 0], [190, 1], [310, 1], [560, 0]], "inOut");
       ctx.morph({
-        duration: 700,
+        duration: 660,
         onUpdate(_, ms) {
           const p = close(ms);
-          if (p < 0.01) {
-            irisDisc.setAttribute("opacity", "0");
-            return;
-          }
-          irisDisc.setAttribute("opacity", "1");
-          // hole starts just outside the lens radius (fully open, invisible) and closes to a pinhole
-          const rHole = lerp(r + 0.3, 0.9, p);
-          const theta = lerp(0, 0.74, p);
-          const pts = [];
-          const segs = [];
-          for (let k = 0; k < 6; k++) {
-            const ang = theta + (k * Math.PI) / 3;
-            const vx = cx + rHole * Math.cos(ang);
-            const vy = cy + rHole * Math.sin(ang);
-            pts.push(`${vx.toFixed(2)},${vy.toFixed(2)}`);
-            const edgeAng = ang + (2 * Math.PI) / 3;
-            const ex = vx + (r + 1) * Math.cos(edgeAng);
-            const ey = vy + (r + 1) * Math.sin(edgeAng);
-            segs.push(`M${vx.toFixed(2)} ${vy.toFixed(2)}L${ex.toFixed(2)} ${ey.toFixed(2)}`);
-          }
-          hole.setAttribute("points", pts.join(" "));
-          seams.setAttribute("d", segs.join(" "));
+          iris.setAttribute("visibility", p > 0.01 ? "visible" : "hidden");
+          // Corner radius of the hexagon: outside the lens when open, a 2u wide opening when closed.
+          const R = lerp((r + 0.2) / Math.cos(Math.PI / 6), 1.15, p);
+          const turn = lerp(0, Math.PI / 3, p);
+          hole.setAttribute("points", Array.from({ length: 6 }, (_v, k) => {
+            const a = turn + (k * Math.PI) / 3;
+            return `${(cx + R * Math.cos(a)).toFixed(3)},${(cy + R * Math.sin(a)).toFixed(3)}`;
+          }).join(" "));
         },
       });
     },
@@ -600,6 +562,9 @@ export const STORIES = {
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const nibParts = [...c.children];
+      // Tip = the lowest point of the nib, read from the glyph: y 21.5 on the 24 px master, y 22 on the 16 px one.
+      const TIP = nibParts.map((el) => extremePoint(el, (_x, y) => y)).filter(Boolean).sort((p, q) => q[1] - p[1])[0];
+      if (!TIP) return;
       const nibGroup = wrapPart(nibParts, [0, 0]);
 
       const curve = addExtra(c, "path", {
@@ -613,11 +578,9 @@ export const STORIES = {
       });
       c.insertBefore(curve, nibGroup);
 
-      // The upright nib's tip at rest is (12, 21.5) (the V of the nib path and the end of the slit).
-      const TIP = [12, 21.5];
-      // Drawn curve: a 7u bowl under the tip whose raised ends show beside the nib at rest; only
-      // the tip itself touches it, and the ink stays inside the viewBox (y <= 23.4, x 7.5..16.5).
-      const curvePoint = (s) => [8.5 + 7 * s, 21.3 + 1.1 * Math.sin(Math.PI * s)];
+      // Drawn curve: a 6u bowl under the tip whose raised ends show beside the nib at rest; only
+      // the tip itself touches it, and the ink stays inside the viewBox (y <= 23.9, x 8..16).
+      const curvePoint = (s) => [TIP[0] - 3 + 6 * s, TIP[1] - 0.2 + 1.1 * Math.sin(Math.PI * s)];
       const START = curvePoint(0);
       const END = curvePoint(1);
 
@@ -628,24 +591,24 @@ export const STORIES = {
           let ty = TIP[1];
           let rot = 0;
           let drawS = 0;
-          if (ms < 140) {
+          if (ms < 170) {
             // approach: nib lifts slightly and steps left to the start of the stroke (no ink)
-            const k = EASES.inOut(ms / 140);
+            const k = EASES.inOut(ms / 170);
             tx = lerp(TIP[0], START[0], k);
             ty = lerp(TIP[1], START[1], k) - 0.6 * Math.sin(Math.PI * k);
             rot = -3 * Math.sin(Math.PI * k);
-          } else if (ms < 430) {
+          } else if (ms < 460) {
             // contact: the tip draws the curve; ink grows exactly to the tip
-            const s = EASES.inOut((ms - 140) / 290);
+            const s = EASES.inOut((ms - 170) / 290);
             [tx, ty] = curvePoint(s);
             rot = 4 * Math.sin(Math.PI * s);
             drawS = s;
-          } else if (ms < 465) {
+          } else if (ms < 475) {
             [tx, ty] = END;
             drawS = 1;
           } else {
             // lift off and glide home; the curve stays
-            const k = EASES.inOut(Math.min(1, (ms - 465) / 165));
+            const k = EASES.inOut(Math.min(1, (ms - 475) / 165));
             tx = lerp(END[0], TIP[0], k);
             ty = lerp(END[1], TIP[1], k) - 0.8 * Math.sin(Math.PI * k);
             rot = -3 * Math.sin(Math.PI * k);

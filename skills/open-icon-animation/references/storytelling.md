@@ -19,7 +19,7 @@ the moment a navigation item becomes selected, see
    else*.
 2. **Which part of the drawing performs that consequence?** It is usually the
    part that would move on the real object: the clapper, the lid, the arrow, the
-   nib, the door. Everything else becomes the anchor.
+   nib, the door. Everything else becomes the anchor, or the body that the act is felt by.
 3. **What is the single defining pose?** This is the frame you would choose if
    you could show only one: lid open, arrow out of the tray, tick complete,
    heart full. The story exists to reach that pose and hold it briefly.
@@ -36,31 +36,38 @@ its source. Do not invent drama.
 For simple verbs (point, open, turn, press). Most of the set uses this shape.
 
 ```
-rest ──► action (150–200 ms, ease-out, in the meaning's direction)
+rest ──► action (150–200 ms, from speed 0, in the meaning's direction)
      ──► breath at the defining pose (≈150 ms)
-     ──► home (near-critical spring) ──► exact rest      total ≈ 620–780 ms
+     ──► home (near-critical spring) ──► exact rest      total 600–850 ms
 ```
 
-Example: `arrow-right`. The tip leads 2.9u right, the shaft follows 28 ms
-behind, it breathes for 155 ms, and it springs home.
+Example: `layout-template`. The divider glides 3.6u right in 230 ms, the header rule
+answers 45 ms later, both breathe, and they spring home.
 
 ### 2-beat: setup → action → consequence → rest
 For cause and effect. The second beat is the *result* of the first and arrives
-35–80 ms later on a different body or as a new mark.
+20–80 ms later on a different body or as a new mark.
 
 ```
 rest ──► action (driver)  ──► consequence (driven / mark) ──► breath ──► rest
-          0 ms                 +35–80 ms
+          0 ms                 +20–80 ms
 ```
 
 Examples: in `bell` the clapper strikes and the shell answers 55 ms later. In
-`microphone` the voice arrives and arcs emit from the grille. In
-`viewport-resize` the arrows push and the frame widens 35 ms later. In `heart`
-(liked) the heart contracts and then fills.
+`viewport-resize` the arrows push and the frame widens 35 ms later. In
+`folder-plus` the plus sinks in and the folder settles under it 35 ms later. In
+`triangle-alert` the stem lands at 245 ms and the triangle is at its lowest at
+305 ms. In `clock` the minute hand lands on twelve and the hour hand steps.
+
+**This is the shape for a small mark in a frame.** At 16 px a check, plus, × or bang that moves
+alone changes too few pixels to see. The frame makes the act visible because it is most of the
+ink, and it moves only because the mark pushed it, so the story stays about the mark. Ask what the
+push does to that object: a folder sinks, a wall gives way, a ring is shoved along the
+stroke, a bubble rocks on its tail.
 
 ### Held state: action → defining pose (held)
 For containers and toggles, where the hover preview *is* the state (`holds:
-true`): the drawer opens, the folder opens, the bookmark fills. The clock is 340–420 ms;
+true`): the lid lifts, the folder opens, the heart fills. The clock is 300–460 ms;
 the pose is visible at about 220 ms (median) and stays.
 
 ### Three beats or more
@@ -72,7 +79,7 @@ two stories. Cut one.
 | Rung | Use when | Typical mistake |
 | --- | --- | --- |
 | 1 · act with existing parts | The drawing already contains the moving part | Moving the whole glyph when only a part should move |
-| 2 · add marks | The act produces something visible (sound, light, typing, fill) | Marks thinner than the glyph stroke, or marks with no physical source |
+| 2 · add marks | The act produces something visible (sound, light, typing, fill) | Marks thinner than the glyph stroke, marks that fade in, or marks with no physical source |
 | 3 · draw | Drawing is the act (tick, cross, writing) | Retracting a stroke that has no drawing meaning, which leaves a blank frame |
 
 ## 4. Anti-patterns
@@ -80,14 +87,15 @@ two stories. Cut one.
 | Anti-pattern | Why it fails | Do instead |
 | --- | --- | --- |
 | **Wiggle for attention**: a shake or jiggle with no physical cause | Reads as an error or "look at me". It says nothing about the icon | Shake only things that ring or buzz (`bell`, `smartphone`). Otherwise use the verb |
-| **Generic scale pop**: grow to 1.1× and back | It thickens 2u strokes, and every icon becomes the same story | Move vertices (`concentricHeartD`), lengths (`animatePlusArms`), or one part |
+| **Generic scale pop**: grow to 1.1× and back | It thickens 2u strokes, and every icon becomes the same story | Move vertices or edges (`square-plus` pushes its walls out by `x`, `y`, `width`, `height`), lengths (`animatePlusArms`), or one part |
+| **The mark acts and the frame ignores it** | Under 15% of the ink changes; at 16 px nothing happened | Keep the mark's size and couple the frame (§2, 2-beat) |
 | **Motion that contradicts meaning** | `plus` turning through 45° shows a × ("close") at the peak. An arrow that winds up backwards points the wrong way | Check the peak frame alone: does it still mean the icon? |
-| **Decorative orbit / float** | Roaming the whole glyph around costs clarity and leaves the viewBox | Keep the anchor still and move ≤15% of the viewBox |
-| **Blank first frame** | Hovering makes the icon vanish (`bar-chart-3` grows bars from 0) | Start from the rest pose. Grow or redraw from the current geometry |
+| **Decorative orbit / float** | Roaming the whole glyph around costs clarity and leaves the viewBox | Keep the anchor still and move ≤15% of the viewBox. A frame answer is ≤0.6u per axis and needs a push that caused it |
+| **Blank first frame** | Hovering makes the icon vanish (bars that grow from 0) | Start from the rest pose, as `bar-chart-3` does now: each bar dips and climbs back to its value |
 | **Tonal fills** (`fill-opacity` 0.2–0.5) | Grey is not in the ink palette. It muddies at 16 px and on tinted surfaces | Use full fill or no fill. A fill is a *state* (outline → solid), not a shade |
-| **Thin added marks** (1–1.6u) | They disappear at 16 px and look borrowed from another family | Use the glyph's own stroke (2u) or a full-ink dot |
-| **Shards** | Clipping a departing shape for 200+ ms leaves unreadable fragments | Exit fast (≤150 ms) and enter while the old copy is still mostly visible |
-| **Twitch / sluggish** | A peak before 80 ms or a settle after 800 ms breaks the set's rhythm | Peak 150–200 ms, breathe about 150 ms, home by about 620 ms |
+| **Thin added marks** (1–1.6u) | They turn grey at 16 px and look borrowed from another family | Use the glyph's own stroke (2u) or a full-ink dot. If 2u does not fit, use fewer marks: `aperture` dropped its blade seams, `lightbulb` has four rays |
+| **Shards** | Two clipped halves in the frame at once are unreadable, and two moving outlines flash (57% in 10 ms) | One object leaves and uncovers the next one, which waits under it (`paper-plane`, 28%) |
+| **Twitch / sluggish** | A peak before 100 ms or a settle after 820 ms breaks the set's rhythm | Peak at 150–200 ms, breathe about 150 ms, home by 740 ms. Remove travel to get there: `clock` runs one hour instead of two, `settings` two teeth instead of four |
 
 ## 5. The peak-frame test
 
@@ -108,15 +116,13 @@ the drawing conventions. Cross-check them against each direction's
 - **The signature move is outline → solid.** Active states are solid fills with
   the counters closed (home, heart, bookmark, profile, reels, explore). The
   hover or tap story for a toggleable glyph is the *state change itself*. The
-  outline fills from its centre of mass or from the bottom up in 180–240 ms and
-  holds while hovered (`holds: true`). On leave the fill drains at 1.4×.
-- **Heart like = contract then fill.** The heart contracts about 1u inward by
-  vertex morph, then the solid fill arrives with a slight overshoot about 0.6u
-  past the outline. That is one beat, under 450 ms. Never scale the stroke, and
+  outline fills from its centre of mass, from the bottom up or from the top down, looks
+  full within about 180 ms, and holds while hovered (`holds: true`). On leave the fill drains at 1.4×.
+- **Heart like = bloom from the core.** A disc-shaped reveal grows from the heart's core
+  behind the untouched outline, on a 340 ms clock. Never scale the stroke, and
   never use a grey translucent "pulse".
-- Fill is drawn as a full-ink path inside the outline, clipped to it, so the
-  outline weight never changes. Masks cut any counters that remain (the home
-  door, the bookmark notch).
+- The fill is a full-ink copy of the glyph's own path, shown by a mask (`solidFillStory`), so the
+  outline weight never changes. The doorway of `home` stays open, because the copy is the same path.
 - Amplitude is friendly but brief: one overshoot at most, no wobble trains.
 - Directional actions such as send and share use the tip-leads lunge. The paper
   plane leaves along its nose.

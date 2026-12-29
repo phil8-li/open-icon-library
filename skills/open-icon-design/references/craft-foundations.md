@@ -226,5 +226,37 @@ by order, so keep element order stable when you redraw.
 | Target | Path | Canvas / stroke | Rules that bind |
 |---|---|---|---|
 | Library glyph | `svg/<name>.svg` | 24u / 2u | everything in this file and the audit |
-| Compact master | `svg/compact/<name>.svg`, `system-appearance` | as tested (e.g. 20u / 1.75) | same skeleton as the 24u parent; tests in `test/icons.test.mjs` |
+| Compact master | `svg/compact/<name>.svg` | 24u viewBox / 2u, `width` and `height` 16 | §12, and the root and steps in [docs/OPTICS.md](../../../docs/OPTICS.md#draw-a-16-px-master); tests in `test/optics.test.mjs` |
 | Direction specimen | `site/directions/<family>/<concept>.svg` | 24u viewBox; stroke and character per the direction skill | §§ 1–2, 5–9 mechanics; stroke, footprint and corners follow the direction |
+
+## 12. A 16 px master, or an exception?
+
+`node scripts/check-optics.mjs --glyph <name>` decides whether there is a problem. `light` is the paper that the worst
+counter still shows. `join` is the ink level at which two parts first touch.
+
+| Finding | Fails when | At |
+|---|---|---|
+| `closed@12` | `light` < 0.50 | 12 px |
+| `closed@16` | `light` < 0.55 | 16 px |
+| `merged@12` | `join` ≥ 0.505 | 12 px |
+| `merged@16` | `join` ≥ 0.40 | 16 px |
+
+1. **Fix the 24u master** when the change does no harm there. It costs an app nothing.
+2. **Draw a compact master** when 16 px fails, or when two parts merge at 12 px, and the primary must stay as it is.
+   Aim past the line, not at it: `light` ≥ 0.8 and `join` ≤ 0.28 at both sizes, as in the three newest.
+
+   | Glyph | Was | Now @12 / @16 | The one change |
+   |---|---|---|---|
+   | `wifi-off` | `merged@16` 0.443 | 0.274 / 0.185 | The slash moves away from the arcs |
+   | `users` | `merged@12` 0.525 | 0.111 / 0.052 | The front person is narrower and the back shoulder moves 0.5u out |
+   | `source-app-artifact` | `closed@12` 0.267, `closed@16` 0.444 | `light` 0.816 / 0.998 | The spark is solid |
+
+3. **Write an exception** in `scripts/optics-exceptions.json` when the miss is only at 12 px and tiny, and 16 px is
+   clear. `trash-2` misses `closed@12` by 0.006 (0.494) and shows 1.00 at 16 px. The first compact master in a
+   small app also brings the size switch, about 1.3 kB (0.6 kB gzip) with 10 icons: too much for 0.006.
+
+A compact master is judged at 12 and 16 px only, so a finding at 20 px stays with the primary: `source-app-artifact`
+keeps its `closed@20` exception. Keep the element count and order of the primary, because stories find parts by
+position, and play the hover story on the 16 px master too. For a Lucide glyph, run
+`node scripts/sync-assets.mjs --modified <name>`. When the finding is gone, delete its exception row: a row that
+excuses nothing fails the gate.

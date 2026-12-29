@@ -1,21 +1,13 @@
 ---
 name: open-icon-animation
-description: Choose, author, migrate and review flat-ink motion ("stories") for @phil8-li/open-icon-library glyphs at 16–32 px. Use when picking the motion for a hover, a selected tab, an action or a notification; moving an existing story to new artwork or to an app; re-rigging a story after a glyph redraw; or reviewing motion with frame strips.
+description: Choose, author, migrate and review flat-ink motion ("stories") for @phil8-li/open-icon-library glyphs at 16–32 px. Use when picking motion for a hover, selected tab, action or notification; moving a story to new artwork or an app; re-rigging after a glyph redraw; or reviewing frame strips.
 license: MIT
 ---
 
 # Open Icon Animation
 
-Animate **what the trigger means**. One part acts, the rest holds still, and the icon lands exactly on
-a static glyph.
-
-```text
-Meaning → Clarity → Physical credibility → Delight      (strict order)
-```
-
-Work through §1 in order. Each step ends with an answer you can write down; the next step needs it.
-
----
+Animate **what the trigger means**. One part acts, the rest holds or answers, and the icon lands exactly on a
+static glyph. Strict priority: meaning → clarity → physical credibility → delight.
 
 ## 1. The five decisions
 
@@ -27,162 +19,142 @@ Trigger Semantics → Existing Story Reuse → Anchors & Moving Parts → Key Po
 
 | Trigger | It says | Shape | Clock | Ends on |
 | --- | --- | --- | --- | --- |
-| **Hover** preview | what this control does | one-shot, or `holds: true` when the open state is the preview | 600–850 ms, or 340–420 ms held | rest, or the held pose until the pointer leaves |
-| **Selection** (tab, nav item) | you are here now | one-shot, on the new item only, once per change | about 380 ms | the *selected* static glyph, which is already correct in frame 0 |
-| **Action** (send, delete, copy) | it happened | the consequence, after the app accepts the command | the action's own story | rest, or the glyph of the new state |
-| **Notification** | something arrived | the source rings once per event | the signal's own story | rest |
+| **Hover** preview | what this control does | one-shot, or `holds: true` to preview an open state | 600–850 ms, or 300–460 ms held | rest, or the held pose until leave |
+| **Selection** (tab, nav item) | you are here now | one-shot, new item only, once per change | about 380 ms | the *selected* static glyph, already correct in frame 0 |
+| **Action** (send, delete, copy) | it happened | the consequence, after the app accepts the command | its own | rest, or the new state's glyph |
+| **Notification** | something arrived | the source rings once per event | its own | rest |
 
-Load, restore, re-select, focus and a changed badge count are not triggers. They render the static glyph.
+Load, restore, re-select, focus and a changed badge count are not triggers: render the static glyph.
 
-The same glyph can need different stories. A paper plane *departs* on send and *unfolds* on selection:
-a departure on selection says that a message was sent.
-
-**Done when** you can name the trigger, the consequence for the user, and one verb for it.
+**Done when** you can name the trigger, its consequence for the user, and one verb.
 
 ### 2. Existing story reuse: is there already a right answer?
 
-Open the entry in `site/engine/stories/*.mjs`. Read `means`, `says` and `animate`, then render it (§4).
+Read the entry in `site/engine/stories/*.mjs`, then render it (§5).
 
 | Finding | Decision |
 | --- | --- |
-| The verb fits the trigger, separate parts move, no unexplained flag | **Keep.** Change nothing, and say why |
-| Same story, new artwork or a new consumer | **Migrate**: same parts, axes and order. Measure the anchors again ([migration](references/selection-motion.md#4-migrate-an-existing-story)) |
-| The verb is wrong for this trigger | **New variant** beside the original. The hover story stays as it is |
-| The story is wrong or illegible for its own trigger | **Redo**, with a before/after pair |
-
-`layers` and `file-code-2` already move separate parts. For their hover, the answer is *keep*.
+| The verb fits, separate parts move, no unexplained flag | **Keep** it unchanged, and say why |
+| Same story, new artwork or consumer | **Migrate**: same parts, axes and order; [measure the anchors again](references/selection-motion.md#4-migrate-an-existing-story) |
+| Wrong verb for this trigger: a plane *departs* on send, *unfolds* on selection | **New variant** beside the unchanged original |
+| Wrong or illegible for its own trigger | **Redo**, with a before/after pair |
 
 **Done when** you have written keep, migrate, variant or redo, with the story's file and line.
 
 ### 3. Anchors & moving parts: what holds, what acts, around which point?
 
-- **Anchor**: the frame, tray, ring, roof or nose that does not move. **Actor**: the smallest part that
-  performs the verb.
-- **Constraint**: the hinge, rail, pivot or contact point. Compute it from the glyph: endpoints, arc
-  centres, `getBBox()`, `getPointAtLength()`.
-- Find each part by **what it is**: a tag, a closed or open path, an attribute, its box or its distance
-  from another part. If the part is not there, throw. The controller then keeps the correct static icon.
+- **Anchor**: the part that holds. **Actor**: the smallest part that performs the verb.
+- **Constraint**: the hinge, rail, pivot or contact point, computed from the glyph (`getBBox()`, `getPointAtLength()`).
+- Find each part by **what it is**: tag, open or closed path, box, distance from another part. If it is missing,
+  throw: the controller keeps the static icon.
 - Check for a parent transform. `layers` is mirrored, so +x in the drawing is left on screen.
 
-Climb the ladder only as far as needed: **1** act with existing parts → **2** add marks in the glyph's own
-ink → **3** draw, only when drawing *is* the act.
+Climb only as far as needed: **1** act with existing parts → **2** add marks → **3** draw, only when drawing *is* the act.
 
-**Done when** each moving part has a selector, a pivot or axis, and a named anchor beside it.
+**Done when** each moving part has a selector, a pivot or axis, and a named anchor.
 
 ### 4. Key poses: which frame says it?
 
-1. Choose the **defining pose** first: the one frame you would show if you had only one. It still names the icon.
-2. Write keys as `(ms, value)` for each part: rest → defining pose → short hold → small counter-move → rest.
-   The driver leads and the driven part follows 28–55 ms later.
-3. For a shorter clock, **write new keys**. Squeezing a longer story makes every step faster: the site bell
-   goes from 18.5% to 40.1% `maxJump` at 380 ms, while new keys at 380 ms stay at 18.5%.
+1. Choose the **defining pose**: the one frame you would show. It still names the icon.
+2. Write `(ms, value)` keys for each part: rest → defining pose → short hold → small counter-move → rest. Driven
+   parts follow the driver by 20–60 ms. Apply the laws in §2.
+3. For a shorter clock, **write new keys**. Squeezed to 380 ms, the site bell goes from 18.5% to 40.1%
+   `maxJump`; new keys keep 18.5%.
 4. Check the tightest frame between two parts, not only the peak.
 
-[Selection motion](references/selection-motion.md) has the clock formula, four complete examples (home, paper
-plane, bell, search), how to measure their anchors again, and the counter-examples.
+For a selection, read [selection motion](references/selection-motion.md): clock, four complete examples, counter-examples.
 
-**Done when** every part has keys that start and end at 0, and the smallest gap is a number.
+**Done when** every part starts at 0 and ends at 0 (or the held pose), and the smallest gap is a number.
 
 ### 5. End state & interruption: what is true if it stops at any moment?
 
 - **The host owns the state.** It puts the correct glyph, `aria-current` and focus in place first, then plays.
-  A story decorates a state that is already right.
 - **Order on a change:** return if it is already selected → `stop(oldSlot)` → old slot shows its outline → new
   slot shows its selected glyph → `play(newSlot)` once. Render, change `aria-current` and play in one task.
 - **I3:** a story draws only on the `<svg>` that `animate()` receives. It never removes, moves or re-inserts a
   node of the app. After it, nodes and attributes are as the app left them.
-- At time 0 and at the end, write the original attribute, not a rounded copy of it.
+- At time 0 and at the end, write the original attribute, not a rounded copy.
 - **Check these interruptions:** A→B→C and A→B→A 80 ms apart, a story that loads after `stop()`, reduced motion
-  before and during a run, unmount, and a failed load. Each must leave the right static glyph, the same
+  before and during a run, unmount, and a failed load. Each leaves the right static glyph, the same
   button and badge nodes, no `[data-fx-active]` and `getStats().activeRuns === 0`.
 
-**Done when** each case above has a result, or is written down as not verified.
+**Done when** each case has a result, or is written down as not verified.
 
-## 2. Public package or this site?
+## 2. Four craft laws
 
-| | An app that installs the package | The site in this repository |
-| --- | --- | --- |
-| Import | `@phil8-li/open-icon-library/motion` | `site/engine/` (not in the package) |
-| Player | `createMotionController({ stories })` | `IconMotionPlayer`, `playSlot`, `seekSlot` |
-| Stories | You write them and pass them in. The package has none | 175 in `ICON_STORIES` |
-| Helpers | `run.track`, `morph`, `waapi`, `draw` | also `lunge`, `swing`, `wrapPart`, `MOTION`, ... |
-| Selection | `bind(button, slot, name, { hover: false })`, `stop(oldSlot)`, `play(newSlot)` | not used |
-| Your `<svg>` during a run | stays in place, hidden; a copy beside it moves | replaced by a copy, then put back |
-
-App code uses only the left column. `play()` needs a bound slot. It gives `null` when nothing starts, for example
-with reduced motion, and that is a correct result. [docs/MOTION.md](../../docs/MOTION.md) has the host contract.
-
-A site story is `{ rung, motionClass, means, says, whyRung, holds, duration, animate(svg, ctx) }` in
-`site/engine/stories/<motionClass>.mjs`. `npm test` checks that every icon has one.
+1. **Couple the container.** A small mark (check, plus, ×, bang) that moves alone in its frame is lost at 16–20 px.
+   If `peakDiff` is under 15%, let the mark drive and its housing answer as one rigid part, 0.4–0.6u per axis, the
+   way the mark pushes: tuck, nod, rim push, or tilt about a contact point. Move parts or vertices, never
+   `scale()`. `folder-plus` went from 5.6% to 38.8%.
+2. **2u ink parity.** Added marks have the glyph's own stroke (2u at 24), full ink and 1u of white; 1.0–1.6u hairlines
+   turn grey at 16 px. They arrive by length, by radius or from under existing ink, never by a fade. A mark that
+   crosses ink carries its own cut (`qr-code`).
+3. **Smooth onset and departure.** Start at speed 0 with `inOut` or smoothstep keys (`ease: "out"` and `swing()` start
+   at full speed). Peak at 100 ms or later. A 2u line that moves over 2u in 10 ms flashes: keep `maxJump` under 28%
+   (the tool flags 35%). When an object leaves, uncover the next one (`paper-plane`).
+4. **Hover clock.** One-shots: 600–850 ms, visibly home by 820 ms. Held: 300–460 ms, visibly arrived at about
+   150–260 ms. To shorten a story, remove travel; do not speed it up.
 
 ## 3. Non-negotiables (every frame, 16–32 px)
 
 1. **Frame 0 is the static glyph** of the current state. One-shots end exactly on it.
 2. **Flat ink.** `currentColor` at full opacity. A fill is a state (outline → solid). Cut gaps with geometry,
-   `<mask>` or `<clipPath>`, so that any surface shows through.
-3. **Constant stroke.** Move vertices, lengths or parts. Added marks use the glyph's stroke width (2u at 24).
+   `<mask>` or `<clipPath>`, so that any surface shows.
+3. **Constant stroke.** Move vertices, lengths or parts.
 4. **Stay in the box.** At most 0.6u outside the viewBox, unless a departing object is clipped on purpose.
-   Keep 1 CSS px of clear space between moving strokes at 16 px where the drawing has it; if the static
-   glyph has less, measure the smallest gap and look at those frames.
+   Keep 1 CSS px between moving strokes at 16 px; if the static glyph has less, measure the smallest gap
+   and look at those frames.
 5. **The meaning holds in every frame.** A plus never passes through ×, and an arrow never winds up backwards.
-6. **Rhythm.** Hover one-shots peak at 150–200 ms and are home by about 620 ms. Selection has its own band (§1.1).
-7. **Engine hygiene.** Snapshot children before `wrapPart`/`explodePath`. Keep mask hosts untransformed. Register
+6. **Engine hygiene.** Snapshot children before `wrapPart`/`explodePath`. Keep mask hosts untransformed. Register
    inline styles that you set in `ctx.cleanups`.
 
-Details: [visual invariants](references/visual-invariants.md) · [materials and builders](references/physical-motion.md) ·
-[meaning → story, and the four design directions](references/storytelling.md) ·
-[measured verbs, timing and known deviations](references/motion-language.md).
+Read more: [failure examples](references/visual-invariants.md) · [springs and builders](references/physical-motion.md) ·
+[finding a story, design directions](references/storytelling.md) ·
+[measured verbs, timing, known deviations](references/motion-language.md).
 
-## 4. Review loop
+## 4. Public package or this site?
 
-```text
-render ──► measure ──► look at 16 px ──► change one variable ──► render again ──► compare the pair
-```
+- **An app** imports `@phil8-li/open-icon-library/motion` and nothing from `site/engine/`. It passes its own stories to
+  `createMotionController({ stories, loadStory, onError })`; they draw with `run.track`, `morph`, `waapi` and `draw`.
+  The controller snapshots `stories` at creation: lazy or dynamic stories go through `loadStory(name, { signal })` or
+  `registerStory(name, story)`, and errors (`story-threw`, `story-load-failed`) report through `onError({ code, story, slot, cause })`.
+  For a selection: `bind(button, slot, name, { hover: false })`, `stop(oldSlot)`, `play(newSlot)`. `play()` gives `null`
+  when nothing starts, which is correct with reduced motion. The app's `<svg>` stays in place, hidden, while a copy
+  beside it moves. Host contract: [docs/MOTION.md](../../docs/MOTION.md).
+- **This site** plays the 175 `ICON_STORIES` with `site/engine/`.
+
+## 5. Review loop
 
 1. **Render.** `node scripts/render-frames.mjs --out-dir <dir> --zoom 72 <names…>` (set `CHROME` to your browser).
-   Keep the flags identical between rounds. `--at 110,130` adds moments; `--analyze-only` gives numbers only.
-2. **Measure.** Fix every flag or justify it in the story's comment. A flag asks for a look at the frames. It does
-   not prove a dropped frame or a user's preference, and lower amplitude is not a fix for it.
-3. **Look at the small sizes first**, light and dark, then the zoom. The tool cannot see a wrong part: the site
-   bell with its two paths swapped moves the shell first and gets no flag.
-4. **Get an independent review** of the strips and the story source with the rubric below. Confirm each claim in
-   the code or an `--at` render before you act on it. Without a reviewer, write "not independently reviewed".
+   Keep the flags identical between rounds.
+2. **Measure.** Fix every flag or justify it in the story's comment. A flag asks for a look at the
+   frames; less amplitude does not fix it, and it proves no dropped frame.
+3. **Look at 16 px first**, light and dark, then the zoom. A wrong part gets no flag: swap the two paths of
+   the site bell, and the shell moves first.
+4. **Change one variable**, render again and compare the pair.
+5. **Get an independent review** of strips and source with the rubric. Confirm each claim before you act.
+   Without a reviewer, write "not independently reviewed".
 
-The tool plays only `ICON_STORIES`, on the 48 px primary master. A story in an app and a 16 px compact master
-need their own capture.
+The tool plays only `ICON_STORIES`, on the 48 px primary master. Capture app stories and 16 px masters yourself.
 
-### Three clocks, three names
+**Name the clock you quote:** *declared* (`duration`), *playback* (`clockMs`), or *visible* (`settleMs`: one-shots home,
+held stories arrived; medians 610 and 220 ms). Write *unmeasured* for a value that you did not measure.
 
-| 175 site stories, median | One-shot (137) | Held (38) |
+### Rubric (0–2 each, 12 max; 1 is between)
+
+| | 2 = good | 0 = failing |
 | --- | --- | --- |
-| Declared duration (`story.duration`) | 740 ms | 380 ms |
-| Playback clock (`clockMs`: the run ends or holds) | 740 ms | 380 ms |
-| Visible settle (last sample >2% off rest) | 610 ms | — |
-| Visible arrival (within 2% of the held pose from here on) | — | 220 ms |
-| Settle at 16 px, wall-clock time, time to close after leave | *unmeasured* | *unmeasured* |
-
-`settleMs` is the visible value: settle for one-shots, arrival for held stories. Quote each number with its row
-name. If you did not measure it, write *unmeasured*.
-
-### Rubric (0–2 each, 12 max)
-
-| | 2 = good | 1 = weak | 0 = failing |
-| --- | --- | --- | --- |
-| **S** story | Acts out the trigger's meaning | Related but generic | Decorative or contradicts it |
-| **P** purpose | One clear verb, actor + anchor | Busy, or the whole glyph moves | Wiggle, scale-pop, orbit |
-| **L** 16 px | Readable in light and dark, glyph recognisable in every frame | Readable only at 32 px | Shards, merged strokes, or no visible change |
-| **F** rest fidelity | Frame 0 and the end are exact | Small mismatch or a short pop | Blank frame or wrong rest |
-| **C** clearance & ink | In the box, constant stroke, full ink | ≤1u excursion, thin marks | Clipping, scaling, tonal fills |
-| **R** rhythm | In the band of its trigger | Slightly slow or fast | Sluggish or twitchy (peak <80 ms) |
+| **S** story | Acts out the trigger's meaning | Decorative or contradicts it |
+| **P** purpose | One clear verb, actor + anchor | Wiggle, scale-pop, orbit |
+| **L** 16 px | Recognisable in every frame, light and dark | Shards, merged strokes, no visible change |
+| **F** rest fidelity | Frame 0 and the end are exact | Blank frame or wrong rest |
+| **C** clearance & ink | In the box, constant stroke, full ink | Clipping, scaling, tonal fills |
+| **R** rhythm | In the band of its trigger | Sluggish or twitchy (peak <100 ms) |
 
 **keep** ≥11 with no 0 · **polish** amplitude or timing · **refine** execution · **redo** story wrong or illegible.
-To improve many stories at once, follow [the refinement pass](references/motion-language.md#9-refinement-pass).
+To improve many stories, follow [the refinement pass](references/motion-language.md#9-refinement-pass).
 
 ## Definition of done
 
-- [ ] The five decisions are written down. For a site story, `means` / `says` / `whyRung` describe the real motion.
-- [ ] Kept stories have no diff. Hover stories are unchanged when you add a variant.
-- [ ] Every flag is gone or justified. The strip was looked at in 16 px light and dark.
-- [ ] Parts are found by shape, and a changed drawing throws.
-- [ ] Interruption cases have results. Unmeasured and unreviewed items are named.
-- [ ] `npm test` is green.
+All five "Done when" lines are answered. Kept stories, and the originals of new variants, have no diff. `means` / `says` /
+`whyRung` describe the real motion. Every flag is gone or justified. `npm test` is green.

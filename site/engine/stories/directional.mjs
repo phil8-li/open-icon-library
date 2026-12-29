@@ -13,6 +13,7 @@ import {
   SPRINGS,
   addClipRect,
   addExtra,
+  addMask,
   explodePath,
   keys,
   lunge,
@@ -20,7 +21,6 @@ import {
   wrapPart,
 } from "../story-builders.mjs";
 
-const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
 const f2 = (n) => n.toFixed(2);
 
 /**
@@ -98,12 +98,45 @@ function chevronStory({ means, says, duration = 720 }) {
   };
 }
 
+/** Progress 0 -> 1 of a part whose speed changes in a straight line between `[ms, speed]` points. Only the shape matters. */
+function travel(points) {
+  const sums = [0];
+  for (let i = 1; i < points.length; i++) {
+    const [[t0, v0], [t1, v1]] = [points[i - 1], points[i]];
+    sums.push(sums[i - 1] + ((v0 + v1) / 2) * (t1 - t0));
+  }
+  const total = sums[sums.length - 1];
+  return (ms) => {
+    if (ms <= points[0][0]) return 0;
+    for (let i = 1; i < points.length; i++) {
+      const [[t0, v0], [t1, v1]] = [points[i - 1], points[i]];
+      if (ms < t1) return (sums[i - 1] + v0 * (ms - t0) + ((v1 - v0) * (ms - t0) ** 2) / (2 * (t1 - t0))) / total;
+    }
+    return 1;
+  };
+}
+
 /**
- * Shared builder for departing paper planes (L-50):
- * The current plane banks smoothly out along its nose through a clean 24x24 clip while a fresh copy
- * glides in from the opposite edge and levels onto exact rest — never springing home and never leaving a blank frame.
+ * Shared builder for departing paper planes (L-50): depart and replace.
+ * The plane gathers speed along its nose and leaves through a 24x24 clip. The next plane waits just behind it, hidden
+ * by a flat mask in the shape of the leaving plane plus a halo, and glides into place after it is uncovered.
+ *
+ * Why not two planes that cross the frame: a 2u outline that moves more than 2u in 10 ms shares no pixel with its last
+ * position, and two of them gave a 57% change in 10 ms. One flight and one uncovering stay at 28%. The flight is slow
+ * while the whole outline is in the frame and fast when the clip has taken most of it, so each frame changes by about
+ * the same amount. It starts at its low speed, not from 0: a ramp costs time that the rest of the flight must win back.
  */
-function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, enterFrom = [24.5, -2], means, says, whyRung, duration = 700 }) {
+function departingPlaneStory({ dx, dy, bankDeg = -4.3, means, says, whyRung, duration = 640 }) {
+  const HALO = 2.8; // more than BEHIND, so the next plane is hidden in frame 0
+  const BEHIND = 1.6;
+  const EXIT = 300;
+  const GONE = 290; // the leaving plane is out of the frame
+  const leave = travel([[0, 0.35], [40, 0.34], [110, 0.38], [190, 0.68], [250, 0.9], [280, 3.07], [EXIT, 3.36]]);
+  // The cover follows on a slower clock while the plane is in the frame, then runs ahead to show the nose of the next one.
+  const coverClock = keys([[0, 0], [GONE, 209], [360, EXIT]], "linear");
+  const glide = keys([[GONE, 0], [560, 1]], "inOut");
+  const heading = Math.hypot(dx, dy);
+  const [ux, uy] = [dx / heading, dy / heading];
   return {
     rung: 1,
     motionClass: "directional",
@@ -114,65 +147,45 @@ function departingPlaneStory({ dx, dy, bankDeg = -9, enterDeg = 6, enterFrom = [
     duration,
     animate(svg, ctx) {
       const clipId = addClipRect(svg, 0, 0, 24, 24);
+      const { id: maskId, mask } = addMask(svg);
       const kids = [...svg.children].filter((el) => el.tagName.toLowerCase() !== "defs");
       const clipWrap = addExtra(svg, "g", { "clip-path": `url(#${clipId})` });
-
-      const planeOut = addExtra(clipWrap, "g");
-      planeOut.style.transformBox = "view-box";
-      planeOut.style.transformOrigin = "12px 12px";
-
-      const planeIn = addExtra(clipWrap, "g");
-      planeIn.style.transformBox = "view-box";
-      planeIn.style.transformOrigin = "12px 12px";
-
+      const mover = (parent, attrs) => {
+        const g = addExtra(parent, "g", attrs);
+        g.style.transformBox = "view-box";
+        g.style.transformOrigin = "12px 12px";
+        return g;
+      };
+      const planeOut = mover(clipWrap);
+      const planeIn = mover(clipWrap, { mask: `url(#${maskId})` });
+      const cover = mover(mask);
       for (const k of kids) {
-        const clone = k.cloneNode(true);
-        clone.dataset.fxExtra = "true";
-        planeIn.appendChild(clone);
+        const next = k.cloneNode(true);
+        next.dataset.fxExtra = "true";
+        planeIn.appendChild(next);
+        const shade = k.cloneNode(true);
+        for (const [name, value] of [["fill", "black"], ["stroke", "black"], ["stroke-width", 2 + 2 * HALO], ["stroke-linejoin", "round"]]) shade.setAttribute(name, value);
+        cover.appendChild(shade);
         planeOut.appendChild(k);
       }
+      planeIn.style.opacity = "1";
 
-      // The fresh plane slides in from just outside the LEFT edge, nearly level. Arriving along the exit
-      // diagonal kept its lower half clipped by the bottom edge for ~250 ms (shards at 16 px).
-      const [ex, ey] = enterFrom;
-      planeIn.style.opacity = "0";
-      planeIn.style.transform = `translate(${f2(-ex)}px, ${f2(-ey)}px) rotate(${f2(enterDeg)}deg)`;
-
-      // Thrown, not drifted: the plane is gone by 290 ms while a fresh one enters from 85 ms and lands at
-      // 515 ms (the old 410/290 ms timing left only clipped shards on screen for 250–450 ms).
-      const exitEnd = 290;
-      const enterStart = 85;
-      const enterDur = 430;
-
+      const place = (el, x, y, deg) => {
+        el.style.transform = `translate(${f2(x)}px, ${f2(y)}px) rotate(${f2(deg)}deg)`;
+      };
       ctx.morph({
         duration,
         onUpdate(_u, ms) {
-          // Departing plane: starts immediately forward along a subtle curved flight arc coupled to bank angle
-          if (ms <= exitEnd) {
-            const uOut = clamp01(ms / exitEnd);
-            const kOut = 0.45 * uOut + 0.55 * uOut ** 2.2;
-            const liftBow = -1.6 * Math.sin(Math.PI * uOut);
-            const rotOut = bankDeg * EASES.out(uOut);
-            planeOut.style.opacity = "1";
-            planeOut.style.transform = `translate(${f2(dx * kOut)}px, ${f2(dy * kOut + liftBow)}px) rotate(${f2(rotOut)}deg)`;
-          } else {
-            planeOut.style.opacity = "0";
-          }
+          const k = leave(ms);
+          place(planeOut, dx * k, dy * k, bankDeg * EASES.inOut(k));
+          planeOut.style.opacity = ms < EXIT ? "1" : "0";
 
-          // Fresh arriving copy: glides smoothly in along a gentle leveling arc onto exact rest
-          if (ms < enterStart) {
-            planeIn.style.opacity = "0";
-          } else if (ms < enterStart + enterDur) {
-            const uIn = clamp01((ms - enterStart) / enterDur);
-            const kIn = EASES.out(uIn);
-            const approachBow = 1.1 * Math.sin(Math.PI * uIn) * (1 - uIn);
-            const rotIn = enterDeg * (1 - kIn);
-            planeIn.style.opacity = "1";
-            planeIn.style.transform = `translate(${f2(-ex * (1 - kIn))}px, ${f2(-ey * (1 - kIn) + approachBow)}px) rotate(${f2(rotIn)}deg)`;
-          } else {
-            planeIn.style.opacity = "1";
-            planeIn.style.transform = "translate(0px, 0px) rotate(0deg)";
-          }
+          const back = BEHIND * (1 - glide(ms));
+          const [x, y] = [-ux * back || 0, -uy * back || 0];
+          place(planeIn, x, y, 0);
+          // The mask moves with the plane that it hides. Subtract that glide, so the cover stays on the flight path.
+          const c = leave(coverClock(ms));
+          place(cover, dx * c - x, dy * c - y, bankDeg * EASES.inOut(c));
         },
       });
     },
@@ -490,16 +503,14 @@ export const STORIES = {
     },
   },
 
-  // 99. paper-plane (banks smoothly out through clip while a fresh copy glides in from lower-left — L-50)
+  // 99. paper-plane (departs through the clip along its nose and uncovers the next plane — L-50)
   "paper-plane": departingPlaneStory({
-    // Crease (6.9,13) -> (15.8,8) points -29.3°, and so does the round nose; (24.5, -13.9) = -29.6° clears the 24x24 clip
-    dx: 24.5,
-    dy: -13.9,
-    bankDeg: -9,
-    enterDeg: 6,
-    means: "a paper plane: it banks out along its nose as a fresh plane glides in",
-    says: "The plane banks smoothly out top-right through the frame while a fresh copy slides in from the left edge and levels to rest.",
-    whyRung: "Departing objects never bounce home: it banks out cleanly through a clip as a fresh copy glides in with no blank gap (L-43, L-46, L-50).",
+    // Crease (6.9,13) -> (15.8,8) points -29.3°, and so does the round nose; (27.8, -15.8) = -29.6° clears the 24x24 clip at 290 ms
+    dx: 27.8,
+    dy: -15.8,
+    means: "a paper plane: it departs along its nose and the next one takes its place",
+    says: "The plane gathers speed along its nose and leaves through the top right corner, and the next plane, waiting under it, glides forward into its place.",
+    whyRung: "Departing objects never bounce home: a sent plane leaves the frame while a halo mask uncovers the incoming plane from tail to nose without colliding strokes or a >35% pop jump (L-43, L-46, L-50).",
   }),
 
   // 116. route (folded map plane holds steady; pin above plants downward onto the map)
@@ -709,15 +720,13 @@ export const STORIES = {
     },
   },
 
-  // 163. paper-plane-filled (banks smoothly out along its 30° nose while fresh copy glides in — L-50)
+  // 163. paper-plane-filled (departs along its -29.6° nose and uncovers the next plane — L-50)
   "paper-plane-filled": departingPlaneStory({
     // Open crease (6.813,13.334) -> (15.980,8.135) points -29.6°, and so does the round nose; same exit as the outline
-    dx: 24.5,
-    dy: -13.9,
-    bankDeg: -9,
-    enterDeg: 6,
-    means: "a filled paper plane: it banks out along its nose as a fresh plane glides in",
-    says: "The filled plane banks smoothly out top-right through the frame while a fresh copy slides in from the left edge and levels to rest.",
-    whyRung: "Exact sibling of paper-plane: banks out cleanly through a clip while a fresh copy glides in with no blank gap (L-43, L-46, L-47, L-50).",
+    dx: 27.8,
+    dy: -15.8,
+    means: "a filled paper plane: it departs along its nose and the next one takes its place",
+    says: "The filled plane gathers speed along its nose and leaves through the top right corner, and the next plane, waiting under it, glides forward into its place.",
+    whyRung: "Exact sibling of paper-plane: the solid plane leaves the frame and uncovers the next one behind it (L-43, L-46, L-47, L-50).",
   }),
 };

@@ -93,11 +93,12 @@ export const STORIES = {
       ctx.morph({
         duration: 560,
         onUpdate(_u, ms) {
-          // Natural human blink: crisp 120ms close, brief 65ms closed beat (not a "hide" hold), smooth 290ms reopen
+          // A closed lid is 29% of the rest ink, so render-frames flags "glyph mostly vanishes". That is the blink; keep it.
+          // Natural human blink: crisp 160ms close, brief 45ms closed beat (not a "hide" hold), smooth 290ms reopen
           let close = 0;
-          if (ms < 120) close = EASES.inOut(ms / 120);
-          else if (ms < 185) close = 1;
-          else if (ms < 475) close = 1 - EASES.out((ms - 185) / 290);
+          if (ms < 160) close = EASES.inOut(ms / 160);
+          else if (ms < 205) close = 1;
+          else if (ms < 495) close = 1 - EASES.out((ms - 205) / 290);
 
           // Upper lid sweeps down 2:1 vs lower lid to meet on a natural curved closed-eyelid arc (y=14.4 apex)
           const uy1 = lerp(7.0, 13.4, close);

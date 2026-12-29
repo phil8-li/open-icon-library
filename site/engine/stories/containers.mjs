@@ -1,6 +1,6 @@
 /** Open Icon Library stories — category: containers (30 icons). */
 /**
- * Pure-flat @matteodotsui storytelling standard (L-59..L-62):
+ * Pure-flat storytelling standard (L-59..L-62):
  * - Pure flat `currentColor` ink only; zero glows, gradients, shadows, 3D, or stroke scaling
  * - True SVG anatomy: `<mask>` geometric occlusion, coupled 2-body springs, welded path morphs, real hinges
  * - Zero wrong-way wind-ups (`anticipate: 0`, L-43), calm Ma breath at the iconic silhouette beat (L-61)
@@ -19,6 +19,7 @@ import {
   explodePath,
   go,
   hinge,
+  keys,
   lerp,
   lunge,
   settle,
@@ -494,18 +495,28 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "a page layout: its sidebar pane adjusts width",
-    says: "The outer frame and header hold while the sidebar divider glides right, pauses at the wider pane, and springs home.",
-    whyRung: "Matches columns-2 sibling class along its resize axis (L-47, L-61).",
+    says: "The frame holds while the sidebar divider glides right and the header rule drops a little 45 ms later, pausing at the new layout before both spring home.",
+    whyRung: "Changing a template moves its own rules: the divider drives, the header answers, and the divider's top end stays welded to it in every frame.",
     holds: false,
-    duration: 800,
+    duration: 760,
     animate(svg, ctx) {
-      const [, sidebarLine] = explodePath(svg.querySelector("path"));
-      const part = wrapPart(sidebarLine, [9, 15]);
-      ctx.track(
-        part,
-        { x: lunge(3.8, { anticipate: 0, out: 200, hold: 180, ease: "out", spring: SPRINGS.home }) },
-        800
-      );
+      const parts = explodePath(svg.querySelector("path"));
+      const header = parts.find((el) => el.getBBox().height < 0.01);
+      const divider = parts.find((el) => el.getBBox().width < 0.01);
+      if (!header || !divider) return;
+      const [h, v] = [header.getBBox(), divider.getBBox()];
+      const rest = [header.getAttribute("d"), divider.getAttribute("d")];
+      const slide = lunge(3.6, { anticipate: 0, out: 230, hold: 140, ease: "inOut", spring: SPRINGS.home });
+      const drop = lunge(1.6, { at: 45, anticipate: 0, out: 210, hold: 120, ease: "inOut", spring: SPRINGS.home });
+      ctx.morph({
+        duration: 760,
+        onUpdate(_u, ms) {
+          const [x, y] = [v.x + slide(ms), h.y + drop(ms)];
+          const still = ms === 0 || ms >= 740;
+          header.setAttribute("d", still ? rest[0] : `M${h.x} ${f2(y)}H${h.x + h.width}`);
+          divider.setAttribute("d", still ? rest[1] : `M${f2(x)} ${f2(y)}V${v.y + v.height}`);
+        },
+      });
     },
   },
 
@@ -559,7 +570,7 @@ export const STORIES = {
     rung: 1,
     motionClass: "containers",
     means: "an envelope: its flap hinges open upward",
-    says: "The envelope body holds while the V-flap flips upward around its hinge line, revealing the open mouth while hovered.",
+    says: "The envelope body holds while the V-flap flips upward around its hinge line and the rounded top edge flattens into the lip of the open mouth, which stays open while hovered.",
     whyRung: "Opening the envelope flap uses its own path cleanly on its real hinge (L-39, L-59).",
     holds: true,
     duration: 380,
@@ -580,15 +591,9 @@ export const STORIES = {
         fill: "none",
         stroke: "currentColor",
       });
-      const pocketLip = addExtra(c, "path", {
-        d: "M2 7H22",
-        fill: "none",
-        stroke: "currentColor",
-        opacity: "0",
-      });
       c.appendChild(flap);
 
-      const easeOpen = settle(1, { from: 0, spring: SPRINGS.firm, within: 360 });
+      const easeOpen = keys([[0, 0], [270, 1]], "inOut");
       ctx.morph({
         duration: 360,
         onUpdate(_, ms) {
@@ -601,10 +606,9 @@ export const STORIES = {
             "d",
             `M2.5 7.5 L10.8 ${vy.toFixed(2)} c1 ${bend.toFixed(2)} 1.4 ${bend.toFixed(2)} 2.4 0 L21.5 7.5`
           );
-          // Opaque swap (no grey cross-fade): the rounded top edge becomes the open mouth's lip.
-          const open = k > 0.56;
-          topCap.style.opacity = open ? "0" : "1";
-          pocketLip.style.opacity = open ? "1" : "0";
+          // The rounded top edge sinks to the hinge line and flattens into the open mouth's lip: one stroke, no swap.
+          const r = 3 * (1 - Math.min(1, k));
+          topCap.setAttribute("d", r > 0.01 ? `M2 7a${f2(r)} ${f2(r)} 0 0 1 ${f2(r)} ${f2(-r)}H${f2(22 - r)}a${f2(r)} ${f2(r)} 0 0 1 ${f2(r)} ${f2(r)}` : "M2 7H22");
         },
       });
     },
