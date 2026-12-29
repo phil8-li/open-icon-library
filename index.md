@@ -12,18 +12,18 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-29
 
 ## Verified library facts
 
 - **Master SVGs:** 175 standalone monochrome (`currentColor`) glyphs in `svg/`, plus 19 compact 16 px masters in `svg/compact/` (194 SVG files total; listed via `compactSvg` in `icons.json`).
-- **Geometry:** 170 of 175 glyphs on a `0 0 24 24` viewBox; 166 of 169 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
+- **Geometry:** 170 of 175 glyphs on a `0 0 24 24` viewBox; 165 of 168 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
 - **Sets and provenance:** 112 core, 28 product, 26 lucide, 9 foundation (146 authored, 29 Lucide-derived, including 7 Feather-derived).
 - **SVG sprite & subset CLI:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 43,718 B for `export *` (2.43%, measured with esbuild 0.28.1, `react` external).
 - **Package archive:** 574 files (161.4 kB packed, 781.3 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 205 tests across 17 files (`npm test`).
+- **Tests:** 236 tests across 19 files (`npm test`).
 
 ## Motion stories, directions, and agent skills (repository-only)
 
@@ -31,7 +31,7 @@ The following assets live in the GitHub repository and are excluded from the str
 
 - **Animated icon laboratory (`site/engine/`):** 9,280-line dependency-free engine with 175 spring-physics stories (1:1 parity with `icons.json`), 116 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 1060 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 137 play once). Supports `prefers-reduced-motion: reduce`.
 - **Design-direction studies (`site/directions/`):** 137 original SVG specimens across 67 comparison rows and 4 families: Instagram-inspired (47, 2.0u (3.0u active for line-only)), ChatGPT-inspired (32, 1.6u light), Edits-inspired (31, 2.5u heavy), Threads-inspired (27, 2.0u (2.5u heavy nav option)). Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
-- **Agent skills (`skills/`):** 6 MIT-licensed skills (33 files) covering glyph design, animation, and the four direction voices.
+- **Agent skills (`skills/`):** 6 MIT-licensed skills (34 files) covering glyph design, animation, and the four direction voices.
 
 ## Install with React, SVG, or locally
 

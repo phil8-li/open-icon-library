@@ -8,14 +8,16 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 
 - **Search with Chinese words.** `./search-packs` (`createPackSearch`) reads language packs on top of the English search, and `./packs/zh-CN` is the first one. It reads Simplified Chinese, traditional characters, and Chinese mixed with English. `open-icons find <words> --lang zh-CN` does the same in a terminal. You can write a pack of your own.
 - **An answer that says how sure it is.** `status` tells a match from an open question, a weak one and none. `reasons` say why an icon matched, `direction` whether it may flip, and `missing` names a concept that no icon shows, such as pause or redo.
+- **Navigation selection motion demo and skill v2.** Added an isolated 380 ms selection-motion fixture (`site/nav-selection-demo.html`, `site/nav-selection-stories.mjs`, `site/nav-selection-demo.mjs`) using the public `./motion` runtime for Home, Chats, Notifications, and Search, plus a trigger-first selection workflow in `skills/open-icon-animation/` (`references/selection-motion.md`) and held-story arrival measurement in `scripts/render-frames.mjs`.
 - Two error codes: `ICON_PACK_VERSION` and `ICON_PACK_INVALID`.
 
 ### Changed
 
+- **Redrawn `paper-plane` and `paper-plane-filled`.** Both masters now share a `-29.6°` nose heading and rounded corners; `paper-plane` terminates its inner crease cleanly inside the wing, and `paper-plane-filled` uses `fill="currentColor" stroke="none"` with a true open transparent crease to the outside across SVG, React, and sprites. The site departure stories now fly along the updated nose axis. All public IDs, React names, aliases, Lucide attribution (`upstream.changes: ["primary"]`), and closed releases (`0.1.0`, `0.2.0`) are preserved.
 - The site now shows the selected icon on its construction grid and at actual size, with controls to play its motion and copy SVG or a React import.
 - The package grew from 141.4 kB to 161.4 kB packed. The engine (`./search-packs`, 5,485 B gzip, including multi-span compound bridging, single-character root fallback, and single-term Top-3 related backfill) and the hardened zh-CN pack (`./packs/zh-CN`, 9,119 B UTF-8 gzip / 9,876 B default ASCII gzip via Node default zlib, or 9,118 B / 9,848 B at `gzip -9`, including 505 Traditional-to-Simplified fold pairs, negative-state vocabulary, single-character roots, and IME homophones) are most of it. For that reason the archive limit moved from 145,000 B to 155,000 B for the initial pack draft and to 162,000 B for the hardened pack. An app that does not import the new entries gets no byte more.
 
-`./search`, `semantics.json` and `open-icons find` without `--lang` give the same results as in 0.2.0. No drawing changed.
+`./search`, `semantics.json` and `open-icons find` without `--lang` give the same results as in 0.2.0. Two drawings changed (`paper-plane` and `paper-plane-filled`), recorded in `history.json`.
 
 ## [0.2.0] - 2026-12-24
 

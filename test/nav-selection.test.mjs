@@ -27,23 +27,21 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const readSvg = (name) => fs.readFileSync(path.join(ROOT, "svg", `${name}.svg`), "utf8").trim()
 
-const CANONICAL_PLANE_FILLED_SVG =
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${PLANE_REST}"/></svg>`
-
 const GOLDEN_PLANE_POSE_1_1 =
   "M5.405 10.924L2.119 6.371A3.608 3.608 0 0 1 5.484 0.678L20.436 2.515A3.608 3.608 0 0 1 23.286 7.578L17.281 20.903A3.608 3.608 0 0 1 10.658 20.801L8.45 15.464L16.473 9.004A1 1 0 0 0 15.486 7.265L5.405 10.924Z"
 
 function loadNavIcons() {
   const repoPlaneFilled = readSvg("paper-plane-filled")
-  const planeFilledMatchesNew = repoPlaneFilled.includes(PLANE_REST)
+  assert.ok(
+    repoPlaneFilled.includes(PLANE_REST),
+    "svg/paper-plane-filled.svg must carry the merged canonical paper-plane-filled path",
+  )
   return {
     home: readSvg("home"),
     "paper-plane": readSvg("paper-plane"),
-    "paper-plane-filled": planeFilledMatchesNew ? repoPlaneFilled : CANONICAL_PLANE_FILLED_SVG,
+    "paper-plane-filled": repoPlaneFilled,
     bell: readSvg("bell"),
     search: readSvg("search"),
-    _repoPlaneFilled: repoPlaneFilled,
-    _planeFilledMatchesNew: planeFilledMatchesNew,
   }
 }
 
@@ -668,12 +666,17 @@ test("Chats paper-plane-filled unfolds wings around fixed nose & inner crease, p
   assert.ok(minGap >= 1.75, `Chats min outer crease gap ${minGap.toFixed(3)}u < 1.75u`)
   assert.ok(maxNoseDriftU2 <= 0.02, `Chats nose drift ${maxNoseDriftU2.toFixed(4)}u^2 > 0.02u^2`)
 
-  // Changed drawing guard (including pre-merge old Lucide master if still present in this branch)
+  // Changed drawing guard (rejects arbitrary or pre-0.3.0 Lucide geometry)
   assert.throws(() => planeWings("M2 2L22 12L2 22Z", 0.5, 0.5), /nav paper-plane-filled: the drawing changed/)
-  if (!icons._planeFilledMatchesNew) {
-    const oldD = icons._repoPlaneFilled.match(/d="([^"]+)"/)?.[1]
-    assert.throws(() => planeWings(oldD, 0.5, 0.5), /nav paper-plane-filled: the drawing changed/)
-  }
+  assert.throws(
+    () =>
+      planeWings(
+        "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z",
+        0.5,
+        0.5,
+      ),
+    /nav paper-plane-filled: the drawing changed/,
+  )
 })
 
 test("Notifications bell swings clapper around (12,12) leading body around (12,3) by 45 ms with safe gap", () => {

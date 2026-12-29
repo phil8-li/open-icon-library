@@ -7,7 +7,7 @@
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-29
 
 ## How Open Icon Library compares with peer icon libraries
 
@@ -38,13 +38,13 @@
 | JSON catalog (icons.json) | 175 entries | Yes | Includes compactSvg field | Custom pickers, docs generators, and tooling |
 | Animation engine (site/engine/) | 175 stories | No (repo only) | Via specimen sheets | Inspecting or adopting spring-physics hover stories |
 | Direction studies (site/directions/) | 137 specimens (4 families) | No (repo only) | No (study reference) | Comparing stroke weight and corner voice |
-| Agent skills (skills/) | 6 skills (33 files) | No (repo only) | Documents 16 px rules | Authoring, auditing, and animating new glyphs |
+| Agent skills (skills/) | 6 skills (34 files) | No (repo only) | Documents 16 px rules | Authoring, auditing, and animating new glyphs |
 
 ## When Open Icon Library fits best
 
 - **You want a compact, consistent 24-unit monochrome set:** 175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).
 - **You consume icons in React 18+ or subset HTML sprites:** Import one React component via ./react or ./icons/<name> (1,063 B minified ESM / 693 B gzip for SearchIcon versus 43,718 B for all 208 exports) or build a page-sized sprite with open-icons sprite --scan src --out public/icons.svg.
-- **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (33 files), a dependency-free SVG geometry auditor, per-release digest tracking in history.json, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
+- **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (34 files), a dependency-free SVG geometry auditor, per-release digest tracking in history.json, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
 - **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 9,280-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
 
 ## When another icon library fits better
@@ -114,7 +114,7 @@ The repository includes 137 original SVG specimens across 67 comparison rows exp
 
 ### What are the six agent skills and how do I use them?
 
-Under skills/, the repository ships 6 MIT-licensed skill directories (33 files total): open-icon-design, open-icon-animation, and four direction skills (instagram, threads, edits, chatgpt). Each contains a SKILL.md and reference Markdown guides covering the 24-unit keyline grid, squircle corners, flat-ink animation invariants, and review loops. Point a coding agent at the relevant SKILL.md when drawing or animating a glyph.
+Under skills/, the repository ships 6 MIT-licensed skill directories (34 files total): open-icon-design, open-icon-animation, and four direction skills (instagram, threads, edits, chatgpt). Each contains a SKILL.md and reference Markdown guides covering the 24-unit keyline grid, squircle corners, flat-ink animation invariants, and review loops. Point a coding agent at the relevant SKILL.md when drawing or animating a glyph.
 
 ### How do I contribute a new icon or verify the repository locally?
 

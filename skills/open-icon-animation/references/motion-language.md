@@ -122,7 +122,7 @@ Medians by motion class (derived):
 | --- | --- | --- | --- | --- | --- |
 | containers · hold | 18 | 340 | 230 | 220 | 44% |
 | containers · once | 12 | 800 | 200 | 660 | 75% |
-| directional · once | 24 | 730 | 160 | 600 | 76% |
+| directional · once | 24 | 730 | 165 | 600 | 76% |
 | drawing · once | 30 | 700 | 120 | 480 | 21% |
 | gestures · hold | 1 | 340 | 180 | 160 | 151% |
 | gestures · once | 9 | 780 | 220 | 650 | 82% |

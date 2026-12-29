@@ -2,7 +2,9 @@
 
 ## Upgrade from 0.2.0 to 0.3.0
 
-Your code needs no change. No drawing, id, React name or entry changed, and `./search`, `semantics.json` and `open-icons find` without `--lang` give the same results.
+Your code compiles and runs without a change: every id, React name, alias and entry stays, and `./search`, `semantics.json` and `open-icons find` without `--lang` give the same results.
+
+Two drawings changed (`paper-plane` and `paper-plane-filled`). `paper-plane-filled` is now a pure filled glyph (`fill="currentColor" stroke="none"`) with an open transparent crease, so passing `strokeWidth` or `--icon-stroke` no longer changes its weight unless you also override `stroke`. If you compare screenshots of either plane, update them.
 
 On the website, open `#demo` to search and preview an icon. Existing `#browse` links still work. Use the arrow keys to move through results and Enter to select one.
 
