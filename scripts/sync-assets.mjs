@@ -21,7 +21,8 @@
 // relative to the last closed release in history.json unless it is listed in
 // --authored or --modified (or already declares the changed part in upstream.changes).
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs"
+import { writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
 import { SPRITE_ROOT, spriteSymbol } from "../sprite.mjs"
@@ -301,10 +302,15 @@ if (check) {
   const byHand = stale.filter((file) => file.startsWith("svg/") && existsSync(path(file)) && read(file).trim() !== last.get(file))
   if (byHand.length) fail(byHand.map((file) => `${file} was edited by hand. Move the edit to ${sources.get(file).from}, or delete ${file} to drop it`).join("\nsync-assets: "))
   for (const icon of edited) writeRecordJson(root, icon)
-  for (const file of stale) {
-    mkdirSync(dirname(path(file)), { recursive: true })
-    writeFileSync(path(file), outputs[file])
-  }
+  for (const dir of new Set(stale.map((file) => dirname(path(file))))) mkdirSync(dir, { recursive: true })
+  // Each icon has four or more files. A virus scanner can hold every new file for a moment, so do not write one by one.
+  const queue = [...stale]
+  await Promise.all(Array.from({ length: 16 }, async () => {
+    while (queue.length) {
+      const file = queue.pop()
+      await writeFile(path(file), outputs[file])
+    }
+  }))
   for (const file of orphans) rmSync(path(file))
   const changes = [
     ...(edited.length ? [`edited ${edited.map((icon) => `catalog/${icon.id}/icon.json`).join(", ")}`] : []),
