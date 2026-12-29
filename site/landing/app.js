@@ -4,36 +4,35 @@ import { parseIconSvg } from "../catalog-meta.mjs";
 initFamily();
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const drawing = document.querySelector(".drawing");
-const keys = document.querySelectorAll(".key");
+const heroStage = document.querySelector("#hero-stage");
+const heroRun = document.querySelector("#hero-run");
+const specimenStatus = document.querySelector("#specimen-status");
+const copyClone = document.querySelector("#copy-clone");
 const search = document.querySelector("#icon-search");
 const grid = document.querySelector(".demo-thumbs");
 const buttons = new Map([...grid.children].map(button => [button.dataset.value, button]));
 const preview = document.querySelector("#preview");
 const play = document.querySelector("#play");
 const message = document.querySelector("#toast");
-const lit = document.querySelector(".lit use");
-const field = new Map([...document.querySelectorAll(".field-of-icons use")].map(use =>
-  [use.getAttribute("href").split("#icon-")[1], use]));
+const footerIcon = document.querySelector("#footer-icon use");
+const footerIconName = document.querySelector("#footer-icon-name");
 let selected = "compass";
 let disposeStory;
 let enginePromise;
 
-// The needle starts at northeast. Cross the angle seam by the shortest path.
-let bearing = 0;
-const hero = document.querySelector(".hero");
-hero.addEventListener("pointermove", event => {
-  if (reduce.matches || event.pointerType === "touch" || selected !== "compass") return;
-  const box = drawing.getBoundingClientRect();
-  const angle = Math.atan2(event.clientY - box.y - box.height / 2, event.clientX - box.x - box.width / 2);
-  const delta = angle + Math.PI / 4 - bearing;
-  bearing += Math.atan2(Math.sin(delta), Math.cos(delta));
-  drawing.style.setProperty("--bearing", `${bearing}rad`);
-});
-hero.addEventListener("pointerleave", () => {
-  bearing = 0;
-  drawing.style.removeProperty("--bearing");
-});
+if (copyClone) copyClone.disabled = false;
+
+if (heroRun && heroStage) {
+  heroRun.disabled = false;
+  heroRun.addEventListener("click", () => {
+    const on = heroStage.dataset.grid !== "on";
+    heroStage.dataset.grid = on ? "on" : "off";
+    heroRun.setAttribute("aria-pressed", String(on));
+    heroRun.textContent = on ? "Hide the grid" : "Show the grid";
+    if (specimenStatus) specimenStatus.textContent = on ? "24-unit grid shown" : "Actual size";
+    announce(on ? "24-unit grid shown behind compass" : "24-unit grid hidden");
+  });
+}
 
 function loadEngine() {
   if (!enginePromise) {
@@ -71,6 +70,7 @@ play.addEventListener("click", async () => {
 
 function setCopy(selector, text, label) {
   const button = document.querySelector(selector);
+  if (!button) return;
   button.dataset.copy = text;
   button.disabled = false;
   if (!label) return;
@@ -82,18 +82,17 @@ function setCopy(selector, text, label) {
 }
 
 function select(icon) {
+  if (!icon) return;
   const { name, aliases, compactSvg } = icon;
   const label = name.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ");
   const react = `import { ${aliases[0]} } from "@phil8-li/open-icon-library/react"`;
   disposeStory?.();
   disposeStory = null;
   message.textContent = "";
-  drawing.replaceChildren(parseIconSvg(icon.svg));
-  drawing.dataset.icon = name;
-  for (const key of keys) key.setAttribute("aria-pressed", String(key.dataset.icon === name));
-  buttons.get(selected).setAttribute("aria-pressed", "false");
-  buttons.get(name).setAttribute("aria-pressed", "true");
-  preview.replaceChildren(parseIconSvg(icon.svg, { size: 240 }));
+  buttons.get(selected)?.setAttribute("aria-pressed", "false");
+  buttons.get(name)?.setAttribute("aria-pressed", "true");
+  selected = name;
+  preview.replaceChildren(parseIconSvg(icon.svg, { size: 124 }));
   document.querySelector(".sizes use").setAttribute("href", `./sprite.svg#icon-${name}`);
   const small = document.querySelector(".sizes span:last-child");
   small.hidden = !compactSvg;
@@ -101,21 +100,12 @@ function select(icon) {
   document.querySelector("#demo-status").textContent = label;
   setCopy("#demo-copy", icon.svg);
   setCopy("#copy-react", react);
-  setCopy("#hero-run", icon.svg, `Copy ${label} SVG`);
-  setCopy("#footer-run", react, `Copy ${label} for React`);
-
-  // Swap two sprite references instead of duplicating one of the drawings.
-  if (selected !== name) {
-    const other = field.get(name);
-    other.setAttribute("href", lit.getAttribute("href"));
-    lit.setAttribute("href", `./sprite.svg#icon-${name}`);
-    field.set(selected, other);
-    field.set(name, lit);
-    selected = name;
-  }
+  setCopy("#footer-run", icon.svg, `Copy ${label} SVG`);
+  if (footerIcon) footerIcon.setAttribute("href", `./sprite.svg#icon-${name}`);
+  if (footerIconName) footerIconName.textContent = name;
 }
 
-function enableSearch(icons, rank) {
+function enableSearch(icons, rank, byName) {
   const names = icons.map(icon => icon.name);
   let visible = [...buttons.values()];
   const focusable = target => {
@@ -125,15 +115,29 @@ function enableSearch(icons, rank) {
   grid.addEventListener("keydown", event => {
     const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
     const index = visible.indexOf(event.target);
-    const next = { ArrowUp: index - columns, ArrowDown: index + columns,
-      ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: visible.length - 1 }[event.key];
+    const next = {
+      ArrowUp: index - columns,
+      ArrowDown: index + columns,
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: visible.length - 1,
+    }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     const target = visible[Math.min(visible.length - 1, Math.max(0, next))];
+    if (!target) return;
     focusable(target);
     target.focus();
   });
-  grid.addEventListener("index:change", event => focusable(buttons.get(event.detail.value)));
+  grid.addEventListener("click", event => {
+    const button = event.target.closest("button[data-value]");
+    if (!button || button.disabled) return;
+    const icon = byName.get(button.dataset.value);
+    if (!icon) return;
+    select(icon);
+    focusable(button);
+  });
   search.addEventListener("keydown", event => {
     if (event.key === "Enter") visible[0]?.click();
     if (event.key === "ArrowDown") {
@@ -149,22 +153,26 @@ function enableSearch(icons, rank) {
     for (const icon of icons) {
       if ([icon.name, ...icon.aliases].some(word => word.toLowerCase().includes(query))) ids.add(icon.name);
     }
-    visible = [...ids].map(id => buttons.get(id));
+    visible = [...ids].map(id => buttons.get(id)).filter(Boolean);
     grid.replaceChildren(...visible);
-    focusable(visible[0]);
+    const current = buttons.get(selected);
+    focusable(visible.includes(current) ? current : visible[0]);
     grid.scrollTop = 0;
     document.querySelector("#icon-count").textContent = visible.length
-      ? `${visible.length} icon${visible.length === 1 ? "" : "s"}` : "No icons found. Try another word.";
+      ? `${visible.length} icon${visible.length === 1 ? "" : "s"}`
+      : "No icons found. Try another word.";
   });
   for (const button of visible) button.disabled = false;
   search.disabled = false;
 
-  // Only scroll the thumbnail pane. Leave the page and keyboard focus in the hero.
+  // Only scroll the thumbnail pane. Leave the page and keyboard focus in place.
   return name => {
     const tile = buttons.get(name);
-    if (!grid.contains(tile)) return;
+    if (!tile || !grid.contains(tile)) return;
     focusable(tile);
-    grid.scrollTop = tile.offsetTop - (grid.clientHeight - tile.offsetHeight) / 2;
+    if (grid.scrollHeight > grid.clientHeight) {
+      grid.scrollTop = tile.offsetTop - (grid.clientHeight - tile.offsetHeight) / 2;
+    }
   };
 }
 
@@ -179,26 +187,15 @@ async function initCatalog() {
     readData("../../icons.json"), readData("../../semantics.json"), import("../../search.mjs"),
   ]);
   const byName = new Map(icons.map(icon => [icon.name, icon]));
-  const centerTile = enableSearch(icons, createIconSearch(semantics));
+  const centerTile = enableSearch(icons, createIconSearch(semantics), byName);
   select(byName.get(selected));
   centerTile(selected);
   play.disabled = false;
-  grid.addEventListener("index:change", event => select(byName.get(event.detail.value)));
-  for (const key of keys) {
-    key.disabled = false;
-    key.addEventListener("click", () => {
-      const name = key.dataset.icon === selected ? "compass" : key.dataset.icon;
-      select(byName.get(name));
-      centerTile(name);
-      announce(`${name} selected`);
-    });
-  }
 }
 
 initCatalog().catch(() => {
   grid.inert = true;
   message.textContent = "The demo did not load. Reload the page to try again.";
-  document.querySelector("#specimen-status").textContent = message.textContent;
 });
 
 const loadTrack = () => import("./track.js").then(m => m.initTracking()).catch(() => {});

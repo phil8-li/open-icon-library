@@ -1,60 +1,62 @@
 ---
 name: "Open Icon Library"
 theme: light
-hero_archetype: "H9"
-footer_archetype: "F4"
-closing_device: "One lit icon at 24 px in the full sprite, crossed by a construction arc"
+hero_archetype: "H10"
+footer_archetype: "F10"
+closing_device: "A construction arc wider than the screen with the chosen icon at 24 px beside its name at the tangent, above a single closing action"
 ground_temp: "neutral"
 colors:
-  light: "#63afff"
-  light-2: "#63afff"
-  light-at: "50% 60%"
-  light-2-at: "50% 60%"
+  light: "#bcd9ff"
   paper: "#ffffff"
-  paper-raised: "#f5f5f5"
+  paper-soft: "#f5f5f5"
   ink: "#0e1a20"
   ink-2: "rgba(14, 26, 32, 0.72)"
-  ink-3: "rgba(14, 26, 32, 0.62)"
-  rule: "rgba(12, 16, 20, 0.08)"
+  ink-3: "rgba(14, 26, 32, 0.66)"
+  rule: "rgba(14, 26, 32, 0.08)"
   rule-strong: "rgba(14, 26, 32, 0.14)"
-  stage: "#050505"
-  stage-section: "#080808"
-  stage-raised: "#121212"
+  stage: "#080808"
+  stage-raised: "#161616"
   on-stage: "#fafafa"
-  on-stage-2: "rgba(255, 255, 255, 0.82)"
+  on-stage-2: "rgba(255, 255, 255, 0.76)"
   on-stage-3: "rgba(255, 255, 255, 0.6)"
   stage-rule: "rgba(255, 255, 255, 0.1)"
-  stage-rule-strong: "rgba(255, 255, 255, 0.2)"
+  stage-rule-strong: "rgba(255, 255, 255, 0.24)"
   focus: "#1d4ed8"
   focus-on-stage: "#fafafa"
-  vellum: "#fefeff"
-  vellum-shade: "#dee8f9"
-  vellum-edge: "#8ea5c5"
-  ruling: "#5576a3"
-  graphite: "#080a0e"
-  key-top: "#1c2330"
-  key-base: "#090c12"
-  key-mark: "#c9d3e3"
-  key-shadow: "rgba(0, 0, 0, 0.52)"
+  draft-surface: "#0e131a"
+  draft-edge: "#dcebff"
+  draft-shadow: "rgba(0, 0, 0, 0.56)"
+  ruling: "#8bb5e6"
+  ruling-paper: "rgba(14, 26, 32, 0.24)"
+  paper-raised: "var(--paper-soft)"
+  stage-section: "var(--stage)"
+  wrap: "1184px"
+  section: "var(--chapter)"
 typography:
   font-sans: '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
   font-mono: '"Fragment Mono", ui-monospace, monospace'
-  text-poster: "clamp(2.75rem, 5.5vw, 4.5rem)"
+  text-hero: "clamp(2.5rem, 5.6vw, 5.25rem)"
+  text-close: "clamp(2.75rem, 8vw, 8rem)"
   text-section: "clamp(2rem, 4.5vw, 3.75rem)"
-  text-value: "clamp(1.0625rem, 1.5vw, 1.375rem)"
+  text-value: "clamp(1.75rem, 3.2vw, 2.75rem)"
   text-lead: "1.125rem"
   text-body: "1rem"
   text-meta: "0.875rem"
+  text-poster: "var(--text-hero)"
 spacing:
-  wrap: "1184px"
+  w-thought: "800px"
+  w-rows: "980px"
+  w-proof: "1040px"
+  w-wide: "1200px"
   gutter: "clamp(20px, 5vw, 64px)"
-  section: "clamp(72px, 10vw, 152px)"
-  nav-h: "56px"
+  chapter: "clamp(80px, 10vw, 144px)"
+  thought-gap: "clamp(32px, 4vw, 56px)"
+  nav-h: "max(56px, 3.5rem)"
 rounded:
   radius-control: "10px"
   radius-code: "12px"
-  radius-frame: "clamp(16px, 3vw, 32px)"
-  radius-frame-super: "clamp(40px, 9vw, 128px)"
+  radius-stage: "clamp(14px, 1.8vw, 24px)"
+  radius-frame: "var(--radius-stage)"
 motion:
   ease-out: "cubic-bezier(0.16, 1, 0.3, 1)"
   ease-in-out: "cubic-bezier(0.65, 0, 0.35, 1)"
@@ -62,18 +64,26 @@ motion:
 
 # Open Icon Library
 
-## One drawing at two distances
+## Six beats, one drawing instrument
 
-The first frame shows how an icon is made. A white drafting tile faces forward between two walls of dark, curved keys. Each wall has three columns that grow toward the edge. A narrow highlight at the top and a cast shadow give the keys depth. Ice blue falls strongest next to the tile. The construction lines share the drawing’s 24-unit coordinate system. On phones the tile sits above one row of four buttons.
+Every middle chapter carries one centered thought over one wider proof. Obsidian bookends surround alternating white (`#ffffff`) and soft (`#f5f5f5`) paper grounds so each beat shifts cleanly without cards, sidebars, or nested dark demo wells.
 
-The last frame shows how the same drawing fits the set. It is now exactly 24 CSS pixels, the only lit symbol among 175. The long arc echoes the drafting lines. When the selection changes, two sprite references trade places so every drawing still appears once.
+The **hero** (`H10`) shows the real `compass` SVG strokes drawn at monumental scale over obsidian (`#080808`). A single shaft of cool north-window light (`#bcd9ff`) grazes the beveled top edge of a wide drafting surface that crosses the viewport. No card, tile, keyboard wall, or decorative measurement frames the drawing. Pressing **Show the grid** reveals the true 24-unit coordinate grid behind the strokes while the strokes stay still. Beside the giant drawing, the same `compass` stands at 24 CSS px next to its size label, making the scale shift readable in a glance. The ground light stays anchored while only the inner hero composition scales gently down as white paper rises over it.
 
-## Paper and ink
+The **scroll story** (`#story`) is the only pinned chapter. Three static states — **At 24px**, **On its grid**, and **In a real button** — lock the 24 px `compass` to the exact same center pixel so each clip-path wipe reads as an inspection of one drawing rather than a slide change. When motion is reduced, JavaScript is off, or the screen is too short to fit the whole beat, all three states stack normally in reading order.
 
-The two obsidian frames surround white paper with a fine, static grain. Text, actions and selection outlines use ink, not the stage light. One black preview keeps the actual-size drawings next to the enlarged view. The remaining sections show the install command and toolbar, the limits of the package and a compact source strip. The comparison article uses the same paper, type and utility links.
+The **live demo** (`#demo`) sits on soft paper with fine static grain. An offline search field (`#icon-search`) filters all 175 icons by name or meaning. One white-paper specimen frame sits first, paired with **Play motion**, **Copy SVG**, and **Copy React import** actions and a 16 px compact preview shown only for the 19 icons that ship one. All matching icons follow directly below as an unboxed specimen sheet.
 
-Instrument Sans at 75% width and weight 700 sets both poster lines. Its normal width sets body copy. Fragment Mono sets commands and size labels. The first root block in `site/styles/tokens.css` owns these values. The frontmatter mirrors its tokens except the embedded grain images. The animation and direction studies retain their earlier token names, themes and fonts.
+The **start** chapter (`#start`) uses twin side-by-side routes on white paper: **In React** (pinned install and the `Toolbar` example) and **In HTML, Vue or Svelte** (the same pinned install, the `#icon-search` button markup, and the subset sprite command). The **facts** chapter (`#compatibility`) closes the paper section on soft ground with four hairline-divided facts (value before label), a source note, one plain-language limit sentence, and the MIT contribution row.
 
-## Interaction
+The **footer** (`F10`) rests behind `<main>` so the page lifts off it. The hero's geometry returns at an even wider distance: a single construction arc far wider than the screen, catching the same cool light (`#bcd9ff`) only as the light travels subtly by 40 px on reveal. Where the arc touches its horizontal tangent, the chosen icon sits at 24 CSS px beside its name, held well above **Use it at actual size.** and **Copy [icon] SVG** so it reads as an actual-size proof rather than a button icon. One row of project links, upward-opening disclosures for related projects and third-party notices, and **Back to top** finish the page.
 
-Press a key to select its drawing; press it again to return to Compass. The needle follows the pointer. Search, the preview and the two copy actions use the same catalog. Tab enters the icon grid once; arrows move through results, and Enter chooses one. Motion stories load only on request. Reduced motion disables the entrance, tilt, needle movement, pinned cover and story playback. The initial drawing, catalog, examples and project links do not depend on script execution.
+## Paper, ink, and tokens
+
+Instrument Sans (normal width, weight 400–700) sets display lines, headings, and body copy. Fragment Mono sets commands, grid labels, icon names, and metadata with ligatures disabled so double hyphens in CLI flags never merge.
+
+The first `:root` block in `site/styles/tokens.css` owns the landing-page and comparison-page tokens, including legacy v3 aliases preserved for companion styling. The frontmatter above mirrors those tokens except the embedded grain data URIs. A second `:root` block in the same file holds the raw palette values referenced by the companion animation and direction studies (`site/animated.html`, `site/directions.html`, `site/confusions.html`, and `site/sticker-sheet.html`) so they keep their original typography and light/dark theme without leaving stray hex colors outside `:root`.
+
+## Interaction and resilience
+
+Interactive controls that depend on JavaScript start `disabled` in HTML and enable when their code or catalog data is ready. The icon sheet uses a single roving `tabindex="0"` tab stop with arrow-key navigation across rows and columns. Motion stories load lazily on demand and respect `prefers-reduced-motion: reduce`. Keyboard focus entering a covered hero or footer jumps straight to keep the focused control uncovered. With JavaScript disabled, all chapters, all three story states, the 175 static sprite-backed icon entries, copyable setup blocks, and every project link remain visible and readable.

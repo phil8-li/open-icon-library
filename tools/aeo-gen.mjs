@@ -253,21 +253,8 @@ function injectHomeCatalog(html, icons) {
   const thumbs = names.map(name =>
     `            <button type="button" data-value="${name}" aria-label="${name}" title="${name}" aria-pressed="${name === "compass"}" disabled><svg aria-hidden="true"><use href="./sprite.svg#icon-${name}"></use></svg></button>`
   )
-  const grid = replaceMarkedBlock(html, CATALOG_START, CATALOG_END,
+  return replaceMarkedBlock(html, CATALOG_START, CATALOG_END,
     [CATALOG_START, ...thumbs, `            ${CATALOG_END}`].join("\n"))
-
-  // A single lit drawing stays in the center of both the wide and narrow fields.
-  const middle = Math.floor(names.length / 2)
-  const compass = names.indexOf("compass")
-  if (compass < 0) throw new Error("Missing default compass drawing")
-  names[compass] = names[middle]
-  names[middle] = "compass"
-  const field = names.map(name =>
-    `      <svg${name === "compass" ? ' class="lit"' : ''}><use href="./sprite.svg#icon-${name}"></use></svg>`
-  )
-  const start = "<!-- FIELD:START -->"
-  const end = "<!-- FIELD:END -->"
-  return replaceMarkedBlock(grid, start, end, [start, ...field, `      ${end}`].join("\n"))
 }
 
 function pinNote({ pinnedVersion, softwareVersion }) {
@@ -729,9 +716,9 @@ function buildCompareHtml(entity, dateModified, home) {
     .join("\n")
 
   // Share the homepage notices and project links. Only Back to top stays local.
-  const start = home.indexOf('  <div class="utility">')
+  const start = home.indexOf('  <div class="end">')
   const end = home.indexOf("</footer>")
-  if (start < 0 || end <= start) throw new Error("Missing homepage footer utility")
+  if (start < 0 || end <= start) throw new Error("Missing homepage footer end row")
   const utility = home.slice(start, end)
     .replace('<span aria-current="page">Icon Library</span>', '<a href="../">Icon Library</a>')
     .replace('<a href="./compare/">Compare</a>', '<span aria-current="page">Compare</span>')
@@ -778,9 +765,9 @@ ${safeJson}
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav" data-nav data-on="paper">
+<header class="nav" data-nav data-on="white">
   <div class="nav-id">
-    <a class="nav-home" href="${escapeHtml(entity.owner.url)}"><span aria-hidden="true">←&nbsp;</span>${escapeHtml(entity.owner.name)}</a>
+    <a class="nav-home" href="${escapeHtml(entity.owner.url)}">${escapeHtml(entity.owner.name)}</a>
     <a class="nav-name" href="../">${escapeHtml(entity.name)}</a>
   </div>
   <nav class="nav-links" aria-label="Comparison sections">
@@ -795,21 +782,21 @@ ${safeJson}
 
 <main id="main" tabindex="-1">
   <article class="wrap doc">
-    <nav class="meta" aria-label="Breadcrumb">
+    <nav class="meta doc-crumb" aria-label="Breadcrumb">
       <a href="../">${escapeHtml(entity.name)}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">Compare</span>
     </nav>
     <h1 class="section-title" id="page-title">Compare ${escapeHtml(entity.name)} with peer icon libraries</h1>
     <p class="lead">${escapeHtml(entity.name)} is an open-source monochrome SVG and React icon library by ${escapeHtml(entity.owner.name)} (${escapeHtml(entity.owner.alternateName)}), released under the MIT License. It ships ${c.masterSvgs} master glyphs, ${c.compactMasters} compact 16 px masters, a combined SVG sprite, and ${c.reactExports} tree-shakable React exports, alongside repository-only animated stories and authoring skills.</p>
-    <div class="steps-foot">
+    <div class="links">
       <a class="link" href="../#demo">Browse ${c.masterSvgs} icons</a>
       <a class="link" href="../site/animated.html">Animated lab</a>
       <a class="link" href="../site/directions.html">Direction matrix</a>
       <a class="link" href="../setup.md">Setup guide</a>
       <a class="link" href="${escapeHtml(entity.codeRepository)}" target="_blank" rel="noopener">GitHub</a>
     </div>
-    <div class="doc-meta">
+    <div class="meta-line">
       <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
       <span>MIT License · ${c.singleIconBytes} single React import · 0 runtime deps</span>
       <a href="index.md">Read as Markdown</a>
@@ -890,7 +877,7 @@ ${faqHtml}
   </article>
 </main>
 
-<footer class="footer stage-section" id="footer" data-compact>
+<footer class="footer" id="footer" data-scheme="black" data-compact>
 ${utility}</footer>
 <script type="module">
   import { initFamily } from "../site/landing/family-motion.js";

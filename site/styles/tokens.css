@@ -1,6 +1,5 @@
-/* Family stylesheet for the nine open-source landing pages. MIT.
-   Paste this file at the top of the repo stylesheet, then add the repo scene below it.
-   Every raw color lives in the token block. Edit only the four light tokens per repo. */
+/* Family stylesheet tokens v4 for Open Icon Library. MIT.
+   Every raw color lives in a :root block. The first :root block is mirrored into DESIGN.md. */
 
 @font-face {
   font-family: "Instrument Sans";
@@ -18,68 +17,72 @@
 
 /* --- TOKENS:START --- */
 :root {
-  /* Repo light: the only tokens that change. One color: keep both pools at the same spot. */
-  --light: #63afff;
-  --light-2: #63afff;
-  --light-at: 50% 60%;
-  --light-2-at: 50% 60%;
+  /* Repo light: cool north-window drafting light for the hero and the footer. */
+  --light: #bcd9ff;
 
-  /* Paper: every middle section */
+  /* White and soft chapters */
   --paper: #ffffff;
-  --paper-raised: #f5f5f5;
+  --paper-soft: #f5f5f5;
   --ink: #0e1a20;
   --ink-2: rgba(14, 26, 32, 0.72);
-  --ink-3: rgba(14, 26, 32, 0.62);
-  --rule: rgba(12, 16, 20, 0.08);
+  --ink-3: rgba(14, 26, 32, 0.66);
+  --rule: rgba(14, 26, 32, 0.08);
   --rule-strong: rgba(14, 26, 32, 0.14);
 
-  /* Obsidian: hero, footer and framed stages */
-  --stage: #050505;
-  --stage-section: #080808;
-  --stage-raised: #121212;
+  /* Black: hero, footer, and a framed stage when the content needs it */
+  --stage: #080808;
+  --stage-raised: #161616;
   --on-stage: #fafafa;
-  --on-stage-2: rgba(255, 255, 255, 0.82);
+  --on-stage-2: rgba(255, 255, 255, 0.76);
   --on-stage-3: rgba(255, 255, 255, 0.6);
   --stage-rule: rgba(255, 255, 255, 0.1);
-  --stage-rule-strong: rgba(255, 255, 255, 0.2);
+  --stage-rule-strong: rgba(255, 255, 255, 0.24);
 
   --focus: #1d4ed8;
   --focus-on-stage: #fafafa;
 
+  /* Drafting surface, rulings and cast shadow */
+  --draft-surface: #0e131a;
+  --draft-edge: #dcebff;
+  --draft-shadow: rgba(0, 0, 0, 0.56);
+  --ruling: #8bb5e6;
+  --ruling-paper: rgba(14, 26, 32, 0.24);
+
   /* Type */
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Fragment Mono", ui-monospace, monospace;
-  --text-poster: clamp(2.75rem, 5.5vw, 4.5rem);
+  --text-hero: clamp(2.5rem, 5.6vw, 5.25rem);
+  --text-close: clamp(2.75rem, 8vw, 8rem);
   --text-section: clamp(2rem, 4.5vw, 3.75rem);
-  --text-value: clamp(1.0625rem, 1.5vw, 1.375rem);
+  --text-value: clamp(1.75rem, 3.2vw, 2.75rem);
   --text-lead: 1.125rem;
   --text-body: 1rem;
   --text-meta: 0.875rem;
 
-  /* Space and shape */
-  --wrap: 1184px;
+  /* Widths and space */
+  --w-thought: 800px;
+  --w-rows: 980px;
+  --w-proof: 1040px;
+  --w-wide: 1200px;
   --gutter: clamp(20px, 5vw, 64px);
-  --section: clamp(72px, 10vw, 152px);
-  --nav-h: 56px;
+  --chapter: clamp(80px, 10vw, 144px);
+  --thought-gap: clamp(32px, 4vw, 56px);
+  --nav-h: max(56px, 3.5rem); /* the script replaces this with the measured height */
   --radius-control: 10px;
   --radius-code: 12px;
-  --radius-frame: clamp(16px, 3vw, 32px);
-  --radius-frame-super: clamp(40px, 9vw, 128px);
+  --radius-stage: clamp(14px, 1.8vw, 24px);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Drafting tile, key faces and cast shadows */
-  --vellum: #fefeff;
-  --vellum-shade: #dee8f9;
-  --vellum-edge: #8ea5c5;
-  --ruling: #5576a3;
-  --graphite: #080a0e;
-  --key-top: #1c2330;
-  --key-base: #090c12;
-  --key-mark: #c9d3e3;
-  --key-shadow: rgba(0, 0, 0, 0.52);
+  /* Legacy v3 token aliases preserved for companion pages */
+  --paper-raised: var(--paper-soft);
+  --stage-section: var(--stage);
+  --text-poster: var(--text-hero);
+  --wrap: 1184px;
+  --section: var(--chapter);
+  --radius-frame: var(--radius-stage);
 
   /* Original grain tiles, 200px, static */
   --grain-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0 0 0 -.0495'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%23n%29'/%3E%3C/svg%3E");
@@ -104,25 +107,57 @@
   font-display: swap;
 }
 
+/* Raw palette values for the companion study pages (kept in :root so no stray hex lives outside). */
+:root {
+  --study-bg: #ffffff;
+  --study-surface: #f6f6f6;
+  --study-surface-2: #ececec;
+  --study-text: #0a0a0a;
+  --study-text-2: #4a4a4a;
+  --study-text-3: #595959;
+  --study-text-2-hi: #262626;
+  --study-text-3-hi: #333333;
+  --study-accent: #1d4ed8;
+  --study-accent-soft: #eef3fe;
+  --study-btn-hover: #242424;
+  --study-add: #0f766e;
+  --study-strip-dark-bg: #141516;
+  --study-strip-dark-ink: #f4f4f6;
+
+  --study-dark-bg: #0f0f0f;
+  --study-dark-surface: #171717;
+  --study-dark-surface-2: #212121;
+  --study-dark-text: #f4f4f6;
+  --study-dark-text-2: #a8abb3;
+  --study-dark-text-3: #8e929c;
+  --study-dark-text-2-hi: #d6d9e0;
+  --study-dark-text-3-hi: #c4c9d4;
+  --study-dark-accent: #63afff;
+  --study-dark-accent-text: #78b8ff;
+  --study-dark-accent-on: #091322;
+  --study-dark-accent-soft: #14243b;
+  --study-dark-add: #5eead4;
+}
+
 html:not([data-family]):root {
   color-scheme: light;
 
   /* Core palette — Light (crisp Swiss gallery white) */
-  --bg: #ffffff;
-  --surface: #f6f6f6;
-  --surface-2: #ececec;
-  --text: #0a0a0a;
-  --text-2: #4a4a4a;
-  --text-3: #595959;
-  --accent: #1d4ed8;
-  --accent-text: #1d4ed8;
-  --accent-fill: #1d4ed8;
-  --accent-on: #ffffff;
-  --accent-soft: #eef3fe;
-  --btn-primary-bg: #0a0a0a;
-  --btn-primary-on: #ffffff;
-  --btn-primary-hover: #242424;
-  --add: #0f766e;
+  --bg: var(--study-bg);
+  --surface: var(--study-surface);
+  --surface-2: var(--study-surface-2);
+  --text: var(--study-text);
+  --text-2: var(--study-text-2);
+  --text-3: var(--study-text-3);
+  --accent: var(--study-accent);
+  --accent-text: var(--study-accent);
+  --accent-fill: var(--study-accent);
+  --accent-on: var(--study-bg);
+  --accent-soft: var(--study-accent-soft);
+  --btn-primary-bg: var(--study-text);
+  --btn-primary-on: var(--study-bg);
+  --btn-primary-hover: var(--study-btn-hover);
+  --add: var(--study-add);
 
   /* Hairlines, frost, drafting guides */
   --line: rgb(10 10 10 / 0.14);
@@ -140,10 +175,10 @@ html:not([data-family]):root {
   --frost: blur(16px) saturate(1.4);
 
   /* Dual specimen strip constants (directions matrix) */
-  --strip-light-bg: #ffffff;
-  --strip-light-ink: #0a0a0a;
-  --strip-dark-bg: #141516;
-  --strip-dark-ink: #f4f4f6;
+  --strip-light-bg: var(--study-bg);
+  --strip-light-ink: var(--study-text);
+  --strip-dark-bg: var(--study-strip-dark-bg);
+  --strip-dark-ink: var(--study-strip-dark-ink);
 
   /* Typography */
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -205,21 +240,21 @@ html:not([data-family]):root {
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0f0f0f;
-  --surface: #171717;
-  --surface-2: #212121;
-  --text: #f4f4f6;
-  --text-2: #a8abb3;
-  --text-3: #8e929c;
-  --accent: #63afff;
-  --accent-text: #78b8ff;
-  --accent-fill: #63afff;
-  --accent-on: #091322;
-  --accent-soft: #14243b;
-  --btn-primary-bg: #f4f4f6;
-  --btn-primary-on: #0a0a0a;
-  --btn-primary-hover: #ffffff;
-  --add: #5eead4;
+  --bg: var(--study-dark-bg);
+  --surface: var(--study-dark-surface);
+  --surface-2: var(--study-dark-surface-2);
+  --text: var(--study-dark-text);
+  --text-2: var(--study-dark-text-2);
+  --text-3: var(--study-dark-text-3);
+  --accent: var(--study-dark-accent);
+  --accent-text: var(--study-dark-accent-text);
+  --accent-fill: var(--study-dark-accent);
+  --accent-on: var(--study-dark-accent-on);
+  --accent-soft: var(--study-dark-accent-soft);
+  --btn-primary-bg: var(--study-dark-text);
+  --btn-primary-on: var(--study-text);
+  --btn-primary-hover: var(--study-bg);
+  --add: var(--study-dark-add);
 
   --line: rgb(255 255 255 / 0.13);
   --line-strong: rgb(255 255 255 / 0.25);
@@ -241,15 +276,15 @@ html[data-theme="dark"] {
 
 @media (prefers-contrast: more) {
   html:not([data-family]):root {
-    --text-2: #262626;
-    --text-3: #333333;
+    --text-2: var(--study-text-2-hi);
+    --text-3: var(--study-text-3-hi);
     --line: rgb(10 10 10 / 0.34);
     --line-strong: rgb(10 10 10 / 0.56);
   }
 
   html[data-theme="dark"] {
-    --text-2: #d6d9e0;
-    --text-3: #c4c9d4;
+    --text-2: var(--study-dark-text-2-hi);
+    --text-3: var(--study-dark-text-3-hi);
     --line: rgb(255 255 255 / 0.32);
     --line-strong: rgb(255 255 255 / 0.54);
   }
