@@ -12,7 +12,7 @@ import { availableParallelism } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads"
-import { audit, measure, parseXml } from "./audit-icons.mjs"
+import { measure, parseXml } from "./audit-icons.mjs"
 import { SIZES, inkStats, isLegible, legibility, rasterize } from "./raster.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -106,35 +106,39 @@ export function pictureOf(primary, small = primary) {
   return { ink: inkStats(primary), readableFrom }
 }
 
-/** One icon as text: the ink and the first readable size of its drawings, or why a drawing has none. */
-function draw({ primary, compact }) {
+/** One icon as text: its geometry, its ink and the first readable size, or why a drawing has none. */
+function inspect({ name, primary, compact }) {
   const out = {}
-  let small
-  try {
-    if (compact !== undefined) small = rasterize(compact)
-  } catch (error) {
-    out.compactError = error.message
+  const attempt = (errorKey, step) => {
+    try {
+      return step()
+    } catch (error) {
+      out[errorKey] = error.message
+    }
   }
-  try {
-    if (primary !== undefined) Object.assign(out, pictureOf(rasterize(primary), small))
-  } catch (error) {
-    out.error = error.message
+  const small = compact === undefined ? undefined : attempt("compactError", () => rasterize(compact))
+  if (primary !== undefined) {
+    out.metrics = attempt("measureError", () => measure(primary, name))
+    out.picture = attempt("pictureError", () => pictureOf(rasterize(primary), small))
   }
   return out
 }
 
 const WORKERS_FROM = 256
-/** Draws every icon. The answer has the order of the icons, however many workers there are. */
-export async function drawAll(icons, workers = icons.length > WORKERS_FROM ? Math.min(4, availableParallelism()) : 1) {
-  if (workers < 2) return icons.map(draw)
+/**
+ * Inspects every icon, which is the slow part. A large catalog goes to workers. The answer has the order of the icons,
+ * however many workers there are.
+ */
+export async function inspectAll(icons, workers = icons.length > WORKERS_FROM ? Math.min(8, availableParallelism()) : 1) {
+  if (workers < 2) return icons.map(inspect)
   const parts = await Promise.all(Array.from({ length: workers }, (_, start) => new Promise((done, fail) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { draw: icons.filter((icon, index) => index % workers === start) } })
-    worker.once("message", done).once("error", fail).once("exit", (code) => fail(new Error(`a drawing worker stopped (${code})`)))
+    const worker = new Worker(new URL(import.meta.url), { workerData: { inspect: icons.filter((icon, index) => index % workers === start) } })
+    worker.once("message", done).once("error", fail).once("exit", (code) => fail(new Error(`a worker stopped (${code})`)))
   })))
   return icons.map((icon, index) => parts[index % workers][Math.floor(index / workers)])
 }
 
-if (!isMainThread && workerData?.draw) parentPort.postMessage(workerData.draw.map(draw))
+if (!isMainThread && workerData?.inspect) parentPort.postMessage(workerData.inspect.map(inspect))
 
 export async function buildInventory(rootDir = ROOT) {
   const p = (...parts) => join(rootDir, ...parts)
@@ -166,20 +170,13 @@ export async function buildInventory(rootDir = ROOT) {
   const compactNames = compactFiles.map((f) => f.slice(0, -4))
   const compactNameSet = new Set(compactNames)
 
-  // The two slow steps. Many drawings go to workers, which draw while this thread measures the geometry.
   const drawn = [...new Set([...svgNames, ...compactNames])]
-  const drawing = drawAll(drawn.map((name) => ({
+  const answers = await inspectAll(drawn.map((name) => ({
+    name,
     primary: svgNameSet.has(name) ? r(`svg/${name}.svg`) : undefined,
     compact: compactNameSet.has(name) ? r(`svg/compact/${name}.svg`) : undefined,
   })))
-  let report
-  let auditError
-  try {
-    report = audit(p("svg"))
-  } catch (error) {
-    auditError = error
-  }
-  const pictures = new Map((await drawing).map((picture, index) => [drawn[index], picture]))
+  const inspected = new Map(answers.map((answer, index) => [drawn[index], answer]))
 
   for (const name of compactNames) {
     if (!iconNameSet.has(name)) errors.push(`svg/compact/: orphan svg/compact/${name}.svg not in icons.json`)
@@ -191,7 +188,7 @@ export async function buildInventory(rootDir = ROOT) {
       }
       const { padding } = measure(compactXml, name, { gaps: false })
       if (padding < 0) errors.push(`svg/compact/${name}.svg: clips viewBox (padding ${padding}u)`)
-      const { compactError } = pictures.get(name)
+      const { compactError } = inspected.get(name)
       if (compactError) throw new Error(compactError)
     } catch (error) {
       errors.push(`svg/compact/${name}.svg: cannot measure the drawing (${error.message})`)
@@ -284,17 +281,17 @@ export async function buildInventory(rootDir = ROOT) {
   }
 
   // 5. SVG geometry from audit-icons.mjs
-  if (!report) {
-    errors.push(`svg/: cannot measure a drawing (${auditError.message})`)
+  const broken = svgNames.map((name) => inspected.get(name).measureError).find(Boolean)
+  if (broken) {
+    errors.push(`svg/: cannot measure a drawing (${broken})`)
     return { ok: false, errors, inventory: null }
   }
-  const metricsByName = new Map(report.glyphs.map((g) => [g.name, g]))
 
   const aliasEntries = []
   const iconRecords = []
 
   for (const icon of [...icons].sort((a, b) => cmp(a.name, b.name))) {
-    const metrics = metricsByName.get(icon.name)
+    const { metrics, picture, pictureError } = inspected.get(icon.name) ?? {}
     if (!metrics) {
       errors.push(`audit: missing measurement for "${icon.name}"`)
       continue
@@ -334,11 +331,11 @@ export async function buildInventory(rootDir = ROOT) {
     const hairlineRiskAt12px1x = minStroke24 !== null ? minStroke24 * 0.5 < 0.99 : false
     const clipsViewBox = metrics.padding < 0
     const rtl = icon.rtl === true
-    const { ink, readableFrom, error } = pictures.get(icon.name)
-    if (error) {
-      errors.push(`svg/${icon.name}.svg: cannot measure the ink (${error})`)
+    if (pictureError) {
+      errors.push(`svg/${icon.name}.svg: cannot measure the ink (${pictureError})`)
       continue
     }
+    const { ink, readableFrom } = picture
 
     const record = {
       name: icon.name,

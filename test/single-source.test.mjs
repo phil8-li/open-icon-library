@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import test from "node:test"
-import { drawAll } from "../scripts/build-inventory.mjs"
+import { inspectAll } from "../scripts/build-inventory.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 // What a person edits, and what the scripts write from it. history.json is both: it keeps the closed releases.
@@ -214,9 +214,9 @@ test("a wrong record stops the build, writes nothing and names the file and the 
 test("the records stay out of the package, and workers give the numbers of one thread", async () => {
   const { files } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
   assert.ok(!files.some((file) => file.startsWith("catalog")))
-  const icons = JSON.parse(readFileSync(join(ROOT, "icons.json"), "utf8")).slice(0, 30).map(({ svg, compactSvg }) => ({ primary: svg, compact: compactSvg }))
-  icons.splice(7, 0, { primary: "not a drawing" }, { primary: icons[0].primary, compact: "not a drawing" })
-  const one = await drawAll(icons, 1)
-  assert.deepEqual(await drawAll(icons, 4), one)
-  assert.ok(one[7].error && one[8].compactError && one[8].ink)
+  const icons = JSON.parse(readFileSync(join(ROOT, "icons.json"), "utf8")).slice(0, 30).map(({ name, svg, compactSvg }) => ({ name, primary: svg, compact: compactSvg }))
+  icons.splice(7, 0, { name: "broken", primary: "not a drawing" }, { name: "half", primary: icons[0].primary, compact: "not a drawing" })
+  const one = await inspectAll(icons, 1)
+  assert.deepEqual(await inspectAll(icons, 4), one)
+  assert.ok(one[7].measureError && one[7].pictureError && one[8].compactError && one[8].picture.ink)
 })
