@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFile } from "node:fs/promises"
+import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { ICON_STORIES } from "../site/engine/stories.mjs"
 import {
@@ -71,4 +71,26 @@ test("icon physics primitives support material profiles, curved arcLunge, impuls
   assert.ok(Math.abs(imp(90)) > 0.1)
   const h = hinge(-22, { dur: 320, spring: MOTION.lid })
   assert.equal(h(320), -22)
+})
+
+test("added story marks stay full-ink at 2u or heavier with no stroke-opacity hairlines", async () => {
+  const storiesDir = new URL("../site/engine/stories/", import.meta.url)
+  const files = (await readdir(storiesDir)).filter((f) => f.endsWith(".mjs")).sort()
+  const violations = []
+  for (const file of files) {
+    const src = await readFile(new URL(file, storiesDir), "utf8")
+    if (/\bstroke-opacity\b/.test(src)) {
+      violations.push(`${file}: contains stroke-opacity`)
+    }
+    // Check every stroke-width attribute literal in object/attribute blocks (including shared attr objects),
+    // exempting explicit black mask occluders (e.g. stroke: "black").
+    for (const m of src.matchAll(/\{([^{}]*["']?stroke-width["']?\s*:\s*["']?([0-9.]+)["']?[^{}]*)\}/g)) {
+      const block = m[1]
+      const width = Number(m[2])
+      if (!Number.isFinite(width) || width >= 2) continue
+      if (/["']?stroke["']?\s*:\s*["'](?:black|#000(?:000)?|none)["']/i.test(block)) continue
+      violations.push(`${file}: stroke-width=${m[2]} (< 2)`)
+    }
+  }
+  assert.deepEqual(violations, [], `Full-ink 2u story violations:\n${violations.join("\n")}`)
 })

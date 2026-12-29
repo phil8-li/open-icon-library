@@ -63,7 +63,7 @@ tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, ll
 - **A language is a pack beside the English search, not a part of it.** Nobody pays for a language that they do not load, and the English results cannot change. The cost is a second function with an object as its answer.
 - **A Chinese request without an icon gives no icon.** Pause names stop and play as related, and does not return them. A wrong icon that looks sure is worse than none.
 - **A story plays on a copy beside your icon.** To move the icon itself would change nodes that React owns. The cost is one more child in the slot.
-- **The geometry check has its own small rasteriser.** A browser in CI is a large download, and its pixels change with each version. The rasteriser was compared with Chromium on all 194 drawings.
+- **The geometry check has its own small rasteriser.** A browser in CI is a large download, and its pixels change with each version. The rasteriser was compared with Chromium on the 194 drawings of 0.2.0.
 - **A closed release cannot change its drawings.** Before 0.2.0, one version number stood for several different sets of drawings.
 - **No web component and no framework wrapper.** A sprite with `<use>` covers those cases.
 

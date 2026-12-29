@@ -27,8 +27,8 @@ If a release is wrong, do not edit its record. Move the pin back to the last goo
 - No Safari, Firefox, phone, screen reader or Windows run. No Vue, Svelte or Angular app. See [COMPATIBILITY.md](COMPATIBILITY.md).
 - The pinned address installs the whole repository, about 850 files, and not only the package. A release on the npm registry would solve it. See [Troubleshooting](TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - `./motion` is larger than its goal, and 1,000 stories at once have no time to spare in a frame. See [PERFORMANCE.md](PERFORMANCE.md).
-- Nobody outside the project has judged the 17 new small drawings.
-- `scripts/optics-exceptions.json` holds 21 written exceptions. Each one is a candidate for a better drawing.
+- Nobody outside the project has judged the 20 new small drawings.
+- `scripts/optics-exceptions.json` holds 17 written exceptions. Each one is a candidate for a better drawing.
 - Nobody who speaks Chinese has judged the zh-CN pack. All its requests are invented.
 - `test/fixtures/search/blind.tsv` was used to widen the words, so it guards against a loss but proves no new quality.
 - The search boxes of the site still say "name, alias, or set", although they also understand a need such as "throw this away".

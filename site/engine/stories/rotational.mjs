@@ -14,6 +14,7 @@ import {
   breathe,
   calmTurn,
   explodePath,
+  keys,
   lerp,
   lunge,
   settle,
@@ -66,14 +67,14 @@ function circularArrowSweep({ dir, means, says, whyRung }) {
 }
 
 /** Shared helper for symmetric '+' arms that turn 90° on a brisk spring with pure-flat radial arm breath (zero scale). */
-function animatePlusArms(ctx, { hBar, vBar, cx, cy, baseHalf, peakDelta, duration = 680 }) {
+function animatePlusArms(ctx, { hBar, vBar, cx, cy, baseHalf, peakDelta, peakDeltaV = peakDelta, duration = 680 }) {
   // "Add" = the cross grows: the horizontal arm reaches out first, the vertical answers 45 ms later,
   // both breathe at the larger cross and settle home. The silhouette is a plus in EVERY frame
   // (a 90° turn passes through a × at 45°, which reads as "close").
-  const reach = (at) =>
-    lunge(peakDelta, { at, anticipate: 0, out: 150, hold: 110, ease: "out", spring: SPRINGS.firm, backWithin: 300 });
-  const hTrack = reach(0);
-  const vTrack = reach(45);
+  const reach = (at, delta) =>
+    lunge(delta, { at, anticipate: 0, out: 150, hold: 110, ease: "out", spring: SPRINGS.firm, backWithin: 300 });
+  const hTrack = reach(0, peakDelta);
+  const vTrack = reach(45, peakDeltaV);
   ctx.morph({
     duration,
     onUpdate(_u, ms) {
@@ -119,10 +120,10 @@ export const STORIES = {
     rung: 1,
     motionClass: "rotational",
     means: "a clock: its minute and hour hands sweep forward in time",
-    says: "The dial holds steady while the minute hand sweeps two full turns clockwise and the hour hand turns one full turn in coupled motion.",
-    whyRung: "Splitting the combined path lets minute and hour hands turn independently at distinct horological speeds onto exact rest.",
+    says: "The dial holds while the minute hand runs one full hour and lands on twelve; on that beat the hour hand steps one hour forward, 30 degrees, and drops back into place.",
+    whyRung: "The two hands of a clock are geared: the minute hand drives a whole turn onto its own rest, and the hour hand answers with one hour's step.",
     holds: false,
-    duration: 1060,
+    duration: 780,
     animate(svg, ctx) {
       const handsPath = svg.querySelector("path");
       if (!handsPath) return;
@@ -131,8 +132,8 @@ export const STORIES = {
       const minuteEl = addExtra(svg, "path", { d: "M12 12V6", fill: "none", stroke: "currentColor" });
       const hour = wrapPart(hourEl, [12, 12]);
       const minute = wrapPart(minuteEl, [12, 12]);
-      ctx.track(minute, { rotate: calmTurn(720, 1020, 0) }, 1060);
-      ctx.track(hour, { rotate: calmTurn(360, 1020, 0) }, 1060);
+      ctx.track(minute, { rotate: keys([[0, 0], [600, 360]], "soft") }, 780);
+      ctx.track(hour, { rotate: keys([[0, 0], [470, 0], [570, 30], [610, 30], [750, 0]], "inOut") }, 780);
     },
   },
 
@@ -141,36 +142,16 @@ export const STORIES = {
     rung: 1,
     motionClass: "rotational",
     means: "a compass: its magnetic needle seeks and locks onto True North",
-    says: "The outer bezel holds steady while the needle swings to 12 o'clock North with a damped magnetic oscillation, breathes calmly at North, and settles back.",
-    whyRung: "A real compass needle seeks True North (-45° from resting NE) with underdamped magnetic lock before releasing.",
+    says: "The bezel holds while the needle swings to twelve o'clock with one damped overshoot, locks on North for a beat, and swings back.",
+    whyRung: "A real compass needle seeks True North (-45° from resting NE) with an underdamped magnetic lock before it is released.",
     holds: false,
-    duration: 1040,
+    duration: 800,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const needle = wrapPart(c.children[1], [12, 12]);
-      const seekNorth = settle(-45, {
-        from: 0,
-        at: 0,
-        spring: { freq: 3.0, zeta: 0.42 },
-        within: 420,
-      });
-      const returnRest = settle(0, {
-        from: -45,
-        at: 590,
-        spring: SPRINGS.soft,
-        within: 410,
-      });
-      ctx.track(
-        needle,
-        {
-          rotate: (ms) => {
-            if (ms < 420) return seekNorth(ms);
-            if (ms < 590) return -45; // Calm "Ma" breath locked on True North
-            return returnRest(ms);
-          },
-        },
-        1040
-      );
+      const seekNorth = settle(-45, { from: 0, at: 0, spring: { freq: 3.4, zeta: 0.42 }, within: 370 });
+      const returnRest = settle(0, { from: -45, at: 450, spring: { freq: 3, zeta: 0.6 }, within: 330 });
+      ctx.track(needle, { rotate: (ms) => (ms < 370 ? seekNorth(ms) : ms < 450 ? -45 : returnRest(ms)) }, 800);
     },
   },
 
@@ -179,16 +160,21 @@ export const STORIES = {
     rung: 1,
     motionClass: "rotational",
     means: "a new-folder icon: its plus grows to add a folder",
-    says: "The folder holds steady while the inner plus reaches outward, horizontal arm first and vertical 45 ms later, then settles.",
-    whyRung: "Container holds whole while the plus grows by moving its own endpoints (constant stroke, a plus in every frame).",
+    says: "The plus spreads its arms and sinks into the folder, and the folder settles under the new weight 35 ms later before both come back up.",
+    whyRung: "Adding to a container is felt by the container: the plus drives, the folder answers as one rigid part. The arms grow by their endpoints, so it is a plus in every frame.",
     holds: false,
     duration: 680,
     animate(svg, ctx) {
-      const paths = [...svg.querySelectorAll("path")];
-      if (!paths[1]) return;
-      const [vBar, hBar] = explodePath(paths[1]);
+      const [folderEl, plusEl] = [...svg.querySelectorAll("path")];
+      if (!folderEl || !plusEl) return;
+      const [vBar, hBar] = explodePath(plusEl);
       if (!vBar || !hBar) return;
-      animatePlusArms(ctx, { hBar, vBar, cx: 12, cy: 13.5, baseHalf: 3.5, peakDelta: 1.2, duration: 680 });
+      const folder = wrapPart(folderEl, [12, 12]);
+      const plus = wrapPart([vBar, hBar], [12, 13.5]);
+      // The upright arm grows only 0.3u: the folder's top edge is 1u away.
+      animatePlusArms(ctx, { hBar, vBar, cx: 12, cy: 13.5, baseHalf: 3.5, peakDelta: 1.5, peakDeltaV: 0.3, duration: 680 });
+      ctx.track(plus, { y: keys([[0, 0], [140, 1.1], [230, 1.1], [430, 0]], "inOut") }, 680);
+      ctx.track(folder, { y: keys([[0, 0], [35, 0], [175, 0.5], [245, 0.5], [480, 0]], "inOut") }, 680);
     },
   },
 
@@ -352,7 +338,7 @@ export const STORIES = {
     },
   },
 
-  // 89. moon (CROWN JEWEL — pure-flat @matteodotsui partial eclipse shadow glide + quiet flat star glint)
+  // 89. moon (CROWN JEWEL — pure-flat partial eclipse shadow glide + quiet flat star glint)
   moon: {
     rung: 2,
     motionClass: "rotational",
@@ -360,7 +346,7 @@ export const STORIES = {
     says: "A pure-flat occluding circle glides smoothly across the crescent to cast a clean partial eclipse, pauses with a quiet flat star glint, and clears back to rest.",
     whyRung: "Pure-flat mask occlusion (L-59, L-61) uses the moon's own circular geometry to tell an unmistakable lunar eclipse story.",
     holds: false,
-    duration: 920,
+    duration: 820,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const moonPath = c.children[0];
@@ -380,6 +366,7 @@ export const STORIES = {
         cy: "14.5",
         r: "12.2",
         fill: "black",
+        stroke: "black", // without it the mask inherits currentColor: a grey rim on light, a larger umbra on dark
       });
 
       // Flat currentColor lunar umbra tucked beneath the full-weight crescent outline
@@ -398,14 +385,14 @@ export const STORIES = {
         {
           rotate: breathe(-7, {
             at: 0,
-            out: 290,
-            hold: 230,
-            back: 360,
+            out: 250,
+            hold: 190,
+            back: 330,
             outEase: "out",
             backEase: "inOut",
           }),
         },
-        920
+        820
       );
 
       // Quiet pure-flat 4-point star glint in the crescent's upper-right sky niche (17.6, 6.4)
@@ -413,7 +400,7 @@ export const STORIES = {
         d: "M17.6 6.4H17.6",
         fill: "none",
         stroke: "currentColor",
-        "stroke-width": "1.5",
+        "stroke-width": "2",
         "stroke-linecap": "round",
         opacity: "0",
       });
@@ -421,30 +408,30 @@ export const STORIES = {
         d: "M17.6 6.4V6.4",
         fill: "none",
         stroke: "currentColor",
-        "stroke-width": "1.5",
+        "stroke-width": "2",
         "stroke-linecap": "round",
         opacity: "0",
       });
 
       const eclipseCurve = breathe(1, {
         at: 0,
-        out: 290,
-        hold: 230,
-        back: 360,
+        out: 250,
+        hold: 190,
+        back: 330,
         outEase: "out",
         backEase: "inOut",
       });
       const starCurve = breathe(1, {
-        at: 150,
-        out: 200,
-        hold: 220,
-        back: 240,
+        at: 130,
+        out: 180,
+        hold: 190,
+        back: 230,
         outEase: "out",
         backEase: "inOut",
       });
 
       ctx.morph({
-        duration: 900,
+        duration: 800,
         onUpdate(u, ms) {
           const e = u >= 0.98 ? 0 : eclipseCurve(ms);
           // Glide occluder along 7:30 -> 1:30 axis from full cover (9.5, 14.5, r=12.2) to partial eclipse (16.4, 7.6, r=11.2)
@@ -453,7 +440,7 @@ export const STORIES = {
           occluder.setAttribute("r", lerp(12.2, 11.2, e).toFixed(2));
 
           const s = u >= 0.96 ? 0 : starCurve(ms);
-          const arm = 1.9 * s;
+          const arm = 2 * s;
           if (arm < 0.08) {
             starH.setAttribute("opacity", "0");
             starV.setAttribute("opacity", "0");
@@ -502,19 +489,19 @@ export const STORIES = {
     whyRung: "Exact counter-clockwise mirror of refresh-cw so opposites read as opposites.",
   }),
 
-  // 120. settings (axle holds steady; 6-tooth gear turns 180° calmly at ~4.0°/frame — L-16!)
+  // 120. settings (axle holds steady; the 8-tooth gear turns 90° = two teeth)
   settings: {
     rung: 1,
     motionClass: "rotational",
     means: "a gear: its toothed wheel turns smoothly around the axle",
-    says: "The center axle holds steady while the toothed gear turns half a turn clockwise at calm speed onto exact rest.",
-    whyRung: "Half a turn lands on the gear's own symmetry (6 or 8 teeth) at a calm ~4°/frame while the axle stays still.",
+    says: "The center axle holds while the toothed gear turns two teeth clockwise at calm speed and seats onto exact rest.",
+    whyRung: "Two of the eight teeth (90°) land on the gear's own symmetry while the axle stays still.",
     holds: false,
-    duration: 1040,
+    duration: 780,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const gearWheel = wrapPart(c.children[0], [12, 12]);
-      ctx.track(gearWheel, { rotate: calmTurn(180, 1000, 0) }, 1040);
+      ctx.track(gearWheel, { rotate: calmTurn(90, 740, 0) }, 780);
     },
   },
 
@@ -573,15 +560,29 @@ export const STORIES = {
     rung: 1,
     motionClass: "rotational",
     means: "a framed add button: the inner plus grows inside its square",
-    says: "The outer square holds steady while the inner plus reaches outward arm by arm and settles onto exact rest.",
-    whyRung: "Frame holds whole while the plus shares the class's grow-to-add move at constant stroke weight.",
+    says: "The plus reaches sideways and the side walls make room, then it reaches up and down and the top and bottom follow, before everything settles.",
+    whyRung: "The plus needs space, so the frame gives it: walls answer arms 35 ms later, one axis after the other. Only edges move; the stroke stays 2u.",
     holds: false,
     duration: 680,
     animate(svg, ctx) {
-      const paths = [...svg.querySelectorAll("path")];
-      if (!paths[0] || !paths[1]) return;
-      // paths[0]: M8 12h8 (horizontal), paths[1]: M12 8v8 (vertical)
-      animatePlusArms(ctx, { hBar: paths[0], vBar: paths[1], cx: 12, cy: 12, baseHalf: 4, peakDelta: 1.4, duration: 680 });
+      const box = svg.querySelector("rect");
+      const bars = [...svg.querySelectorAll("path")];
+      if (!box || bars.length < 2) return;
+      // bars[0]: M8 12h8 (horizontal), bars[1]: M12 8v8 (vertical)
+      animatePlusArms(ctx, { hBar: bars[0], vBar: bars[1], cx: 12, cy: 12, baseHalf: 4, peakDelta: 1.6, duration: 680 });
+      const names = ["x", "y", "width", "height"];
+      const rest = names.map((n) => box.getAttribute(n));
+      const [x, y, w, h] = rest.map(Number);
+      const push = (at) => keys([[0, 0], [at, 0], [at + 150, 0.4], [at + 220, 0.4], [at + 430, 0]], "inOut");
+      const [px, py] = [push(35), push(80)];
+      ctx.morph({
+        duration: 680,
+        onUpdate(_u, ms) {
+          const [a, b] = [px(ms), py(ms)];
+          const now = a < 1e-3 && b < 1e-3 ? rest : [x - a, y - b, w + 2 * a, h + 2 * b].map((v) => v.toFixed(3));
+          names.forEach((n, i) => box.setAttribute(n, now[i]));
+        },
+      });
     },
   },
 

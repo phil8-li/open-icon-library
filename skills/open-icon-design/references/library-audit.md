@@ -1,7 +1,7 @@
 # Library audit: the measured visual language of our glyphs
 
 How the 175 primary glyphs in `svg/` are drawn. Every number was measured by
-[`scripts/audit-icons.mjs`](../../../scripts/audit-icons.mjs) on the 2026-12-23
+[`scripts/audit-icons.mjs`](../../../scripts/audit-icons.mjs) on the 0.3.0
 tree, unless it is labelled **observed** (seen on rendered review sheets) or
 **inferred** (a design reading of the numbers). Units are 24-grid units (u). At
 16 px, 1u = 0.67 px.
@@ -10,7 +10,7 @@ Two scripts, two jobs:
 
 - `audit-icons.mjs` describes and ranks. It never fails. Use it to compare a
   draft with the family.
-- `check-optics.mjs` decides. CI runs it on all 194 masters, and it exits 1 on a
+- `check-optics.mjs` decides. CI runs it on all 197 masters, and it exits 1 on a
   finding. The rules, the limits and the exceptions are in
   [docs/OPTICS.md](../../../docs/OPTICS.md).
 
@@ -31,27 +31,27 @@ The audit JSON has one record per glyph: `inkBox`, `geometrySize`, `occupancy`,
 | Property | Value | Share |
 |---|---|---|
 | Canvas | `viewBox="0 0 24 24"` | 170 / 175 |
-| Paint | `fill="none" stroke="currentColor"` outline | 148 stroke, 21 mixed, 6 solid |
-| Stroke | 2u effective on the 24 grid | 166 / 169 stroked |
+| Paint | `fill="none" stroke="currentColor"` outline | 148 stroke, 20 mixed, 7 solid |
+| Stroke | 2u effective on the 24 grid | 165 / 168 stroked |
 | Caps / joins | `round` / `round` | all |
-| Elements | path 310 · circle 81 · rect 46 · line 4 · g 9 | |
+| Elements | path 308 · circle 81 · rect 46 · line 4 · g 9 | |
 | Sets | core 112 · product 28 · lucide 26 · foundation 9 | 146 authored, 29 Lucide-derived |
-| 16 px masters | `svg/compact/` | 19 |
+| 16 px masters | `svg/compact/` | 22 |
 
 ## 2. Authored vs Lucide-inherited
 
 The authored glyphs, especially the `core` set, define the house voice. The
 Lucide drawings are close cousins with different habits. Measured on stroked
-glyphs (140 authored, 29 Lucide):
+glyphs (140 authored, 28 Lucide):
 
 | Metric | Authored | Lucide | What it means |
 |---|---|---|---|
-| Centre-line extent / 20u live area (p10 / median / p90) | 0.83 / 0.93 / 1.00 | 0.88 / 1.00 / 1.00 | Authored glyphs sit slightly **inside** the live area (18–20u). Lucide fills it edge to edge. |
+| Centre-line extent / 20u live area (p10 / median / p90) | 0.83 / 0.93 / 1.00 | 0.87 / 1.00 / 1.00 | Authored glyphs sit slightly **inside** the live area (18–20u). Lucide fills it edge to edge. |
 | Min ink padding to canvas edge (median) | 1.5u | 1.0u | Authored glyphs breathe more. |
 | Ink density (ink area / 576; p10 / median / p90) | 0.13 / 0.25 / 0.36 | 0.14 / 0.26 / 0.34 | Same weight band. |
-| Anchor points on the 0.5u grid (Bézier control points excluded) | 87 % (core 88 %) | 70 % | Authored geometry snaps its anchors to half units. Control handles (`.7`, `1.3`) are free |
+| Anchor points on the 0.5u grid (Bézier control points excluded) | 86 % (core 87 %) | 72 % | Authored geometry snaps its anchors to half units. Control handles (`.7`, `1.3`) are free |
 | 90° corner handle ratio (median) | **0.67** | 0.55 | **Signature:** authored corners are cubic fillets with long handles (e.g. `c0-.7.3-1 1-1` for r1, `c-1.3 0-2-.7-2-2` for r2), a softer squircle-like corner. Lucide uses true circular arcs (`a2 2 0 0 1 2-2`). |
-| Path corners drawn as arc / cubic | 6 / 219 | 56 / 3 | Same signature, counted. |
+| Path corners drawn as arc / cubic | 8 / 216 | 52 / 3 | Same signature, counted. |
 | Smallest clear gap, where one exists (p10 / median) | 1.2 / 1.5u | none under 1.6u | No glyph has a gap under 1u. |
 | Open terminals per glyph (median) | 4 | 4 | Open strokes with round caps are normal. Closed containers carry inner marks. |
 
@@ -83,11 +83,11 @@ Still open: `square` rx4 vs `square-plus` rx2 at identical 18u size, and
 | Nudge wrappers (translate only) | 3 | paperclip, thumbs-up, thumbs-down |
 | Hard-coded colour | 0 | |
 | Extra markup | 1 | folder-open |
-| Ink within 1u of the edge | 3 | smile-plus 0.95, gauge 0.98, brain-circuit 0.99 |
+| Ink within 1u of the edge | 5 | paper-plane 0.39 and paper-plane-filled 0.40, each with a written exception; smile-plus 0.95, gauge 0.98, brain-circuit 0.99 |
 | Smallest gaps | none < 1u | folder-plus 1.00, source-app-artifact 1.06, assistant-monogram-m 1.11, settings 1.17, hand 1.19, pen-tool 1.25, file-pen 1.26 |
 | Off centre by 0.75u or more | 1 | play 2.1u, on purpose |
 | Density outside 0.134–0.39 | 16 | heavy: globe. Light: single-stroke glyphs (check, chevrons, minus, plus) and the lone task checks, which are light by nature, plus chat-collapse/expand, content-quote, grip, list-checks |
-| Counters or gaps below the small-size limits | 7 | layers-3, qr-code, sparkles at 20 px; source-app-artifact at 12 to 20 px; trash-2 and users at 12 px; wifi-off at 16 px. Each has a written exception |
+| Counters or gaps below the small-size limits | 5 | layers-3, qr-code, sparkles and source-app-artifact at 20 px; trash-2 at 12 px. Each has a written exception |
 
 The script counts a clearance only where it is a local minimum, so the
 tapering white inside a junction wedge isn't reported as a sliver. Wedges have

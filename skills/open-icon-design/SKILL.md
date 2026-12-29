@@ -97,6 +97,8 @@ limits in craft foundations §1.
 - Edit `svg/<name>.svg`, then regenerate the catalog, sprite and React geometry
   from it (`node scripts/sync-assets.mjs`; pass `--authored <name>` when
   you redraw a Lucide-inherited glyph so its provenance becomes ours).
+- A glyph that fails `closed` or `merged` at 12 or 16 px: fix it, draw a compact master or write an exception, as
+  [craft foundations §12](references/craft-foundations.md#12-a-16-px-master-or-an-exception) decides.
 - `npm test` must be green.
 - In the commit message, name the glyphs, the audit flags you cleared, and
   the review-sheet paths.

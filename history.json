@@ -226,7 +226,11 @@
       "version": "0.3.0",
       "date": null,
       "commit": null,
-      "added": {},
+      "added": {
+        "source-app-artifact@16": "0f93837bb890e918",
+        "users@16": "3fa360c6ec2fbb32",
+        "wifi-off@16": "7f79d709a45dc0be"
+      },
       "redrawn": {
         "paper-plane": "ec7f41c566a03eae",
         "paper-plane-filled": "9c73baeceb8f0a2b"

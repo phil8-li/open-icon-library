@@ -1447,7 +1447,8 @@
       "SourceAppArtifactIcon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2.5h5.3c1 0 1.7.3 2.4 1L20 7.8c.7.7 1 1.4 1 2.4V17c0 3-1.5 4.5-4.5 4.5h-9C4.5 21.5 3 20 3 17V7c0-3 1.5-4.5 5-4.5Z\"></path><path d=\"M14 3v4c0 2 1 3 3 3h3\"></path><path d=\"M11 11c.5 2.3 1.2 3 3.5 3.5-2.3.5-3 1.2-3.5 3.5-.5-2.3-1.2-3-3.5-3.5 2.3-.5 3-1.2 3.5-3.5Z\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2.5h5.3c1 0 1.7.3 2.4 1L20 7.8c.7.7 1 1.4 1 2.4V17c0 3-1.5 4.5-4.5 4.5h-9C4.5 21.5 3 20 3 17V7c0-3 1.5-4.5 5-4.5Z\"></path><path d=\"M14 3v4c0 2 1 3 3 3h3\"></path><path d=\"M11 11c.5 2.3 1.2 3 3.5 3.5-2.3.5-3 1.2-3.5 3.5-.5-2.3-1.2-3-3.5-3.5 2.3-.5 3-1.2 3.5-3.5Z\"></path></svg>",
+    "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2.5h5.3c1 0 1.7.3 2.4 1L20 7.8c.7.7 1 1.4 1 2.4V17c0 3-1.5 4.5-4.5 4.5h-9C4.5 21.5 3 20 3 17V7c0-3 1.5-4.5 5-4.5Z\"></path><path d=\"M14 3v4c0 2 1 3 3 3h3\"></path><path fill=\"currentColor\" d=\"M11 11.5c.4 2 1 2.6 3 3-2 .4-2.6 1-3 3-.4-2-1-2.6-3-3 2-.4 2.6-1 3-3Z\"></path></svg>"
   },
   {
     "name": "source-app-doc",
@@ -1757,7 +1758,8 @@
       "UsersIcon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21c-.6 0-1-.4-1-1 0-2.8 2.5-5 6.5-5s6.5 2.2 6.5 5c0 .6-.4 1-1 1Z\"></path><path d=\"M15.5 4.1a3.5 3.5 0 1 1 0 6.8\"></path><path d=\"M17.5 15c2.4.4 4 2.2 4 5 0 .6-.4 1-1 1H19\"></path><circle cx=\"8.5\" cy=\"7.5\" r=\"3.25\"></circle></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21c-.6 0-1-.4-1-1 0-2.8 2.5-5 6.5-5s6.5 2.2 6.5 5c0 .6-.4 1-1 1Z\"></path><path d=\"M15.5 4.1a3.5 3.5 0 1 1 0 6.8\"></path><path d=\"M17.5 15c2.4.4 4 2.2 4 5 0 .6-.4 1-1 1H19\"></path><circle cx=\"8.5\" cy=\"7.5\" r=\"3.25\"></circle></svg>",
+    "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21c-.6 0-1-.4-1-1 0-2.8 2.3-5 6-5s6 2.2 6 5c0 .6-.4 1-1 1Z\"></path><path d=\"M15.5 4.1a3.5 3.5 0 1 1 0 6.8\"></path><path d=\"M18 15c2.2.6 3.5 2.4 3.5 5 0 .6-.4 1-1 1h-1\"></path><circle cx=\"8\" cy=\"7.5\" r=\"3.25\"></circle></svg>"
   },
   {
     "name": "viewport-resize",
@@ -1788,8 +1790,12 @@
     "upstream": {
       "icon": "wifi-off",
       "version": "1.22.0",
-      "sha256": "a665f0ed4e36ed76db239d124d3c077fa31cf4a43c9fbb8d1aec65eb4fa5b4a7"
-    }
+      "sha256": "a665f0ed4e36ed76db239d124d3c077fa31cf4a43c9fbb8d1aec65eb4fa5b4a7",
+      "changes": [
+        "compact"
+      ]
+    },
+    "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h.01\"></path><path d=\"M8.5 16.43a5 5 0 0 1 7 0\"></path><path d=\"M5 12.86a10 10 0 0 1 4.76-2.6\"></path><path d=\"M19 12.86a10 10 0 0 0-2-1.52\"></path><path d=\"M2 8.82a15 15 0 0 1 3.83-2.49\"></path><path d=\"M22 8.82a15 15 0 0 0-11.31-3.76\"></path><path d=\"m2 2.5 19.5 19.5\"></path></svg>"
   },
   {
     "name": "workspace-folder",

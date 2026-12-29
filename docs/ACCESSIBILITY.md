@@ -27,7 +27,7 @@ With plain inline SVG:
 
 ## Small sizes
 
-19 dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
+22 dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
 
 ## Icon-only controls (host-owned `<button aria-label>`)
 

@@ -16,23 +16,23 @@ All numbers are **development-machine numbers**: Apple M5 Pro, 15 cores, 48 GB, 
 | 10 icons, sprite | 58,609 / 11,023 B | 3,137 / 841 B |
 | 10 icons, sprite and `<Icon>` | none | 3,411 / 1,069 B |
 | 10 icons, sprite with `--compact` and `<Icon>` | none | 3,411 / 1,069 B |
-| 40 icons, React modules | 9,494 / 3,797 B | 9,723 / 3,863 B |
+| 40 icons, React modules | 9,494 / 3,797 B | 9,951 / 3,851 B |
 | 40 icons, sprite | 58,609 / 11,023 B | 12,179 / 2,381 B |
 | 40 icons, sprite and `<Icon>` | none | 12,453 / 2,609 B |
-| 40 icons, sprite with `--compact` and `<Icon>` | none | 12,991 / 2,674 B |
-| 100 icons, React modules | 21,887 / 7,120 B | 23,286 / 7,369 B |
+| 40 icons, sprite with `--compact` and `<Icon>` | none | 13,377 / 2,722 B |
+| 100 icons, React modules | 21,887 / 7,120 B | 23,802 / 7,427 B |
 | 100 icons, sprite | 58,609 / 11,023 B | 30,840 / 5,167 B |
 | 100 icons, sprite and `<Icon>` | none | 31,114 / 5,395 B |
-| 100 icons, sprite with `--compact` and `<Icon>` | none | 34,907 / 5,686 B |
+| 100 icons, sprite with `--compact` and `<Icon>` | none | 35,746 / 5,811 B |
 | `sprite.svg`, all icons | 58,609 / 11,023 B | 56,566 / 9,944 B |
 
-`<Icon>` is the [component of the README](../README.md#or-use-it-in-html-vue-svelte-or-a-template). The React modules hold the drawings for 16 px, and a sprite has them only with `--compact`. Of the 10, 40 and 100 icons, 0, 2 and 12 have one.
+`<Icon>` is the [component of the README](../README.md#or-use-it-in-html-vue-svelte-or-a-template). The React modules hold the drawings for 16 px, and a sprite has them only with `--compact`. Of the 10, 40 and 100 icons, 0, 3 and 14 have one.
 
-The raw bytes under "After" include the two paper planes of 0.3.0. They moved a row by 41 B at most. The gzip values are from 0.2.0: the planes move them by 26 B at most, less than two builds of zlib differ.
+The raw bytes under "After" include the two paper planes and the three 16 px drawings of 0.3.0. The planes moved a row by 41 B at most. The 16 px drawings are in four rows: React modules and `--compact`, at 40 and 100 icons. They add 228 B to 839 B there, and the gzip values of these four rows are measured with them. All other gzip values are from 0.2.0: the planes move them by 26 B at most, less than two builds of zlib differ.
 
-Before 0.2.0 every sprite page loaded all 175 symbols. React modules with 100 icons grew by 3.5%, because the 16 px masters are a second drawing.
+Before 0.2.0 every sprite page loaded all 175 symbols. In 0.2.0, React modules with 100 icons grew by 3.5%, because the 16 px masters are a second drawing.
 
-**Which one is smaller?** For a few icons, take the React modules. For many icons, a sprite with `<Icon>` is 23%, 31% and 24% smaller than the React modules of 0.1.0 at 10, 40 and 100 icons after gzip. With the 16 px drawings, which the modules of 0.2.0 also hold, it is 23%, 30% and 20% smaller. Without compression the sprite is larger: 22%, 31% and 42%, and with the 16 px drawings 22%, 37% and 59%.
+**Which one is smaller?** The shares below are from 0.2.0, before the three 16 px drawings of 0.3.0. For a few icons, take the React modules. For many icons, a sprite with `<Icon>` is 23%, 31% and 24% smaller than the React modules of 0.1.0 at 10, 40 and 100 icons after gzip. With the 16 px drawings, which the modules of 0.2.0 also hold, it is 23%, 30% and 20% smaller. Without compression the sprite is larger: 22%, 31% and 42%, and with the 16 px drawings 22%, 37% and 59%.
 
 | Optional part, all of it | Minified / gzip |
 | --- | --- |
