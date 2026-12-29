@@ -1,43 +1,44 @@
-import { initFamily, announce } from "./family-motion.js";
+import { initFamily, copyText } from "./family-motion.js";
 import { parseIconSvg } from "../catalog-meta.mjs";
 
 initFamily();
 
+const $ = selector => document.querySelector(selector);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const heroStage = document.querySelector("#hero-stage");
-const heroRun = document.querySelector("#hero-run");
-const specimenStatus = document.querySelector("#specimen-status");
-const copyClone = document.querySelector("#copy-clone");
-const search = document.querySelector("#icon-search");
-const grid = document.querySelector(".demo-thumbs");
+const hero = $("#hero-stage");
+const wall = $("#footer-stage");
+const grid = $(".demo-thumbs");
+const search = $("#icon-search");
+const narrow = matchMedia("(max-width: 499px)");
+const prompt = search.placeholder;
+const fitPrompt = () => { search.placeholder = narrow.matches ? "Search icons" : prompt; };
+narrow.addEventListener("change", fitPrompt);
+fitPrompt();
+const viewer = $("#viewer");
+const scrub = $("#demo-scrub");
+const play = $("#demo-play");
+const stage = $("#stage");
+const slots = [$("#viewer-slot"), $("#size-24"), $("#size-16")];
 const buttons = new Map([...grid.children].map(button => [button.dataset.value, button]));
-const preview = document.querySelector("#preview");
-const play = document.querySelector("#play");
-const message = document.querySelector("#toast");
-const footerIcon = document.querySelector("#footer-icon use");
-const footerIconName = document.querySelector("#footer-icon-name");
-let selected = "compass";
-let disposeStory;
-let enginePromise;
-
-if (copyClone) copyClone.disabled = false;
-
-if (heroRun && heroStage) {
-  heroRun.disabled = false;
-  heroRun.addEventListener("click", () => {
-    const on = heroStage.dataset.grid !== "on";
-    heroStage.dataset.grid = on ? "on" : "off";
-    heroRun.setAttribute("aria-pressed", String(on));
-    heroRun.textContent = on ? "Hide the grid" : "Show the grid";
-    if (specimenStatus) specimenStatus.textContent = on ? "24-unit grid shown" : "Actual size";
-    announce(on ? "24-unit grid shown behind compass" : "24-unit grid hidden");
-  });
-}
+const cells = new Map();
+const icons = new Map();
+const bindings = new WeakMap();
+let pinned = "compass", shown, size = 24;
+let enginePromise, player, stories;
+let currentRun, resumeAfterSeek, restoreTimer;
+let wave;
 
 function loadEngine() {
   if (!enginePromise) {
     enginePromise = Promise.all([import("../engine/player.mjs"), import("../engine/stories.mjs")])
-      .then(([{ IconMotionPlayer }, { ICON_STORIES }]) => new IconMotionPlayer(ICON_STORIES))
+      .then(([{ IconMotionPlayer }, { ICON_STORIES }]) => {
+        stories = ICON_STORIES;
+        player = new IconMotionPlayer(stories, { offscreenPolicy: "stop", hiddenPolicy: "stop" });
+        $("#toast").textContent = "";
+        scrub.disabled = reduce.matches;
+        prepareViewer();
+        return player;
+      })
       .catch(error => {
         enginePromise = null;
         throw error;
@@ -50,79 +51,328 @@ function svgMarkupFor(icon, size) {
   return icon.compactSvg && size <= 16 ? icon.compactSvg : icon.svg;
 }
 
-play.addEventListener("click", async () => {
-  if (reduce.matches) {
-    message.textContent = "Motion is off in your device settings.";
-    return;
+function motionError() {
+  $("#toast").textContent = "Motion did not load. Press Play to try again.";
+}
+
+// Replace only the drawing. The host, its accessible name and its dimensions stay put.
+function hydrateSlot(slot, icon, px, host = slot) {
+  const prior = bindings.get(slot);
+  if (prior?.icon !== icon || prior?.px !== px) {
+    prior?.dispose?.();
+    slot.replaceChildren(parseIconSvg(svgMarkupFor(icon, px), { size: px }));
+    bindings.set(slot, { icon, px });
   }
-  const name = selected;
+  const binding = bindings.get(slot);
+  if (player && !binding.dispose) binding.dispose = player.bindHost(host, slot, icon.name);
+}
+
+function slotFor(cell) {
+  const slot = cell.querySelector(".tile-slot, .hero-slot") || cell;
+  hydrateSlot(slot, icons.get(cell.dataset.value), cell.parentElement === grid ? size : 24, cell);
+  return slot;
+}
+
+function slide(from, to) {
+  if (!from || !to || from === to || reduce.matches) return;
+  to.style.setProperty("--dx", `${from.offsetLeft - to.offsetLeft}px`);
+  to.style.setProperty("--dy", `${from.offsetTop - to.offsetTop}px`);
+  to.style.setProperty("--sx", from.offsetWidth / to.offsetWidth || 1);
+}
+
+function highlight(container, cell, travel) {
+  const previous = container.querySelector("[data-current]");
+  if (previous === cell) return;
+  if (travel) slide(previous, cell);
+  else if (container === grid) cell?.removeAttribute("style");
+  previous?.removeAttribute("data-current");
+  if (cell) cell.dataset.current = "true";
+}
+
+function pin(name) {
+  buttons.get(pinned).setAttribute("aria-pressed", "false");
+  buttons.get(name).setAttribute("aria-pressed", "true");
+  pinned = name;
+  highlight(wall, cells.get(name));
+  $("#footer-icon-name").textContent = name;
+  $("#footer-run").dataset.copy = icons.get(name).svg;
+  $("#footer-run").disabled = false;
+}
+
+function refreshCopies() {
+  const icon = icons.get(shown);
+  $("#demo-copy").dataset.copy = svgMarkupFor(icon, size);
+  $("#demo-react").dataset.copy = `import { ${icon.aliases[0]} } from "@phil8-li/open-icon-library/react"`;
+}
+
+function time(ms, duration, state) {
+  scrub.max = duration;
+  scrub.value = Math.round(ms);
+  $("#time").textContent = `${scrub.value} ms`;
+  play.textContent = state === "running" || state === "reversing" ? "Pause" : "Play";
+}
+
+function prepareViewer() {
+  const icon = icons.get(shown);
+  slots.forEach((slot, i) => hydrateSlot(slot, icon, [340, 24, 16][i]));
+  const story = stories?.[shown];
+  $("#specimen-status").textContent = (story?.says || (reduce.matches ? "Reduced motion is on." : "")).replace(/\s*\(L-\d+[^)]*\)/g, "").trim();
+  time(0, story?.duration || 1000);
+}
+
+// Use one story clock, including reverse travel, pause and keyboard scrubbing.
+function follow(run) {
+  if (!run || currentRun === run) return;
+  currentRun = run;
+  const proofs = slots.slice(1).filter(slot => slot.offsetWidth);
+  const sync = (ms, duration, state) => {
+    for (const proof of proofs) player.seekSlot(proof, ms);
+    time(ms, duration, state);
+  };
+  run.onTime(sync);
+  sync(run.currentTime, run.duration, run.state);
+  run.onDone(() => {
+    for (const proof of proofs) player.stopSlot(proof);
+    currentRun = null;
+    time(0, run.duration);
+  });
+}
+
+async function playViewer(name = shown) {
+  if (reduce.matches) return;
   try {
-    const player = await loadEngine();
-    if (selected !== name || reduce.matches) return;
-    message.textContent = "";
-    disposeStory?.();
-    disposeStory = player.bindHost(preview, preview, name);
-    player.playSlot(preview, { releaseAfterHold: true });
-  } catch {
-    message.textContent = "Motion did not load. Try again.";
+    await loadEngine();
+    if (shown === name && !reduce.matches) follow(player.playSlot(slots[0], { releaseAfterHold: true }));
+  } catch { motionError(); }
+}
+
+function select(name, { travel = false, animate = true } = {}) {
+  clearTimeout(restoreTimer);
+  highlight(grid, buttons.get(name), travel);
+  if (name !== shown) {
+    const previous = slots[0].firstElementChild;
+    buttons.get(shown)?.removeAttribute("data-current");
+    shown = name;
+    prepareViewer();
+    refreshCopies();
+    $("#viewer-name").textContent = name;
+    $("#separate").hidden = !icons.get(name).compactSvg;
+    if (animate && !reduce.matches) {
+      const old = document.createElement("span");
+      old.className = "departing";
+      old.append(previous);
+      stage.append(old);
+      const frames = [{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }];
+      old.animate(frames, { duration: 120, direction: "reverse" }).onfinish = () => old.remove();
+      slots[0].animate(frames, 120);
+    }
   }
+  if (animate) playViewer(name);
+}
+
+function transport() {
+  if (currentRun?.state === "running" || currentRun?.state === "reversing") currentRun.pause();
+  else if (currentRun?.state === "paused" || currentRun?.state === "seeking") currentRun.resume();
+  else playViewer();
+}
+
+play.addEventListener("click", transport);
+stage.addEventListener("click", () => playViewer());
+let stageTimer;
+stage.addEventListener("pointerenter", event => {
+  if (event.pointerType !== "touch" && !reduce.matches) stageTimer = setTimeout(() => playViewer(), 50);
+});
+stage.addEventListener("pointerleave", () => {
+  clearTimeout(stageTimer);
+  currentRun?.release();
+});
+scrub.addEventListener("input", () => {
+  if (currentRun?.state !== "seeking") resumeAfterSeek = ["running", "reversing"].includes(currentRun?.state);
+  follow(player.seekSlot(slots[0], Number(scrub.value)));
+});
+scrub.addEventListener("change", () => {
+  if (resumeAfterSeek) currentRun?.resume();
+  resumeAfterSeek = false;
 });
 
-function setCopy(selector, text, label) {
-  const button = document.querySelector(selector);
-  if (!button) return;
-  button.dataset.copy = text;
-  button.disabled = false;
-  if (!label) return;
-  // A pending copy confirmation belongs to the previous drawing, not this one.
-  const slot = document.createElement("span");
-  slot.dataset.copyLabel = "";
-  slot.textContent = label;
-  button.replaceChildren(slot);
+function closeDock() {
+  viewer.classList.remove("open");
+  grid.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
+}
+$("#dock-close").addEventListener("click", closeDock);
+
+// The engine owns 50 ms hover intent, re-entry and smooth release once bound.
+function listen(cell) {
+  let timer;
+  cell.addEventListener("pointerenter", event => {
+    if (event.pointerType === "touch") return;
+    const inGrid = cell.parentElement === grid;
+    if (cell.parentElement === hero) highlight(hero, cell, true);
+    if (inGrid) clearTimeout(restoreTimer);
+    timer = setTimeout(async () => {
+      if (inGrid) select(cell.dataset.value);
+      if (reduce.matches || bindings.get(cell.querySelector(".tile-slot, .hero-slot") || cell)?.dispose) return;
+      try {
+        await loadEngine();
+        if (cell.matches(":hover") && !reduce.matches) player.playSlot(slotFor(cell), { restart: false });
+      } catch { motionError(); }
+    }, 50);
+  });
+  cell.addEventListener("pointerleave", () => clearTimeout(timer));
 }
 
-function select(icon) {
-  if (!icon) return;
-  const { name, aliases, compactSvg } = icon;
-  const label = name.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ");
-  const react = `import { ${aliases[0]} } from "@phil8-li/open-icon-library/react"`;
-  disposeStory?.();
-  disposeStory = null;
-  message.textContent = "";
-  buttons.get(selected)?.setAttribute("aria-pressed", "false");
-  buttons.get(name)?.setAttribute("aria-pressed", "true");
-  selected = name;
-  preview.replaceChildren(parseIconSvg(icon.svg, { size: 124 }));
-  document.querySelector(".sizes use").setAttribute("href", `./sprite.svg#icon-${name}`);
-  const small = document.querySelector(".sizes span:last-child");
-  small.hidden = !compactSvg;
-  if (compactSvg) small.replaceChildren(parseIconSvg(svgMarkupFor(icon, 16), { size: 16 }), "16 px");
-  document.querySelector("#demo-status").textContent = label;
-  setCopy("#demo-copy", icon.svg);
-  setCopy("#copy-react", react);
-  setCopy("#footer-run", icon.svg, `Copy ${label} SVG`);
-  if (footerIcon) footerIcon.setAttribute("href", `./sprite.svg#icon-${name}`);
-  if (footerIconName) footerIconName.textContent = name;
+grid.addEventListener("pointerleave", () => {
+  restoreTimer = setTimeout(() => {
+    if (shown !== pinned) {
+      const active = buttons.get(pinned);
+      const fallback = grid.querySelector('[tabindex="0"]');
+      select(grid.contains(active) ? pinned : fallback?.dataset.value || pinned, { animate: false });
+    }
+  }, 200);
+});
+
+function stopWave() {
+  if (!wave) return;
+  const { button, timers, runs } = wave;
+  wave = null;
+  for (const timer of timers) clearTimeout(timer);
+  for (const run of runs) run.cancel();
+  if (button) button.firstElementChild.textContent = "Play all";
 }
 
-function enableSearch(icons, rank, byName) {
-  const names = icons.map(icon => icon.name);
+async function playWave(container, button) {
+  const stopping = button && wave?.button === button;
+  stopWave();
+  if (stopping || reduce.matches) return;
+  const session = wave = { button, timers: [], runs: new Set() };
+  if (button) button.firstElementChild.textContent = "Stop";
+  try { await loadEngine(); } catch {
+    if (session === wave) stopWave();
+    if (button) motionError();
+    return;
+  }
+  if (session !== wave || reduce.matches) return;
+  const isHero = container === hero;
+  const top = isHero ? 0 : $(".tools").getBoundingClientRect().bottom;
+  const bottom = isHero ? $("[data-paper]").getBoundingClientRect().top : innerHeight;
+  const cells = [...container.querySelectorAll("[data-value]")].filter(cell => {
+    const rect = cell.getBoundingClientRect();
+    return rect.width && rect.bottom > top && rect.top < bottom;
+  });
+  let pending = cells.length;
+  if (!pending) return stopWave();
+  const finish = () => { if (!--pending && session === wave) stopWave(); };
+  for (const cell of cells) {
+    const row = Math.round((cell.offsetTop - cells[0].offsetTop) / cell.offsetHeight);
+    const col = Math.round(cell.offsetLeft / cell.offsetWidth);
+    session.timers.push(setTimeout(() => {
+      const run = player.playSlot(slotFor(cell), { releaseAfterHold: true });
+      if (!run) return finish();
+      session.runs.add(run);
+      run.onDone(finish);
+    }, (row + col) * (isHero ? 45 : 26)));
+  }
+}
+
+function motionPreference() {
+  stopWave();
+  for (const button of document.querySelectorAll(".wave")) {
+    button.disabled = reduce.matches;
+    button.firstElementChild.textContent = reduce.matches ? "Reduced motion is on" : "Play all";
+  }
+  play.disabled = stage.disabled = reduce.matches;
+  scrub.disabled = reduce.matches || !player;
+  if (!player) $("#specimen-status").textContent = reduce.matches ? "Reduced motion is on." : "";
+}
+
+function scheduleIdleHeroWave() {
+  const run = () => {
+    if (reduce.matches || wave || document.visibilityState !== "visible" || navigator.connection?.saveData ||
+        document.documentElement.dataset.capture === "og" || $("#demo").getBoundingClientRect().top < innerHeight / 2) return;
+    playWave(hero).catch(() => {});
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1200 });
+  else setTimeout(run, 600);
+}
+
+function enableSearch(all, rank, semantics) {
+  const names = all.map(icon => icon.name);
   let visible = [...buttons.values()];
+  let category = "all";
   const focusable = target => {
     for (const button of visible) button.tabIndex = button === target ? 0 : -1;
   };
-  // One tab stop for the entire set. Arrow keys follow the responsive grid.
+  function filter() {
+    stopWave();
+    const query = search.value.trim().toLowerCase();
+    const ids = new Set(query ? rank(query, { limit: names.length }).map(match => match.id) : names);
+    for (const icon of all) {
+      if ([icon.name, ...icon.aliases].some(word => word.toLowerCase().includes(query))) ids.add(icon.name);
+    }
+    visible = [...ids].filter(id => category === "all" || (category === "compact"
+      ? icons.get(id).compactSvg : semantics.icons[id].category === category)).map(id => buttons.get(id));
+    grid.replaceChildren(...visible);
+    const selected = buttons.get(pinned);
+    focusable(visible.includes(selected) ? selected : visible[0]);
+    $("#icon-count").textContent = `${visible.length} icon${visible.length === 1 ? "" : "s"}`;
+    $("#no-results").hidden = !!visible.length;
+    $("#no-results span").textContent = `No icon for “${search.value.trim() || category}”.`;
+    if (visible.length) select(visible.includes(selected) ? pinned : visible[0].dataset.value, { animate: false });
+    $("#demo").scrollIntoView();
+  }
+  function reset() {
+    category = "all";
+    for (const item of $("#demo-filter").children) item.setAttribute("aria-pressed", String(item.dataset.value === category));
+    search.value = "";
+    filter();
+  }
+  $("#no-results button").addEventListener("click", () => { reset(); search.focus(); });
+  search.addEventListener("input", filter);
+  search.addEventListener("keydown", event => {
+    if (event.key === "Enter") visible[0]?.click();
+    if (event.key === "Escape" && search.value) {
+      event.preventDefault();
+      search.value = "";
+      filter();
+    } else if (event.key === "ArrowDown" || event.key === "Escape") {
+      event.preventDefault();
+      grid.querySelector('[tabindex="0"]')?.focus();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "/" || event.target === search || event.metaKey || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    $("#demo").scrollIntoView();
+    search.focus({ preventScroll: true });
+  });
+  $("#demo-filter").addEventListener("tabs:change", event => {
+    category = event.detail.value;
+    filter();
+  });
+  $("#demo-size").addEventListener("tabs:change", event => {
+    const next = Number(event.detail.value);
+    if (size === next) return;
+    stopWave();
+    size = next;
+    grid.dataset.size = size;
+    for (const button of buttons.values()) {
+      const slot = button.querySelector(".tile-slot");
+      if (bindings.has(slot) || button.hasAttribute("data-compact")) slotFor(button);
+      if (!reduce.matches && button.isConnected) slot.animate([{ transform: `scale(${size === 16 ? 2 : .5})` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.16,1,.3,1)" });
+    }
+    refreshCopies();
+  });
   grid.addEventListener("keydown", event => {
+    if (event.key === " ") {
+      event.preventDefault();
+      playViewer();
+      if (!reduce.matches && player) player.playSlot(slotFor(event.target), { releaseAfterHold: true });
+      return;
+    }
     const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
     const index = visible.indexOf(event.target);
-    const next = {
-      ArrowUp: index - columns,
-      ArrowDown: index + columns,
-      ArrowLeft: index - 1,
-      ArrowRight: index + 1,
-      Home: 0,
-      End: visible.length - 1,
-    }[event.key];
+    const next = { ArrowUp: index - columns, ArrowDown: index + columns, ArrowLeft: index - 1,
+      ArrowRight: index + 1, Home: 0, End: visible.length - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     const target = visible[Math.min(visible.length - 1, Math.max(0, next))];
@@ -130,50 +380,73 @@ function enableSearch(icons, rank, byName) {
     focusable(target);
     target.focus();
   });
-  grid.addEventListener("click", event => {
-    const button = event.target.closest("button[data-value]");
-    if (!button || button.disabled) return;
-    const icon = byName.get(button.dataset.value);
-    if (!icon) return;
-    select(icon);
+  grid.addEventListener("focusin", event => {
+    if (event.target.matches(":focus-visible")) select(event.target.dataset.value, { travel: true });
+  });
+  grid.addEventListener("click", async event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const name = button.dataset.value;
+    if (event.shiftKey) {
+      const label = button.querySelector(".name");
+      const copied = await copyText(svgMarkupFor(icons.get(name), size));
+      label.textContent = copied ? "Copied" : "Copy failed";
+      if (!reduce.matches) label.animate([{ opacity: 0 }, { opacity: 1 }], 180);
+      setTimeout(() => { label.textContent = name; }, 1200);
+      return;
+    }
+    pin(name);
     focusable(button);
+    viewer.classList.add("open");
+    select(name);
+    if (!reduce.matches && player) player.playSlot(slotFor(button), { releaseAfterHold: true });
   });
-  search.addEventListener("keydown", event => {
-    if (event.key === "Enter") visible[0]?.click();
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      grid.querySelector('[tabindex="0"]')?.focus();
-    }
+  hero.addEventListener("click", event => {
+    const cell = event.target.closest(".hero-cell");
+    if (!cell) return;
+    if (category !== "all" || search.value) reset();
+    const button = buttons.get(cell.dataset.value);
+    $("#demo").scrollIntoView();
+    button.click();
+    search.focus({ preventScroll: true });
   });
-  search.addEventListener("input", () => {
-    const query = search.value.trim().toLowerCase();
-    const matches = query ? rank(query, { limit: 50 }).map(match => match.id) : names;
-    const ids = new Set(matches);
-    // Keep literal substrings and React aliases even for partial words.
-    for (const icon of icons) {
-      if ([icon.name, ...icon.aliases].some(word => word.toLowerCase().includes(query))) ids.add(icon.name);
-    }
-    visible = [...ids].map(id => buttons.get(id)).filter(Boolean);
-    grid.replaceChildren(...visible);
-    const current = buttons.get(selected);
-    focusable(visible.includes(current) ? current : visible[0]);
-    grid.scrollTop = 0;
-    document.querySelector("#icon-count").textContent = visible.length
-      ? `${visible.length} icon${visible.length === 1 ? "" : "s"}`
-      : "No icons found. Try another word.";
-  });
-  for (const button of visible) button.disabled = false;
+  focusable(visible[0]);
   search.disabled = false;
+}
 
-  // Only scroll the thumbnail pane. Leave the page and keyboard focus in place.
-  return name => {
-    const tile = buttons.get(name);
-    if (!tile || !grid.contains(tile)) return;
-    focusable(tile);
-    if (grid.scrollHeight > grid.clientHeight) {
-      grid.scrollTop = tile.offsetTop - (grid.clientHeight - tile.offsetHeight) / 2;
-    }
-  };
+function buildWall(all) {
+  const fragment = document.createDocumentFragment();
+  all.forEach(({ name }, i) => {
+    const cell = document.createElement("span");
+    cell.className = "wall-cell";
+    cell.dataset.value = name;
+    cell.style.setProperty("--column", i % 25);
+    cell.append(buttons.get(name).querySelector("svg").cloneNode(true));
+    listen(cell);
+    cell.addEventListener("click", () => { pin(name); select(name, { animate: false }); });
+    cells.set(name, cell);
+    fragment.append(cell);
+  });
+  wall.replaceChildren(fragment);
+}
+
+function labels() {
+  // Reserve the resting width even while a shorter confirmation is shown.
+  for (const button of document.querySelectorAll("[data-copy], .wave")) {
+    button.dataset.rest = button.textContent;
+    const label = document.createElement("span");
+    label.textContent = button.textContent;
+    label.dataset.copyLabel = "";
+    button.replaceChildren(label);
+    const observer = new MutationObserver(() => {
+      if (reduce.matches) return;
+      const isWave = button.matches(".wave");
+      label.animate([{ opacity: 0, translate: "0 40%" }, { opacity: 1, translate: "0 0" }], {
+        duration: isWave ? 160 : 180, delay: isWave ? 0 : 90, fill: "backwards",
+      });
+    });
+    observer.observe(button, { childList: true, subtree: true });
+  }
 }
 
 async function readData(file) {
@@ -183,19 +456,57 @@ async function readData(file) {
 }
 
 async function initCatalog() {
-  const [icons, semantics, { createIconSearch }] = await Promise.all([
+  const [all, semantics, { createIconSearch }] = await Promise.all([
     readData("../../icons.json"), readData("../../semantics.json"), import("../../search.mjs"),
   ]);
-  const byName = new Map(icons.map(icon => [icon.name, icon]));
-  const centerTile = enableSearch(icons, createIconSearch(semantics), byName);
-  select(byName.get(selected));
-  centerTile(selected);
-  play.disabled = false;
+  for (const icon of all) {
+    icons.set(icon.name, icon);
+    const button = buttons.get(icon.name);
+    const slot = document.createElement("span");
+    slot.className = "tile-slot";
+    slot.append(button.firstElementChild);
+    const label = document.createElement("span");
+    label.className = "name";
+    label.textContent = icon.name;
+    button.append(slot, label);
+    button.disabled = false;
+    button.toggleAttribute("data-compact", !!icon.compactSvg);
+    listen(button);
+  }
+  for (const cell of hero.querySelectorAll(".hero-cell")) {
+    cell.disabled = false;
+    listen(cell);
+    cell.addEventListener("focus", () => highlight(hero, cell, true));
+  }
+  buildWall(all);
+  pin(pinned);
+  select(pinned, { animate: false });
+  enableSearch(all, createIconSearch(semantics), semantics);
+  for (const row of document.querySelectorAll("[data-tabs]")) {
+    for (const option of row.children) option.dataset.label = option.textContent;
+    row.addEventListener("click", event => {
+      if (event.target.matches("button")) slide(row.querySelector('[aria-pressed="true"]'), event.target);
+    }, true);
+  }
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.addEventListener("click", () => {
+      if (!reduce.matches) button.firstElementChild.animate([{ opacity: 1 }, { opacity: 0, translate: "0 -40%" }], 90);
+    });
+  }
+  $("#demo-copy").disabled = $("#demo-react").disabled = false;
+  $("#hero-run").addEventListener("click", event => playWave(hero, event.currentTarget));
+  $("#demo-wave").addEventListener("click", event => playWave(grid, event.currentTarget));
+  motionPreference();
+  reduce.addEventListener("change", motionPreference);
+  if (document.readyState === "complete") scheduleIdleHeroWave();
+  else window.addEventListener("load", scheduleIdleHeroWave, { once: true });
 }
 
+labels();
+$("#copy-clone").disabled = false;
 initCatalog().catch(() => {
   grid.inert = true;
-  message.textContent = "The demo did not load. Reload the page to try again.";
+  $("#toast").textContent = "The demo did not load. Reload the page to try again.";
 });
 
 const loadTrack = () => import("./track.js").then(m => m.initTracking()).catch(() => {});

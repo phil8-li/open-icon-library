@@ -17,76 +17,61 @@
 
 /* --- TOKENS:START --- */
 :root {
-  /* Repo light: cool north-window drafting light for the hero and the footer. */
-  --light: #bcd9ff;
-
-  /* White and soft chapters */
+  /* Colors */
+  --stage: #0047ff;
+  --stage-deep: #0038d1;
+  --stage-raised: #0038d1;
+  --on-stage: #ffffff;
+  --on-stage-2: rgba(255, 255, 255, 0.88);
+  --on-stage-3: rgba(255, 255, 255, 0.82);
+  --stage-rule: rgba(255, 255, 255, 0.36);
+  --stage-rule-strong: rgba(255, 255, 255, 0.54);
   --paper: #ffffff;
-  --paper-soft: #f5f5f5;
-  --ink: #0e1a20;
-  --ink-2: rgba(14, 26, 32, 0.72);
-  --ink-3: rgba(14, 26, 32, 0.66);
-  --rule: rgba(14, 26, 32, 0.08);
-  --rule-strong: rgba(14, 26, 32, 0.14);
+  --paper-soft: #f3f5f8;
+  --ink: #0b0f14;
+  --ink-2: #46505a;
+  --ink-3: #5b6570;
+  --rule: rgba(14, 26, 32, 0.12);
+  --rule-strong: rgba(14, 26, 32, 0.22);
+  --focus: #0047ff;
+  --focus-on-stage: #ffffff;
+  --paper-raised: var(--paper-soft);
+  --stage-section: var(--stage);
 
-  /* Black: hero, footer, and a framed stage when the content needs it */
-  --stage: #080808;
-  --stage-raised: #161616;
-  --on-stage: #fafafa;
-  --on-stage-2: rgba(255, 255, 255, 0.76);
-  --on-stage-3: rgba(255, 255, 255, 0.6);
-  --stage-rule: rgba(255, 255, 255, 0.1);
-  --stage-rule-strong: rgba(255, 255, 255, 0.24);
-
-  --focus: #1d4ed8;
-  --focus-on-stage: #fafafa;
-
-  /* Drafting surface, rulings and cast shadow */
-  --draft-surface: #0e131a;
-  --draft-edge: #dcebff;
-  --draft-shadow: rgba(0, 0, 0, 0.56);
-  --ruling: #8bb5e6;
-  --ruling-paper: rgba(14, 26, 32, 0.24);
-
-  /* Type */
+  /* Typography */
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Fragment Mono", ui-monospace, monospace;
-  --text-hero: clamp(2.5rem, 5.6vw, 5.25rem);
-  --text-close: clamp(2.75rem, 8vw, 8rem);
-  --text-section: clamp(2rem, 4.5vw, 3.75rem);
-  --text-value: clamp(1.75rem, 3.2vw, 2.75rem);
-  --text-lead: 1.125rem;
+  --text-hero: min(10vw, 17.5svh);
+  --text-close: min(20.6vw, 33svh);
+  --text-section: clamp(2.25rem, 4.4vw, 4rem);
+  --text-value: clamp(3rem, 7vw, 6.5rem);
+  --text-lead: 1.0625rem;
   --text-body: 1rem;
   --text-meta: 0.875rem;
+  --text-poster: var(--text-hero);
 
-  /* Widths and space */
+  /* Spacing */
   --w-thought: 800px;
   --w-rows: 980px;
   --w-proof: 1040px;
   --w-wide: 1200px;
-  --gutter: clamp(20px, 5vw, 64px);
-  --chapter: clamp(80px, 10vw, 144px);
-  --thought-gap: clamp(32px, 4vw, 56px);
-  --nav-h: max(56px, 3.5rem); /* the script replaces this with the measured height */
-  --radius-control: 10px;
-  --radius-code: 12px;
-  --radius-stage: clamp(14px, 1.8vw, 24px);
+  --wrap: 1184px;
+  --gutter: clamp(20px, 2.5vw, 32px);
+  --chapter: clamp(48px, 5vw, 80px);
+  --section: var(--chapter);
+  --thought-gap: clamp(24px, 3vw, 40px);
+  --nav-h: max(56px, 3.5rem);
+
+  /* Rounded */
+  --radius-control: 999px;
+  --radius-code: 0;
+  --radius-stage: 0;
+  --radius-frame: var(--radius-stage);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-  /* Legacy v3 token aliases preserved for companion pages */
-  --paper-raised: var(--paper-soft);
-  --stage-section: var(--stage);
-  --text-poster: var(--text-hero);
-  --wrap: 1184px;
-  --section: var(--chapter);
-  --radius-frame: var(--radius-stage);
-
-  /* Original grain tiles, 200px, static */
-  --grain-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0 0 0 -.0495'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%23n%29'/%3E%3C/svg%3E");
-  --grain-stage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .17 0 0 0 -.0765'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
 }
 /* --- TOKENS:END --- */
 
