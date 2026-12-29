@@ -266,7 +266,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .wall-cell svg { width: 24px; height: 24px; }
 .take { display: flex; justify-content: space-between; align-items: center; padding: min(3svh, 28px) var(--gutter); font-weight: 600; font-size: 20px; }
 .footer h2 { margin: auto var(--gutter) 24px; font-size: var(--text-close); line-height: .78; letter-spacing: -.056em; }
-.end { display: flex; gap: 0 20px; padding: 16px var(--gutter); font-size: var(--text-meta); flex-wrap: wrap; align-items: baseline; }
+.end { position: relative; display: flex; gap: 0 20px; padding: 16px var(--gutter); font-size: var(--text-meta); flex-wrap: wrap; align-items: baseline; }
 .end > nav:first-child { margin-right: auto; }
 .end ul { display: flex; align-items: baseline; flex-wrap: wrap; list-style: none; padding: 0; gap: 0 20px; }
 .end :is(a, summary, [aria-current]) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -278,11 +278,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   background: var(--stage-raised); color: var(--on-stage); border: 1px solid var(--stage-rule); padding: 16px;
   display: block; max-height: 65svh; overflow-y: auto; overflow-wrap: anywhere;
 }
-[data-footer] .end details > :not(summary) { position: absolute; bottom: 72px; right: var(--gutter); width: min(510px, 100% - 2 * var(--gutter)); }
+.footer .end details > :not(summary) { position: absolute; bottom: 100%; right: var(--gutter); width: min(510px, 100% - 2 * var(--gutter)); }
 .end details > ul { display: grid; grid-template-columns: 1fr 1fr; }
 .end .notices p { padding-block: 6px; line-height: 1.6; }
 .end .notices p a { display: inline; text-decoration: underline; }
-.footer[data-compact] { padding-block: 28px; }
+.footer[data-compact] { padding-block: 28px; z-index: 2; }
 @media (max-width: 1080px) {
   .end { gap: 0 16px; font-size: 13px; }
   .end > nav:first-child { flex-basis: 100%; }
@@ -296,7 +296,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   #footer-stage:has([data-current]:nth-child(n+36)) .wall-cell:nth-child(35) { display: none; }
   .footer h2 { font-size: min(33vw, 17svh); max-width: 2.75em; line-height: .82; margin-bottom: 12px; }
   .end { padding-block: 6px; gap: 0 10px; font-size: 12px; }
-  [data-footer] .end details > :not(summary) { bottom: 98px; }
   .take { gap: 12px; font-size: 17px; overflow-wrap: anywhere; }
   .end > nav:first-child { flex-basis: 100%; }
   .end ul { gap: 0 12px; }
