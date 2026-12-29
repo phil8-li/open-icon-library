@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url"
 import test from "node:test"
 import { measure, parseXml } from "../scripts/audit-icons.mjs"
 import {
-  CANONICAL_RTL_ICONS,
   buildInventory,
   parseReactDeclarationExports,
   parseReactModuleExports,
@@ -257,11 +256,12 @@ test("every excluded entry in excluded.json is absent from svg/, sprite.svg, ico
   }
 })
 
-test("RTL set contains directional symbols only and matches canonical 27-icon contract", () => {
+test("RTL set follows the records and keeps the 27 directional icons of 0.1.0", () => {
   const inv = JSON.parse(read("inventory.json"))
-  const expected = [...CANONICAL_RTL_ICONS].sort(cmp)
-  assert.equal(expected.length, 27)
-  assert.deepEqual(inv.rtlMirrored, expected)
+  assert.deepEqual(inv.rtlMirrored, JSON.parse(read("icons.json")).filter((icon) => icon.rtl).map((icon) => icon.name))
+  const { rtlMirrored: first } = JSON.parse(read("test/fixtures/contract-0.1.0.json"))
+  assert.equal(first.length, 27)
+  assert.deepEqual(first.filter((name) => !inv.rtlMirrored.includes(name)), [])
 
   const rtlSet = new Set(inv.rtlMirrored)
   for (const icon of inv.icons) {

@@ -8,8 +8,10 @@
 //   node scripts/build-inventory.mjs --check   # exit 1 if stale or inconsistent
 
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
+import { availableParallelism } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads"
 import { audit, measure, parseXml } from "./audit-icons.mjs"
 import { SIZES, inkStats, isLegible, legibility, rasterize } from "./raster.mjs"
 
@@ -18,36 +20,6 @@ const relPath = (...parts) => join(ROOT, ...parts)
 const read = (file) => readFileSync(relPath(file), "utf8")
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const round = (v, p = 2) => (v === null || v === undefined || !Number.isFinite(v) ? v : Math.round(v * 10 ** p) / 10 ** p)
-
-export const CANONICAL_RTL_ICONS = Object.freeze([
-  "arrow-left",
-  "arrow-right",
-  "arrow-up-right",
-  "chat-collapse",
-  "chat-expand",
-  "chevron-left",
-  "chevron-right",
-  "columns-2",
-  "content-quote",
-  "corner-down-left",
-  "corner-up-left",
-  "disclosure-caret",
-  "download-chevron",
-  "external-link",
-  "file-text",
-  "layout-template",
-  "panel-left",
-  "panel-left-open",
-  "panel-right",
-  "panel-right-open",
-  "paper-plane",
-  "paper-plane-filled",
-  "sign-in-door",
-  "source-app-doc",
-  "source-dashboard",
-  "table-2",
-  "ui-text-scale",
-])
 
 function stripComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "")
@@ -134,6 +106,36 @@ export function pictureOf(primary, small = primary) {
   return { ink: inkStats(primary), readableFrom }
 }
 
+/** One icon as text: the ink and the first readable size of its drawings, or why a drawing has none. */
+function draw({ primary, compact }) {
+  const out = {}
+  let small
+  try {
+    if (compact !== undefined) small = rasterize(compact)
+  } catch (error) {
+    out.compactError = error.message
+  }
+  try {
+    if (primary !== undefined) Object.assign(out, pictureOf(rasterize(primary), small))
+  } catch (error) {
+    out.error = error.message
+  }
+  return out
+}
+
+const WORKERS_FROM = 256
+/** Draws every icon. The answer has the order of the icons, however many workers there are. */
+export async function drawAll(icons, workers = icons.length > WORKERS_FROM ? Math.min(4, availableParallelism()) : 1) {
+  if (workers < 2) return icons.map(draw)
+  const parts = await Promise.all(Array.from({ length: workers }, (_, start) => new Promise((done, fail) => {
+    const worker = new Worker(new URL(import.meta.url), { workerData: { draw: icons.filter((icon, index) => index % workers === start) } })
+    worker.once("message", done).once("error", fail).once("exit", (code) => fail(new Error(`a drawing worker stopped (${code})`)))
+  })))
+  return icons.map((icon, index) => parts[index % workers][Math.floor(index / workers)])
+}
+
+if (!isMainThread && workerData?.draw) parentPort.postMessage(workerData.draw.map(draw))
+
 export async function buildInventory(rootDir = ROOT) {
   const p = (...parts) => join(rootDir, ...parts)
   const r = (file) => readFileSync(p(file), "utf8")
@@ -163,7 +165,22 @@ export async function buildInventory(rootDir = ROOT) {
   const compactFiles = existsSync(compactDir) ? readdirSync(compactDir).filter((f) => f.endsWith(".svg")).sort(cmp) : []
   const compactNames = compactFiles.map((f) => f.slice(0, -4))
   const compactNameSet = new Set(compactNames)
-  const compactPictures = new Map()
+
+  // The two slow steps. Many drawings go to workers, which draw while this thread measures the geometry.
+  const drawn = [...new Set([...svgNames, ...compactNames])]
+  const drawing = drawAll(drawn.map((name) => ({
+    primary: svgNameSet.has(name) ? r(`svg/${name}.svg`) : undefined,
+    compact: compactNameSet.has(name) ? r(`svg/compact/${name}.svg`) : undefined,
+  })))
+  let report
+  let auditError
+  try {
+    report = audit(p("svg"))
+  } catch (error) {
+    auditError = error
+  }
+  const pictures = new Map((await drawing).map((picture, index) => [drawn[index], picture]))
+
   for (const name of compactNames) {
     if (!iconNameSet.has(name)) errors.push(`svg/compact/: orphan svg/compact/${name}.svg not in icons.json`)
     const compactXml = r(`svg/compact/${name}.svg`)
@@ -174,7 +191,8 @@ export async function buildInventory(rootDir = ROOT) {
       }
       const { padding } = measure(compactXml, name, { gaps: false })
       if (padding < 0) errors.push(`svg/compact/${name}.svg: clips viewBox (padding ${padding}u)`)
-      compactPictures.set(name, rasterize(compactXml))
+      const { compactError } = pictures.get(name)
+      if (compactError) throw new Error(compactError)
     } catch (error) {
       errors.push(`svg/compact/${name}.svg: cannot measure the drawing (${error.message})`)
     }
@@ -265,26 +283,9 @@ export async function buildInventory(rootDir = ROOT) {
     }
   }
 
-  // 5. Validate RTL contract
-  const rtlSet = new Set(CANONICAL_RTL_ICONS)
-  for (const name of CANONICAL_RTL_ICONS) {
-    if (!iconNameSet.has(name)) errors.push(`rtl: canonical RTL icon "${name}" missing from icons.json`)
-  }
-  const hasExplicitRtl = icons.some((i) => i.rtl !== undefined)
-  if (hasExplicitRtl) {
-    const explicitRtl = icons.filter((i) => i.rtl === true).map((i) => i.name).sort(cmp)
-    const expectedRtl = [...CANONICAL_RTL_ICONS].sort(cmp)
-    if (JSON.stringify(explicitRtl) !== JSON.stringify(expectedRtl)) {
-      errors.push(`rtl: icons.json rtl flags diverge from canonical 27-icon list`)
-    }
-  }
-
-  // 6. Measure SVG geometry via audit-icons.mjs
-  let report
-  try {
-    report = audit(p("svg"))
-  } catch (error) {
-    errors.push(`svg/: cannot measure a drawing (${error.message})`)
+  // 5. SVG geometry from audit-icons.mjs
+  if (!report) {
+    errors.push(`svg/: cannot measure a drawing (${auditError.message})`)
     return { ok: false, errors, inventory: null }
   }
   const metricsByName = new Map(report.glyphs.map((g) => [g.name, g]))
@@ -332,13 +333,10 @@ export async function buildInventory(rootDir = ROOT) {
     const minStroke24 = metrics.strokeWidths.length ? Math.min(...metrics.strokeWidths) : null
     const hairlineRiskAt12px1x = minStroke24 !== null ? minStroke24 * 0.5 < 0.99 : false
     const clipsViewBox = metrics.padding < 0
-    const rtl = hasExplicitRtl ? icon.rtl === true : rtlSet.has(icon.name)
-    let ink = null
-    let readableFrom = null
-    try {
-      ;({ ink, readableFrom } = pictureOf(rasterize(rawSvg), compactPictures.get(icon.name)))
-    } catch (error) {
-      errors.push(`svg/${icon.name}.svg: cannot measure the ink (${error.message})`)
+    const rtl = icon.rtl === true
+    const { ink, readableFrom, error } = pictures.get(icon.name)
+    if (error) {
+      errors.push(`svg/${icon.name}.svg: cannot measure the ink (${error})`)
       continue
     }
 
@@ -431,8 +429,8 @@ export async function buildInventory(rootDir = ROOT) {
   return { ok: true, errors: [], inventory }
 }
 
-// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too.
-if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The address of a module is its real path, so a checkout that is reached through a link needs the real path here too. A worker shares argv.
+if (isMainThread && existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes("--check")
   const result = await buildInventory(ROOT)
   if (!result.ok) {

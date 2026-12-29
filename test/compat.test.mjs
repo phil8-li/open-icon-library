@@ -97,7 +97,8 @@ for (const row of inventory.icons) {
     assert.ok(key in row, "missing inventory icon key " + key + " on " + row.name)
   }
 }
-assert.deepEqual([...inventory.rtlMirrored].sort(), contract.rtlMirrored)
+// A later release may add a directional icon, but an icon of 0.1.0 keeps its mirror.
+for (const id of contract.rtlMirrored) assert.ok(inventory.rtlMirrored.includes(id), "no longer mirrored: " + id)
 assert.ok(coverage.length > 100)
 assert.equal(resolveIconStroke(16, 2, true, 24), 3)
 const ctrl = createMotionController()
