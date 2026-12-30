@@ -3,7 +3,7 @@
 <!--fact:masterSvgs-->
 175<!--/fact--> monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, v0.3.0, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
-- **Browse the icons:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
+- **Browse the icons:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/) · [Animated icons](https://phil8-li.github.io/open-icon-library/site/animated.html) · [Navigation selection demo](https://phil8-li.github.io/open-icon-library/site/nav-selection-demo.html)
 - **For coding agents:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) to install and check, [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) for the facts, [AGENTS.md](AGENTS.md) to change the library
 
 It is for product interfaces: toolbars, menus, buttons, status rows. It has no brand logos, no two-colour or layered icons, and no wrapper for Vue, Svelte, Angular, SwiftUI or Android. You label your controls; the library draws the icon.
@@ -13,10 +13,10 @@ It is for product interfaces: toolbars, menus, buttons, status rows. It has no b
 `@phil8-li/open-icon-library` is not on the npm registry. Install it from a pinned commit:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351
 ```
 
-This pin installs 0.2.0 with 19 small drawings. Chinese search, the new planes, <!--fact:compactMasters-->22<!--/fact--> compact drawings, sprite size selection and the import line below are in the unreleased 0.3.0 checkout.
+This pin installs 0.3.0.
 
 You need Node.js 22, 24 or 26 for the command, and React 18 or newer only for the React components.
 
@@ -99,7 +99,7 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
-**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. <!--fact:compactMasters-->22<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->10<!--/fact--> of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id: `<Icon name="gauge-16" size={16} />`. Only these <!--fact:compactMasters-->22<!--/fact--> have a `-16` symbol. For all other icons, use the id alone at every size.
+**At 16 px and below,** React switches to a simpler drawing by itself, and this component does not. <!--fact:compactMasters-->22<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->10<!--/fact--> of them are not readable at 16 px without it. Use `spriteHref` ([API](docs/API.md#sprite)) for automatic 16 px selection, or add `--compact` and `-16` (`<Icon name="gauge-16" size={16} />`). For all other icons, use the id alone at every size.
 
 ### Optional on-demand motion
 

@@ -12,7 +12,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-29
+- **Last updated:** 2026-12-30
 
 ## Verified library facts
 
@@ -37,10 +37,10 @@ The following assets live in the GitHub repository and are excluded from the str
 `@phil8-li/open-icon-library` is not published on the public npm registry. Install it from the pinned GitHub commit tarball:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351
 ```
 
-Pinned commit: `488104d` (`488104d2551ca4f768c5ad3f11edea47dc2ffba1`). This commit is version 0.2.0. Entries marked "New in 0.3.0" come with the next pin.
+Pinned commit: `9b8a25a` (`9b8a25a37a481e0fc58e2879e9c9bd885d491351`).
 
 ### React
 
