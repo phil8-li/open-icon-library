@@ -1,6 +1,6 @@
 {
   "entity": {
-    "ogImageAlt": "Open Icon Library: {{masterSvgs}} icons, all moving. Twenty white line icons on a cobalt grid, with the compass reversed in blue on white.",
+    "ogImageAlt": "Open Icon Library: {{masterSvgs}} icons, all moving. Twenty white line icons on a black grid, with the compass reversed in black on white.",
     "title": "Open Icon Library — {{masterSvgs}} SVG and React Interface Glyphs",
     "description": "Open Icon Library by Haoyang (Phil) Li: {{masterSvgs}} open-source monochrome SVG glyphs, subset sprites, {{reactExports}} React exports, and {{masterSvgs}} animated stories. MIT licensed.",
     "githubDescription": "Open-source monochrome SVG, subset sprite builder, and tree-shakable React interface icon library: {{masterSvgs}} glyphs on a 24-unit grid, {{reactExports}} React exports, offline icon search, on-demand motion, and 6 agent skills. Zero runtime dependencies, MIT licensed.",
@@ -45,10 +45,10 @@
     "description": "<meta name=\"description\" content=\"Open Icon Library by Haoyang (Phil) Li: {{masterSvgs}} open-source monochrome SVG glyphs, a combined sprite, {{reactExports}} React exports, and {{masterSvgs}} animated stories. MIT licensed.\">",
     "ogTitle": "<meta property=\"og:title\" content=\"Open Icon Library — {{masterSvgs}} SVG and React Interface Glyphs\">",
     "ogDescription": "<meta property=\"og:description\" content=\"{{masterSvgs}} monochrome interface glyphs on a 24-unit grid, {{reactExports}} tree-shakable React exports, a combined SVG sprite, and {{masterSvgs}} spring-physics animated stories.\">",
-    "ogAlt": "<meta property=\"og:image:alt\" content=\"Open Icon Library: {{masterSvgs}} icons, all moving. Twenty white line icons on a cobalt grid, with the compass reversed in blue on white.\">",
+    "ogAlt": "<meta property=\"og:image:alt\" content=\"Open Icon Library: {{masterSvgs}} icons, all moving. Twenty white line icons on a black grid, with the compass reversed in black on white.\">",
     "twitterTitle": "<meta name=\"twitter:title\" content=\"Open Icon Library — {{masterSvgs}} SVG and React Interface Glyphs\">",
     "twitterDescription": "<meta name=\"twitter:description\" content=\"{{masterSvgs}} monochrome interface glyphs on a 24-unit grid, {{reactExports}} tree-shakable React exports, a combined SVG sprite, and {{masterSvgs}} spring-physics animated stories.\">",
-    "twitterAlt": "<meta name=\"twitter:image:alt\" content=\"Open Icon Library: {{masterSvgs}} icons, all moving. Twenty white line icons on a cobalt grid, with the compass reversed in blue on white.\">",
+    "twitterAlt": "<meta name=\"twitter:image:alt\" content=\"Open Icon Library: {{masterSvgs}} icons, all moving. Twenty white line icons on a black grid, with the compass reversed in black on white.\">",
     "search": "<input type=\"search\" id=\"icon-search\" aria-label=\"Search icons\" aria-keyshortcuts=\"/\" placeholder=\"Search {{masterSvgs}} icons, or press /\" disabled>"
   }
 }

@@ -6,22 +6,22 @@ footer_archetype: "F10"
 closing_device: "All icons at 24 px, with the pinned specimen reversed in white above Actual size."
 ground_temp: "neutral"
 colors:
-  stage: "#0047ff"
-  stage-deep: "#0038d1"
-  stage-raised: "#0038d1"
+  stage: "#0a0a0a"
+  stage-deep: "#000000"
+  stage-raised: "#171717"
   on-stage: "#ffffff"
-  on-stage-2: "rgba(255, 255, 255, 0.88)"
-  on-stage-3: "rgba(255, 255, 255, 0.82)"
-  stage-rule: "rgba(255, 255, 255, 0.36)"
-  stage-rule-strong: "rgba(255, 255, 255, 0.54)"
+  on-stage-2: "rgba(255, 255, 255, 0.82)"
+  on-stage-3: "rgba(255, 255, 255, 0.68)"
+  stage-rule: "rgba(255, 255, 255, 0.18)"
+  stage-rule-strong: "rgba(255, 255, 255, 0.36)"
   paper: "#ffffff"
-  paper-soft: "#f3f5f8"
-  ink: "#0b0f14"
-  ink-2: "#46505a"
-  ink-3: "#5b6570"
-  rule: "rgba(14, 26, 32, 0.12)"
-  rule-strong: "rgba(14, 26, 32, 0.22)"
-  focus: "#0047ff"
+  paper-soft: "#f4f4f5"
+  ink: "#0a0a0a"
+  ink-2: "#525252"
+  ink-3: "#666666"
+  rule: "rgba(0, 0, 0, 0.12)"
+  rule-strong: "rgba(0, 0, 0, 0.24)"
+  focus: "#0a0a0a"
   focus-on-stage: "#ffffff"
   paper-raised: "var(--paper-soft)"
   stage-section: "var(--stage)"
@@ -62,7 +62,7 @@ motion:
 
 ## A specimen wall
 
-The same icon appears at three scales. Start with a whole wall of magnified strokes, inspect a single drawing against its construction grid, then see every icon at actual size. Only the two ends of the page and the current specimen use cobalt. White on cobalt has 6.28:1 contrast. Use hairlines between shared edges, never shadows, cards or gradients. Surfaces have square corners. Action buttons are pills.
+The same icon appears at three scales. Start with a whole wall of magnified strokes, inspect a single drawing against its construction grid, then see every icon at actual size. Only the two ends of the page and the current specimen use black. White on black has 19.8:1 contrast. Use hairlines between shared edges, never shadows, cards or gradients. Surfaces have square corners. Action buttons are pills.
 
 **Type.** Set Instrument Sans at its normal width. Headlines use weight 600, tight tracking and close leading. Keep body text at a readable distance from the headline. Reserve Fragment Mono for code, pixel sizes and time.
 
@@ -70,7 +70,7 @@ The same icon appears at three scales. Start with a whole wall of magnified stro
 
 Under the fixed directory, the headline takes four columns and two rows of a seven-by-four wall. Give all remaining modules to real icons. The white module follows the pointer or keyboard focus. A single diagonal wave wakes the wall on idle unless the visitor saves data or reduces motion. Play all repeats it. Choosing a module pins it in the viewer and moves to the sheet.
 
-Scroll makes the whole wall recede to 80% against a deeper cobalt margin. The white catalog rises directly over it. There is no intervening scroll story.
+Scroll makes the whole wall recede to 80% against a deeper black margin. The white catalog rises directly over it. There is no intervening scroll story.
 
 ## On the sheet
 
