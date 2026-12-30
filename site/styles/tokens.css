@@ -18,22 +18,22 @@
 /* --- TOKENS:START --- */
 :root {
   /* Colors */
-  --stage: #0047ff;
-  --stage-deep: #0038d1;
-  --stage-raised: #0038d1;
+  --stage: #0a0a0a;
+  --stage-deep: #000000;
+  --stage-raised: #171717;
   --on-stage: #ffffff;
-  --on-stage-2: rgba(255, 255, 255, 0.88);
-  --on-stage-3: rgba(255, 255, 255, 0.82);
-  --stage-rule: rgba(255, 255, 255, 0.36);
-  --stage-rule-strong: rgba(255, 255, 255, 0.54);
+  --on-stage-2: rgba(255, 255, 255, 0.82);
+  --on-stage-3: rgba(255, 255, 255, 0.68);
+  --stage-rule: rgba(255, 255, 255, 0.18);
+  --stage-rule-strong: rgba(255, 255, 255, 0.36);
   --paper: #ffffff;
-  --paper-soft: #f3f5f8;
-  --ink: #0b0f14;
-  --ink-2: #46505a;
-  --ink-3: #5b6570;
-  --rule: rgba(14, 26, 32, 0.12);
-  --rule-strong: rgba(14, 26, 32, 0.22);
-  --focus: #0047ff;
+  --paper-soft: #f4f4f5;
+  --ink: #0a0a0a;
+  --ink-2: #525252;
+  --ink-3: #666666;
+  --rule: rgba(0, 0, 0, 0.12);
+  --rule-strong: rgba(0, 0, 0, 0.24);
+  --focus: #0a0a0a;
   --focus-on-stage: #ffffff;
   --paper-raised: var(--paper-soft);
   --stage-section: var(--stage);
