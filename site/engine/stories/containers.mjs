@@ -1,6 +1,6 @@
 /** Open Icon Library stories — category: containers (30 icons). */
 /**
- * Pure-flat @matteodotsui storytelling standard (L-59..L-62):
+ * Pure-flat storytelling standard (L-59..L-62):
  * - Pure flat `currentColor` ink only; zero glows, gradients, shadows, 3D, or stroke scaling
  * - True SVG anatomy: `<mask>` geometric occlusion, coupled 2-body springs, welded path morphs, real hinges
  * - Zero wrong-way wind-ups (`anticipate: 0`, L-43), calm Ma breath at the iconic silhouette beat (L-61)
@@ -19,6 +19,7 @@ import {
   explodePath,
   go,
   hinge,
+  keys,
   lerp,
   lunge,
   settle,
@@ -186,6 +187,7 @@ function animateFolderOpen(svg, ctx) {
 }
 
 export const STORIES = {
+  ...{
   // 2. archive (lid + body + handle)
   archive: {
     rung: 1,
@@ -223,7 +225,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 11. book-open (pure-flat mask-occluded page flip across the spine, L-56, L-59, L-61)
   "book-open": {
     rung: 1,
@@ -235,7 +239,9 @@ export const STORIES = {
     duration: 820,
     animate: animateBookPageFlip,
   },
+  },
 
+  ...{
   // 12. bookmark (Instagram-voice save: outline → solid, ink drops in from the top edge, held while hovered)
   bookmark: solidFillStory({
     motionClass: "containers",
@@ -247,7 +253,9 @@ export const STORIES = {
     arrive: 300,
     spring: MOTION.paper,
   }),
+  },
 
+  ...{
   // 34. columns-2 (column divider slides cleanly to resize panes, welded to horizontal split)
   "columns-2": {
     rung: 1,
@@ -270,7 +278,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 38. copy (front duplicate sheet peels cleanly off the back original)
   copy: {
     rung: 1,
@@ -302,7 +312,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 42. disclosure-caret (8x8 viewBox triangle turns 90° clockwise around optical centroid and holds open)
   "disclosure-caret": {
     rung: 1,
@@ -317,7 +329,9 @@ export const STORIES = {
       ctx.track(whole, { rotate: go(90, { dur: 260, ease: "spring", spring: SPRINGS.firm }) }, 280);
     },
   },
+  },
 
+  ...{
   // 47. file (coupled dog-ear crease morph welded to top & right sheet edges)
   file: {
     rung: 1,
@@ -349,7 +363,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 54. folder (pure-flat mask-occluded front pocket opens and holds on hover — L-39, L-59)
   folder: {
     rung: 1,
@@ -361,7 +377,9 @@ export const STORIES = {
     duration: 340,
     animate: animateFolderOpen,
   },
+  },
 
+  ...{
   // 55. folder-open (the file inside lifts up out of the open pocket, in front of the back panel)
   "folder-open": {
     rung: 2,
@@ -417,7 +435,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 66. home (Instagram-voice active tab: outline → solid house rising from the floor, door stays an open counter)
   home: solidFillStory({
     motionClass: "containers",
@@ -430,7 +450,9 @@ export const STORIES = {
     arrive: 320,
     spring: MOTION.lid,
   }),
+  },
 
+  ...{
   // 71. layers (coupled 2-body diagonal separation along the mirrored z-stack axis)
   layers: {
     rung: 1,
@@ -463,7 +485,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 72. layers-3 (3 stacked isometric diamonds fan apart vertically with Ma beat and cascade back)
   "layers-3": {
     rung: 1,
@@ -488,27 +512,41 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 73. layout-template (sidebar divider glides right to adjust pane width, zero wind-up)
   "layout-template": {
     rung: 1,
     motionClass: "containers",
     means: "a page layout: its sidebar pane adjusts width",
-    says: "The outer frame and header hold while the sidebar divider glides right, pauses at the wider pane, and springs home.",
-    whyRung: "Matches columns-2 sibling class along its resize axis (L-47, L-61).",
+    says: "The frame holds while the sidebar divider glides right and the header rule drops a little 45 ms later, pausing at the new layout before both spring home.",
+    whyRung: "Changing a template moves its own rules: the divider drives, the header answers, and the divider's top end stays welded to it in every frame.",
     holds: false,
-    duration: 800,
+    duration: 760,
     animate(svg, ctx) {
-      const [, sidebarLine] = explodePath(svg.querySelector("path"));
-      const part = wrapPart(sidebarLine, [9, 15]);
-      ctx.track(
-        part,
-        { x: lunge(3.8, { anticipate: 0, out: 200, hold: 180, ease: "out", spring: SPRINGS.home }) },
-        800
-      );
+      const parts = explodePath(svg.querySelector("path"));
+      const header = parts.find((el) => el.getBBox().height < 0.01);
+      const divider = parts.find((el) => el.getBBox().width < 0.01);
+      if (!header || !divider) return;
+      const [h, v] = [header.getBBox(), divider.getBBox()];
+      const rest = [header.getAttribute("d"), divider.getAttribute("d")];
+      const slide = lunge(3.6, { anticipate: 0, out: 230, hold: 140, ease: "inOut", spring: SPRINGS.home });
+      const drop = lunge(1.6, { at: 45, anticipate: 0, out: 210, hold: 120, ease: "inOut", spring: SPRINGS.home });
+      ctx.morph({
+        duration: 760,
+        onUpdate(_u, ms) {
+          const [x, y] = [v.x + slide(ms), h.y + drop(ms)];
+          const still = ms === 0 || ms >= 740;
+          header.setAttribute("d", still ? rest[0] : `M${h.x} ${f2(y)}H${h.x + h.width}`);
+          divider.setAttribute("d", still ? rest[1] : `M${f2(x)} ${f2(y)}V${v.y + v.height}`);
+        },
+      });
     },
   },
+  },
 
+  ...{
   // 79. lock (shackle pops up & pivots clockwise +18° around right socket, right leg masked inside body!)
   lock: {
     rung: 1,
@@ -553,13 +591,15 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 81. mail (envelope V-flap hinges cleanly open upward as top rim hands off to open lip — holds on hover)
   mail: {
     rung: 1,
     motionClass: "containers",
     means: "an envelope: its flap hinges open upward",
-    says: "The envelope body holds while the V-flap flips upward around its hinge line, revealing the open mouth while hovered.",
+    says: "The envelope body holds while the V-flap flips upward around its hinge line and the rounded top edge flattens into the lip of the open mouth, which stays open while hovered.",
     whyRung: "Opening the envelope flap uses its own path cleanly on its real hinge (L-39, L-59).",
     holds: true,
     duration: 380,
@@ -580,15 +620,9 @@ export const STORIES = {
         fill: "none",
         stroke: "currentColor",
       });
-      const pocketLip = addExtra(c, "path", {
-        d: "M2 7H22",
-        fill: "none",
-        stroke: "currentColor",
-        opacity: "0",
-      });
       c.appendChild(flap);
 
-      const easeOpen = settle(1, { from: 0, spring: SPRINGS.firm, within: 360 });
+      const easeOpen = keys([[0, 0], [270, 1]], "inOut");
       ctx.morph({
         duration: 360,
         onUpdate(_, ms) {
@@ -601,15 +635,16 @@ export const STORIES = {
             "d",
             `M2.5 7.5 L10.8 ${vy.toFixed(2)} c1 ${bend.toFixed(2)} 1.4 ${bend.toFixed(2)} 2.4 0 L21.5 7.5`
           );
-          // Opaque swap (no grey cross-fade): the rounded top edge becomes the open mouth's lip.
-          const open = k > 0.56;
-          topCap.style.opacity = open ? "0" : "1";
-          pocketLip.style.opacity = open ? "1" : "0";
+          // The rounded top edge sinks to the hinge line and flattens into the open mouth's lip: one stroke, no swap.
+          const r = 3 * (1 - Math.min(1, k));
+          topCap.setAttribute("d", r > 0.01 ? `M2 7a${f2(r)} ${f2(r)} 0 0 1 ${f2(r)} ${f2(-r)}H${f2(22 - r)}a${f2(r)} ${f2(r)} 0 0 1 ${f2(r)} ${f2(r)}` : "M2 7H22");
         },
       });
     },
   },
+  },
 
+  ...{
   // 82. map (exact-coordinate 3-panel paper accordion fold & unfold with Ma beat)
   map: {
     rung: 1,
@@ -649,7 +684,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 84. menu (3 bars open into a tiered navigation drawer hierarchy and hold open on hover)
   menu: {
     rung: 1,
@@ -680,7 +717,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 94. panel-left (previews its own open state: the left pane fills solid to the divider — holds on hover)
   "panel-left": {
     rung: 2,
@@ -718,7 +757,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 95. panel-left-open (filled left pane and divider tuck smoothly inward toward collapse — holds)
   "panel-left-open": {
     rung: 1,
@@ -745,7 +786,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 96. panel-right (mirror of panel-left)
   "panel-right": {
     rung: 2,
@@ -784,7 +827,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 97. panel-right-open (mirror of panel-left-open)
   "panel-right-open": {
     rung: 1,
@@ -812,7 +857,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 98. panel-top-open (chevron leads, divider pulls the header open — holds)
   "panel-top-open": {
     rung: 2,
@@ -844,7 +891,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 117. rows-3 (3 rows expand vertical spacing symmetrically around center with Ma beat)
   "rows-3": {
     rung: 1,
@@ -868,7 +917,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 131. spacing-gap (bars, arrowheads, AND center shaft expand seamlessly together!)
   "spacing-gap": {
     rung: 1,
@@ -897,7 +948,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 143. trash-2 (lid hinges open -24° on exact left bin rim [5, 6], holds while hovered)
   "trash-2": {
     rung: 1,
@@ -939,7 +992,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 150. viewport-resize (coupled 2-body: stretching double-arrow drives viewport frame wider!)
   "viewport-resize": {
     rung: 1,
@@ -974,7 +1029,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 153. workspace-folder (sibling of folder — pure-flat mask-occluded open pocket with exact 2px stroke)
   "workspace-folder": {
     rung: 1,
@@ -986,7 +1043,9 @@ export const STORIES = {
     duration: 340,
     animate: animateFolderOpen,
   },
+  },
 
+  ...{
   // 164. shared-space (vb 174 162 910 910: embracing brackets open cleanly around center dot [629, 624] and hold)
   "shared-space": {
     rung: 1,
@@ -1018,7 +1077,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 171. source-wiki (sibling of book-open, self-contained pure-flat mask-occluded page flip)
   "source-wiki": {
     rung: 1,
@@ -1030,7 +1091,9 @@ export const STORIES = {
     duration: 820,
     animate: animateBookPageFlip,
   },
+  },
 
+  ...{
   // 173. system-appearance (20x20 monitor: pure-flat high-contrast half-screen Light/Dark split sweeps in and holds)
   "system-appearance": {
     rung: 2,
@@ -1064,5 +1127,6 @@ export const STORIES = {
         },
       });
     },
+  },
   },
 };

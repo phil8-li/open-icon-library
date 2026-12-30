@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Bot"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bot",
+    "category": "communication",
+    "actions": ["automate", "assist", "chat with ai"],
+    "objects": ["robot", "ai", "agent", "assistant", "chatbot", "automation", "copilot"],
+    "states": ["automated"],
+    "intents": ["ask ai assistant", "talk to chatbot", "configure automation"],
+    "label": "Assistant",
+    "avoid": [
+      { "when": "show neural reasoning or machine learning", "use": "brain-circuit" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

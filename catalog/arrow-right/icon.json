@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ArrowRight", "ArrowRightIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Arrow right",
+    "category": "navigation",
+    "actions": ["continue", "proceed", "advance", "go forward"],
+    "objects": ["next", "forward", "east"],
+    "intents": ["go to next step", "proceed forward"],
+    "label": "Next",
+    "avoid": [
+      { "when": "drill into a list item or breadcrumb", "use": "chevron-right" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 2
+  }
+}

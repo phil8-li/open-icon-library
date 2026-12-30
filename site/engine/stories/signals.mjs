@@ -1,6 +1,6 @@
 /** Open Icon Library stories — category: signals (32 icons). */
 /**
- * Pure-flat @matteodotsui storytelling animations for the signals category.
+ * Pure-flat storytelling animations for the signals category.
  * Built strictly on the icon-animation skill (Story -> Clarity -> Delight; L-01..L-62):
  * - Pure flat currentColor ink only (zero gradients, glows, shadows, or stroke scaling)
  * - Exact SVG geometry, child indices, subpaths, and pivot origins
@@ -83,19 +83,52 @@ function tickRestrike(pathEl, ctx, { duration = 620, delay = 0, keepRatio = 0.56
 }
 
 /**
+ * Show the [a, b] share of an added stroke on the story clock (0 = path start, 1 = path end).
+ * Nothing is drawn while the share is empty, so a mark arrives and leaves at full ink: length, never opacity.
+ */
+function emitStroke(el, ctx, span, duration) {
+  const L = el.getTotalLength();
+  ctx.morph({
+    duration,
+    onUpdate(_u, ms) {
+      const [a, b] = span(ms);
+      el.style.visibility = b - a > 0.01 ? "visible" : "hidden";
+      el.style.strokeDasharray = `${((b - a) * L).toFixed(3)} ${(L + 4).toFixed(3)}`;
+      el.style.strokeDashoffset = `${(-a * L).toFixed(3)}`;
+    },
+  });
+}
+
+/**
+ * Framed confirmation (circle-check, shield-check): the nib bears down on the turn of the tick, the frame gives
+ * way 35 ms later, and both come up again as the tip strikes. The tick moves 1u, its frame `press`.
+ */
+function tickPress(svg, ctx, { press = 0.55, duration = 640 } = {}) {
+  const kids = [...shapeContainer(svg).children];
+  const checkEl = kids.filter((el) => el.tagName.toLowerCase() === "path").pop();
+  const frameEl = kids.find((el) => el !== checkEl);
+  if (!checkEl || !frameEl) return;
+  tickRestrike(checkEl, ctx, { duration: 620, keepRatio: 0.7 });
+  const frame = wrapPart(frameEl, [12, 12]);
+  const tick = wrapPart(checkEl, [12, 12]);
+  ctx.track(tick, { y: timeline([[0, 0], [130, 1], [170, 1], [340, -0.3], [480, 0]]) }, duration);
+  ctx.track(frame, { y: timeline([[0, 0], [35, 0], [165, press], [205, press], [390, -0.2], [540, 0]]) }, duration);
+}
+
+/**
  * Shared class helper for exclamation alert badges (circle-alert, shield-alert, triangle-alert, download-shield).
- * The badge holds still; the exclamation acts along its own axis: the stem draws up short from below
+ * The exclamation drives and the badge answers. The stem draws up short from below
  * (its top lifts a little) and the dot rises after it, they hold, then the stem strikes back down past
- * its rest length and knocks the dot down past rest before both settle.
+ * its rest length, knocks the dot down past rest, and the blow drops the badge by `recoil` 60 ms later.
  * Stem ends and dot are read from the glyph, so a redrawn badge keeps working.
  */
-function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, means, says }) {
+function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, recoil = 0.6, means, says }) {
   return {
     rung: 1,
     motionClass: "signals",
     means,
     says,
-    whyRung: "The badge holds still while the exclamation itself acts on its own axis: stem and dot gather upward, the stem strikes down past rest and knocks the dot down (no tilt, no badge motion, constant stroke weight).",
+    whyRung: "An alert is a blow that is felt: stem and dot gather upward, the stem strikes down past rest, and the badge takes the hit as one rigid part (no tilt, constant stroke weight).",
     holds: false,
     duration: 600,
     animate(svg, ctx) {
@@ -129,6 +162,9 @@ function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = 
           stemEl.setAttribute("d", `M${x.toFixed(3)} ${(b.y + dt).toFixed(3)}V${(b.y + b.height + db).toFixed(3)}`);
         },
       });
+      // The blow lands at 245 ms and the badge is at its lowest at 305 ms: one rigid drop, then a slow return.
+      const badge = wrapPart(kids[0], [12, 12]);
+      ctx.track(badge, { y: timeline([[0, 0], [110, -0.3], [165, -0.3], [215, 0], [305, recoil], [345, recoil], [540, 0]]) }, 600);
       if (dotEl) {
         const db = dotEl.getBBox();
         const dot = wrapPart(dotEl, [db.x + db.width / 2, db.y + db.height / 2]);
@@ -236,7 +272,7 @@ function sourceArtifactStory({ means, says, whyRung }) {
 }
 
 /**
- * Source app document (page, fold, text lines): the page holds while its text lines are rewritten,
+ * Source app document (page, fold, text lines): the sheet feeds up a notch while its text lines are rewritten,
  * each keeping its left end (no blank line), in reading order.
  */
 function sourceDocStory({ means, says, whyRung }) {
@@ -252,6 +288,9 @@ function sourceDocStory({ means, says, whyRung }) {
       const paths = [...shapeContainer(svg).querySelectorAll("path")];
       if (!paths[2]) return;
       const lines = explodePath(paths[2]);
+      // The sheet feeds up one notch; the lines stay under the pen, as on a typewriter.
+      const sheet = wrapPart([paths[0], paths[1]], [12, 12]);
+      ctx.track(sheet, { y: timeline([[0, 0], [140, -0.6], [230, -0.6], [440, 0]]) }, 620);
       const plan = [
         { keep: 0.25, redraw: 140 },
         { keep: 0.2, redraw: 230 },
@@ -451,6 +490,7 @@ function monogramSparkStory({ cx, cy, r = 2.9, letterRotate = 0, letterDy = 0, m
 }
 
 export const STORIES = {
+  ...{
   // 9. bell — 2-body coupled pendulum: clapper swings first on its own shorter period and drives the heavier bell shell 55ms later (L-52)
   bell: {
     rung: 1,
@@ -487,7 +527,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 17. building-2 — lobby door and 4 exact window bays light up cleanly floor-by-floor bottom to top, holding on hover
   "building-2": {
     rung: 2,
@@ -551,53 +593,53 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 18. calendar — crisp date-picker ring glides across the grid from day 1 to day 2 and settles onto the chosen date (holds: true)
   calendar: {
     rung: 1,
     motionClass: "signals",
     means: "a calendar: a date is picked",
-    says: "The calendar holds still while the middle date of the first week swells into a solid selected disc and the other dates step back slightly; it stays picked while hovered.",
-    whyRung: "The date dots are the calendar's own marks: growing the picked one into a solid disc (and easing its neighbours smaller) is the selection itself, with nothing sliding across other dates.",
+    says: "The page dips under the tap while its two binder posts hold; the middle date of the first week swells into a solid disc, its neighbours step back, and the date stays picked while hovered.",
+    whyRung: "A date is picked by a press on the page: the page gives way on its posts, and the date's own dot becomes the selected disc.",
     holds: true,
-    duration: 300,
+    duration: 380,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
       const dates = [...c.querySelectorAll("circle")]
         .filter((el) => (el.getAttribute("fill") || "") !== "none")
         .map((el) => ({ el, x: Number(el.getAttribute("cx")), y: Number(el.getAttribute("cy")), r: Number(el.getAttribute("r")), restR: el.getAttribute("r") }));
-      if (!dates.length) return;
+      const sheet = c.querySelector("rect");
+      if (!dates.length || !sheet) return;
       const topY = Math.min(...dates.map((d) => d.y));
       const row = dates.filter((d) => Math.abs(d.y - topY) < 0.01).sort((a, b) => a.x - b.x);
       const pick = row[Math.floor((row.length - 1) / 2)];
-      // Clearance: the header rule above the dates and the (shrunken) neighbours, each with a 1u gap.
-      let headerY = -Infinity;
+      // The header rule belongs to the page; the upright strokes are the posts that hold.
+      const rules = [];
       for (const p of [...c.querySelectorAll("path")]) {
-        for (const sub of subpathCount(p) > 1 ? explodePath(p) : [p]) {
-          const b = sub.getBBox();
-          if (b.height < 0.01 && b.y < pick.y) headerY = Math.max(headerY, b.y);
-        }
+        for (const sub of subpathCount(p) > 1 ? explodePath(p) : [p]) if (sub.getBBox().height < 0.01) rules.push(sub);
       }
-      const shrink = 0.72;
-      let rMax = 2.4;
-      if (Number.isFinite(headerY)) rMax = Math.min(rMax, pick.y - headerY - 1 - 1);
-      for (const d of dates) {
-        if (d !== pick) rMax = Math.min(rMax, Math.hypot(d.x - pick.x, d.y - pick.y) - d.r * shrink - 1);
-      }
-      const k = timeline([[0, 0], [40, 0], [230, 1, "out"]]);
+      const headerY = Math.max(-Infinity, ...rules.map((el) => el.getBBox().y).filter((y) => y < pick.y));
+      // Neighbours keep r 1, the smallest dot that holds at 16 px. The disc keeps 1u to the rule and to them.
+      const step = Math.min(1, 1 / pick.r);
+      let rMax = Math.min(2.4, pick.y - headerY - 2);
+      for (const d of dates) if (d !== pick) rMax = Math.min(rMax, Math.hypot(d.x - pick.x, d.y - pick.y) - d.r * step - 1);
+      const press = timeline([[0, 0], [130, 0.6], [170, 0.6], [350, 0]]);
+      for (const part of [[sheet], ...rules.map((el) => [el]), dates.map((d) => d.el)]) ctx.track(wrapPart(part, [12, 12]), { y: press }, 380);
+      const k = timeline([[0, 0], [60, 0], [240, 1]]);
       ctx.morph({
-        duration: 300,
+        duration: 380,
         onUpdate(_u, ms) {
           const v = k(ms);
-          for (const d of dates) {
-            if (v <= 1e-3) d.el.setAttribute("r", d.restR);
-            else d.el.setAttribute("r", (d === pick ? lerp(d.r, rMax, v) : lerp(d.r, d.r * shrink, v)).toFixed(3));
-          }
+          for (const d of dates) d.el.setAttribute("r", v <= 1e-3 ? d.restR : lerp(d.r, d === pick ? rMax : d.r * step, v).toFixed(3));
         },
       });
     },
   },
+  },
 
+  ...{
   // 24. circle-alert
   "circle-alert": exclamationStrike({
     topLift: -1.2,
@@ -605,26 +647,27 @@ export const STORIES = {
     strike: 0.5,
     dotRecoil: 0.9,
     means: "an alert badge: it signals attention",
-    says: "The ring holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot down past rest before both settle.",
+    says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the ring drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 25. circle-check
   "circle-check": {
     rung: 3,
     motionClass: "drawing",
     means: "a checked circle: confirmation ticked inside",
-    says: "The circle holds whole while the checkmark's tip draws back partway (the downstroke, turn and most of the rise stay, so it never reads as a chevron or clock hands), pauses, and strikes up again to the tip.",
-    whyRung: "Ticking a checkmark is a drawing act; re-striking only the tip keeps a legible tick inside the ring in every frame (check family voice). The change is small because the ring, which must hold still, is most of the ink.",
+    says: "The tick bears down on the ring as its tip draws back, the ring gives way 35 ms later, and both come up as the tip strikes again to its end.",
+    whyRung: "Ticking is a drawing act, and a confirmation presses on what it confirms: the tick drives, the ring answers as one rigid part, and at least 70% of the tick stays in every frame.",
     holds: false,
     duration: 640,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      const checkEl = [...c.children].filter((el) => el.tagName.toLowerCase() === "path").pop();
-      if (!checkEl) return;
-      tickRestrike(checkEl, ctx, { duration: 620, keepRatio: 0.7 });
+      tickPress(svg, ctx, { press: 0.5 });
     },
   },
+  },
 
+  ...{
   // 26. circle-dot — tactile radio click in place: crisp press-in, selected dot bloom, Ma hold, clean return (L-54, L-61)
   "circle-dot": {
     rung: 1,
@@ -655,7 +698,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 28. circle-stop — pure-flat SVG <mask> inner stop-detent press in place (L-54, L-61, works identically on any theme)
   "circle-stop": {
     rung: 1,
@@ -690,7 +735,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 31. clipboard-check — checkmark ticks onto the board, then the metal top clip snaps down gently to clamp it (L-35)
   "clipboard-check": {
     rung: 3,
@@ -713,7 +760,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 44. ellipsis — three dots cascade left-to-right in a clean, fully settled reading wave
   ellipsis: {
     rung: 1,
@@ -744,302 +793,244 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 53. flask-conical — liquid meniscus ripples and 3 flat bubbles rise cleanly inside the cone & neck, staying while hovered
   "flask-conical": flaskBubbleStory({
     means: "a lab flask: bubbles rise from the liquid",
     says: "The liquid meniscus ripples softly as three bubbles rise from the liquid line up through the neck and linger on hover.",
     whyRung: "Bubbles emit directly from their source at the liquid line inside the real flask walls and hold on hover (L-09, L-14).",
   }),
+  },
 
+  ...{
   // 67. icon-keyline — 4 orthogonal crosshairs and an inner keyline construction circle draw from center and hold on hover
   "icon-keyline": {
     rung: 2,
     motionClass: "signals",
     means: "an icon keyline grid: construction guides align to the center",
-    says: "Four hairline crosshairs and a concentric keyline ring draw outward around the center dot and stay visible on hover.",
-    whyRung: "Revealing orthogonal axes plus the keyline circle makes the geometric grid unmistakable at 24 px (L-14, L-59).",
+    says: "Four guides grow inward from the middle of each side of the frame while the center dot tightens between them, and stay aligned while hovered.",
+    whyRung: "The guides leave the frame's own edge in its own 2u ink and stop 2.4u short of the dot, so the crosshair stays open at 16 px. No hairline, no tint.",
     holds: true,
-    duration: 420,
+    duration: 380,
     animate(svg, ctx) {
+      const frame = svg.querySelector("rect");
       const dot = svg.querySelector("circle");
-      const axes = [
-        "M12 12 L12 4",
-        "M12 12 L20 12",
-        "M12 12 L12 20",
-        "M12 12 L4 12",
-      ];
-      axes.forEach((d, idx) => {
-        const line = addExtra(svg, "path", {
-          d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.2",
-          "stroke-opacity": "0.55",
-          "stroke-linecap": "round",
-        });
-        if (dot) svg.insertBefore(line, dot);
-        ctx.draw(line, { duration: 220, delay: idx * 25, mode: "appear" });
+      if (!frame || !dot) return;
+      const f = frame.getBBox();
+      const [cx, cy] = [f.x + f.width / 2, f.y + f.height / 2];
+      const r = Number(dot.getAttribute("r"));
+      const restR = dot.getAttribute("r");
+      const reach = 3;
+      const guides = [
+        { x: cx, y: f.y, dx: 0, dy: 1 },
+        { x: f.x + f.width, y: cy, dx: -1, dy: 0 },
+        { x: cx, y: f.y + f.height, dx: 0, dy: -1 },
+        { x: f.x, y: cy, dx: 1, dy: 0 },
+      ].map((g, i) => ({ ...g, k: timeline([[0, 0], [i * 25, 0], [i * 25 + 220, 1]]), el: addExtra(svg, "path", { d: "", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }) }));
+      const tight = timeline([[0, 0], [60, 0], [300, 1]]);
+      ctx.morph({
+        duration: 380,
+        onUpdate(_u, ms) {
+          for (const g of guides) {
+            const s = reach * g.k(ms);
+            // A guide of no length lies inside the frame's own stroke, so it needs no fade.
+            g.el.setAttribute("d", s > 0 ? `M${g.x} ${g.y}L${(g.x + g.dx * s).toFixed(3)} ${(g.y + g.dy * s).toFixed(3)}` : "");
+          }
+          const v = tight(ms);
+          dot.setAttribute("r", v > 0 ? lerp(r, r - 0.8, v).toFixed(3) : restR);
+        },
       });
-
-      const keyCircle = addExtra(svg, "path", {
-        d: "M12 5.6 A6.4 6.4 0 1 1 11.99 5.6 Z",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.1",
-        "stroke-opacity": "0.45",
-      });
-      if (dot) svg.insertBefore(keyCircle, dot);
-      ctx.draw(keyCircle, { duration: 300, delay: 90, mode: "appear" });
     },
   },
+  },
 
+  ...{
   // 69. info — circle holds while the 'i' stem perks slightly and its dot lifts cleanly above it, breathing at peak (L-61)
   info: {
     rung: 1,
     motionClass: "signals",
     means: "an info badge: the 'i' perks up to clarify",
-    says: "The outer ring holds steady while the 'i' stem lifts subtly and its dot rises cleanly above it, pausing briefly before settling.",
-    whyRung: "Two-part coupled lift on the 'i' keeps the outer ring calm while giving the badge a crisp, readable beat (L-52, L-61).",
+    says: "The 'i' pushes off: its stem rises, its dot hops higher 35 ms later, and the ring sinks a little under the push before all three settle.",
+    whyRung: "Action and reaction: the 'i' can only jump by pushing on its badge, so ring and letter part in opposite directions and the small mark stays readable at 16 px.",
     holds: false,
-    duration: 720,
+    duration: 660,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      const stem = wrapPart(c.children[1], [12, 14]);
-      const dot = wrapPart(c.children[2], [12, 8]);
-      ctx.track(
-        stem,
-        {
-          y: lunge(-0.9, { at: 0, anticipate: 0, out: 140, hold: 120, ease: "out", spring: SPRINGS.home }),
-        },
-        720
-      );
-      ctx.track(
-        dot,
-        {
-          y: lunge(-2.1, { at: 35, anticipate: 0, out: 150, hold: 130, ease: "out", spring: SPRINGS.brisk }),
-        },
-        720
-      );
+      const [ringEl, stemEl, dotEl] = [...shapeContainer(svg).children];
+      if (!ringEl || !stemEl || !dotEl) return;
+      const ring = wrapPart(ringEl, [12, 12]);
+      const stem = wrapPart(stemEl, [12, 14]);
+      const dot = wrapPart(dotEl, [12, 8]);
+      ctx.track(stem, { y: timeline([[0, 0], [150, -1.1], [260, -1.1], [460, 0]]) }, 660);
+      ctx.track(dot, { y: timeline([[0, 0], [35, 0], [185, -2.2], [275, -2.2], [450, 0.3], [560, 0]]) }, 660);
+      ctx.track(ring, { y: timeline([[0, 0], [20, 0], [165, 0.5], [260, 0.5], [500, 0]]) }, 660);
     },
   },
+  },
 
+  ...{
   // 74. lightbulb — flat tungsten filament warms up inside the bulb first, then 5 crisp flat rays bloom radially from the crown (holds: true)
   lightbulb: {
     rung: 2,
     motionClass: "signals",
     means: "a lightbulb: its filament ignites and shines",
-    says: "A crisp filament draws up inside the bulb glass first, then five pure-flat rays bloom radially from the crown and stay lit on hover.",
-    whyRung: "Lighting starts at the source inside the bulb (filament) before rays bloom outward and hold as a hover state (L-09, L-14, L-35).",
+    says: "A filament loop draws up inside the glass, then four full-weight rays leave the crown, top pair first, and stay lit while hovered.",
+    whyRung: "Light starts at its source: the filament comes first and the rays answer. Every mark is the glyph's own 2u stroke, with 1.5u of white to the glass.",
     holds: true,
     duration: 440,
     animate(svg, ctx) {
-      // Beat 1: Pure-flat filament draws smoothly inside the bulb dome (inner glass centered at 12,10, r=6)
-      const filament = addExtra(svg, "path", {
-        d: "M10.5 14.8 V11.5 L12 9.9 L13.5 11.5 V14.8",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.5",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-      });
-      ctx.draw(filament, { duration: 210, delay: 0, mode: "appear" });
-
-      // Beat 2: Four crisp rays framed around the actual r=7 bulb dome cleanly inside 24x24 painted ink bounds (P1.4)
-      const rays = [
-        { d: "M5.4 3.8 L4.0 2.4", delay: 110 },
-        { d: "M18.6 3.8 L20.0 2.4", delay: 110 },
-        { d: "M2.8 9.2 L1.2 9.0", delay: 175 },
-        { d: "M21.2 9.2 L22.8 9.0", delay: 175 },
-      ];
-      for (const r of rays) {
-        const ray = addExtra(svg, "path", {
-          d: r.d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.8",
-          "stroke-linecap": "round",
-        });
-        ctx.draw(ray, { duration: 220, delay: r.delay, mode: "appear" });
+      const ink = { fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" };
+      const filament = addExtra(svg, "path", { d: "M10 13V11.5a2 2 0 0 1 4 0V13", ...ink });
+      ctx.draw(filament, { duration: 220, delay: 0, mode: "appear" });
+      // The glass is a circle of r 7 about (12, 10): ink ends at 8u, so a ray may start at 10.5u.
+      for (const { deg, from, to, delay } of [
+        { deg: -135, from: 10.5, to: 12, delay: 110 },
+        { deg: -45, from: 10.5, to: 12, delay: 110 },
+        { deg: 160, from: 10.6, to: 11.6, delay: 180 },
+        { deg: 20, from: 10.6, to: 11.6, delay: 180 },
+      ]) {
+        const a = (deg * Math.PI) / 180;
+        const at = (rad) => `${(12 + rad * Math.cos(a)).toFixed(2)} ${(10 + rad * Math.sin(a)).toFixed(2)}`;
+        ctx.draw(addExtra(svg, "path", { d: `M${at(from)}L${at(to)}`, ...ink }), { duration: 220, delay, mode: "appear" });
       }
     },
   },
+  },
 
+  ...{
   // 85. message-circle — 3 typing dots spring sequentially into the bubble center and stay while hovered (L-14)
   "message-circle": {
     rung: 2,
     motionClass: "signals",
     means: "a chat bubble: a reply is being typed",
-    says: "Three typing dots spring cleanly into place left to right inside the speech bubble and stay while hovered.",
-    whyRung: "Empty speech bubble gains spring-settled typing dots that hold while hovered (L-14).",
+    says: "The bubble rocks on its tail as three full-size typing dots rise into it from left to right, then sits level with the dots while hovered.",
+    whyRung: "Someone speaks from the tail of the bubble: it is the pivot, and the dots are the reply. The dots grow by radius at full ink.",
     holds: true,
     duration: 460,
     animate(svg, ctx) {
-      [8.0, 11.8, 15.6].forEach((cx, idx) => {
-        const dot = addExtra(svg, "circle", {
-          cx,
-          cy: "11.5",
-          r: "1.2",
-          fill: "currentColor",
-          stroke: "none",
-          opacity: "0",
-        });
-        dot.style.transformBox = "view-box";
-        dot.style.transformOrigin = `${cx}px 11.5px`;
-        const at = idx * 80;
-        ctx.track(
-          dot,
-          {
-            y: settle(0, { from: 2.2, at, spring: SPRINGS.brisk }),
-            opacity: keys([[at, 0], [at + 95, 1], [460, 1]], "out"),
-          },
-          460
-        );
+      const c = shapeContainer(svg);
+      const bubble = c.querySelector("path");
+      const R = Number((bubble?.getAttribute("d") || "").match(/A\s*([\d.]+)/)?.[1]);
+      if (!R) return;
+      // Centre of the round body, and the tip of the tail, read from the outline.
+      const b = bubble.getBBox();
+      const [cx, cy] = [b.x + R, b.y + R];
+      const dots = [-4.2, 0, 4.2].map((dx) => addExtra(c, "circle", { cx: (cx + dx).toFixed(2), cy: cy.toFixed(2), r: "0", fill: "currentColor", stroke: "none" }));
+      const body = wrapPart([bubble, ...dots], [b.x + b.width, b.y + b.height]);
+      ctx.track(body, { rotate: timeline([[0, 0], [150, -2.4], [190, -2.4], [360, 0.6], [450, 0]]) }, 460);
+      const grow = dots.map((_, i) => timeline([[0, 0], [40 + i * 75, 0], [170 + i * 75, 1]]));
+      ctx.morph({
+        duration: 460,
+        onUpdate(_u, ms) {
+          dots.forEach((dot, i) => {
+            const v = grow[i](ms);
+            dot.setAttribute("r", (1.4 * v).toFixed(3));
+            dot.setAttribute("cy", (cy + 1.8 * (1 - v)).toFixed(3));
+          });
+        },
       });
     },
   },
+  },
 
+  ...{
   // 86. microphone — 4 crisp sound-wave arcs radiate beside the upper capsule grille (clear of cradle tips at y=10!) and hold on hover
   microphone: {
     rung: 2,
     motionClass: "signals",
     means: "a microphone: it picks up voice waves",
-    says: "Two pairs of crisp sound-wave arcs draw symmetrically beside the upper capsule grille, clear of the cradle, and stay while hovered.",
-    whyRung: "Sound arcs emit directly from the upper grille without colliding with the cradle and hold on hover (L-09, L-14).",
+    says: "Two pairs of sound arcs in the glyph's own weight draw beside the upper capsule, near pair first, clear of the cradle, and stay while hovered.",
+    whyRung: "Sound is not in the drawing, so it is added at the grille where a voice arrives. The arcs are 2u with at least 1.2u of white to the capsule, the cradle and each other.",
     holds: true,
     duration: 400,
     animate(svg, ctx) {
-      // Capsule sits at x=9..15, y=2..15; cradle tips sit at (5,10) and (19,10) -> keep arcs above y=9.4!
+      // Capsule ink spans x 8..16; the cradle tips reach up to y 9. The arcs end above y 8.
       const arcs = [
-        { d: "M5.6 3.6 a3.6 3.6 0 0 0 0 4.4", delay: 0 },
-        { d: "M18.4 3.6 a3.6 3.6 0 0 1 0 4.4", delay: 0 },
-        { d: "M3.0 2.2 a6.2 6.2 0 0 0 0 7.2", delay: 95 },
-        { d: "M21.0 2.2 a6.2 6.2 0 0 1 0 7.2", delay: 95 },
+        { d: "M5.4 3a4.2 4.2 0 0 0 0 3.8", delay: 0 },
+        { d: "M18.6 3a4.2 4.2 0 0 1 0 3.8", delay: 0 },
+        { d: "M2 1.9a7.5 7.5 0 0 0 0 6", delay: 95 },
+        { d: "M22 1.9a7.5 7.5 0 0 1 0 6", delay: 95 },
       ];
       for (const a of arcs) {
-        const el = addExtra(svg, "path", {
-          d: a.d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.6",
-          "stroke-linecap": "round",
-        });
+        const el = addExtra(svg, "path", { d: a.d, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
         ctx.draw(el, { duration: 240, delay: a.delay, mode: "appear" });
       }
     },
   },
+  },
 
+  ...{
   // 103. phone — incoming ring-wave arcs radiate in the open upper-right quadrant on their own rhythm while the handset lifts slightly and rings (L-52)
   phone: {
     rung: 2,
     motionClass: "signals",
     means: "a telephone handset: it rings with incoming sound waves",
-    says: "Two sound arcs pulse out from the receiver into the upper-right space while the handset lifts slightly to ring and settles back on the hook.",
-    whyRung: "Handset and sound lines move on separate coupled rhythms rather than a rigid whole-glyph wobble (L-09, L-52).",
+    says: "The handset gathers speed into a short damped ring while two full-weight sound arcs open from the receiver, near one first, and close again as it comes to rest.",
+    whyRung: "Handset and sound keep separate, coupled rhythms. The arcs grow and retire by length at full ink, never by a flash.",
     holds: false,
-    duration: 840,
+    duration: 760,
     animate(svg, ctx) {
       const handset = wrapWhole(svg, [11, 13]);
-
-      // Handset lifts subtly off the hook while ringing with a tight damped oscillation
-      ctx.track(
-        handset,
-        {
-          x: breathe(-0.8, { at: 0, out: 120, hold: 340, back: 240 }),
-          y: breathe(-0.8, { at: 0, out: 120, hold: 340, back: 240 }),
-          rotate: swing({ peak: 11, period: 165, decay: 0.52, cycles: 3.5, at: 30 }),
-        },
-        840
-      );
-
-      // Two crisp flat ring arcs pulse outward from the receiver into the open upper-right quadrant
-      const waves = [
-        { d: "M13.4 6.4 A5.2 5.2 0 0 1 17.6 10.6", delay: 0 },
-        { d: "M13.7 3.2 A8.4 8.4 0 0 1 20.8 10.3", delay: 110 },
-      ];
-      for (const w of waves) {
-        const arc = addExtra(svg, "path", {
-          d: w.d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.6",
-          "stroke-linecap": "round",
-          opacity: "0",
-        });
-        ctx.waapi(
-          arc,
-          [
-            { offset: 0, opacity: 0 },
-            { offset: 0.18, opacity: 1 },
-            { offset: 0.42, opacity: 0.25 },
-            { offset: 0.65, opacity: 1 },
-            { offset: 1, opacity: 0 },
-          ],
-          { duration: 680, delay: w.delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
+      const lift = timeline([[0, 0], [150, -0.8], [440, -0.8], [660, 0]]);
+      ctx.track(handset, { x: lift, y: lift, rotate: timeline([[0, 0], [120, -9], [240, 8], [350, -5.5], [460, 3.5], [560, -1.5], [660, 0]]) }, 760);
+      for (const { d, at, end } of [
+        { d: "M14 6a4 4 0 0 1 4 4", at: 60, end: 470 },
+        { d: "M14 2a8 8 0 0 1 8 8", at: 140, end: 540 },
+      ]) {
+        const arc = addExtra(svg, "path", { d, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
+        const half = timeline([[0, 0], [at, 0], [at + 140, 0.5], [end, 0.5], [end + 130, 0]]);
+        emitStroke(arc, ctx, (ms) => [0.5 - half(ms), 0.5 + half(ms)], 760);
       }
     },
   },
+  },
 
+  ...{
   // 113. qr-code — four viewfinder brackets lock inward around the code while an optical scan line sweeps top to bottom
   "qr-code": {
     rung: 2,
     motionClass: "signals",
     means: "a QR code: viewfinder brackets lock as an optical beam scans",
-    says: "The four corner brackets tighten gently onto the code while a crisp scan line sweeps from top to bottom and releases.",
-    whyRung: "Exploding the four corner brackets lets the camera frame physically lock onto the target while scanning (L-59).",
+    says: "The four corner brackets tighten onto the code while a full-weight scan line opens from its middle, sweeps from top to bottom with a clear band around it, and closes.",
+    whyRung: "The brackets are the camera frame and lock onto the target; the beam is added in the glyph's own 2u ink and arrives by length.",
     holds: false,
-    duration: 820,
+    duration: 760,
     animate(svg, ctx) {
       const firstPath = svg.querySelector("path");
       if (firstPath) {
         // The 16 px master has no brackets. Its corners are the three squares and the group of dots.
         const parts = explodePath(firstPath);
         const corners = parts.length === 4 ? parts : [...svg.querySelectorAll("rect"), parts];
-        const dirs = [
-          [0.75, 0.75],   // TL
-          [-0.75, 0.75],  // TR
-          [0.75, -0.75],  // BL
-          [-0.75, -0.75], // BR
-        ];
+        const dirs = [[0.75, 0.75], [-0.75, 0.75], [0.75, -0.75], [-0.75, -0.75]]; // TL, TR, BL, BR
         corners.forEach((corner, i) => {
           const [dx, dy] = dirs[i] || [0, 0];
-          const g = wrapPart(corner, [12, 12]);
-          ctx.track(
-            g,
-            {
-              x: breathe(dx, { at: 0, out: 150, hold: 420, back: 220 }),
-              y: breathe(dy, { at: 0, out: 150, hold: 420, back: 220 }),
-            },
-            820
-          );
+          const lock = timeline([[0, 0], [160, 1], [500, 1], [700, 0]]);
+          ctx.track(wrapPart(corner, [12, 12]), { x: (ms) => dx * lock(ms), y: (ms) => dy * lock(ms) }, 760);
         });
       }
-
-      const beam = addExtra(svg, "line", {
-        x1: "5.5",
-        x2: "18.5",
-        y1: "5.5",
-        y2: "5.5",
-        stroke: "currentColor",
-        "stroke-width": "1.6",
-        "stroke-linecap": "round",
-        opacity: "0",
+      // The beam is ink on ink, so it carries a flat cut with it: 1.2u of white above and below, on any surface.
+      const code = wrapWhole(svg, [12, 12]);
+      const { id: maskId, mask } = addMask(svg);
+      code.setAttribute("mask", `url(#${maskId})`);
+      const cut = addExtra(mask, "path", { d: "", fill: "none", stroke: "black", "stroke-width": "4.4", "stroke-linecap": "butt" });
+      const beam = addExtra(svg, "path", { d: "", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
+      const half = timeline([[0, 0], [50, 0], [170, 6.5], [540, 6.5], [650, 0]]);
+      const y = timeline([[0, 5.5], [130, 5.5], [580, 18.5]]);
+      ctx.morph({
+        duration: 760,
+        onUpdate(_u, ms) {
+          const h = half(ms);
+          const line = (reach) => `M${(12 - reach).toFixed(3)} ${y(ms).toFixed(3)}H${(12 + reach).toFixed(3)}`;
+          beam.setAttribute("d", h > 0.01 ? line(h) : "");
+          cut.setAttribute("d", h > 0.01 ? line(h + 1) : "");
+        },
       });
-      ctx.waapi(
-        beam,
-        [
-          { offset: 0, transform: "translate(0px, 0px)", opacity: 0 },
-          { offset: 0.14, transform: "translate(0px, 0px)", opacity: 1 },
-          { offset: 0.78, transform: "translate(0px, 13px)", opacity: 1 },
-          { offset: 0.88, transform: "translate(0px, 13px)", opacity: 1 },
-          { offset: 1, transform: "translate(0px, 13px)", opacity: 0 },
-        ],
-        { duration: 720, delay: 60, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-      );
     },
   },
+  },
 
+  ...{
   // 122. shield-alert
   "shield-alert": exclamationStrike({
     topLift: -1.2,
@@ -1047,107 +1038,72 @@ export const STORIES = {
     strike: 0.5,
     dotRecoil: 0.9,
     means: "a warning shield: it signals an urgent issue",
-    says: "The shield holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot down past rest before both settle.",
+    says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 123. shield-check
   "shield-check": {
     rung: 3,
     motionClass: "drawing",
     means: "a verified shield: protection confirmed",
-    says: "The shield holds firm while the checkmark's tip draws back partway (the downstroke, turn and most of the rise stay, so it never reads as a chevron or clock hands), pauses, and strikes up again to the tip.",
-    whyRung: "Ticking a verification mark is a drawing act; re-striking only the rise keeps the tick legible in every frame while the shield holds solid (check family voice).",
+    says: "The tick bears down on the shield as its tip draws back, the shield gives way 35 ms later, and both come up as the tip strikes again to its end.",
+    whyRung: "Ticking is a drawing act, and a stamp of approval presses on what it approves: the tick drives, the shield answers as one rigid part, and at least 70% of the tick stays in every frame.",
     holds: false,
     duration: 640,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      const checkEl = [...c.children].filter((el) => el.tagName.toLowerCase() === "path").pop();
-      if (!checkEl || checkEl === c.firstElementChild) return;
-      tickRestrike(checkEl, ctx, { duration: 620, keepRatio: 0.7 });
+      tickPress(svg, ctx);
     },
   },
+  },
 
+  ...{
   // 127. smartphone — incoming notification pill drops into the screen with a crisp haptic buzz and side vibration ticks (L-52, L-61)
   smartphone: {
     rung: 2,
     motionClass: "signals",
     means: "a smartphone: it buzzes with an incoming notification",
-    says: "The handset gives a brief haptic buzz with crisp side ticks as a flat notification pill slides down inside the screen, pauses, and retracts.",
-    whyRung: "Replaces rigid whole-glyph wobbling with a real screen notification pill plus separate haptic marks (L-52, L-59, L-61).",
+    says: "The phone starts to buzz sideways with a full-weight tick at each side while a notification slides down from the speaker, widens, waits, and slides back.",
+    whyRung: "A buzz is real physics for a phone, and the message explains it. The notification starts as the speaker line itself, so nothing fades in, and the ticks grow by length.",
     holds: false,
-    duration: 840,
+    duration: 760,
     animate(svg, ctx) {
       const body = wrapWhole(svg, [12, 12]);
+      ctx.track(body, { x: timeline([[0, 0], [70, -0.45], [150, 0.5], [230, -0.4], [310, 0.25], [390, -0.1], [450, 0]]) }, 760);
 
-      // Brief, tight horizontal haptic buzz on arrival
-      ctx.track(
-        body,
-        {
-          x: swing({ peak: 0.9, period: 115, decay: 0.48, cycles: 2.5, at: 0 }),
+      const ink = { d: "", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" };
+      // Speaker line at y 6 on the 24 px master. The 16 px master has none: the note then opens from a point.
+      const speaker = [...body.querySelectorAll("path")].some((el) => el.getBBox().y < 9);
+      const note = addExtra(svg, "path", ink);
+      const drop = timeline([[0, 0], [60, 0], [240, 1], [430, 1], [640, 0]]);
+      // Side ticks: ink 0.5..2.5, 1u or more from the case at the widest swing.
+      const ticks = [1.5, 22.5].map((x) => ({ x, el: addExtra(svg, "path", ink) }));
+      const tick = timeline([[0, 0], [30, 0], [170, 2.5], [330, 2.5], [450, 0]]);
+      ctx.morph({
+        duration: 760,
+        onUpdate(_u, ms) {
+          const k = drop(ms);
+          const h = speaker ? lerp(2, 3, k) : 3 * k;
+          note.setAttribute("d", k > 1e-3 ? `M${(12 - h).toFixed(3)} ${lerp(speaker ? 6 : 8, 10.5, k).toFixed(3)}H${(12 + h).toFixed(3)}` : "");
+          const t = tick(ms);
+          for (const { x, el } of ticks) el.setAttribute("d", t > 0.01 ? `M${x} ${(12 - t).toFixed(3)}V${(12 + t).toFixed(3)}` : "");
         },
-        840
-      );
-
-      // Clipped flat notification pill slides down inside the screen cavity (x=7..17, y=6.6..17.4)
-      const screenClip = addClipRect(svg, 7, 6.6, 10, 10.8, 1.5);
-      const pillGroup = addExtra(svg, "g", { "clip-path": `url(#${screenClip})` });
-      const pill = addExtra(pillGroup, "rect", {
-        x: "8.2",
-        y: "8.0",
-        width: "7.6",
-        height: "2.4",
-        rx: "1.2",
-        fill: "currentColor",
-        stroke: "none",
-        opacity: "0",
       });
-      pill.style.transformBox = "view-box";
-      pill.style.transformOrigin = "12px 9.2px";
-      ctx.track(
-        pill,
-        {
-          y: keys([[0, -3.2], [70, -3.2], [230, 0], [560, 0], [740, -3.2], [840, -3.2]], "soft"),
-          opacity: keys([[0, 0], [70, 0], [160, 1], [560, 1], [720, 0], [840, 0]], "soft"),
-        },
-        840
-      );
-
-      // Separate flat haptic vibration arcs on left & right flanks (L-52)
-      const ticks = [
-        "M2.6 8.6 A4.8 4.8 0 0 0 2.6 13.4",
-        "M21.4 8.6 A4.8 4.8 0 0 1 21.4 13.4",
-      ];
-      for (const d of ticks) {
-        const arc = addExtra(svg, "path", {
-          d,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.5",
-          "stroke-linecap": "round",
-          opacity: "0",
-        });
-        ctx.waapi(
-          arc,
-          [
-            { offset: 0, opacity: 0 },
-            { offset: 0.22, opacity: 1 },
-            { offset: 0.55, opacity: 0.3 },
-            { offset: 0.78, opacity: 0.9 },
-            { offset: 1, opacity: 0 },
-          ],
-          { duration: 420, delay: 10, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
-      }
     },
   },
+  },
 
+  ...{
   // 130. source-app-doc
   "source-app-doc": sourceDocStory({
     means: "a source app document: its text is written",
-    says: "The page and fold hold still while both text lines draw back toward their left margin and are written out again, top line first.",
-    whyRung: "Writing is the document's own act; each line keeps its left end (never a blank page) and redraws in reading order at constant weight.",
+    says: "The sheet feeds up a notch while both text lines draw back to their left margin, then settles as they are written out again, top line first.",
+    whyRung: "Writing is the document's own act: the paper moves under a pen that stays on the line, each line keeps its left end (never a blank page), and the lines redraw in reading order.",
   }),
+  },
 
+  ...{
   // 132. sparkles — three stars twinkle in staggered bursts with pure-flat pin-glints in the open corners (L-56, L-61)
   sparkles: {
     rung: 1,
@@ -1176,7 +1132,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 136. star — crisp 72° 5-fold symmetry twinkle turn + inner 4-point twinkle + 5 flat radial valley glint ticks (L-56)
   star: starTwinkleStory({
     filled: false,
@@ -1184,7 +1142,9 @@ export const STORIES = {
     says: "The star holds still while a small solid spark grows and turns inside it and short glints flash in the gaps between its arms, top pair first, then the sides, then the bottom.",
     whyRung: "A star outline cannot sparkle by itself; light is added in the glyph's own 2u ink (an inner spark and gap glints) while the star stays exactly at rest.",
   }),
+  },
 
+  ...{
   // 144. triangle-alert
   "triangle-alert": exclamationStrike({
     topLift: -1,
@@ -1192,9 +1152,11 @@ export const STORIES = {
     strike: 0.5,
     dotRecoil: 0.5,
     means: "a caution triangle: it signals a warning",
-    says: "The triangle holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot a little toward the base before both settle.",
+    says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot a little toward the base, and the triangle drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 152. wifi-off — diagonal slash slices through while signal tiers lose connection ring-by-ring outer to inner
   "wifi-off": {
     rung: 3,
@@ -1233,7 +1195,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 155. assistant-monogram-cc — paired C letters open in a conversational call-and-response beat and spring back into lockup
   "assistant-monogram-cc": {
     rung: 1,
@@ -1265,7 +1229,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 156. assistant-monogram-g — G leans slightly open as a crisp concave 4-point spark lights in its mouth at (20.1, 6.4), holds on hover
   "assistant-monogram-g": monogramSparkStory({
     cx: 20.1,
@@ -1276,7 +1242,9 @@ export const STORIES = {
     says: "The G leans open slightly as a crisp four-point spark turns into place inside its mouth and stays lit while hovered.",
     whyRung: "Couples a poised letterform opening with a 20px-legible flat four-point spark held cleanly on hover (L-09, L-14, L-59).",
   }),
+  },
 
+  ...{
   // 157. assistant-monogram-m — matching sibling: M settles slightly down as a crisp concave 4-point spark lights in its V valley at (12, 5.2), holds on hover
   "assistant-monogram-m": monogramSparkStory({
     cx: 12.0,
@@ -1287,7 +1255,9 @@ export const STORIES = {
     says: "The M settles gently as a crisp four-point spark turns into place inside its upper V valley and stays lit while hovered.",
     whyRung: "Matches assistant-monogram-g sibling class with a 20px-legible flat spark held cleanly on hover (L-14, L-47, L-59).",
   }),
+  },
 
+  ...{
   // 161. download-shield — sibling of shield-alert with compound exclamation path exploded into separate stem + dot
   "download-shield": exclamationStrike({
     topLift: -1,
@@ -1295,23 +1265,29 @@ export const STORIES = {
     strike: 0.5,
     dotRecoil: 0.9,
     means: "a download security shield: it signals a security check",
-    says: "The shield holds still while the exclamation stem pulls up short from below as the dot rises after it, then strikes back down past its length, and knocks the dot down past rest before both settle.",
+    says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 165. source-app-artifact — self-contained sibling of source-app-doc (L-47)
   "source-app-artifact": sourceArtifactStory({
     means: "a source artifact document: its sparkle twinkles",
     says: "The page and fold hold still while the sparkle on the page lifts up and left, away from the fold, with a 30-degree twist, pauses, and settles back into place.",
     whyRung: "The sparkle is the artifact's own mark; lifting and turning it a little (full ink, constant weight) reads as a twinkle and lands exactly on rest.",
   }),
+  },
 
+  ...{
   // 168. source-experiment — self-contained sibling of flask-conical (L-47)
   "source-experiment": flaskBubbleStory({
     means: "an experiment flask source: bubbles rise from the liquid",
     says: "The liquid meniscus ripples softly as three bubbles rise from the liquid line up through the neck and linger on hover.",
     whyRung: "Matches flask-conical sibling cleanly without cross-module delegation (L-09, L-14, L-47).",
   }),
+  },
 
+  ...{
   // 172. star-filled — self-contained sibling of star with pure-flat diagonal mask glint sweep + 5 radial valley ticks (L-47, L-56)
   "star-filled": starTwinkleStory({
     filled: true,
@@ -1319,4 +1295,5 @@ export const STORIES = {
     says: "The solid star holds still while a narrow flat glint sweeps diagonally across its face, then two short glints flash above its upper arms.",
     whyRung: "A flat mask glint (cut, not painted) shows light moving across the solid face without gradients or tints; two 2u glints confirm the sparkle.",
   }),
+  },
 };

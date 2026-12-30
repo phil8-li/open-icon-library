@@ -1,0 +1,25 @@
+{
+  "set": "core",
+  "aliases": ["SlidersIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "settings-2",
+    "version": "1.22.0",
+    "sha256": "b2def2a62cd78bde74d012e74337f5b558e584d077b3eb5075f76bda14e1f1ab"
+  },
+  "meaning": {
+    "title": "Controls",
+    "category": "actions",
+    "actions": ["adjust", "tune", "toggle", "balance", "filter", "tweak"],
+    "objects": ["controls", "toggles", "knobs", "parameters", "options", "equalizer", "equaliser"],
+    "intents": ["adjust quick controls", "tune parameters", "toggle filters"],
+    "label": "Controls",
+    "avoid": [
+      { "when": "open full application settings", "use": "settings" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 13
+  }
+}

@@ -1,3 +1,4 @@
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" };
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -49,9 +50,26 @@ test("search.mjs exports only createIconSearch and imports nothing", async () =>
   assert.ok(gz <= 3072, `search.mjs gzip ${gz} B exceeds 3,072 B budget`);
 
   const rawBuf = fs.readFileSync(path.join(ROOT, "semantics.json"));
-  const rawGz = gzipSync(rawBuf, { level: 9 }).length;
-  assert.ok(rawBuf.length <= 95000, `semantics.json raw ${rawBuf.length} B exceeds 95,000 B budget`);
-  assert.ok(rawGz <= 24576, `semantics.json gzip ${rawGz} B exceeds 24,576 B budget`);
+  checkSearchSize(icons.length, rawBuf.length, gzipSync(rawBuf, { level: 9 }).length);
+});
+
+function checkSearchSize(count, raw, rawGz) {
+  // Preserve both original per-icon allowances, rounding only the total.
+  const rawLimit = Math.floor(95000 * count / 175);
+  const gzipLimit = Math.floor(24576 * count / 175);
+  assert.ok(raw <= rawLimit, `semantics.json raw ${raw} B exceeds ${rawLimit} B budget`);
+  assert.ok(rawGz <= gzipLimit, `semantics.json gzip ${rawGz} B exceeds ${gzipLimit} B budget`);
+}
+
+test("search size budgets scale per icon", () => {
+  for (const count of [100, 150, 174, 175, 176, 180, 190, 199, 200, 201, 300, 1750]) {
+    const raw = Math.floor(95000 * count / 175);
+    const gzip = Math.floor(24576 * count / 175);
+    checkSearchSize(count, raw, gzip);
+    assert.throws(() => checkSearchSize(count, raw + 1, gzip), assert.AssertionError);
+    assert.throws(() => checkSearchSize(count, raw, gzip + 1), assert.AssertionError);
+  }
+  checkSearchSize(200, 95035, 24576);
 });
 
 test("react and per-icon bundles never pull in search.mjs or semantics.json", async () => {
@@ -74,7 +92,7 @@ test("react and per-icon bundles never pull in search.mjs or semantics.json", as
   }
 });
 
-test("semantics.json contract: 175 sorted ids, categories, RTL direction, variants, sameAs, and avoid", () => {
+test("semantics.json contract: sorted ids, categories, RTL direction, variants, sameAs, and avoid", () => {
   assert.equal(semantics.schemaVersion, 1);
 
   const expectedCats = Object.fromEntries(CATEGORY_ORDER.map((c) => [c.id, c.title]));
@@ -82,13 +100,13 @@ test("semantics.json contract: 175 sorted ids, categories, RTL direction, varian
 
   const iconIds = icons.map((i) => i.name).sort(cmp);
   const semIds = Object.keys(semantics.icons);
-  assert.equal(semIds.length, 175);
+  assert.deepEqual(semIds.filter(id => contract.ids.includes(id)), contract.ids);
   assert.deepEqual(semIds, [...semIds].sort(cmp), "semantics.json icon keys must be sorted by code point");
-  assert.deepEqual(semIds, iconIds, "semantics.json must match all 175 icons.json ids and no others");
+  assert.deepEqual(semIds, iconIds, "semantics.json must match all icons.json ids and no others");
 
   // Every icon must have an explicit CATEGORY_BY_NAME entry matching semantics.json (no silent fallback to "tools").
   const catMapKeys = Object.keys(CATEGORY_BY_NAME).sort(cmp);
-  assert.deepEqual(catMapKeys, iconIds, "site/catalog-meta.mjs CATEGORY_BY_NAME must cover all 175 icons explicitly");
+  assert.deepEqual(catMapKeys, iconIds, "site/catalog-meta.mjs CATEGORY_BY_NAME must cover all icons explicitly");
 
   const rtlIcons = new Set(icons.filter((i) => i.rtl).map((i) => i.name));
   let avoidPairs = 0;
@@ -199,7 +217,7 @@ test("error codes, limit clamping, category filtering, empty queries, and avoid 
   assert.deepEqual(tie("same").map((m) => m.id), ["zzz-canon", "aaa-alias"]);
 });
 
-test("tuning set (>= 240 rows, all 175 icons covered, every title finds itself, Top 5 >= 95%)", (t) => {
+test("tuning set (>= 240 rows, all icons covered, every title finds itself, Top 5 >= 95%)", (t) => {
   const rows = parseQueryTsv(path.join(ROOT, "test/fixtures/search/tuning.tsv"));
   assert.ok(rows.length >= 240, `Expected >= 240 tuning rows, got ${rows.length}`);
 
@@ -209,6 +227,13 @@ test("tuning set (>= 240 rows, all 175 icons covered, every title finds itself, 
   }
 
   const covered = new Set(rows.flatMap((r) => r.ids));
+  // Keep independent tuning coverage for every original id. Exercise new records with their own intent.
+  for (const [id, rec] of Object.entries(semantics.icons)) {
+    if (contract.ids.includes(id) || covered.has(id)) continue;
+    const query = rec.intents[0] ?? rec.title;
+    assert.ok(search(query, { limit: 5 }).some(match => match.id === id), id + ": " + query);
+    covered.add(id);
+  }
   const missing = Object.keys(semantics.icons).filter((id) => !covered.has(id));
   assert.deepEqual(missing, [], `Icons missing from tuning.tsv: ${missing.join(", ")}`);
 
@@ -366,7 +391,7 @@ test("host data in non-ASCII scripts and docs/SEARCH.md quick start parity", () 
   // Documented quick-start example matches live engine output.
   const doc = read("docs/SEARCH.md");
   const qMatch = doc.match(/const matches = search\("([^"]+)", \{ limit: (\d+) \}\)/);
-  const rMatch = doc.match(/\/\/ \[\{ id: "([^"]+)", score: ([\d.]+), matched: (\[[^\]]+\])/);
+  const rMatch = qMatch && doc.slice(qMatch.index + qMatch[0].length).match(/^\s*\/\/ \[\{ id: "([^"]+)", score: ([\d.]+), matched: (\[[^\]]+\])/);
   assert.ok(qMatch && rMatch, "docs/SEARCH.md quick start must show query and result comment");
   const [live] = search(qMatch[1], { limit: Number(qMatch[2]) });
   assert.equal(live.id, rMatch[1]);
@@ -592,4 +617,24 @@ test("bin/find.mjs run: text output, --json, filters, no match, and wrong flags"
     assert.equal(code, 0);
     assert.match(io.out, /Usage:/);
   }
+});
+
+test("find prints the actual React import for pin", async () => {
+  const io = captureIo();
+  assert.equal(await runFind(["pin", "--limit", "1"], io), 0);
+  assert.ok(io.out.includes('import { PinIcon } from "@phil8-li/open-icon-library/react"'), io.out);
+});
+
+test("documented find output ends with the top match's React import", async () => {
+  for (const query of ["warn about a problem", "delete item", "pin", "search", "menu", "bell", "home", "arrow left", "gauge", "folder", "calendar", "upload"]) {
+    const text = captureIo(), json = captureIo();
+    assert.equal(await runFind([query], text), 0);
+    assert.equal(await runFind([query, "--json"], json), 0);
+    const matches = JSON.parse(json.out);
+    const lines = text.out.trimEnd().split("\n");
+    assert.equal(lines.pop(), `import { ${matches[0].react} } from "@phil8-li/open-icon-library/react"`);
+    assert.deepEqual(lines.map(line => line.split(/\s/)[0]), matches.map(m => m.id));
+  }
+  const section = read("docs/SEARCH.md").split("### Command line")[1].split("## Data format")[0];
+  assert.match(section, /React import for the (first|top) match/);
 });

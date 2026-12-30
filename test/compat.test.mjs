@@ -97,7 +97,9 @@ for (const row of inventory.icons) {
     assert.ok(key in row, "missing inventory icon key " + key + " on " + row.name)
   }
 }
-assert.deepEqual([...inventory.rtlMirrored].sort(), contract.rtlMirrored)
+assert.deepEqual(inventory.rtlMirrored.filter(id => contract.ids.includes(id)), contract.rtlMirrored)
+// A later release may add a directional icon, but an icon of 0.1.0 keeps its mirror.
+for (const id of contract.rtlMirrored) assert.ok(inventory.rtlMirrored.includes(id), "no longer mirrored: " + id)
 assert.ok(coverage.length > 100)
 assert.equal(resolveIconStroke(16, 2, true, 24), 3)
 const ctrl = createMotionController()
@@ -279,7 +281,7 @@ import { createIconSearch, type IconMatch, type IconRecord, type IconSearch, typ
 import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: "json" }
 import { createPackSearch, type LanguagePack, type MatchReason, type MatchStatus, type PackMatch, type PackResult, type PackSearch } from "@phil8-li/open-icon-library/search-packs"
 import zhCN from "@phil8-li/open-icon-library/packs/zh-CN"
-import { createSprite, type SpriteIcon, type SpriteOptions } from "@phil8-li/open-icon-library/sprite"
+import { createSprite, spriteHref, type SpriteIcon, type SpriteOptions } from "@phil8-li/open-icon-library/sprite"
 import { createMotionController, type MotionError, type MotionErrorCode } from "@phil8-li/open-icon-library/motion"
 
 const mine: IconRecord = { title: "Kite", category: "tools", objects: ["kite"] }
@@ -296,7 +298,12 @@ export const kinds: MatchReason["kind"][] = ["action", "light", "object", "choic
 export const flips: boolean = best?.direction === "mirror"
 export const asked: string[] = [...answer.ambiguous, ...answer.missing.flatMap((gap) => [gap.term, ...gap.nearest])]
 const icons: SpriteIcon[] = [{ name: "search", svg: '<svg viewBox="0 0 24 24"></svg>' }]
+const subset = [{ name: "search", svg: icons[0].svg }] as const
+createSprite(subset, ["search"], { size: 16 })
+// @ts-expect-error the literal name is absent from this sized subset
+createSprite(subset, ["missing"], { size: 16 })
 const spriteOptions: SpriteOptions = { compact: true, cssStroke: true }
+export const href: string = spriteHref("search", 16, id => id === "icon-search")
 export const sprite: string = createSprite(icons, new Set(["search"]), spriteOptions)
 const seen: MotionErrorCode[] = []
 createMotionController({ onError: (error: MotionError) => seen.push(error.code) }).dispose()

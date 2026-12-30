@@ -1,0 +1,25 @@
+{
+  "set": "core",
+  "aliases": ["Folder", "FolderTreeIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Folder",
+    "category": "files",
+    "actions": ["organise", "organize", "browse", "group", "categorise", "categorize"],
+    "objects": ["directory", "collection", "project", "workspace", "files", "drawer", "binder", "path", "manila folder", "filing", "brief", "portfolio"],
+    "states": ["closed", "collapsed"],
+    "intents": ["open folder", "browse files and directories", "organize projects"],
+    "label": "Folder",
+    "avoid": [
+      { "when": "create a brand new folder", "use": "folder-plus" },
+      { "when": "show a currently open folder", "use": "folder-open" }
+    ],
+    "variants": {
+      "open": "folder-open"
+    }
+  },
+  "story": {
+    "group": "containers",
+    "order": 8
+  }
+}

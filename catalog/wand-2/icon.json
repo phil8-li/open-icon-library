@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Wand2"],
+  "source": "authored",
+  "meaning": {
+    "title": "Magic wand",
+    "category": "actions",
+    "actions": ["auto-fix", "autofix", "enhance", "generate", "transform", "beautify", "retouch", "clean up", "magic"],
+    "objects": ["magic", "ai", "wizard", "smart", "sparkles", "effect", "filter"],
+    "intents": ["auto fix formatting", "magic enhance", "generate automatically with ai"],
+    "label": "Auto enhance",
+    "avoid": [
+      { "when": "indicate a general ai badge or highlight", "use": "sparkles" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

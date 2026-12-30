@@ -1,0 +1,17 @@
+{
+  "set": "core",
+  "aliases": ["Lightbulb"],
+  "source": "authored",
+  "meaning": {
+    "title": "Lightbulb",
+    "category": "tools",
+    "actions": ["suggest", "brainstorm", "inspire", "advise", "illuminate"],
+    "objects": ["idea", "tip", "hint", "insight", "suggestion", "solution", "lamp", "inspiration", "knowledge", "creative", "bulb", "light", "filament", "incandescent", "torch"],
+    "intents": ["show helpful tip", "share an idea", "view smart insights"],
+    "label": "Tips and ideas"
+  },
+  "story": {
+    "group": "signals",
+    "order": 13
+  }
+}

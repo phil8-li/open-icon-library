@@ -1,0 +1,23 @@
+{
+  "set": "product",
+  "aliases": ["ChatExpandIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Expand",
+    "category": "navigation",
+    "actions": ["maximise", "maximize", "enlarge", "fullscreen", "full screen", "grow", "open full"],
+    "objects": ["diagonal arrows", "fullscreen", "full screen", "window", "panel"],
+    "states": ["expanded", "maximized"],
+    "intents": ["enter fullscreen", "enter full screen", "expand panel", "maximize window"],
+    "label": "Expand",
+    "avoid": [
+      { "when": "exit fullscreen or minimize", "use": "list-collapse" },
+      { "when": "collapse a chat panel", "use": "chat-collapse" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 22
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "set": "lucide",
+  "aliases": ["CircleHelp"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "life-buoy",
+    "version": "1.22.0",
+    "sha256": "11351faa3083674dcb0031400f86bad5ad375ded0f51dea8fc9b78688b668784"
+  },
+  "meaning": {
+    "title": "Help lifebuoy",
+    "category": "status",
+    "actions": ["assist", "support", "rescue", "ask", "guide"],
+    "objects": ["lifebuoy", "life ring", "support", "faq", "question", "troubleshoot", "customer service", "assistance", "how to"],
+    "intents": ["get help and support", "help me", "open help center", "contact support", "read faq"],
+    "label": "Help and support",
+    "avoid": [
+      { "when": "show neutral details or about information", "use": "info" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["FileIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "File",
+    "category": "files",
+    "actions": ["create file", "open file", "store document"],
+    "objects": ["document", "page", "sheet", "blank", "item", "paper", "record", "manuscript", "handout", "leaflet"],
+    "states": ["empty", "blank", "new", "untitled"],
+    "intents": ["blank file", "generic document", "new empty file"],
+    "label": "File",
+    "avoid": [
+      { "when": "show a text document or article with lines", "use": "file-text" },
+      { "when": "show a folder or directory", "use": "folder" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 7
+  }
+}

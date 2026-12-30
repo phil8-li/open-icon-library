@@ -1,0 +1,17 @@
+{
+  "set": "foundation",
+  "aliases": ["IconKeylineIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Icon keyline",
+    "category": "foundation",
+    "actions": ["align", "fit grid", "centre", "center"],
+    "objects": ["template", "grid", "safe area", "bounds", "frame", "squircle", "guideline", "artwork"],
+    "intents": ["show icon grid keylines", "check optical bounds"],
+    "label": "Keyline grid"
+  },
+  "story": {
+    "group": "signals",
+    "order": 11
+  }
+}

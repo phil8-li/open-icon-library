@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Check", "CheckIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Check",
+    "category": "actions",
+    "actions": ["confirm", "accept", "approve", "select", "complete", "finish", "apply", "agree"],
+    "objects": ["checkmark", "tick", "yes", "ok"],
+    "states": ["done", "selected", "valid", "completed", "checked", "finished", "resolved", "accepted", "confirmed"],
+    "intents": ["confirm selection", "mark as done", "save inline change"],
+    "label": "Confirm",
+    "avoid": [
+      { "when": "show a circled success badge", "use": "circle-check" },
+      { "when": "cancel or dismiss", "use": "x" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 4
+  }
+}

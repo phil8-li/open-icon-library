@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["TaskSelectionCheckIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Selection check",
+    "category": "actions",
+    "actions": ["select", "choose", "pick", "tick"],
+    "objects": ["checkmark", "tick", "option", "choice"],
+    "states": ["selected", "active", "chosen"],
+    "intents": ["indicate selected menu item", "selected task option"],
+    "label": "Selected",
+    "avoid": [
+      { "when": "confirm a general action button", "use": "check" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 27
+  }
+}

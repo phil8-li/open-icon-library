@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["BarChart3", "BarChart3Icon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bar chart",
+    "category": "layout",
+    "actions": ["analyse", "analyze", "compare", "measure", "visualise", "visualize"],
+    "objects": ["analytics", "metrics", "statistics", "stats", "graph", "report", "histogram", "data"],
+    "intents": ["view analytics", "compare metrics", "show usage statistics"],
+    "label": "Analytics",
+    "avoid": [
+      { "when": "show a live speed or quota meter", "use": "gauge" },
+      { "when": "present a slide deck", "use": "presentation" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 2
+  }
+}

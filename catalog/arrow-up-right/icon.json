@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["ArrowUpRight"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Arrow up right",
+    "category": "navigation",
+    "actions": ["open", "launch", "visit", "grow", "escalate"],
+    "objects": ["diagonal", "outbound", "trend", "external", "northeast"],
+    "states": ["rising", "increasing"],
+    "intents": ["open outbound link", "show upward trend"],
+    "label": "Open link",
+    "avoid": [
+      { "when": "open in a new browser tab or external window", "use": "external-link" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 4
+  }
+}

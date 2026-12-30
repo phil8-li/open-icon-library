@@ -418,6 +418,17 @@ function checkForbiddenStrings() {
     "site/sticker-sheet.html", "site/sticker-sheet.mjs", "site/catalog-meta.mjs", "site/server.mjs",
     "site/styles/tokens.css", ...SITE_STYLES, "site/landing/app.js",
   ];
+  const addDirFiles = (relDir, match) => {
+    const abs = path.join(ROOT, relDir);
+    if (!fs.existsSync(abs)) return;
+    for (const ent of fs.readdirSync(abs, { withFileTypes: true })) {
+      const sub = `${relDir}/${ent.name}`;
+      if (ent.isDirectory()) addDirFiles(sub, match);
+      else if (match(ent.name)) files.push(sub);
+    }
+  };
+  addDirFiles("site/engine/stories", (n) => n.endsWith(".mjs"));
+  addDirFiles("catalog", (n) => n.endsWith(".mjs") || n.endsWith(".json"));
   const patterns = [
     { name: "local-path", re: /(?:\/Users\/|\/home\/)[A-Za-z0-9_.-]+/ },
     { name: "corp-email", re: /@google\.com\b/i },

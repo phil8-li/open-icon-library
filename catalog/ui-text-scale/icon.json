@@ -1,0 +1,21 @@
+{
+  "set": "foundation",
+  "aliases": ["UiTextScaleIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Interface text",
+    "category": "foundation",
+    "actions": ["resize ui text", "toggle captions"],
+    "objects": ["caption", "subtitle", "label", "textbox", "interface", "readability", "density", "copy"],
+    "intents": ["adjust interface text size", "show captions or subtitles"],
+    "label": "UI text scale",
+    "avoid": [
+      { "when": "choose font family or heading typography", "use": "type-scale" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 22
+  }
+}

@@ -1,3 +1,4 @@
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" }
 import assert from "node:assert/strict"
 import test from "node:test"
 import { Children, createElement } from "react"
@@ -16,8 +17,9 @@ const rtlNames = [
 ]
 
 test("all individual modules expose the barrel components by reference", async () => {
-  assert.equal(icons.length, 175)
-  assert.equal(Object.keys(react).length, 208)
+  assert.deepEqual(icons.map(i => i.name).filter(id => contract.ids.includes(id)), contract.ids)
+  assert.deepEqual(Object.keys(react).sort(), icons.flatMap(i => i.aliases).sort())
+  assert.equal(Object.keys(react).filter(key => Object.hasOwn(contract.aliases, key)).length, 208)
   assert.equal(Search, SearchIcon)
   assert.equal(SearchIcon, react.Search)
   assert.equal(react.FolderTreeIcon, react.Folder)
@@ -115,7 +117,7 @@ test("decorative defaults ignore empty accessible names and respect consumer ove
 })
 
 test("mirroring is opt-in, restricted to the directional set and stable in Node", () => {
-  assert.deepEqual(icons.filter(icon => icon.rtl).map(icon => icon.name), rtlNames)
+  assert.deepEqual(icons.filter(icon => icon.rtl && contract.ids.includes(icon.name)).map(icon => icon.name), rtlNames)
   const style = { transform: "rotate(10deg)" }
   for (const { name, aliases, rtl } of icons) {
     const Icon = react[aliases[0]]
@@ -127,7 +129,7 @@ test("mirroring is opt-in, restricted to the directional set and stable in Node"
     const mirrored = render(Icon, { ...options, rtl: true })
     assert.deepEqual(render(Icon, { ...options, rtl: true }), mirrored)
     assert.ok(!("rtl" in mirrored))
-    if (!rtlNames.includes(name)) {
+    if (!(contract.ids.includes(name) ? rtlNames.includes(name) : rtl)) {
       assert.equal(rtl, undefined)
       assert.deepEqual(mirrored, ltr)
       continue

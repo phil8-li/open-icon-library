@@ -121,7 +121,7 @@ Open:
 | `@phil8-li/open-icon-library/icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 175 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
 | `@phil8-li/open-icon-library/sprite` | `./sprite.mjs (+ ./sprite.d.mts)` | Pure createSprite(icons, names, options) builder for subset sprites with optional 16 px masters and CSS variable stroke. |
 | `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
-| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 19 compact 16 px masters under svg/compact/. |
+| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 175 standalone master SVGs plus 22 compact 16 px masters under svg/compact/. |
 | `@phil8-li/open-icon-library/search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
 | `@phil8-li/open-icon-library/search-packs` | `./search-packs.mjs (+ ./search-packs.d.mts)` | Search in other languages: createPackSearch(semantics, { search, packs }) adds a status, reasons, open alternatives and concepts without an icon. New in 0.3.0. |
 | `@phil8-li/open-icon-library/packs/zh-CN` | `./packs/zh-CN.mjs (+ ./packs/zh-CN.d.mts)` | Simplified Chinese words for ./search-packs, with traditional characters folded. New in 0.3.0. |
@@ -138,7 +138,7 @@ Open:
 | `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |
 | `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |
 | `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (34 files) for drawing and animating glyphs. |
-| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |
+| `scripts/sync-assets.mjs` | Repository only | Regenerates `svg/`, `icons.json`, `semantics.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*` and the stories from the records in `catalog/`. |
 | `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |
 | `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |
 
@@ -148,7 +148,7 @@ Open:
 - Do **not** substitute `npm install @phil8-li/open-icon-library` (returns 404 on the npm registry).
 - Do **not** guess missing React export names; check `node_modules/@phil8-li/open-icon-library/react.d.mts` or `icons.json`.
 - If `npm test` fails with `ERR_MODULE_NOT_FOUND` for `react` or `esbuild`, run `npm ci` first (both are in `devDependencies`).
-- If `scripts/sync-assets.mjs --check` fails after editing `svg/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).
+- If `scripts/sync-assets.mjs --check` fails after editing `catalog/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).
 - If `tools/aeo-gen.mjs --check` fails after editing `tools/entity.json`, `icons.json`, or `index.html`, run `node tools/aeo-gen.mjs`.
 
 ## Related links

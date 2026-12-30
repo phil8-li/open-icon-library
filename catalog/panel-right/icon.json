@@ -1,0 +1,25 @@
+{
+  "set": "core",
+  "aliases": ["PanelRight", "PanelRightIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Right sidebar",
+    "category": "layout",
+    "actions": ["toggle inspector", "open right pane", "dock right"],
+    "objects": ["inspector", "sidebar", "details", "drawer", "properties", "pane"],
+    "states": ["closed", "collapsed"],
+    "intents": ["open right inspector", "toggle details panel"],
+    "label": "Right sidebar",
+    "avoid": [
+      { "when": "toggle the left navigation sidebar", "use": "panel-left" }
+    ],
+    "variants": {
+      "open": "panel-right-open"
+    }
+  },
+  "story": {
+    "group": "containers",
+    "order": 20
+  }
+}

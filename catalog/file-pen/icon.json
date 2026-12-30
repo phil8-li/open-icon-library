@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["FilePen"],
+  "source": "authored",
+  "meaning": {
+    "title": "Edit file",
+    "category": "files",
+    "actions": ["edit document", "sign", "draft", "revise", "annotate", "rename", "write"],
+    "objects": ["document", "draft", "contract", "form", "note", "pencil"],
+    "states": ["draft", "editable", "modified", "unsaved", "in review", "editing"],
+    "intents": ["edit document", "sign contract", "write a draft"],
+    "label": "Edit file",
+    "avoid": [
+      { "when": "edit a short inline text field", "use": "pencil" },
+      { "when": "compose a new message or post", "use": "square-pen" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

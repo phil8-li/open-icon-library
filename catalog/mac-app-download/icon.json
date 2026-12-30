@@ -1,0 +1,22 @@
+{
+  "set": "product",
+  "aliases": ["MacAppDownloadIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Download",
+    "category": "actions",
+    "actions": ["export", "save locally", "install", "fetch", "get"],
+    "objects": ["installer", "desktop app", "tray", "file", "package", "export"],
+    "states": ["downloaded", "installed", "available", "ready"],
+    "intents": ["download file", "save to computer", "download desktop app", "export artifact"],
+    "label": "Download",
+    "avoid": [
+      { "when": "upload files to the cloud", "use": "upload-cloud" },
+      { "when": "save current document changes", "use": "save" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 13
+  }
+}

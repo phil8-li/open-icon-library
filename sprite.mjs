@@ -1,5 +1,3 @@
-// Pure SVG sprite builder. No file-system, network, clock, or global state access.
-
 /** @internal */
 export const SPRITE_ROOT =
   '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" display="none" style="display:none" aria-hidden="true">'
@@ -20,36 +18,25 @@ function viewBoxWidth(attrs) {
 }
 
 function editDistance(a, b) {
-  const m = a.length
-  const n = b.length
-  if (!m) return n
-  if (!n) return m
-  let prev = new Uint16Array(n + 1)
-  let curr = new Uint16Array(n + 1)
-  for (let j = 0; j <= n; j += 1) prev[j] = j
-  for (let i = 1; i <= m; i += 1) {
-    curr[0] = i
-    const ca = a.charCodeAt(i - 1)
-    for (let j = 1; j <= n; j += 1) {
-      const cost = ca === b.charCodeAt(j - 1) ? 0 : 1
-      const del = prev[j] + 1
-      const ins = curr[j - 1] + 1
-      const sub = prev[j - 1] + cost
-      curr[j] = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub)
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 0; i < a.length; i++) {
+    let diagonal = i
+    row[0] = i + 1
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j]
+      row[j] = Math.min(above + 1, row[j - 1] + 1, diagonal + (a[i] !== b[j - 1]))
+      diagonal = above
     }
-    const tmp = prev
-    prev = curr
-    curr = tmp
   }
-  return prev[n]
+  return row[b.length]
 }
 
 const MAX_HINT_NAMES = 5
 const MAX_DISPLAY_NAMES = 10
 const MAX_DISPLAY_LEN = 64
 
-function nearNames(query, candidates, max = 3, maxCatalogLen = 64) {
-  const q = String(query).toLowerCase()
+function nearNames(query, candidates, maxCatalogLen) {
+  const q = query.toLowerCase()
   if (!q || q.length > maxCatalogLen + 16 || q.length > 128) return []
   const limit = Math.max(2, Math.floor(q.length / 2) + 1)
   const scored = []
@@ -62,11 +49,10 @@ function nearNames(query, candidates, max = 3, maxCatalogLen = 64) {
     }
   }
   scored.sort((x, y) => (x[0] - y[0]) || cmp(x[1], y[1]))
-  return scored.slice(0, max).map(([, name]) => name)
+  return scored.slice(0, 3).map(([, name]) => name)
 }
 
-function formatDisplayName(name) {
-  const s = String(name)
+function formatDisplayName(s) {
   return s.length > MAX_DISPLAY_LEN ? `${s.slice(0, MAX_DISPLAY_LEN - 3)}...` : s
 }
 
@@ -101,23 +87,37 @@ export function spriteSymbol(id, svg, options = {}) {
   return `<symbol id="${id}"${attrs}>${match[2]}</symbol>`
 }
 
+function small(size) {
+  return (typeof size === "number" || typeof size === "string") && parseFloat(size) == size && size > 0 && size <= 16
+}
+
+export function spriteHref(name, size, lookup, compact) {
+  const has = id => {
+    const node = lookup(id)
+    return node === true || node?.localName === "symbol"
+  }
+  const id = "icon-" + name
+  if (compact && small(size) && has(id + "-16")) return "#" + id + "-16"
+  if (has(id)) return "#" + id
+  throw makeError("SPRITE_UNKNOWN_ICON", "Include " + name + " in the sprite.", [name])
+}
+
 export function createSprite(icons, names, options = {}) {
-  const { compact = false, cssStroke = false } = options ?? {}
+  options ??= {}
+  const { compact, size } = options
   const requested = new Set()
   const invalid = new Set()
   let hasEmpty = false
-  if (names != null) {
-    for (const raw of names) {
-      if (typeof raw !== "string") {
-        invalid.add(String(raw))
-        continue
-      }
-      const name = raw.trim()
-      if (name) requested.add(name)
-      else hasEmpty = true
+  for (const raw of names ?? []) {
+    if (typeof raw !== "string") {
+      invalid.add(String(raw))
+      continue
     }
+    const name = raw.trim()
+    if (name) requested.add(name)
+    else hasEmpty = true
   }
-  if (requested.size === 0 && invalid.size === 0) {
+  if (!requested.size && !invalid.size) {
     throw makeError(
       "SPRITE_EMPTY",
       "no icon names provided. Pass at least one icon name from icons.json.",
@@ -125,13 +125,9 @@ export function createSprite(icons, names, options = {}) {
     )
   }
 
-  const list = Array.isArray(icons) ? icons : [...icons]
-  const byName = new Map()
-  for (const icon of list) {
-    if (icon && typeof icon.name === "string" && !byName.has(icon.name)) {
-      byName.set(icon.name, icon)
-    }
-  }
+  const list = [...icons]
+  const byName = new Set()
+  for (const icon of list) if (typeof icon?.name === "string") byName.add(icon.name)
 
   const unknown = [...invalid]
   if (hasEmpty) unknown.push("")
@@ -139,13 +135,13 @@ export function createSprite(icons, names, options = {}) {
     if (!byName.has(name)) unknown.push(name)
   }
   if (unknown.length > 0) {
-    const catalogNames = [...byName.keys()]
-    const maxCatalogLen = catalogNames.reduce((m, s) => (s.length > m ? s.length : m), 0)
+    let maxCatalogLen = 0
+    for (const name of byName) maxCatalogLen = Math.max(maxCatalogLen, name.length)
     const shown = unknown.slice(0, MAX_DISPLAY_NAMES)
     const details = shown.map((name, idx) => {
       const label = `"${formatDisplayName(name)}"`
       if (idx >= MAX_HINT_NAMES) return label
-      const hints = nearNames(name, catalogNames, 3, maxCatalogLen)
+      const hints = nearNames(name, byName, maxCatalogLen)
       return hints.length ? `${label} (did you mean ${hints.join(", ")}?)` : label
     })
     const more = unknown.length > MAX_DISPLAY_NAMES ? `; and ${unknown.length - MAX_DISPLAY_NAMES} more` : ""
@@ -157,14 +153,12 @@ export function createSprite(icons, names, options = {}) {
   }
 
   const lines = []
-  const emitted = new Set()
+  const useSmall = small(size)
   for (const icon of list) {
-    if (!icon || !requested.has(icon.name) || emitted.has(icon.name)) continue
-    emitted.add(icon.name)
-    lines.push(`  ${spriteSymbol(`icon-${icon.name}`, icon.svg, { cssStroke })}`)
-    if (compact && icon.compactSvg) {
-      lines.push(`  ${spriteSymbol(`icon-${icon.name}-16`, icon.compactSvg, { cssStroke })}`)
-    }
+    if (!icon || !requested.delete(icon.name)) continue
+    const id = "icon-" + icon.name
+    if (compact || !useSmall || !icon.compactSvg) lines.push("  " + spriteSymbol(id, icon.svg, options))
+    if ((compact || useSmall) && icon.compactSvg) lines.push("  " + spriteSymbol(id + "-16", icon.compactSvg, options))
   }
 
   return [SPRITE_ROOT, ...lines, "</svg>", ""].join("\n")

@@ -1,0 +1,27 @@
+{
+  "set": "lucide",
+  "aliases": ["WifiOff"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "wifi-off",
+    "version": "1.22.0",
+    "sha256": "a665f0ed4e36ed76db239d124d3c077fa31cf4a43c9fbb8d1aec65eb4fa5b4a7",
+    "changes": ["compact"]
+  },
+  "meaning": {
+    "title": "Offline",
+    "category": "status",
+    "actions": ["work offline", "reconnect"],
+    "objects": ["network", "internet", "wireless", "signal", "connection", "wlan", "airplane mode"],
+    "states": ["offline", "disconnected", "no internet", "no wifi", "no signal", "unreachable"],
+    "intents": ["no internet connection", "working offline", "network disconnected", "lost connection"],
+    "label": "Offline",
+    "avoid": [
+      { "when": "disconnect a wired cable or integration", "use": "unplug" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 25
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Ellipsis"],
+  "source": "authored",
+  "meaning": {
+    "title": "More options",
+    "category": "actions",
+    "actions": ["open menu", "show more", "overflow"],
+    "objects": ["dots", "more", "options", "actions", "overflow", "meatball", "kebab", "menu"],
+    "intents": ["more actions", "open contextual menu", "show overflow options"],
+    "label": "More options",
+    "avoid": [
+      { "when": "open the main site navigation drawer", "use": "menu" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 9
+  }
+}

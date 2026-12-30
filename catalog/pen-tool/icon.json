@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["PenToolIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Pen tool",
+    "category": "actions",
+    "actions": ["draw", "illustrate", "trace", "sketch", "design", "shape"],
+    "objects": ["nib", "fountain pen", "vector", "bezier", "path", "anchor", "curve", "illustration", "graphic"],
+    "intents": ["draw vector path", "edit bezier curves", "design artwork"],
+    "label": "Vector pen tool",
+    "avoid": [
+      { "when": "edit text or rename an item", "use": "pencil" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

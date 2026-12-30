@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["SourceAppDocIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Source document",
+    "category": "files",
+    "actions": ["read", "reference", "cite"],
+    "objects": ["document", "file", "text", "page", "article", "specification", "spec", "note"],
+    "intents": ["open referenced document", "view source doc"],
+    "label": "Source document",
+    "avoid": [
+      { "when": "show a general text file", "use": "file-text" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 21
+  }
+}

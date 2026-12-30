@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["SystemAppearanceIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "System display",
+    "category": "tools",
+    "actions": ["match system", "follow os theme", "preview desktop"],
+    "objects": ["monitor", "desktop", "computer", "screen", "display", "workstation", "os", "theme", "hardware", "pc", "television", "tv"],
+    "states": ["auto", "automatic"],
+    "intents": ["use system theme", "desktop display preview", "auto appearance"],
+    "label": "System appearance",
+    "avoid": [
+      { "when": "preview on a mobile phone", "use": "smartphone" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 30
+  }
+}

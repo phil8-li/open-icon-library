@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["FileX2"],
+  "source": "authored",
+  "meaning": {
+    "title": "Remove file",
+    "category": "files",
+    "actions": ["delete file", "remove document", "reject file", "cancel upload"],
+    "objects": ["broken file", "missing document", "corrupt", "invalid"],
+    "states": ["corrupted", "missing", "deleted", "rejected", "invalid"],
+    "intents": ["delete a file", "missing or invalid document", "remove attachment"],
+    "label": "Remove file",
+    "avoid": [
+      { "when": "delete any general item to trash", "use": "trash-2" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 10
+  }
+}

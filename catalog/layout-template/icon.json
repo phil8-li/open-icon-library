@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["LayoutTemplate"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Layout template",
+    "category": "layout",
+    "actions": ["arrange", "choose template", "design page"],
+    "objects": ["wireframe", "page", "structure", "blueprint", "preset", "scaffold", "interface", "mockup", "theme"],
+    "intents": ["pick a page template", "change page layout", "view wireframe"],
+    "label": "Layout template",
+    "avoid": [
+      { "when": "toggle only the left sidebar", "use": "panel-left" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 13
+  }
+}

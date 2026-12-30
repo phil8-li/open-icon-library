@@ -1,3 +1,5 @@
+import { Node } from "../scripts/lib/story-node.mjs"
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" }
 // The two paper planes, and the three icons that stand next to them in a navigation bar.
 //
 // These tests measure the drawings; they hold no picture snapshot. Every failure names the icon and the consumer that is
@@ -295,21 +297,6 @@ test("rtl mirrors both planes and keeps the crease open", () => {
 })
 
 // ---------------------------------------------------------------- the send story on the site
-class Node {
-  constructor(tagName, attrs = {}) { Object.assign(this, { tagName, attrs: { ...attrs }, children: [], style: {}, dataset: {}, parent: null }) }
-  setAttribute(key, value) { this.attrs[key] = String(value) }
-  getAttribute(key) { return this.attrs[key] ?? null }
-  get firstChild() { return this.children[0] ?? null }
-  appendChild(node) { return this.insertBefore(node, null) }
-  insertBefore(node, before) {
-    if (node.parent) node.parent.children.splice(node.parent.children.indexOf(node), 1)
-    this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, node)
-    node.parent = this
-    return node
-  }
-  cloneNode() { return new Node(this.tagName, this.attrs) }
-  querySelector(tag) { return this.children.find((node) => node.tagName === tag) ?? null }
-}
 
 test("the send story flies along the crease, leaves the frame, and a fresh plane takes over", (t) => {
   const before = globalThis.document
@@ -402,10 +389,10 @@ test("search keeps an empty lens and a handle that ends at 21,21, normal and sel
   }
 })
 
-test("0.3.0 redraws the two planes only, and solids that need their stroke keep it", () => {
+test("0.3.0 redraws the two planes only, adds three 16 px masters, and solids that need their stroke keep it", () => {
   const { releases } = JSON.parse(read("history.json"))
   const at = releases.findIndex((release) => release.version === "0.3.0")
-  assert.deepEqual([Object.keys(releases[at].added), releases[at].removed], [[], []])
+  assert.deepEqual([Object.keys(releases[at].added).filter(id => contract.ids.includes(id.split("@")[0])), releases[at].removed], [["source-app-artifact@16", "users@16", "wifi-off@16"], []])
   assert.deepEqual(Object.keys(releases[at].redrawn), Object.keys(DRAWING), "history.json 0.3.0 redrawn")
   const { state } = foldReleases(releases, at - 1)
   const now = foldReleases(releases, at).state

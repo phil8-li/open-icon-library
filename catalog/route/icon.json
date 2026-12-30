@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["Route"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "map-pinned",
+    "version": "1.22.0",
+    "sha256": "d18daa7649351a4bfb4892cd7f71530f7dc5b738185d325c4e432a08db729a16",
+    "changes": ["compact"]
+  },
+  "meaning": {
+    "title": "Route pin",
+    "category": "navigation",
+    "actions": ["navigate", "wayfind", "track", "plan route", "commute"],
+    "objects": ["waypoint", "destination", "pin", "location", "marker", "path", "itinerary", "trip", "journey", "directions"],
+    "intents": ["plan a route", "mark destination waypoint", "get travel directions"],
+    "label": "Route",
+    "avoid": [
+      { "when": "show a simple address pin without a base", "use": "map-pin" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 17
+  }
+}

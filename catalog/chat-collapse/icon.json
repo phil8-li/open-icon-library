@@ -1,0 +1,22 @@
+{
+  "set": "product",
+  "aliases": ["ChatCollapseIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Collapse",
+    "category": "navigation",
+    "actions": ["shrink", "minimise", "minimize", "contract", "dock", "reduce"],
+    "objects": ["diagonal arrows", "window", "panel", "composer"],
+    "states": ["collapsed", "compact"],
+    "intents": ["collapse window", "shrink chat pane", "minimize dialog"],
+    "label": "Collapse",
+    "avoid": [
+      { "when": "expand or enter fullscreen", "use": "chat-expand" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 21
+  }
+}

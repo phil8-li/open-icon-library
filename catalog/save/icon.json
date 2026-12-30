@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Save"],
+  "source": "authored",
+  "meaning": {
+    "title": "Save",
+    "category": "files",
+    "actions": ["store", "write", "commit", "keep", "preserve", "persist", "apply"],
+    "objects": ["floppy", "disk", "diskette", "changes", "draft", "floppy disk", "storage", "memory"],
+    "states": ["saved", "stored", "unchanged", "committed", "backed up"],
+    "intents": ["save changes", "save document", "keep edits"],
+    "label": "Save",
+    "avoid": [
+      { "when": "download a copy to your computer", "use": "mac-app-download" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 12
+  }
+}

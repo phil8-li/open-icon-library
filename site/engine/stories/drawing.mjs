@@ -1,6 +1,6 @@
 /**
  * Open Icon Library stories — category: drawing (27 icons).
- * Pure-flat monochrome ink storytelling (@matteodotsui standard, L-19, L-20, L-33, L-36, L-59..L-62):
+ * Pure-flat monochrome ink storytelling (flat-ink standard, L-19, L-20, L-33, L-36, L-59..L-62):
  * - Zero scale() on stroked shapes; zero glass, 3D shading, glows, or gradients
  * - Exact SVG geometry, true directional flow, coupled sub-parts, and calm "Ma" beats
  */
@@ -207,6 +207,7 @@ function pulseNodeDot(parent, cx, cy, maxR, ctx, { at, out = 110, hold = 170, ba
 }
 
 export const STORIES = {
+  ...{
   // 7. at-sign
   "at-sign": {
     rung: 3,
@@ -224,7 +225,9 @@ export const STORIES = {
       strokeSpan(loop, ctx, (ms) => [0, b(ms)], { duration: 640 });
     },
   },
+  },
 
+  ...{
   // 8. bar-chart-3 (baseline held, 3 bars rise sequentially bottom-to-top, L-19/L-24/L-36/L-61)
   "bar-chart-3": {
     rung: 1,
@@ -236,7 +239,9 @@ export const STORIES = {
     duration: 840,
     animate: animateBarChart3,
   },
+  },
 
+  ...{
   // 14. brain-circuit (brain holds whole; cortical fold sparks midline, crisp neural pulses sweep all 4 traces, split at (16,8), and fire all 4 outer nodes with a calm Ma apex beat)
   "brain-circuit": {
     rung: 2,
@@ -398,7 +403,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 19. check (calligraphic two-beat tick: downstroke -> nib pivot -> confident upstroke -> Ma)
   check: {
     rung: 3,
@@ -412,22 +419,38 @@ export const STORIES = {
       tickCheckStroke(svg.querySelector("path"), ctx, { duration: 620, cornerRatio: 0.78 });
     },
   },
+  },
 
+  ...{
   // 29. circle-x (outer ring holds; two X diagonals cross sequentially without rotating)
   "circle-x": {
     rung: 3,
     motionClass: "drawing",
     means: "a cancel circle: an X crossed inside a ring",
-    says: "The outer ring holds whole while both X strokes pull in to a small centred X, then strike back out to the ring one after the other.",
-    whyRung: "Crossing an X is a decisive two-stroke drawing act; growing each diagonal outward from a retained 5u centre keeps a readable X in every frame (no detached flecks, no blank).",
+    says: "Both X strokes pull in to a small centred X, then strike back out one after the other, and each blow pushes the ring down its own diagonal.",
+    whyRung: "Crossing something out takes two strokes. The ring is what is struck: it gives way along each stroke and comes back, and a readable 5u X stays in every frame.",
     holds: false,
-    duration: 600,
+    duration: 620,
     animate(svg, ctx) {
-      const [s1, s2] = explodePath(shapeContainer(svg).querySelector("path"));
-      crossFromCentre(s1, s2, ctx, { keepU: 5, duration: 600 });
+      const c = shapeContainer(svg);
+      const ringEl = c.querySelector("circle");
+      const [s1, s2] = explodePath(c.querySelector("path"));
+      crossFromCentre(s1, s2, ctx, { keepU: 5, duration: 620 });
+      if (!ringEl) return;
+      const ring = wrapPart(ringEl, [12, 12]);
+      ctx.track(
+        ring,
+        {
+          x: timeline([[0, 0], [130, 0], [240, 0.5], [350, -0.5], [530, 0]]),
+          y: timeline([[0, 0], [130, 0], [240, 0.5], [350, 0.5], [530, 0]]),
+        },
+        620
+      );
     },
   },
+  },
 
+  ...{
   // 36. contact-round (portrait leans in and tilts warmly inside the held circular badge clip!)
   "contact-round": {
     rung: 1,
@@ -476,24 +499,31 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 37. content-quote (quote rule holds whole; two lines write left to right at matched pen speed)
   "content-quote": {
     rung: 3,
     motionClass: "drawing",
     means: "a pull quote: quoted lines write out beside the vertical rule",
-    says: "The vertical quote rule holds steady while the two text lines write left to right at matched pace and settle calmly.",
-    whyRung: "Writing lines beside the anchored rule is the act of quoting; matched pen velocity keeps both lines balanced (L-12, L-61).",
+    says: "The quote rule holds while both text lines draw back toward it, keep a short stub, and are written out again, top line first.",
+    whyRung: "Writing lines beside the anchored rule is the act of quoting. Each line keeps its left third, so the quote never goes blank.",
     holds: false,
-    duration: 740,
+    duration: 680,
     animate(svg, ctx) {
-      const paths = [...svg.querySelectorAll("path")];
-      // paths[1] length 12 (370ms), paths[2] length 8 (270ms, delayed 195ms so paths[1] is >50% drawn)
-      ctx.draw(paths[1], { duration: 380, delay: 0, mode: "retract-draw", ease: "draw" });
-      ctx.draw(paths[2], { duration: 300, delay: 195, mode: "retract-draw", ease: "draw" });
+      const lines = [...svg.querySelectorAll("path")].filter((el) => el.getBBox().height < 0.01);
+      lines.forEach((line, i) => {
+        const b = timeline([[0, 1], [150 + 30 * i, 0.3], [180 + 80 * i, 0.3], [460 + 90 * i, 1]]);
+        const box = line.getBBox();
+        const leftAtStart = startsNear(line, [box.x, box.y]);
+        strokeSpan(line, ctx, (ms) => (leftAtStart ? [0, b(ms)] : [1 - b(ms), 1]), { duration: 680 });
+      });
     },
   },
+  },
 
+  ...{
   // 43. easing-curve (flat ink bead launches from start anchor, rides exact cubic Bezier velocity, docks cleanly into end anchor)
   "easing-curve": {
     rung: 2,
@@ -556,7 +586,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 50. file-text (page holds steady; both lines clear cleanly and write left to right led by a crisp flat nib bead)
   "file-text": {
     rung: 3,
@@ -665,23 +697,30 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 51. file-x-2 (document holds whole; corner X strokes cross sequentially without rotating)
   "file-x-2": {
     rung: 3,
     motionClass: "drawing",
     means: "a rejected file: an X crossed in the bottom corner",
-    says: "The document page holds whole while the corner X pulls in to a small centred X, then each stroke strikes back out to its ends in turn.",
-    whyRung: "Matches circle-x: each diagonal grows outward from a retained 4u centre, so the corner always reads as an X, never a pen or a detached slash.",
+    says: "The corner X pulls in to a small centred X, then strikes back out stroke by stroke, and the page is pushed away from it and slides back.",
+    whyRung: "A rejection acts on the file: the X strikes and the page recoils from that corner as one rigid sheet. The X always keeps its 4u centre, so it never reads as a pen or a slash.",
     holds: false,
-    duration: 600,
+    duration: 620,
     animate(svg, ctx) {
-      const c = shapeContainer(svg);
-      const kids = [...c.children];
-      crossFromCentre(kids[2], kids[3], ctx, { keepU: 4, duration: 600 });
+      const kids = [...shapeContainer(svg).children];
+      if (kids.length < 4) return;
+      crossFromCentre(kids[2], kids[3], ctx, { keepU: 4, duration: 620 });
+      const page = wrapPart([kids[0], kids[1]], [12, 12]);
+      const shove = timeline([[0, 0], [120, 0], [260, 1], [330, 1], [540, 0]]);
+      ctx.track(page, { x: (ms) => -0.6 * shove(ms), y: (ms) => -0.4 * shove(ms) }, 620);
     },
   },
+  },
 
+  ...{
   // 58. git-branch (trunk holds whole; branch curve grows true upward from trunk (6,15) to head (15,6) + commit dot pulse)
   "git-branch": {
     rung: 2,
@@ -711,7 +750,9 @@ export const STORIES = {
       fillNode(c, head, ctx, { at: 340, duration: 700 });
     },
   },
+  },
 
+  ...{
   // 59. git-fork (stem grows bottom-to-top, splits symmetrically into left & right arms + twin commit dot pulse)
   "git-fork": {
     rung: 2,
@@ -748,7 +789,9 @@ export const STORIES = {
       pulseNodeDot(svg, small ? 19 : 18, 5, 1.15, ctx, { at: 430, out: 100, hold: 150, back: 150, duration: 840 });
     },
   },
+  },
 
+  ...{
   // 60. git-pull-request (trunk holds; PR route travels upward & left from feature node toward target node + merge dot pulse)
   "git-pull-request": {
     rung: 2,
@@ -805,7 +848,9 @@ export const STORIES = {
       fillNode(c, target, ctx, { at: 370, duration: 700 });
     },
   },
+  },
 
+  ...{
   // 76. list-checks (each check ticks calligraphically, triggering its paired task line to nudge cleanly into place)
   "list-checks": {
     rung: 3,
@@ -840,7 +885,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 87. minus (single clean subtraction stroke left to right)
   minus: {
     rung: 3,
@@ -860,22 +907,36 @@ export const STORIES = {
       strokeSpan(bar, ctx, (ms) => (leftAtStart ? [0, b(ms)] : [1 - b(ms), 1]), { duration: 600 });
     },
   },
+  },
 
+  ...{
   // 88. minus-circle (outer ring holds whole; inner minus dash sweeps left to right)
   "minus-circle": {
     rung: 3,
     motionClass: "drawing",
     means: "a remove circle: a minus stroke drawn inside a ring",
-    says: "The outer ring holds steady while the inner minus stroke sweeps left to right and rests calmly.",
-    whyRung: "Matches minus sibling class while keeping the outer ring whole (L-47, L-61).",
+    says: "The minus presses down as half of it is taken away, the ring gives way 35 ms later, and both come up as the stroke draws out again.",
+    whyRung: "Removing is taking away: half of the minus goes and returns, left end pinned, as in minus. The ring takes the press as one rigid part, so the act reads at 16 px.",
     holds: false,
     duration: 640,
     animate(svg, ctx) {
       const c = shapeContainer(svg);
-      ctx.draw(c.children[1], { duration: 540, mode: "retract-draw", ease: "draw" });
+      const ringEl = c.querySelector("circle");
+      const barEl = c.querySelector("path");
+      if (!ringEl || !barEl) return;
+      const box = barEl.getBBox();
+      const leftAtStart = startsNear(barEl, [box.x, box.y]);
+      const b = timeline([[0, 1], [150, 0.5], [200, 0.5], [430, 1]]);
+      strokeSpan(barEl, ctx, (ms) => (leftAtStart ? [0, b(ms)] : [1 - b(ms), 1]), { duration: 640 });
+      const ring = wrapPart(ringEl, [12, 12]);
+      const bar = wrapPart(barEl, [12, 12]);
+      ctx.track(bar, { y: timeline([[0, 0], [140, 1], [200, 1], [400, 0]]) }, 640);
+      ctx.track(ring, { y: timeline([[0, 0], [35, 0], [175, 0.5], [220, 0.5], [470, 0]]) }, 640);
     },
   },
+  },
 
+  ...{
   // 100. paperclip (continuous bent-wire loop trace keeping >=78% ink visible — L-20)
   paperclip: closedLoopTrace({
     getPath: (svg) => shapeContainer(svg).querySelector("path"),
@@ -883,7 +944,9 @@ export const STORIES = {
     says: "A smooth circuit traces the continuous bent wire from inner loop to outer bend while keeping the clip silhouette intact.",
     duration: 860,
   }),
+  },
 
+  ...{
   // 111. presentation (board & tripod hold whole; trend line plots left-to-right led by a flat plotting dot that breathes at the summit)
   presentation: {
     rung: 2,
@@ -948,15 +1011,19 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 112. project-command (⌘ 4-loop continuous 360° circuit keeping >=78% ink visible — L-20)
   "project-command": closedLoopTrace({
     getPath: (svg) => svg.querySelector("path"),
     means: "a command knot: a continuous four-loop circuit",
     says: "A continuous trace flows smoothly through all four loops while keeping the knot silhouette whole.",
-    duration: 880,
+    duration: 720,
   }),
+  },
 
+  ...{
   // 133. square (clean 360° perimeter circuit keeping >=78% ink visible — L-20)
   square: closedLoopTrace({
     getPath: (svg) => svg.querySelector("rect"),
@@ -964,7 +1031,9 @@ export const STORIES = {
     says: "A continuous trace glides around all four rounded sides while keeping the square frame intact.",
     duration: 780,
   }),
+  },
 
+  ...{
   // 138. table-2 (frame holds; header rule then column rule draw, and flat monochrome header band briefly tints & breathes)
   "table-2": {
     rung: 3,
@@ -994,7 +1063,9 @@ export const STORIES = {
       rule(vert, (hb.y - vb.y) / vb.height, 235);
     },
   },
+  },
 
+  ...{
   // 146. ui-text-scale (frame holds; headline & caption bars smoothly expand in measure and leading via pure vector morph!)
   "ui-text-scale": {
     rung: 1,
@@ -1025,7 +1096,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 154. x (two diagonals cross sequentially without rotating)
   x: {
     rung: 3,
@@ -1040,7 +1113,9 @@ export const STORIES = {
       crossFromCentre(s1, s2, ctx, { keepU: 11, duration: 600 });
     },
   },
+  },
 
+  ...{
   // ---- Release 2 additions (155–175) ----
 
   // 166. source-dashboard (bar chart sibling, direct local helper — no circular import)
@@ -1083,7 +1158,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 170. source-visualization (bar chart sibling, direct local helper — no circular import)
   "source-visualization": {
     rung: 1,
@@ -1095,7 +1172,9 @@ export const STORIES = {
     duration: 840,
     animate: animateBarChart3,
   },
+  },
 
+  ...{
   // 174. task-inline-check (12x12 checkmark ticked cleanly left-to-right with calligraphic cadence)
   "task-inline-check": {
     rung: 3,
@@ -1109,7 +1188,9 @@ export const STORIES = {
       tickCheckStroke(svg.querySelector("path"), ctx, { duration: 580, cornerRatio: 0.78 });
     },
   },
+  },
 
+  ...{
   // 175. task-selection-check (24x24 checkmark normalized left-to-right with calligraphic cadence)
   "task-selection-check": {
     rung: 3,
@@ -1135,5 +1216,6 @@ export const STORIES = {
         },
       });
     },
+  },
   },
 };

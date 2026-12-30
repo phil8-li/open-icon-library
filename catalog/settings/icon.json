@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Settings", "SettingsIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Settings",
+    "category": "tools",
+    "actions": ["configure", "customise", "customize", "adjust", "manage", "setup", "tune"],
+    "objects": ["gear", "cog", "cogwheel", "preferences", "options", "config", "configuration", "system", "admin", "control panel", "sprocket", "wrench", "control", "toolbox"],
+    "intents": ["open settings", "change preferences", "configure application"],
+    "label": "Settings",
+    "avoid": [
+      { "when": "filter results or tune slider parameters", "use": "sliders-horizontal" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

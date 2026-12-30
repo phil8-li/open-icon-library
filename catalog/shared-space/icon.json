@@ -1,0 +1,18 @@
+{
+  "set": "product",
+  "aliases": ["SharedSpaceIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Shared space",
+    "category": "communication",
+    "actions": ["collaborate", "co-edit", "join room", "focus", "capture"],
+    "objects": ["room", "workspace", "hub", "brackets", "lens", "group", "co-working", "session", "lounge"],
+    "states": ["collaborative", "multiplayer"],
+    "intents": ["open shared workspace", "join collaborative room", "team space"],
+    "label": "Shared space"
+  },
+  "story": {
+    "group": "containers",
+    "order": 28
+  }
+}

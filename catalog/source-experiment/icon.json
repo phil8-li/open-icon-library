@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["SourceExperimentIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Source experiment",
+    "category": "tools",
+    "actions": ["test", "evaluate", "run trial", "compare variants"],
+    "objects": ["flask", "lab", "ab test", "trial", "benchmark", "evaluation", "science"],
+    "states": ["experimental"],
+    "intents": ["view experiment results", "run evaluation trial"],
+    "label": "Experiment",
+    "avoid": [
+      { "when": "show general beta or lab tools", "use": "flask-conical" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 31
+  }
+}

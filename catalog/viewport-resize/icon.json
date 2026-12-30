@@ -1,0 +1,17 @@
+{
+  "set": "foundation",
+  "aliases": ["ViewportResizeIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Viewport resize",
+    "category": "foundation",
+    "actions": ["stretch", "scale", "adapt", "test responsive", "widen"],
+    "objects": ["responsive", "breakpoint", "width", "screen", "window", "frame", "container"],
+    "intents": ["test responsive breakpoints", "resize viewport width"],
+    "label": "Resize viewport"
+  },
+  "story": {
+    "group": "containers",
+    "order": 26
+  }
+}

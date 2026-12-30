@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["MapIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Map",
+    "category": "navigation",
+    "actions": ["navigate", "locate", "plan trip", "browse area"],
+    "objects": ["geography", "atlas", "directions", "travel", "region", "area", "street", "terrain", "folded map", "roadmap", "chart", "blueprint", "floorplan"],
+    "intents": ["open map view", "get directions", "explore nearby places"],
+    "label": "Map",
+    "avoid": [
+      { "when": "pinpoint one specific address or place", "use": "map-pin" },
+      { "when": "change language or global web settings", "use": "globe" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 16
+  }
+}

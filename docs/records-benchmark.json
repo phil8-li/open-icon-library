@@ -1,0 +1,260 @@
+{
+  "checks": [
+    "all generators --check",
+    "consistency",
+    "search (real)",
+    "search (scaled)"
+  ],
+  "icons": 1750,
+  "records": {
+    "real": 175,
+    "copies": 10,
+    "distinctDrawings": 171
+  },
+  "handEditedFiles": 0,
+  "changedInputs": [],
+  "command": "node tools/bench-records.mjs",
+  "commit": "4ffce20175696b41a5dcd4313ebf811905991ecf",
+  "uncommittedChanges": true,
+  "machine": {
+    "cpu": "Apple M5 Max",
+    "cores": 18,
+    "memoryGB": 48,
+    "platform": "darwin arm64",
+    "node": "v26.8.2",
+    "loadAverage": [
+      9.9,
+      26.2,
+      58.8
+    ]
+  },
+  "runs": 20,
+  "limitMs": 10000,
+  "totalMs": {
+    "median": 3681.6,
+    "p95": 5194.8,
+    "min": 2675.5,
+    "max": 9742.3
+  },
+  "stepsMs": {
+    "scripts/sync-assets.mjs": {
+      "median": 1940.8,
+      "p95": 2995.3,
+      "min": 1422.9,
+      "max": 7790.8
+    },
+    "scripts/build-inventory.mjs": {
+      "median": 1094.4,
+      "p95": 1654,
+      "min": 769.1,
+      "max": 1849.5
+    },
+    "scripts/build-history.mjs": {
+      "median": 110,
+      "p95": 138.9,
+      "min": 83.8,
+      "max": 146.5
+    },
+    "tools/aeo-gen.mjs": {
+      "median": 452.9,
+      "p95": 558.5,
+      "min": 345.5,
+      "max": 564.5
+    }
+  },
+  "outputs": {
+    "tools/entity.json": 1750,
+    "index.html": 1750,
+    "svg/": 1750,
+    "icons.json": 1750,
+    "semantics.json": 1750,
+    "sprite.svg": 1750,
+    "icons/": 1750,
+    "inventory.json": 1750,
+    "site/engine/stories/": 1750,
+    "site/catalog-meta.mjs": 1750
+  },
+  "samplesMs": [
+    {
+      "total": 2675.5,
+      "steps": [
+        1422.9,
+        822.4,
+        84.7,
+        345.5
+      ]
+    },
+    {
+      "total": 2756.8,
+      "steps": [
+        1547.9,
+        769.1,
+        87.7,
+        352.1
+      ]
+    },
+    {
+      "total": 3080.1,
+      "steps": [
+        1735.5,
+        897.7,
+        88.8,
+        358.2
+      ]
+    },
+    {
+      "total": 3002.2,
+      "steps": [
+        1488,
+        1009.4,
+        109.9,
+        394.9
+      ]
+    },
+    {
+      "total": 2825.2,
+      "steps": [
+        1522.9,
+        866.3,
+        84.5,
+        351.6
+      ]
+    },
+    {
+      "total": 3015.2,
+      "steps": [
+        1679,
+        902.5,
+        83.8,
+        349.9
+      ]
+    },
+    {
+      "total": 2721.8,
+      "steps": [
+        1507.1,
+        772.9,
+        89.6,
+        352.1
+      ]
+    },
+    {
+      "total": 2815.5,
+      "steps": [
+        1513.9,
+        853.1,
+        86.4,
+        362.1
+      ]
+    },
+    {
+      "total": 3640.8,
+      "steps": [
+        1797.2,
+        1251.5,
+        110.9,
+        481.2
+      ]
+    },
+    {
+      "total": 3722.3,
+      "steps": [
+        2194.3,
+        1077.4,
+        89.6,
+        361.1
+      ]
+    },
+    {
+      "total": 5027,
+      "steps": [
+        2995.3,
+        1349.7,
+        129,
+        553.1
+      ]
+    },
+    {
+      "total": 9742.3,
+      "steps": [
+        7790.8,
+        1295,
+        117.8,
+        538.7
+      ]
+    },
+    {
+      "total": 4876.4,
+      "steps": [
+        2826,
+        1468.5,
+        110.5,
+        471.4
+      ]
+    },
+    {
+      "total": 3748.8,
+      "steps": [
+        2084.4,
+        1111.4,
+        118.7,
+        434.3
+      ]
+    },
+    {
+      "total": 3331.9,
+      "steps": [
+        1758.8,
+        1014.4,
+        87,
+        471.7
+      ]
+    },
+    {
+      "total": 4779.3,
+      "steps": [
+        2649.7,
+        1432.2,
+        138.9,
+        558.5
+      ]
+    },
+    {
+      "total": 4303.6,
+      "steps": [
+        2396.1,
+        1273.8,
+        110.1,
+        523.7
+      ]
+    },
+    {
+      "total": 4179.1,
+      "steps": [
+        2256.4,
+        1240.4,
+        128,
+        554.3
+      ]
+    },
+    {
+      "total": 5194.8,
+      "steps": [
+        2634.2,
+        1849.5,
+        146.5,
+        564.5
+      ]
+    },
+    {
+      "total": 4644,
+      "steps": [
+        2316.2,
+        1654,
+        131.8,
+        542
+      ]
+    }
+  ],
+  "passed": true
+}

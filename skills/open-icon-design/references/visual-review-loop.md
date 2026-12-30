@@ -106,12 +106,12 @@ Record the verdicts in `$REV/$BATCH-critique.md`.
 
 ## 5. Fix
 
-Edit the target file (`svg/<name>.svg` or `site/directions/<family>/<concept>.svg`)
+Edit the target file (`catalog/<name>/icon.svg` or `site/directions/<family>/<concept>.svg`)
 following [craft foundations](craft-foundations.md) and the direction skill.
 For library glyphs, regenerate the derived assets and test:
 
 ```sh
-node scripts/sync-assets.mjs                       # catalog, sprite, React geometry
+node scripts/sync-assets.mjs                       # svg/, catalog, sprite, React geometry
 node scripts/sync-assets.mjs --authored heart      # only when a Lucide glyph was redrawn from scratch
 npm test
 ```
@@ -143,4 +143,4 @@ anatomy changes: bell 2 paths → 2 paths, order kept
 ```
 
 Flag anatomy changes (element order or count) to the animation owner, because
-stories in `site/engine/stories/` rig child elements.
+stories (`catalog/<name>/story.mjs`) rig child elements.

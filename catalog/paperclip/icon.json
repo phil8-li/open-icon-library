@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["Paperclip"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "paperclip",
+    "version": "1.22.0",
+    "sha256": "c9d0a2531acdada6000a268eead1e67757d23179bf08684824b9cf1c27f4062d"
+  },
+  "meaning": {
+    "title": "Attachment",
+    "category": "files",
+    "actions": ["attach", "append", "include", "add file", "clip"],
+    "objects": ["attachment", "clip", "file", "document", "enclosure", "paper clip", "binder clip", "fastener"],
+    "intents": ["attach a file", "add attachment to message", "include document"],
+    "label": "Attach file",
+    "avoid": [
+      { "when": "upload files to cloud backup", "use": "upload-cloud" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 17
+  }
+}

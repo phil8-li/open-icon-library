@@ -1,0 +1,22 @@
+{
+  "set": "product",
+  "aliases": ["PinFilledIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Pinned",
+    "category": "actions",
+    "actions": ["unpin", "keep pinned"],
+    "objects": ["pushpin", "thumbtack", "sticky"],
+    "states": ["pinned", "active", "selected", "solid"],
+    "intents": ["item is currently pinned", "pinned message indicator"],
+    "label": "Pinned",
+    "variants": {
+      "outline": "pin",
+      "off": "pin-off"
+    }
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 9
+  }
+}

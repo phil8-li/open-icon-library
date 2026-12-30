@@ -103,6 +103,7 @@ function animatePinPress(svg, ctx) {
 }
 
 export const STORIES = {
+  ...{
   // 10. blocks (odd '+' piece flicks 90° and knocks its three neighbor squares on damped springs, L-15)
   blocks: {
     rung: 1,
@@ -148,7 +149,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 16. bug (alternating diagonal tripod gait on sealed hip joints coupled with subtle forward scurry — L-25, L-52)
   bug: {
     rung: 1,
@@ -183,7 +186,9 @@ export const STORIES = {
       ctx.track(wrapPart(legBL, [7, 17]), { rotate: swing({ peak: 20, period: 240, decay: 0.48, cycles: 2.5, at: 65 }) }, 800);
     },
   },
+  },
 
+  ...{
   // 33. code-2 (angle brackets open outward immediately; slash straightens subtly in the opened space)
   "code-2": {
     rung: 1,
@@ -204,7 +209,9 @@ export const STORIES = {
       ctx.track(slash, { rotate: breathe(-8, { at: 35, out: 170, hold: 130, back: 250 }) }, 740);
     },
   },
+  },
 
+  ...{
   // 48. file-code-2 (file holds; < and > brackets open cleanly with apex breath)
   "file-code-2": {
     rung: 1,
@@ -218,7 +225,9 @@ export const STORIES = {
       animateFileCodeBrackets(svg, ctx);
     },
   },
+  },
 
+  ...{
   // 57. gauge (acceleration-driven tachometer sweep to redline, crisp brief hold, tightly damped detent return)
   gauge: {
     rung: 1,
@@ -241,7 +250,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 75. link-2 (two chain loops clasp inward onto the held coupling bar — true opposite of unplug!)
   "link-2": {
     rung: 1,
@@ -255,7 +266,9 @@ export const STORIES = {
       animateLinkCoupling(svg, ctx);
     },
   },
+  },
 
+  ...{
   // 92. overview-grid (4 tiles fan outward in reading order, share a unison open breath, and settle cleanly)
   "overview-grid": {
     rung: 1,
@@ -289,7 +302,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 104-106. Pin family (pin & pin-filled press left into the surface with a flat pin-shadow tick; pin-off pulls right!)
   pin: {
     rung: 2,
@@ -303,7 +318,9 @@ export const STORIES = {
       animatePinPress(svg, ctx);
     },
   },
+  },
 
+  ...{
   "pin-filled": {
     rung: 2,
     motionClass: "mechanical",
@@ -316,7 +333,9 @@ export const STORIES = {
       animatePinPress(svg, ctx);
     },
   },
+  },
 
+  ...{
   "pin-off": {
     rung: 1,
     motionClass: "mechanical",
@@ -332,7 +351,9 @@ export const STORIES = {
       ctx.track(pinBody, { x: lunge(1.4, { anticipate: 0, out: 180, hold: 150, ease: "inOut", spring: SPRINGS.home }) }, 740);
     },
   },
+  },
 
+  ...{
   // 110. power (center stem presses flush into the ring's mouth, triggering a coupled detent click on the housing)
   power: {
     rung: 1,
@@ -352,7 +373,9 @@ export const STORIES = {
       ctx.track(ringG, { y: lunge(0.85, { at: 95, anticipate: 0, out: 100, hold: 110, ease: "out", spring: SPRINGS.brisk }) }, 780);
     },
   },
+  },
 
+  ...{
   // 118. save (top metal shutter slides cleanly LEFT inside the disk casing—never poking the chamfer—and clicks shut)
   save: {
     rung: 1,
@@ -369,7 +392,9 @@ export const STORIES = {
       ctx.track(g, { x: lunge(-2.0, { anticipate: 0, out: 170, hold: 160, ease: "out", spring: SPRINGS.firm }) }, 760);
     },
   },
+  },
 
+  ...{
   // 125. sliders (staggered smooth glide with shared apex breath and pop-free dynamic track trimming)
   sliders: {
     rung: 1,
@@ -403,7 +428,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 126. sliders-horizontal (staggered smooth glide with shared apex breath and split-track masking)
   "sliders-horizontal": {
     rung: 1,
@@ -434,7 +461,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 139. target (4 crosshair ticks cinch inward and lock a crisp flat bullseye dot at dead center; holds while hovered)
   target: {
     rung: 2,
@@ -484,7 +513,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 145. type-scale (true baseline-pinned vertex morph at constant 2px stroke weight — zero scale(), zero hop!)
   "type-scale": {
     rung: 1,
@@ -537,7 +568,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 147. unplug (plug and socket pop apart along the 45° diagonal with crisp pure-flat spark-gap ticks; holds while hovered)
   unplug: {
     rung: 2,
@@ -608,7 +641,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 162. grip (6-dot drag handle pinches slightly inward to grip, lifts upward to reorder, and seats firmly back)
   grip: {
     rung: 1,
@@ -640,7 +675,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 167. source-diff (sibling of file-code-2 — direct local helper, zero circular import)
   "source-diff": {
     rung: 1,
@@ -654,7 +691,9 @@ export const STORIES = {
       animateFileCodeBrackets(svg, ctx);
     },
   },
+  },
 
+  ...{
   // 169. source-link (sibling of link-2 — direct local helper, zero circular import)
   "source-link": {
     rung: 1,
@@ -667,5 +706,6 @@ export const STORIES = {
     animate(svg, ctx) {
       animateLinkCoupling(svg, ctx);
     },
+  },
   },
 };

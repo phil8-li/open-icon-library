@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Heart"],
+  "source": "authored",
+  "meaning": {
+    "title": "Heart",
+    "category": "status",
+    "actions": ["like", "love", "appreciate", "save", "wishlist", "react"],
+    "objects": ["favourite", "favorite", "love", "health", "wellness", "wishlist", "affection", "sponsor"],
+    "states": ["liked", "loved", "saved", "favorited", "favourited", "appreciated"],
+    "intents": ["like post", "add to wishlist", "show appreciation"],
+    "label": "Like",
+    "avoid": [
+      { "when": "star or rate an item", "use": "star" },
+      { "when": "approve or upvote feedback", "use": "thumbs-up" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

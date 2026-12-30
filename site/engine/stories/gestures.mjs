@@ -22,6 +22,7 @@ import {
 } from "../story-builders.mjs";
 
 export const STORIES = {
+  ...{
   // 13. bot (antenna catches a ping -> eyes glance toward it with calm Ma hold + subtle smile response)
   bot: {
     rung: 1,
@@ -67,7 +68,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 46. eye (pure-flat anatomical curved eyelid blink with live SVG <mask> pupil occlusion)
   eye: {
     rung: 1,
@@ -93,11 +96,12 @@ export const STORIES = {
       ctx.morph({
         duration: 560,
         onUpdate(_u, ms) {
-          // Natural human blink: crisp 120ms close, brief 65ms closed beat (not a "hide" hold), smooth 290ms reopen
+          // A closed lid is 29% of the rest ink, so render-frames flags "glyph mostly vanishes". That is the blink; keep it.
+          // Natural human blink: crisp 160ms close, brief 45ms closed beat (not a "hide" hold), smooth 290ms reopen
           let close = 0;
-          if (ms < 120) close = EASES.inOut(ms / 120);
-          else if (ms < 185) close = 1;
-          else if (ms < 475) close = 1 - EASES.out((ms - 185) / 290);
+          if (ms < 160) close = EASES.inOut(ms / 160);
+          else if (ms < 205) close = 1;
+          else if (ms < 495) close = 1 - EASES.out((ms - 205) / 290);
 
           // Upper lid sweeps down 2:1 vs lower lid to meet on a natural curved closed-eyelid arc (y=14.4 apex)
           const uy1 = lerp(7.0, 13.4, close);
@@ -121,7 +125,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 52. flag (traveling cubic S-wave breeze rippling left-to-right on a rigid flagpole)
   flag: {
     rung: 1,
@@ -167,7 +173,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 63. hand (natural wrist-pivoted hello wave with organic turnaround dwells — L-42)
   hand: {
     rung: 1,
@@ -225,7 +233,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 64. heart (Instagram-voice like: outline → solid bloom from the heart's core, held while hovered)
   heart: solidFillStory({
     motionClass: "gestures",
@@ -239,7 +249,9 @@ export const STORIES = {
     arrive: 300,
     spring: MOTION.paper,
   }),
+  },
 
+  ...{
   // 91. music-2 (beamed eighth notes play an articulated 1-2 syncopated beat, beam tilting live!)
   "music-2": {
     rung: 1,
@@ -276,7 +288,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 128. smile (pure-flat geometric wink morph + living asymmetric grin with calm Ma beat)
   smile: {
     rung: 1,
@@ -338,7 +352,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 141-142. thumbs-down & thumbs-up (crisp wrist pivots, mirror opposites, zero wind-up L-43, fast reset L-53)
   "thumbs-down": {
     rung: 1,
@@ -359,7 +375,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   "thumbs-up": {
     rung: 1,
     motionClass: "gestures",
@@ -379,7 +397,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 149. users (teammates gather together with live pure-flat <mask> shoulder occlusion)
   users: {
     rung: 1,
@@ -433,5 +453,6 @@ export const STORIES = {
         },
       });
     },
+  },
   },
 };

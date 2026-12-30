@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["UploadCloudIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Cloud upload",
+    "category": "actions",
+    "actions": ["backup", "sync", "deploy", "publish", "push", "transfer", "import", "send file"],
+    "objects": ["storage", "backup", "file", "server", "remote", "bucket"],
+    "states": ["uploaded", "synced", "backed up", "remote"],
+    "intents": ["upload files to cloud", "back up to cloud storage", "deploy files"],
+    "label": "Upload",
+    "avoid": [
+      { "when": "download a file to your device", "use": "mac-app-download" },
+      { "when": "attach a file to a message", "use": "paperclip" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 20
+  }
+}

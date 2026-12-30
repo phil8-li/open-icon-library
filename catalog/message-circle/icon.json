@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["MessageCircle"],
+  "source": "authored",
+  "meaning": {
+    "title": "Chat bubble",
+    "category": "communication",
+    "actions": ["chat", "comment", "discuss", "talk", "converse", "ask", "feedback"],
+    "objects": ["bubble", "speech", "chat", "comment", "conversation", "thread", "feedback", "support", "dm", "sms"],
+    "intents": ["start a chat", "leave a comment", "open conversation thread", "send feedback"],
+    "label": "Chat",
+    "avoid": [
+      { "when": "open email inbox", "use": "mail" },
+      { "when": "submit or send the typed message", "use": "paper-plane" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 14
+  }
+}

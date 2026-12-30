@@ -86,8 +86,19 @@ export function createTabs(tabs, first) {
 - `play()` gives `null` with reduced motion or a hidden tab. The selected icon is already there. A `stop()` also drops a story that
   is still loading, so a late file cannot start on a tab that is no longer selected.
 
+## Make a story readable at 16 px
+
+Use these as design targets. In the 175-story snapshot, 18 stories fall outside the timing ranges below and the longest takes 940 ms. The plane starts in motion. The bubbles, sparkle and window fills still fade in.
+
+- **Let the frame answer.** A check, plus or × that moves alone inside a ring or box is hard to see. Move the frame too, as one rigid part:
+  0.4 to 0.6 units on each axis, 20 to 60 ms later, the way the mark pushes. In 14 icons the largest change went from 4–13% of the ink to 33–42%.
+- **Draw added marks at the stroke of the icon** (2 units of 24), at full opacity. Let them grow. Do not fade them in or `scale()` them.
+- **Start and stop at speed 0.** Reach the pose at 100 ms or later. A line that moves more than its own width in 10 ms flashes.
+- **Keep a hover story at 600 to 850 ms,** or 300 to 460 ms when it holds an open state. For a shorter story, remove travel.
+
 The package has no stories of its own. The players and stories of the website (`site/engine/`, `playSlot`) are not in the package.
-[The animation skill](../skills/open-icon-animation/references/selection-motion.md) has four stories for this moment.
+[The animation skill](../skills/open-icon-animation/SKILL.md) has the full method, and
+[selection motion](../skills/open-icon-animation/references/selection-motion.md) has four stories for a selected tab.
 
 ## Who owns which node
 

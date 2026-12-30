@@ -1,0 +1,25 @@
+{
+  "set": "core",
+  "aliases": ["InvitePersonIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "user-round-plus",
+    "version": "1.22.0",
+    "sha256": "2407c51ad60dd89f1dbce9994e6128619b6d5ebddcd008f429ea0a1661861472"
+  },
+  "meaning": {
+    "title": "Invite person",
+    "category": "communication",
+    "actions": ["add member", "add user", "follow", "enroll", "onboard", "register", "sign up", "share access"],
+    "objects": ["user", "teammate", "collaborator", "contact", "friend", "member", "account"],
+    "intents": ["invite teammate", "add a new user", "add collaborator", "register new account"],
+    "label": "Invite person",
+    "avoid": [
+      { "when": "view the existing team or members list", "use": "users" },
+      { "when": "open a single user profile", "use": "contact-round" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

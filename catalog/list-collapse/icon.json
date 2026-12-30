@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ListCollapseIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Exit fullscreen",
+    "category": "actions",
+    "actions": ["minimise", "minimize", "shrink", "exit fullscreen", "exit full screen", "restore", "fold", "compact"],
+    "objects": ["corners", "inward arrows", "window", "fullscreen", "full screen"],
+    "states": ["minimized", "collapsed", "compact"],
+    "intents": ["exit fullscreen mode", "exit full screen", "collapse all items", "minimize view"],
+    "label": "Exit fullscreen",
+    "avoid": [
+      { "when": "enter fullscreen or expand view", "use": "chat-expand" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 12
+  }
+}

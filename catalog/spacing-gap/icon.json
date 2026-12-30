@@ -1,0 +1,17 @@
+{
+  "set": "foundation",
+  "aliases": ["SpacingGapIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Spacing gap",
+    "category": "foundation",
+    "actions": ["space", "measure", "pad", "separate"],
+    "objects": ["padding", "margin", "distance", "gutter", "height", "vertical", "rhythm", "token"],
+    "intents": ["adjust vertical spacing", "measure gap between elements"],
+    "label": "Spacing"
+  },
+  "story": {
+    "group": "containers",
+    "order": 24
+  }
+}

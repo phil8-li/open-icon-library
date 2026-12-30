@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ArchiveIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Archive",
+    "category": "files",
+    "actions": ["store", "stash", "shelve", "file away", "backup"],
+    "objects": ["box", "storage", "vault", "tray", "cabinet", "old items", "banker box", "file box", "carton"],
+    "states": ["archived", "stored", "hidden", "inactive", "shelved"],
+    "intents": ["move to archive", "hide without deleting", "save old messages"],
+    "label": "Archive",
+    "avoid": [
+      { "when": "permanently delete an item", "use": "trash-2" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 1
+  }
+}

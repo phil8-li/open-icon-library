@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["FolderPlusIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "New folder",
+    "category": "files",
+    "actions": ["create folder", "add directory", "make collection", "new group"],
+    "objects": ["directory", "collection", "project"],
+    "intents": ["create a new folder", "add a directory"],
+    "label": "New folder",
+    "avoid": [
+      { "when": "browse an existing folder", "use": "folder" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

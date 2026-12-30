@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["FileCode2Icon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Code file",
+    "category": "files",
+    "actions": ["inspect code", "open script", "compare source"],
+    "objects": ["script", "source", "program", "document", "brackets", "diff", "json", "html", "module"],
+    "intents": ["open source code file", "view script document", "inspect code file"],
+    "label": "Code file",
+    "avoid": [
+      { "when": "insert inline code or toggle developer mode", "use": "code-2" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 4
+  }
+}

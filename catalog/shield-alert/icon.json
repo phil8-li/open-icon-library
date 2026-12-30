@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["ShieldAlert"],
+  "source": "authored",
+  "meaning": {
+    "title": "Security alert",
+    "category": "status",
+    "actions": ["warn security", "flag threat", "protect"],
+    "objects": ["security", "vulnerability", "threat", "risk", "breach", "exclamation", "warning", "firewall", "safety"],
+    "states": ["vulnerable", "untrusted", "at risk", "compromised", "unsafe"],
+    "intents": ["security vulnerability warning", "untrusted connection alert", "risk detected"],
+    "label": "Security alert",
+    "avoid": [
+      { "when": "show a non-security caution warning", "use": "triangle-alert" },
+      { "when": "show verified security protection", "use": "shield-check" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 18
+  }
+}

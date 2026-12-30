@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["TaskInlineCheckIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bold check",
+    "category": "actions",
+    "actions": ["complete", "confirm", "finish", "tick off"],
+    "objects": ["checkmark", "tick", "done", "todo"],
+    "states": ["completed", "done", "checked"],
+    "intents": ["mark inline task complete", "bold completed checkmark"],
+    "label": "Completed",
+    "avoid": [
+      { "when": "use a standard lightweight checkmark", "use": "check" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 26
+  }
+}

@@ -1,3 +1,4 @@
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" }
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -7,7 +8,7 @@ import { fileURLToPath } from "node:url"
 import test from "node:test"
 import { measure } from "../scripts/audit-icons.mjs"
 import { RULES, checkOptics, describe, masterId, readMasters } from "../scripts/check-optics.mjs"
-import { GRID, SIZES, downsample, holes, inkStats, isLegible, legibility, rasterize } from "../scripts/raster.mjs"
+import { GRID, SIZES, downsample, holes, inkStats, isLegible, legibility, legibilityLimits, rasterize } from "../scripts/raster.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const masters = readMasters(ROOT)
@@ -34,11 +35,40 @@ test("every master passes every optics rule, or has a written exception", () => 
 test("all 16 px masters share one root, and each belongs to a primary", () => {
   const root = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
   const small = masters.filter((m) => m.compact)
-  assert.equal(small.length, 19)
+  assert.equal(small.filter(m => contract.ids.includes(m.name)).length, 22)
   for (const { name, svg } of small) {
     assert.ok(svg.startsWith(root), `${name}: root of the 16 px master`)
     assert.ok(masters.some((m) => m.name === name && !m.compact), `${name}: no primary drawing`)
   }
+})
+
+test("the 16 px masters of 0.3.0 clear the sizes that their primaries miss", async (t) => {
+  // Each row: what the gate says about the primary alone. Before 0.3.0 each of these needed a written exception.
+  for (const [name, misses] of [
+    ["source-app-artifact", ["closed@12", "closed@16"]],
+    ["users", ["merged@12"]],
+    ["wifi-off", ["merged@16"]],
+  ]) await t.test(name, () => {
+    const primary = { name, compact: false, svg: svgOf(name) }
+    const small = masters.find((m) => m.name === name && m.compact)
+    assert.ok(small, `svg/compact/${name}.svg is missing`)
+    const atSmall = ({ rule }) => /@(12|16)$/.test(rule)
+    assert.deepEqual(checkOptics({ masters: [primary] }).findings.filter(atSmall).map((f) => f.rule), misses, "the primary alone")
+    assert.deepEqual(checkOptics({ masters: [primary, small] }).findings.filter(atSmall), [], "with its 16 px master")
+    assert.deepEqual(exceptions.filter((row) => row.glyph === `${name}@16` || (row.glyph === name && atSmall(row))), [], "no written exception is left at 12 or 16 px")
+
+    // A pass by a hair is no reason for a second drawing, so the new one must keep a clear margin.
+    const bits = rasterize(small.svg)
+    for (const size of [12, 16]) {
+      const { light, join } = legibility(bits, size)
+      const limit = legibilityLimits(size)
+      assert.ok(light >= limit.light + 0.2, `${size} px: light ${light}, limit ${limit.light}`)
+      assert.ok(join <= limit.join - 0.1, `${size} px: join ${join}, limit ${limit.join}`)
+    }
+    // Stories find parts by position, on both drawings.
+    const tags = (svg) => [...inside(svg).matchAll(/<([a-z]+)/g)].map(([, tag]) => tag)
+    assert.deepEqual(tags(small.svg), tags(primary.svg), "the same elements in the same order")
+  })
 })
 
 // ---------------------------------------------------------------- rasteriser

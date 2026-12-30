@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["Sun"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "sun",
+    "version": "1.22.0",
+    "sha256": "f9f458f0643cc0ea8645d46886e6866b697e6e2d8a66109235e00fa948c90206"
+  },
+  "meaning": {
+    "title": "Sun",
+    "category": "tools",
+    "actions": ["switch to light mode", "brighten"],
+    "objects": ["light mode", "light theme", "day", "daytime", "brightness", "weather", "sunny", "warm", "solar", "sunshine", "sunlight", "daylight", "morning"],
+    "states": ["light", "bright", "day"],
+    "intents": ["enable light mode", "adjust screen brightness", "day theme"],
+    "label": "Light mode",
+    "avoid": [
+      { "when": "switch to dark mode", "use": "moon" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

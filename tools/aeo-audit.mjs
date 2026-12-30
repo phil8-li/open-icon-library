@@ -565,7 +565,7 @@ function auditHygieneAndFreshness() {
   const publishedRoots = [
     "index.html", "index.md", "setup.md", "llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml",
     "README.md", "DESIGN.md", "CONTRIBUTING.md", "package.json",
-    "compare", "site", "tools/entity.json", "tools/aeo-gen.mjs", "tools/aeo-audit.mjs",
+    "catalog", "compare", "site", "tools/entity.json", "tools/aeo-gen.mjs", "tools/aeo-audit.mjs",
   ]
   const TEXT_EXT = new Set([".html", ".css", ".js", ".mjs", ".json", ".md", ".txt", ".svg", ".xml", ".yml", ".yaml"])
   const hits = []

@@ -1,6 +1,7 @@
 # Open Icon Library
 
-175 monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, v0.3.0, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
+<!--fact:masterSvgs-->
+175<!--/fact--> monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, v0.3.0, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
 - **Browse the icons:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/)
 - **For coding agents:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) to install and check, [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) for the facts, [AGENTS.md](AGENTS.md) to change the library
@@ -14,6 +15,8 @@ It is for product interfaces: toolbars, menus, buttons, status rows. It has no b
 ```sh
 npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1
 ```
+
+This pin installs 0.2.0 with 19 small drawings. Chinese search, the new planes, <!--fact:compactMasters-->22<!--/fact--> compact drawings, sprite size selection and the import line below are in the unreleased 0.3.0 checkout.
 
 You need Node.js 22, 24 or 26 for the command, and React 18 or newer only for the React components.
 
@@ -29,6 +32,7 @@ npx --no open-icons find delete item --limit 3
 trash-2   0.67  Trash        delete, item
 file-x-2  0.40  Remove file  delete
 archive   0.39  Archive      delete, item
+import { Trash2 } from "@phil8-li/open-icon-library/react"
 ```
 
 The first column is the icon id. It gives you three addresses: `icons/trash-2`, `svg/trash-2.svg` and `#icon-trash-2`. The React name can differ from the id (`pin` is `PinIcon`), and `find --json` prints it as `react`. The list holds the nearest icons, also when none fits: [how to see that](docs/SEARCH.md#when-no-icon-fits). `--no` stops npx from downloading another package with the same command name.
@@ -65,7 +69,7 @@ Write `#icon-<id>` in your page:
 Then build a sprite with only the icons that your files name. Run this in a project that has the folders `src` and `public`:
 
 ```sh
-npx --no open-icons sprite --scan src --names search,menu,x --out public/icons.svg
+npx --no open-icons sprite --scan src --names search,menu,x,gauge --out public/icons.svg
 ```
 
 `--scan` finds each literal `#icon-<id>` in the files that you name, and in the pages, templates and scripts of a folder ([file types](docs/API.md#the-open-icons-command)). It prints one line about links, files over 2 MB and other files that it left out of a folder. It cannot read a name that your code builds at run time, so it prints a warning and you add that name with `--names`. Serve the file from the same origin, or paste it once into the page and write `href="#icon-search"`. The sprite itself takes no space.
@@ -95,7 +99,7 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
-**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. 19 dense icons have such a [16 px master](svg/compact/), and 8 of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id: `<Icon name="gauge-16" size={16} />`. Only these 19 have a `-16` symbol. For all other icons, use the id alone at every size.
+**At 16 px and below,** the React modules switch to a simpler drawing by themselves, and this component does not. <!--fact:compactMasters-->22<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->10<!--/fact--> of them are not readable at 16 px without it. Add `--compact` to the command that builds the sprite, and put `-16` after the id: `<Icon name="gauge-16" size={16} />`. Only these <!--fact:compactMasters-->22<!--/fact--> have a `-16` symbol. For all other icons, use the id alone at every size.
 
 ### Optional on-demand motion
 
@@ -129,18 +133,18 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 | --- | --- |
 | **id** | The name of an icon, for example `arrow-right`. It never changes. One id gives the module, the SVG file and the sprite symbol |
 | **master** | The hand-drawn SVG file on a grid of 24 units. Everything else is generated from it |
-| **16 px master** | A simpler drawing for 16 px and below. 19 dense icons have one. React switches by itself; a sprite needs `--compact` |
+| **16 px master** | A simpler drawing for 16 px and below. <!--fact:compactMasters-->22<!--/fact--> dense icons have one. React switches by itself; a sprite needs `--compact` |
 | **alias** | A second React name for the same component, such as `SearchIcon` for `Search` |
 | **meaning** | The words that search uses, in `semantics.json`: actions, objects, states, a suggested label, and "use that icon instead" hints |
-| **mirror rule** | 27 icons point in the reading direction. Only these flip in a right-to-left layout, and only when you ask |
+| **mirror rule** | <!--fact:rtlMirrored-->27<!--/fact--> icons point in the reading direction. Only these flip in a right-to-left layout, and only when you ask |
 | **story** | One short movement for one icon. It plays on a copy, never on your node |
 
 ## Limits
 
 - An icon is one colour, the colour of the text around it.
-- Search knows English words. With 0.3.0 it can also read [Chinese](docs/SEARCH.md#other-languages). The address above still installs 0.2.0. You can add your own words.
+- Search knows English words. With 0.3.0 it can also read [Chinese](docs/SEARCH.md#other-languages). You can add your own words.
 - A sprite in another file must come from the same origin.
-- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 574 files, 161.4 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 577 files, 161.9 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - Not tested: Safari, Firefox, phones, screen readers, webpack, Rollup and Windows. The [compatibility matrix](docs/COMPATIBILITY.md) says what was.
 
 ## Documents
@@ -157,5 +161,5 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 ## License
 
 - Original icons, code, skills and site: [MIT](LICENSE).
-- 29 icons come from Lucide, 7 of them from Feather before that: [LICENSE-lucide.txt](LICENSE-lucide.txt) (ISC and MIT).
+- <!--fact:lucideOnMain-->29<!--/fact--> icons come from Lucide, 7 of them from Feather before that: [LICENSE-lucide.txt](LICENSE-lucide.txt) (ISC and MIT).
 - The fonts of the site, in `site/fonts/`: SIL Open Font License 1.1.

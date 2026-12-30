@@ -1,3 +1,4 @@
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" }
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -144,8 +145,8 @@ test("stroke.mjs rejects non-decimal numeric literals such as 0x10, 0b10, 0o10",
   }
 })
 
-test("full 175-icon matrix: sizes 15/16/17/24, strings, absoluteStrokeWidth, compact, RTL, and a11y", () => {
-  assert.equal(icons.length, 175)
+test("full icon matrix: sizes 15/16/17/24, strings, absoluteStrokeWidth, compact, RTL, and a11y", () => {
+  assert.deepEqual(icons.map(i => i.name).filter(id => contract.ids.includes(id)), contract.ids)
   const sizes = [15, 16, 17, 24, "15", "16", "17", "24", "1em", "16px"]
   let rtlCount = 0
   let nonRtlCount = 0
@@ -204,8 +205,9 @@ test("full 175-icon matrix: sizes 15/16/17/24, strings, absoluteStrokeWidth, com
     }
   }
 
-  assert.equal(rtlCount, 27)
-  assert.equal(nonRtlCount, 148)
+  const added = icons.filter(i => !contract.ids.includes(i.name))
+  assert.equal(rtlCount, 27 + added.filter(i => i.rtl).length)
+  assert.equal(nonRtlCount, 148 + added.filter(i => !i.rtl).length)
 })
 
 test("site/catalog-meta.mjs scales stroke widths proportionally for non-24 viewBox icons", () => {

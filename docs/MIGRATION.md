@@ -1,8 +1,10 @@
 # Migration
 
+Text search appends an import for the top match. Use `--json` for machine-readable results.
+
 ## Upgrade from 0.2.0 to 0.3.0
 
-Your code compiles and runs without a change: every id, React name, alias and entry stays, and `./search`, `semantics.json` and `open-icons find` without `--lang` give the same results.
+Your code compiles and runs without a change: every id, React name, alias and entry stays, and `./search`, `semantics.json` and `open-icons find --json` without `--lang` give the same results.
 
 Two drawings changed (`paper-plane` and `paper-plane-filled`). `paper-plane-filled` is now a pure filled glyph (`fill="currentColor" stroke="none"`) with an open transparent crease, so passing `strokeWidth` or `--icon-stroke` no longer changes its weight unless you also override `stroke`. If you compare screenshots of either plane, update them.
 
@@ -53,14 +55,15 @@ In 0.1.0 a click that swaps an icon during its story can remove the whole React 
 
 ## Rollback inside this repository
 
-To take back one 16 px master, delete `svg/compact/<id>.svg`. If the release of `package.json#version` is closed in `history.json`, raise `version` first, because a closed release cannot change. Then run:
+To take back one 16 px master, delete `catalog/<id>/icon-16.svg`. If the release of `package.json#version` is closed in `history.json`, raise `version` first, because a closed release cannot change. Then run:
 
 ```sh
 node scripts/sync-assets.mjs
 node scripts/build-inventory.mjs
 node scripts/build-history.mjs
+node tools/aeo-gen.mjs
 ```
 
-The id stays, and the open release lists `<id>@16` under `removed`. Run `node scripts/check-optics.mjs`: the primary drawing must now pass at 12 and 16 px too, or it needs an exception.
+The id stays. A drawing present in the previous release appears under `removed` as `<id>@16`. A drawing introduced in the open release drops out of `added` instead. Run `node scripts/check-optics.mjs`: the primary drawing must now pass at 12 and 16 px too, or it needs an exception.
 
-To take back a whole change, revert its commit and run the same three commands and `node tools/aeo-gen.mjs`. Never edit a closed release in `history.json`.
+To take back a whole change, revert its commit and run the same four commands. Never edit a closed release in `history.json`.

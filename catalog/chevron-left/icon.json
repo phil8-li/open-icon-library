@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ChevronLeft", "ChevronLeftIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Chevron left",
+    "category": "navigation",
+    "actions": ["go back", "previous", "paginate back", "slide left"],
+    "objects": ["back", "angle", "carousel", "pager", "breadcrumb"],
+    "intents": ["previous page", "previous slide", "step back"],
+    "label": "Previous",
+    "avoid": [
+      { "when": "show a full back navigation arrow", "use": "arrow-left" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 6
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["LayersIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "copy",
+    "version": "1.22.0",
+    "sha256": "a4b43a0bb917773e0ecbcdeb4a464ad3c77428f872ef74752a3663c87166c372"
+  },
+  "meaning": {
+    "title": "Overlap layers",
+    "category": "layout",
+    "actions": ["overlap", "stack", "group", "arrange"],
+    "objects": ["sheets", "cards", "planes", "overlays", "surfaces"],
+    "intents": ["overlapping panels", "manage two layers"],
+    "label": "Layers",
+    "avoid": [
+      { "when": "manage a multi-layer stack or z-order", "use": "layers-3" },
+      { "when": "copy or duplicate text", "use": "copy" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 11
+  }
+}

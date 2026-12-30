@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Power"],
+  "source": "authored",
+  "meaning": {
+    "title": "Power",
+    "category": "actions",
+    "actions": ["shut down", "turn off", "turn on", "switch off", "logout", "log out", "sign out", "reboot", "restart"],
+    "objects": ["standby", "switch", "energy", "system", "button"],
+    "states": ["off", "on", "standby"],
+    "intents": ["shut down system", "turn off device", "log out of session"],
+    "label": "Power",
+    "avoid": [
+      { "when": "disconnect a plugin or cable", "use": "unplug" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 11
+  }
+}

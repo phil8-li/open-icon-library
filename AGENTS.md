@@ -4,15 +4,16 @@ A guide for a coding agent or a person who changes this repository. To only use 
 
 ## Purpose
 
-175 monochrome icons as SVG files, React components, sprites and search data. No runtime dependency; React 18 or newer is an optional peer. The app that uses them owns labels, controls, theme and product names.
+<!--fact:masterSvgs-->
+175<!--/fact--> monochrome icons as SVG files, React components, sprites and search data. No runtime dependency; React 18 or newer is an optional peer. The app that uses them owns labels, controls, theme and product names.
 
 ## Map
 
 | Path | What it is | Edit by hand |
 | --- | --- | --- |
-| `svg/`, `svg/compact/` | Masters, and masters for 16 px and below | yes |
-| `icons.json` | `name`, `set`, `aliases`, `source`, `rtl`, `upstream` | yes; `svg` and `compactSvg` are generated |
-| `semantics.json` | The words for search | yes |
+| `catalog/<id>/` | The one record of an icon: `icon.json`, `icon.svg`, `icon-16.svg` for 16 px and below, `story.mjs` ([how](CONTRIBUTING.md#change-or-add-an-icon)) | yes |
+| `catalog/_catalog.json`, `catalog/_stories/` | The categories, and the shared top of each story file | yes |
+| `svg/`, `icons.json`, `semantics.json`, `site/engine/stories/`, `CATEGORY_BY_NAME` in `site/catalog-meta.mjs` | From the records, by `scripts/sync-assets.mjs` | never |
 | `history.json` | Digest of each drawing in each release | no: `build-history.mjs` writes it, and it is never rebuilt from nothing. One exception: the `deprecated` map of the open release ([steps](CONTRIBUTING.md#retire-an-icon)) |
 | `coverage.json`, `excluded.json` | Which concept has which icon, and what is left out | yes; `source` in `coverage.json` is generated |
 | `create-icon.mjs`, `stroke.mjs`, `sprite.mjs`, `search.mjs`, `search-packs.mjs`, `motion.mjs` with their `.d.mts` | The runtime | yes |
@@ -21,9 +22,9 @@ A guide for a coding agent or a person who changes this repository. To only use 
 | `icons/`, `react.mjs`, `react.d.mts`, `sprite.svg` | From `scripts/sync-assets.mjs` | never |
 | `inventory.json` | From `scripts/build-inventory.mjs` | never |
 | `scripts/optics-exceptions.json` | Written exceptions from the drawing rules | yes, with a reason |
-| `tools/entity.json` | Facts and counts for the site | yes |
+| `tools/entity.json` | Site facts. Catalog counts, compact names and fields listed in `tools/catalog-text.json` come from `tools/aeo-gen.mjs` | other facts only |
 | `index.md`, `setup.md`, `llms.txt`, `compare/`, `robots.txt`, `sitemap.xml`, marked blocks and the install pin in `index.html` | From `tools/aeo-gen.mjs` | never |
-| `site/`, `skills/`, `docs/`, `test/`, `scripts/`, `tools/` | Not in the package archive | yes |
+| `catalog/`, `site/`, `skills/`, `docs/`, `test/`, `scripts/`, `tools/` | Not in the package archive | yes, except the files named above |
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how data flows between them and why the rules below exist.
 
@@ -35,7 +36,7 @@ A guide for a coding agent or a person who changes this repository. To only use 
 - **I4** Every id, React name, sprite id, `svg/` path, entry and JSON field of 0.1.0 stays. A second React name is the same object as the first.
 - **I5** Every master passes `check-optics.mjs`, or has one written exception for that one measured value.
 - **I6** Generated files depend on source files only: not on git, and not on their own last version.
-- **I7** Each rule has one owner: `spriteSymbol` in `sprite.mjs`, `drawingDigest` in `build-history.mjs`, `rasterize` in `raster.mjs`. Import it; do not copy it.
+- **I7** Each rule has one owner: the record format in `build-from-records.mjs`, `spriteSymbol` in `sprite.mjs`, `drawingDigest` in `build-history.mjs`, `rasterize` in `raster.mjs`. Import it; do not copy it.
 
 ## Must not change
 
@@ -95,8 +96,9 @@ Follow the seven steps in [docs/HANDOFF.md](docs/HANDOFF.md#release). Do not pus
 ## Known traps
 
 - **`HISTORY_CLOSED` after a small edit of a drawing.** 0.2.0 is closed. Raise `version`; do not edit the record.
+- **An edit in `svg/`, `icons.json`, `semantics.json` or `site/engine/stories/`.** They are output. `sync-assets.mjs` stops at a drawing that you edited there, but it replaces the other files. Edit `catalog/<id>/`.
 - **Element order in a drawing.** Stories find parts by position. A reordered SVG passes most checks and moves the wrong part.
-- **One number in several files.** The archive size and the test count stand in `tools/entity.json`, `index.html`, `README.md` and `DESIGN.md`. A test compares the first two; look at the others yourself. The README is inside the archive, so an edit of it can change the size.
+- **One number in several files.** The site generator updates icon counts and compact names. Check archive measurements separately in `tools/entity.json` and the archive size in `README.md`. The README is inside the archive, so an edit of it can change the size.
 - **The packed size depends on the npm version.** The published number is from npm 11 with Node.js 24.
 - **A static import in `bin/find.mjs`.** The packs load only with `--lang`. Keep the literal `import()` there: a test runs the command without them.
 - **`--check` says "old" in `aeo-gen`** after an edit of `index.html`: the generator owns blocks in that file.

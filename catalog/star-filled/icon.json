@@ -1,0 +1,21 @@
+{
+  "set": "product",
+  "aliases": ["StarFilledIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Starred",
+    "category": "status",
+    "actions": ["unstar", "remove favorite"],
+    "objects": ["rating", "favourite", "favorite", "highlight"],
+    "states": ["starred", "favorited", "favourited", "selected", "featured", "solid"],
+    "intents": ["item is starred", "active favorite rating"],
+    "label": "Favorited",
+    "variants": {
+      "outline": "star"
+    }
+  },
+  "story": {
+    "group": "signals",
+    "order": 32
+  }
+}

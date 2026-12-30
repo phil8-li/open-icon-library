@@ -1,0 +1,23 @@
+{
+  "set": "lucide",
+  "aliases": ["SquarePlusIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "square-plus",
+    "version": "1.22.0"
+  },
+  "meaning": {
+    "title": "Create new",
+    "category": "actions",
+    "actions": ["create", "add", "new", "insert", "append"],
+    "objects": ["button", "card", "item", "entry", "post", "widget"],
+    "intents": ["create new item", "add a new entry", "new post button"],
+    "label": "Create new",
+    "avoid": [
+      { "when": "use a lightweight inline plus sign", "use": "plus" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

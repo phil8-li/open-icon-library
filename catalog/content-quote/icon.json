@@ -1,0 +1,18 @@
+{
+  "set": "foundation",
+  "aliases": ["ContentQuoteIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Blockquote",
+    "category": "foundation",
+    "actions": ["cite", "excerpt", "reply with quote"],
+    "objects": ["blockquote", "citation", "callout", "pullquote", "excerpt", "reference", "markdown"],
+    "intents": ["insert a blockquote", "cite a passage", "format quotation"],
+    "label": "Quote"
+  },
+  "story": {
+    "group": "drawing",
+    "order": 7
+  }
+}

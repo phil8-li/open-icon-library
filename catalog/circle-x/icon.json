@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["CircleX"],
+  "source": "authored",
+  "meaning": {
+    "title": "X circle",
+    "category": "status",
+    "actions": ["clear", "cancel", "reject", "fail", "clear input", "dismiss", "deny"],
+    "objects": ["cross", "error", "failure", "close"],
+    "states": ["failed", "error", "rejected", "invalid", "wrong", "incorrect", "denied", "cancelled", "canceled", "declined", "blocked", "expired", "broken", "unsent"],
+    "intents": ["clear search field", "show failed state", "reject request", "something went wrong"],
+    "label": "Clear",
+    "avoid": [
+      { "when": "close a dialog or window", "use": "x" },
+      { "when": "block or set do not disturb", "use": "minus-circle" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 5
+  }
+}

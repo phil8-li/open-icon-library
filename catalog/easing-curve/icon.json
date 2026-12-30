@@ -1,0 +1,17 @@
+{
+  "set": "foundation",
+  "aliases": ["EasingCurveIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Easing curve",
+    "category": "foundation",
+    "actions": ["animate", "ease", "interpolate", "smooth"],
+    "objects": ["bezier", "motion", "transition", "timing", "spring", "keyframe", "animation", "spline"],
+    "intents": ["edit animation timing curve", "configure motion easing"],
+    "label": "Easing curve"
+  },
+  "story": {
+    "group": "drawing",
+    "order": 8
+  }
+}

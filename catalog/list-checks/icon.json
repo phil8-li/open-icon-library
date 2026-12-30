@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ListChecks", "ListChecksIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Checklist",
+    "category": "actions",
+    "actions": ["track tasks", "check off", "complete items", "review todo"],
+    "objects": ["tasks", "todo", "checklist", "items", "agenda", "plan", "requirements", "steps"],
+    "states": ["completed"],
+    "intents": ["view task list", "manage todo checklist", "track action items"],
+    "label": "Checklist",
+    "avoid": [
+      { "when": "show a single confirmation checkmark", "use": "check" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 14
+  }
+}

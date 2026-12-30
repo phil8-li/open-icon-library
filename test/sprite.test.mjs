@@ -530,3 +530,52 @@ test("open-icons sprite handles partial writes and filesystem faults without tem
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("size selects the disk drawing at 12, 16, 20 and 24 for every icon", () => {
+  const wrong = []
+  for (const { name } of icons) for (const size of [12, 16, 20, 24]) {
+    const small = size <= 16 && existsSync(join(ROOT, "svg/compact", name + ".svg"))
+    const svg = readFileSync(join(ROOT, small ? "svg/compact" : "svg", name + ".svg"), "utf8")
+    const expected = spriteSymbol("icon-" + name + (small ? "-16" : ""), svg)
+    if (createSprite(icons, [name], { size }) !== SPRITE_ROOT + "\n  " + expected + "\n</svg>\n") wrong.push([name, size])
+  }
+  assert.deepEqual(wrong, [], wrong.length + " incorrect drawings")
+  for (const size of [0, -1, false, "16px", "0x10", ""]) assert.equal(createSprite(icons, ["gauge"], { size }), createSprite(icons, ["gauge"]))
+  assert.equal(createSprite(icons, ["gauge"], { size: "16" }), createSprite(icons, ["gauge"], { size: 16 }))
+})
+
+test("spriteHref accepts predicates and symbol lookups only", async () => {
+  const { spriteHref } = await import("../sprite.mjs")
+  const accepted = []
+  for (const size of [12, 16, 20, 24]) {
+    for (const localName of ["div", "input", "path", "g", "svg", "text", "button", "img", "rect", "use"]) {
+      try { accepted.push(spriteHref("absent", size, () => ({ localName }))) }
+      catch (error) { assert.equal(error.code, "SPRITE_UNKNOWN_ICON") }
+    }
+    for (const value of [true, { localName: "symbol", parentNode: { localName: "svg" } }]) {
+      assert.equal(spriteHref("search", size, id => id === "icon-search" && value), "#icon-search")
+    }
+  }
+  assert.deepEqual(accepted, [])
+})
+
+test("a suffix alone never identifies a compact drawing", async () => {
+  const { spriteHref } = await import("../sprite.mjs")
+  const errors = []
+  for (const { name, svg } of icons.filter(icon => !icon.compactSvg).slice(0, 12)) {
+    const custom = [{ name, svg }, { name: name + "-16", svg }]
+    const ids = new Set([...createSprite(custom, custom.map(icon => icon.name)).matchAll(/id="([^"]+)"/g)].map(m => m[1]))
+    const lookup = id => ids.has(id)
+    for (const size of [12, 16, 20, 24]) for (const icon of custom) {
+      if (spriteHref(icon.name, size, lookup) !== "#icon-" + icon.name) errors.push(icon.name)
+    }
+    const withSmall = { name, svg, compactSvg: svg }
+    for (const size of [12, 16, 20, 24]) {
+      assert.equal(spriteHref(name, size, lookup, Boolean(withSmall.compactSvg)), "#icon-" + name + (size <= 16 ? "-16" : ""))
+    }
+    ids.delete("icon-" + name)
+    try { errors.push(spriteHref(name, 12, lookup)) }
+    catch (error) { assert.equal(error.code, "SPRITE_UNKNOWN_ICON") }
+  }
+  assert.deepEqual(errors, [])
+})
