@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["Info", "InfoIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "info",
+    "version": "1.22.0",
+    "sha256": "e191f9488e815a8be1a11ecc1da402d0d99da3abe65442ab4a5ae79c324fa35a"
+  },
+  "meaning": {
+    "title": "Info",
+    "category": "status",
+    "actions": ["explain", "inspect", "learn more", "show details"],
+    "objects": ["information", "details", "about", "tooltip", "hint", "metadata", "summary", "properties"],
+    "intents": ["show more information", "open details tooltip", "about this item"],
+    "label": "Information",
+    "avoid": [
+      { "when": "get help or contact customer support", "use": "circle-help" },
+      { "when": "alert the user about an error", "use": "circle-alert" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 12
+  }
+}

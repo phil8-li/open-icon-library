@@ -2,7 +2,16 @@
 
 What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists each drawing that a release added or changed. For the steps of an upgrade, read [docs/MIGRATION.md](docs/MIGRATION.md).
 
-## [0.3.0] - not released
+## [0.3.0] - Unreleased
+
+### Fixed
+
+- Release dates and versions no longer change the migration baseline. The search guide documents the final React import.
+- The React sprite example compiles without JSON imports and uses explicit compact names. Ink checks count partial keyframe ranges. Repeated contribution examples have distinct search terms.
+- Ink checks include single-keyframe fades for every trigger and reduced motion. Scaled builds run all search checks, including per-icon budgets. Build times identify the measured machine.
+- Generated descriptions, FAQ answers and search scores follow their keys. Rollback refreshes site counts and explains both history outcomes.
+- Story generation handles comments and trailing commas and checks playback. Catalog counts update only in marked text and generated fields. Text search prints the first React import.
+- Record validation rejects invalid categories, blank masters and extra stories. Generated counts and motion guidance reflect the catalog.
 
 ### Added
 
@@ -11,6 +20,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 - **Navigation selection motion demo and skill v2.** Added an isolated 380 ms selection-motion fixture (`site/nav-selection-demo.html`, `site/nav-selection-stories.mjs`, `site/nav-selection-demo.mjs`) using the public `./motion` runtime for Home, Chats, Notifications, and Search, plus a trigger-first selection workflow in `skills/open-icon-animation/` (`references/selection-motion.md`) and held-story arrival measurement in `scripts/render-frames.mjs`.
 - **Three more drawings for 16 px and below (`users`, `wifi-off`, `source-app-artifact`).** Compact 16 px masters grow from 19 to 22 (written optics exceptions drop from 21 to 17) while 24 px masters stay unchanged.
 - Two error codes: `ICON_PACK_VERSION` and `ICON_PACK_INVALID`.
+- For maintainers: **one icon, one record.** `catalog/<id>/` holds the names, the drawings, the search words and the story of an icon, and `sync-assets.mjs` writes `svg/`, `icons.json`, `semantics.json`, the stories and the rest from it. No published file changed by a byte. `tools/bench-records.mjs` times a build of 1,750 icons.
 
 ### Changed
 
@@ -18,9 +28,9 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 - **34 site hover stories refined for 16 px craft and smooth onset.** Coupled inner marks to rigid frame responses across framed icons, brought every added stroke in the refined stories to the glyph's own 2u weight, eliminated the send-story flash via masked replacement, and tightened slow rotational/orbital stories inside the hover window (`durationMaxMs` 1060 → 940 ms). Measured on all 175 stories, review flags drop from 15 to 1 (`eye`, a closed lid), and the largest change in 10 ms from 57.0% to 28.8%.
 - **Tighter `skills/open-icon-animation/`.** `SKILL.md` drops from 2,030 to 1,679 words, keeps the five decisions, and adds four craft laws: couple the container, 2u ink parity, smooth onset and departure, hover clock. The references give the new measurements, name what still departs from the laws, and match the shipped stories. `skills/open-icon-design/` says when to draw a 16 px master and when to write an exception.
 - The site now shows the selected icon on its construction grid and at actual size, with controls to play its motion and copy SVG or a React import, and the social card (`site/assets/og.jpg`) now displays the 0.3.0 rounded paper plane.
-- The package grew from 141.4 kB to 161.6 kB packed (577 files). The engine (`./search-packs`, 5,485 B gzip, including multi-span compound bridging, single-character root fallback, and single-term Top-3 related backfill) and the hardened zh-CN pack (`./packs/zh-CN`, 9,119 B UTF-8 gzip / 9,876 B default ASCII gzip via Node default zlib, or 9,118 B / 9,848 B at `gzip -9`, including 505 Traditional-to-Simplified fold pairs, negative-state vocabulary, single-character roots, and IME homophones) are most of it. For that reason the archive limit moved from 145,000 B to 155,000 B for the initial pack draft and to 162,000 B for the hardened pack. An app that does not import the new entries gets no byte more.
+- The package grew from 141.4 kB to 161.9 kB packed (577 files). The engine (`./search-packs`, 5,485 B gzip, including multi-span compound bridging, single-character root fallback, and single-term Top-3 related backfill) and the hardened zh-CN pack (`./packs/zh-CN`, 9,119 B UTF-8 gzip / 9,876 B default ASCII gzip via Node default zlib, or 9,118 B / 9,848 B at `gzip -9`, including 505 Traditional-to-Simplified fold pairs, negative-state vocabulary, single-character roots, and IME homophones) are most of it. For that reason the archive limit moved from 145,000 B to 155,000 B for the initial pack draft and to 162,000 B for the hardened pack. The new compact drawings also increase some React bundles.
 
-`./search`, `semantics.json` and `open-icons find` without `--lang` give the same results as in 0.2.0. Two drawings changed (`paper-plane` and `paper-plane-filled`) and three 16 px masters were added (`source-app-artifact@16`, `users@16`, `wifi-off@16`), recorded in `history.json`.
+`./search`, `semantics.json` and `open-icons find --json` without `--lang` give the same results as in 0.2.0. Two drawings changed (`paper-plane` and `paper-plane-filled`) and three 16 px masters were added (`source-app-artifact@16`, `users@16`, `wifi-off@16`), recorded in `history.json`.
 
 ## [0.2.0] - 2026-12-24
 

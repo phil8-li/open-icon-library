@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["CircleCheck"],
+  "source": "authored",
+  "meaning": {
+    "title": "Check circle",
+    "category": "status",
+    "actions": ["verify", "confirm", "complete", "pass"],
+    "objects": ["success", "badge", "checkmark", "approval", "tick"],
+    "states": ["success", "verified", "completed", "passed", "approved", "ready", "ok", "finished", "resolved", "delivered", "valid", "synced"],
+    "intents": ["show success status", "task completed", "validation passed"],
+    "label": "Success",
+    "avoid": [
+      { "when": "indicate security protection or trusted shield", "use": "shield-check" },
+      { "when": "place a lightweight checkmark in a button", "use": "check" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 5
+  }
+}

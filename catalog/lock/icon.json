@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Lock"],
+  "source": "authored",
+  "meaning": {
+    "title": "Lock",
+    "category": "actions",
+    "actions": ["secure", "protect", "encrypt", "restrict", "freeze", "authenticate", "authorise", "authorize"],
+    "objects": ["padlock", "security", "password", "privacy", "permission", "access", "vault", "auth", "key", "secret", "credentials", "combination lock", "deadbolt", "latch", "safe"],
+    "states": ["locked", "private", "secure", "protected", "readonly", "restricted", "encrypted", "confidential", "secured", "closed", "sealed", "frozen"],
+    "intents": ["lock item", "private access only", "security and password settings", "keep secret"],
+    "label": "Locked",
+    "avoid": [
+      { "when": "show verified security compliance badge", "use": "shield-check" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 14
+  }
+}

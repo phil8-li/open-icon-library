@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["GitBranch"],
+  "source": "authored",
+  "meaning": {
+    "title": "Git branch",
+    "category": "layout",
+    "actions": ["checkout", "split history", "version", "diverge"],
+    "objects": ["version control", "repository", "tree", "commit", "revision", "source control", "workflow"],
+    "intents": ["switch git branch", "create a branch", "version control"],
+    "label": "Branch",
+    "avoid": [
+      { "when": "fork a repository into a copy", "use": "git-fork" },
+      { "when": "open or review a pull request", "use": "git-pull-request" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 11
+  }
+}

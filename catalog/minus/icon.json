@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Minus"],
+  "source": "authored",
+  "meaning": {
+    "title": "Minus",
+    "category": "actions",
+    "actions": ["subtract", "decrease", "reduce", "zoom out", "collapse", "minimise", "minimize", "decrement", "less"],
+    "objects": ["dash", "hyphen", "line", "negative"],
+    "intents": ["decrease value", "zoom out", "collapse section", "subtract one"],
+    "label": "Decrease",
+    "avoid": [
+      { "when": "add or increase", "use": "plus" },
+      { "when": "block, revoke or set do not disturb", "use": "minus-circle" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 15
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["ArrowLeft"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Arrow left",
+    "category": "navigation",
+    "actions": ["go back", "return", "step back", "navigate back"],
+    "objects": ["back", "previous", "west"],
+    "intents": ["return to previous page", "go to prior step"],
+    "label": "Back",
+    "avoid": [
+      { "when": "reply to a message or thread", "use": "corner-up-left" },
+      { "when": "undo the last edit", "use": "rotate-ccw" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 1
+  }
+}

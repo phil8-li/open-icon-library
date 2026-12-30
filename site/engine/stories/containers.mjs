@@ -187,6 +187,7 @@ function animateFolderOpen(svg, ctx) {
 }
 
 export const STORIES = {
+  ...{
   // 2. archive (lid + body + handle)
   archive: {
     rung: 1,
@@ -224,7 +225,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 11. book-open (pure-flat mask-occluded page flip across the spine, L-56, L-59, L-61)
   "book-open": {
     rung: 1,
@@ -236,7 +239,9 @@ export const STORIES = {
     duration: 820,
     animate: animateBookPageFlip,
   },
+  },
 
+  ...{
   // 12. bookmark (Instagram-voice save: outline → solid, ink drops in from the top edge, held while hovered)
   bookmark: solidFillStory({
     motionClass: "containers",
@@ -248,7 +253,9 @@ export const STORIES = {
     arrive: 300,
     spring: MOTION.paper,
   }),
+  },
 
+  ...{
   // 34. columns-2 (column divider slides cleanly to resize panes, welded to horizontal split)
   "columns-2": {
     rung: 1,
@@ -271,7 +278,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 38. copy (front duplicate sheet peels cleanly off the back original)
   copy: {
     rung: 1,
@@ -303,7 +312,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 42. disclosure-caret (8x8 viewBox triangle turns 90° clockwise around optical centroid and holds open)
   "disclosure-caret": {
     rung: 1,
@@ -318,7 +329,9 @@ export const STORIES = {
       ctx.track(whole, { rotate: go(90, { dur: 260, ease: "spring", spring: SPRINGS.firm }) }, 280);
     },
   },
+  },
 
+  ...{
   // 47. file (coupled dog-ear crease morph welded to top & right sheet edges)
   file: {
     rung: 1,
@@ -350,7 +363,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 54. folder (pure-flat mask-occluded front pocket opens and holds on hover — L-39, L-59)
   folder: {
     rung: 1,
@@ -362,7 +377,9 @@ export const STORIES = {
     duration: 340,
     animate: animateFolderOpen,
   },
+  },
 
+  ...{
   // 55. folder-open (the file inside lifts up out of the open pocket, in front of the back panel)
   "folder-open": {
     rung: 2,
@@ -418,7 +435,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 66. home (Instagram-voice active tab: outline → solid house rising from the floor, door stays an open counter)
   home: solidFillStory({
     motionClass: "containers",
@@ -431,7 +450,9 @@ export const STORIES = {
     arrive: 320,
     spring: MOTION.lid,
   }),
+  },
 
+  ...{
   // 71. layers (coupled 2-body diagonal separation along the mirrored z-stack axis)
   layers: {
     rung: 1,
@@ -464,7 +485,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 72. layers-3 (3 stacked isometric diamonds fan apart vertically with Ma beat and cascade back)
   "layers-3": {
     rung: 1,
@@ -489,7 +512,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 73. layout-template (sidebar divider glides right to adjust pane width, zero wind-up)
   "layout-template": {
     rung: 1,
@@ -519,7 +544,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 79. lock (shackle pops up & pivots clockwise +18° around right socket, right leg masked inside body!)
   lock: {
     rung: 1,
@@ -564,7 +591,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 81. mail (envelope V-flap hinges cleanly open upward as top rim hands off to open lip — holds on hover)
   mail: {
     rung: 1,
@@ -613,7 +642,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 82. map (exact-coordinate 3-panel paper accordion fold & unfold with Ma beat)
   map: {
     rung: 1,
@@ -653,7 +684,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 84. menu (3 bars open into a tiered navigation drawer hierarchy and hold open on hover)
   menu: {
     rung: 1,
@@ -684,7 +717,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 94. panel-left (previews its own open state: the left pane fills solid to the divider — holds on hover)
   "panel-left": {
     rung: 2,
@@ -722,7 +757,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 95. panel-left-open (filled left pane and divider tuck smoothly inward toward collapse — holds)
   "panel-left-open": {
     rung: 1,
@@ -749,7 +786,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 96. panel-right (mirror of panel-left)
   "panel-right": {
     rung: 2,
@@ -788,7 +827,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 97. panel-right-open (mirror of panel-left-open)
   "panel-right-open": {
     rung: 1,
@@ -816,7 +857,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 98. panel-top-open (chevron leads, divider pulls the header open — holds)
   "panel-top-open": {
     rung: 2,
@@ -848,7 +891,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 117. rows-3 (3 rows expand vertical spacing symmetrically around center with Ma beat)
   "rows-3": {
     rung: 1,
@@ -872,7 +917,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 131. spacing-gap (bars, arrowheads, AND center shaft expand seamlessly together!)
   "spacing-gap": {
     rung: 1,
@@ -901,7 +948,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 143. trash-2 (lid hinges open -24° on exact left bin rim [5, 6], holds while hovered)
   "trash-2": {
     rung: 1,
@@ -943,7 +992,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 150. viewport-resize (coupled 2-body: stretching double-arrow drives viewport frame wider!)
   "viewport-resize": {
     rung: 1,
@@ -978,7 +1029,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 153. workspace-folder (sibling of folder — pure-flat mask-occluded open pocket with exact 2px stroke)
   "workspace-folder": {
     rung: 1,
@@ -990,7 +1043,9 @@ export const STORIES = {
     duration: 340,
     animate: animateFolderOpen,
   },
+  },
 
+  ...{
   // 164. shared-space (vb 174 162 910 910: embracing brackets open cleanly around center dot [629, 624] and hold)
   "shared-space": {
     rung: 1,
@@ -1022,7 +1077,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 171. source-wiki (sibling of book-open, self-contained pure-flat mask-occluded page flip)
   "source-wiki": {
     rung: 1,
@@ -1034,7 +1091,9 @@ export const STORIES = {
     duration: 820,
     animate: animateBookPageFlip,
   },
+  },
 
+  ...{
   // 173. system-appearance (20x20 monitor: pure-flat high-contrast half-screen Light/Dark split sweeps in and holds)
   "system-appearance": {
     rung: 2,
@@ -1068,5 +1127,6 @@ export const STORIES = {
         },
       });
     },
+  },
   },
 };

@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["TargetIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "crosshair",
+    "version": "1.22.0",
+    "sha256": "9d6d7683cf7b41327ffa751d78ed04453fa0ff98bcbe8b86a9d6a2137c092f35"
+  },
+  "meaning": {
+    "title": "Target",
+    "category": "tools",
+    "actions": ["aim", "focus", "locate", "centre", "center", "track goal", "pinpoint"],
+    "objects": ["goal", "objective", "bullseye", "crosshair", "aim", "accuracy", "precision", "kpi", "okr", "gps"],
+    "intents": ["set a goal", "center on current location", "focus target"],
+    "label": "Target",
+    "avoid": [
+      { "when": "show a live status dot", "use": "circle-dot" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 15
+  }
+}

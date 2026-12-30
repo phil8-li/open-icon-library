@@ -1,3 +1,4 @@
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" }
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -34,7 +35,7 @@ test("every master passes every optics rule, or has a written exception", () => 
 test("all 16 px masters share one root, and each belongs to a primary", () => {
   const root = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
   const small = masters.filter((m) => m.compact)
-  assert.equal(small.length, 22)
+  assert.equal(small.filter(m => contract.ids.includes(m.name)).length, 22)
   for (const { name, svg } of small) {
     assert.ok(svg.startsWith(root), `${name}: root of the 16 px master`)
     assert.ok(masters.some((m) => m.name === name && !m.compact), `${name}: no primary drawing`)

@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Users", "UsersIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Users",
+    "category": "communication",
+    "actions": ["collaborate", "manage team", "share with group"],
+    "objects": ["team", "people", "group", "members", "community", "audience", "staff", "contacts", "accounts", "organization", "organisation", "crowd", "roster", "directory", "squad", "crew", "participants"],
+    "intents": ["manage team members", "view group permissions", "shared with people", "view group members", "list group members", "view participants"],
+    "label": "Team",
+    "avoid": [
+      { "when": "open a single user profile", "use": "contact-round" },
+      { "when": "invite or add a new person", "use": "invite-person" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

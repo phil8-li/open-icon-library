@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Single-source AEO & SEO generator for Open Icon Library (zero external deps).
+ * Single-source AEO & SEO generator for Open Icon Library.
  *
  * Reads tools/entity.json, icons.json, and index.html and generates:
  *   - index.html JSON-LD @graph between <!-- AEO:JSONLD:START --> and <!-- AEO:JSONLD:END -->
@@ -19,6 +19,9 @@
  *   node tools/aeo-gen.mjs --check  # exit 0 if all generated files are up to date, else 1
  */
 
+import ts from "typescript"
+import { rasterize, legibility, isLegible } from "../scripts/raster.mjs"
+import { ICON_STORIES } from "../site/engine/stories.mjs"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -287,10 +290,9 @@ function buildIndexMd(entity, icons, dateModified) {
     `- **Geometry:** ${c.viewBox24} of ${c.masterSvgs} glyphs on a \`0 0 24 24\` viewBox; ${c.stroked2u} of ${c.strokedGlyphs} stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.`,
     `- **Sets and provenance:** ${c.sets.core} core, ${c.sets.product} product, ${c.sets.lucide} lucide, ${c.sets.foundation} foundation (${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived, including ${c.featherDerived} Feather-derived).`,
     `- **SVG sprite & subset CLI:** ${c.spriteSymbols} \`<symbol id="icon-...">\` entries in \`sprite.svg\` (hidden root, 0 px layout shift), plus pure \`./sprite\` (\`createSprite\`) and \`open-icons sprite\` to emit only used symbols with optional \`--compact\` and \`--css-stroke\`.`,
-    `- **React entry point:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components and ${c.reactAliases} legacy alias re-exports) plus \`react.d.mts\` and ${c.masterSvgs} direct per-icon subpath modules (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG and sprite only.` : " All 175 names match across `svg/`, `sprite.svg`, and React."}`,
+    `- **React entry point:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components and ${c.reactAliases} legacy alias re-exports) plus \`react.d.mts\` and ${c.masterSvgs} direct per-icon subpath modules (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG and sprite only.` : " All " + c.masterSvgs + " names match across `svg/`, `sprite.svg`, and React."}`,
     `- **Tree-shaken bundle size:** Single \`SearchIcon\` minified ESM import is ${c.singleIconBytes} versus ${c.fullBundleBytes} for \`export *\` (${c.singleIconShare}, measured with esbuild 0.28.1, \`react\` external).`,
     `- **Package archive:** ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,
-    `- **Tests:** ${entity.testCount} tests across ${entity.testFileCount} files (\`npm test\`).`,
     "",
     "## Motion stories, directions, and agent skills (repository-only)",
     "",
@@ -334,7 +336,7 @@ function buildIndexMd(entity, icons, dateModified) {
     "npm run dev",
     "```",
     "",
-    "Local routes on `http://localhost:4190/`: `/` (landing page and 175-icon browser), `/site/animated.html` (Animated Lab), `/site/directions.html` (Direction Matrix), and `/compare/` (comparison and FAQ).",
+    "Local routes on `http://localhost:4190/`: `/` (landing page and " + c.masterSvgs + "-icon browser), `/site/animated.html` (Animated Lab), `/site/directions.html` (Direction Matrix), and `/compare/` (comparison and FAQ).",
     "",
     `## Complete ${icons.length}-icon catalog`,
     "",
@@ -346,7 +348,7 @@ function buildIndexMd(entity, icons, dateModified) {
     ]),
     ...(entity.svgOnlyNames.length > 0
       ? ["SVG- and sprite-only icons (no React export): " + entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ") + ".", ""]
-      : ["All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).", ""]),
+      : ["All " + c.masterSvgs + " glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).", ""]),
     "## Package exports",
     "",
     "| Subpath | Target | Purpose |",
@@ -463,7 +465,7 @@ function buildSetupMd(entity, dateModified) {
     "### Key package caveats",
     "",
     `- Dense glyphs with 16 px masters in \`svg/compact/\` (marked by \`compactSvg\` in \`icons.json\`) automatically swap in React when \`0 < size <= 16\`. For sprites, pass \`--compact\` to \`open-icons sprite\` to include \`#icon-<name>-16\` symbols.`,
-    `- ${c.reactExports} named React exports cover ${c.reactUniqueComponents} unique components plus ${c.reactAliases} legacy aliases${c.svgOnlyIcons > 0 ? `. The ${c.svgOnlyIcons} \`source-*\` icons (${entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ")}) are SVG and sprite only.` : " across all 175 names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`."}`,
+    `- ${c.reactExports} named React exports cover ${c.reactUniqueComponents} unique components plus ${c.reactAliases} legacy aliases${c.svgOnlyIcons > 0 ? `. The ${c.svgOnlyIcons} \`source-*\` icons (${entity.svgOnlyNames.map((n) => `\`${n}\``).join(", ")}) are SVG and sprite only.` : " across all " + c.masterSvgs + " names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`."}`,
     `- The animation engine (\`site/engine/\`), direction specimens (\`site/directions/\`), and agent skills (\`skills/\`) are not part of the package: no entry reaches them, and \`npm pack\` leaves them out. The pinned commit address downloads the whole repository, so their files do appear in \`node_modules\`.`,
     "- Keep decorative icons hidden from assistive technology (`aria-hidden=\"true\"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.",
     "",
@@ -489,8 +491,8 @@ function buildSetupMd(entity, dateModified) {
     "```",
     "",
     "Open:",
-    "- `http://localhost:4190/` (landing page and interactive 175-icon browser)",
-    "- `http://localhost:4190/site/animated.html` (Animated Lab, all 175 stories)",
+    "- `http://localhost:4190/` (landing page and interactive " + c.masterSvgs + "-icon browser)",
+    "- `http://localhost:4190/site/animated.html` (Animated Lab, all " + c.masterSvgs + " stories)",
     "- `http://localhost:4190/site/directions.html` (4-family Direction Matrix)",
     "- `http://localhost:4190/compare/` (comparison matrix and FAQ)",
     "",
@@ -500,10 +502,10 @@ function buildSetupMd(entity, dateModified) {
     "| --- | --- | --- |",
     ...entity.exports.map((e) => `| \`${entity.packageName}${e.subpath.slice(1)}\` | \`${e.target}\` | ${e.purpose} |`),
     "| `open-icons` | `bin/open-icons.mjs` | Package CLI (`open-icons find`, `open-icons sprite`). |",
-    "| `site/engine/` | Repository only | 175 spring-physics animation stories (excluded from tarball). |",
+    "| `site/engine/` | Repository only | " + c.masterSvgs + " spring-physics animation stories (excluded from tarball). |",
     "| `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |",
     `| \`skills/*/SKILL.md\` | Repository only | ${entity.counts.skills} MIT-licensed skills (${entity.counts.skillFiles} files) for drawing and animating glyphs. |`,
-    "| `scripts/sync-assets.mjs` | Repository only | Regenerates `icons.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, and `icons/*` from `svg/`. |",
+    "| `scripts/sync-assets.mjs` | Repository only | Regenerates `svg/`, `icons.json`, `semantics.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*` and the stories from the records in `catalog/`. |",
     "| `scripts/build-history.mjs` | Repository only | Updates and verifies per-release drawing digests in `history.json`. |",
     "| `scripts/audit-icons.mjs` | Repository only | Dependency-free SVG geometry and stroke auditor. |",
     "",
@@ -513,7 +515,7 @@ function buildSetupMd(entity, dateModified) {
     "- Do **not** substitute `npm install @phil8-li/open-icon-library` (returns 404 on the npm registry).",
     "- Do **not** guess missing React export names; check `node_modules/@phil8-li/open-icon-library/react.d.mts` or `icons.json`.",
     "- If `npm test` fails with `ERR_MODULE_NOT_FOUND` for `react` or `esbuild`, run `npm ci` first (both are in `devDependencies`).",
-    "- If `scripts/sync-assets.mjs --check` fails after editing `svg/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).",
+    "- If `scripts/sync-assets.mjs --check` fails after editing `catalog/`, run `node scripts/sync-assets.mjs` (or pass `--authored <name>` when replacing a Lucide-sourced glyph with an original drawing).",
     "- If `tools/aeo-gen.mjs --check` fails after editing `tools/entity.json`, `icons.json`, or `index.html`, run `node tools/aeo-gen.mjs`.",
     "",
     "## Related links",
@@ -549,7 +551,7 @@ function buildLlmsTxt(entity) {
     `- **Owner & repository:** [${entity.owner.name}](${entity.owner.url}) (${entity.owner.alternateName}, \`${entity.owner.handle}\`) — ${entity.codeRepository}`,
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npm; install via \`${entity.installCommand}\`).${pinNote(entity)}`,
     `- **Static assets:** ${c.masterSvgs} master SVGs + ${c.compactMasters} compact 16 px masters, ${c.spriteSymbols} sprite symbols (\`sprite.svg\` + \`./sprite\` / \`open-icons sprite\`), ${c.viewBox24}/${c.masterSvgs} on \`0 0 24 24\` viewBox, ${c.stroked2u}/${c.strokedGlyphs} stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.`,
-    `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " All 175 names match across SVG, sprite, and React."}`,
+    `- **React exports:** ${c.reactExports} named exports (${c.reactUniqueComponents} unique \`forwardRef\` components + ${c.reactAliases} legacy aliases) with \`react.d.mts\` plus ${c.masterSvgs} per-icon subpaths (\`./icons/*\`).${c.svgOnlyIcons > 0 ? ` ${c.svgOnlyIcons} \`source-*\` icons are SVG/sprite-only.` : " All " + c.masterSvgs + " names match across SVG, sprite, and React."}`,
     `- **Bundle & archive:** \`SearchIcon\` minified ESM = ${c.singleIconBytes} vs ${c.fullBundleBytes} full (${c.singleIconShare}, esbuild 0.28.1, \`react\` external). Packed tarball = ${c.tarballFiles} files (${c.tarballPacked} packed, ${c.tarballUnpacked} unpacked), 0 runtime dependencies, optional peer \`react >= 18\`.`,
     `- **Provenance (pinned \`${entity.pinnedShortSha}\`):** ${c.authoredOnMain} authored, ${c.lucideOnMain} Lucide-derived (${c.featherDerived} Feather-derived).`,
     `- **Repository-only extras:** ${c.animatedStories} spring-physics animated stories (\`site/engine/\`, ${c.engineLines} lines, excluded from tarball), ${c.directionSpecimens} original direction specimens across ${c.directionFamilies} inspired families (\`site/directions/\`, no brand affiliation), and ${c.skills} MIT agent skills (${c.skillFiles} files under \`skills/\`).`,
@@ -996,10 +998,78 @@ function buildSitemapXml(entity, lastmodDate) {
   ].join("\n")
 }
 
-function run() {
-  const entity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8"))
+// Update only catalog facts in the hand-written text. Keep unrelated numbers (versions, dates, sizes) intact.
+function catalogFacts(icons) {
+  const compact = icons.filter(icon => icon.compactSvg).map(icon => icon.name)
+  const exports = icons.flatMap(icon => icon.aliases).length
+  const n = icons.length
+  const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, "inventory.json"), "utf8"))
+  const { bySet, bySource, rtlMirroredCount } = inventory.summary
+  const viewBox24 = inventory.icons.filter(icon => icon.viewBox === "0 0 24 24").length
+  const strokedGlyphs = inventory.icons.filter(icon => icon.strokeWidth).length
+  const stroked2u = inventory.icons.filter(icon => icon.strokeWidth === 2).length
+  const stories = Object.values(ICON_STORIES)
+  const times = stories.map(story => story.duration).sort((a, b) => a - b)
+  const held = stories.filter(story => story.holds).length
+  const counts = {
+    masterSvgs: n, compactMasters: compact.length, totalSvgFiles: n + compact.length, spriteSymbols: n,
+    reactExports: exports, reactUniqueComponents: n, reactAliases: exports - n,
+    authoredOnMain: bySource.authored, lucideOnMain: bySource.lucide, rtlMirrored: rtlMirroredCount,
+    viewBox24, viewBoxNon24: n - viewBox24, strokedGlyphs, stroked2u, ...bySet,
+    animatedStories: stories.length, holdsOnHover: held, playsOnce: stories.length - held,
+    durationMinMs: times[0], durationMedianMs: times[Math.floor(times.length / 2)], durationMaxMs: times.at(-1),
+  }
+  for (const rung of [1, 2, 3]) counts["rung" + rung] = stories.filter(story => story.rung === rung).length
+  const needsCompact = new Map()
+  for (const { svg, compactSvg } of icons) {
+    if (compactSvg && !needsCompact.has(svg)) needsCompact.set(svg, !isLegible(legibility(rasterize(svg), 16), 16))
+  }
+  const unreadable = icons.filter(icon => icon.compactSvg && needsCompact.get(icon.svg)).length
+  const templates = JSON.parse(fs.readFileSync(path.join(HERE, "catalog-text.json"), "utf8"))
+  const facts = { ...counts, unreadable }
+  const render = template => template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    if (!Object.hasOwn(facts, key)) throw new Error(`Unknown catalog fact ${key}`)
+    return facts[key]
+  })
+  const prose = text => text.replace(/(<!--fact:(\w+)-->\n?)[\s\S]*?(<!--\/fact-->)/g,
+    (_, start, key, end) => start + render(templates.html[key] ?? `{{${key}}}`) + end)
+
+  // JSON has no comments. Only the listed fields are generated. Keep all other bytes intact.
+  const raw = fs.readFileSync(ENTITY_PATH, "utf8")
+  const tree = ts.parseJsonText("entity.json", raw)
+  const edits = []
+  const rowKeys = { exports: "subpath", faq: "id", formats: "surface", "comparison.rows": "label", whenItFits: "title", runtimes: "name" }
+  const property = (node, key) => node?.properties?.find(p => p.name.text === key)?.initializer
+  function replaceField(field, value) {
+    const [, group, key, leaf] = field.match(/^([^[]+)(?:\[([^\]]+)\](?:\.(\w+))?)?$/)
+    let node = group.split(".").reduce(property, tree.statements[0].expression)
+    if (key) {
+      const rows = node.elements.filter(row => group === "featureList"
+        ? row.text.includes(key)
+        : property(row, rowKeys[group])?.text === key)
+      if (rows.length !== 1) throw new Error(`Expected one catalog row for ${field}`)
+      node = leaf ? property(rows[0], leaf) : rows[0]
+    }
+    if (!node) throw new Error(`Missing catalog field ${field}`)
+    edits.push([node.getStart(tree), node.end, value])
+  }
+  for (const [field, template] of Object.entries(templates.entity)) replaceField(field, JSON.stringify(render(template)))
+  for (const [key, value] of Object.entries(counts)) {
+    replaceField(Object.hasOwn(bySet, key) ? "counts.sets." + key : "counts." + key, String(value))
+  }
+  replaceField("compactMasterNames", JSON.stringify(compact, null, 2).replaceAll("\n", "\n  "))
+  let entityText = raw
+  for (const [start, end, value] of edits.sort(([a], [b]) => b - a)) {
+    entityText = entityText.slice(0, start) + value + entityText.slice(end)
+  }
+  return { entityText, prose }
+}
+
+async function run() {
   const icons = JSON.parse(fs.readFileSync(ICONS_PATH, "utf8"))
-  const rawIndex = fs.readFileSync(INDEX_PATH, "utf8")
+  const { entityText, prose } = catalogFacts(icons)
+  const entity = JSON.parse(entityText)
+  const rawIndex = prose(fs.readFileSync(INDEX_PATH, "utf8"))
   const dateModified = entity.updatedDate
 
   let nextIndex = injectHomeJsonLd(rawIndex, entity, dateModified)
@@ -1010,6 +1080,7 @@ function run() {
   const setupMd = buildSetupMd(entity, dateModified)
   const compareMd = buildCompareMd(entity, dateModified)
   const outputs = [
+    [ENTITY_PATH, entityText],
     [INDEX_PATH, nextIndex],
     [path.join(ROOT, "index.md"), indexMd],
     [path.join(ROOT, "setup.md"), setupMd],
@@ -1020,6 +1091,40 @@ function run() {
     [path.join(ROOT, "robots.txt"), buildRobotsTxt(entity)],
     [path.join(ROOT, "sitemap.xml"), buildSitemapXml(entity, dateModified)],
   ]
+
+  // Rarity weights depend on the size of the whole catalog.
+  const guide = path.join(ROOT, "docs/SEARCH.md")
+  if (fs.existsSync(guide)) {
+    const { createIconSearch } = await import("../search.mjs")
+    const search = createIconSearch(JSON.parse(fs.readFileSync(path.join(ROOT, "semantics.json"), "utf8")))
+    const current = fs.readFileSync(guide, "utf8")
+    let next = current.replace(/(\bsearch\("([^"]+)"[^\n]*\)\s*\/\/ \[\{ id: "([^"]+)", score: )[\d.]+/g,
+      (example, prefix, query, id) => {
+        const [match] = search(query)
+        return match?.id === id ? prefix + match.score : example
+      }).replace(/^(\| `([^`]+)` \| `([^`]+)` \| )[\d.]+(?= \| (?:yes|no) \|)/gm,
+        (row, prefix, query, id) => {
+          const [match] = search(query)
+          return match?.id === id ? prefix + match.score.toFixed(2) : row
+        })
+    const fixture = name => path.join(ROOT, "test/fixtures/search", name)
+    if (fs.existsSync(fixture("absent.txt"))) {
+      const { evalWeak, parseLines, parseQueryTsv } = await import("../scripts/search-eval.mjs")
+      const rows = ["tuning.tsv", "blind.tsv"].flatMap(name => parseQueryTsv(fixture(name)))
+      const stats = evalWeak(search, parseLines(fixture("absent.txt")), rows)
+      next = next.replace(/Of \d+ things that the catalog lacks, .*? right first results\./,
+        `Of ${stats.absent} things that the catalog lacks, ${stats.empty} give no result, and ${stats.wrongWeak} of the other ${stats.wrong} give a weak one. So ${stats.wrong - stats.wrongWeak} wrong results look good. The rule also doubts ${stats.rightWeak} of ${stats.right} right first results.`)
+    }
+    if (current !== next) outputs.push([guide, next])
+  }
+
+  for (const name of ["README.md", "DESIGN.md", "AGENTS.md"]) {
+    const file = path.join(ROOT, name)
+    if (!fs.existsSync(file)) continue
+    const current = fs.readFileSync(file, "utf8")
+    const next = prose(current)
+    if (current !== next) outputs.push([file, next])
+  }
 
   if (CHECK_MODE) {
     const stale = []
@@ -1044,4 +1149,4 @@ function run() {
   }
 }
 
-run()
+await run()

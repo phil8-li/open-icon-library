@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["EyeIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Eye",
+    "category": "tools",
+    "actions": ["view", "preview", "show", "reveal", "watch", "inspect", "look", "see"],
+    "objects": ["visibility", "preview", "sight", "vision", "password", "views"],
+    "states": ["visible", "shown", "public", "watched", "revealed", "unhidden", "readable"],
+    "intents": ["show password", "preview document", "toggle visibility", "view details"],
+    "label": "Preview",
+    "avoid": [
+      { "when": "search or find content by query", "use": "search" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

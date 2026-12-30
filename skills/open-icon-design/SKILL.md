@@ -94,8 +94,8 @@ limits in craft foundations §1.
 
 ## 5. Ship
 
-- Edit `svg/<name>.svg`, then regenerate the catalog, sprite and React geometry
-  from it (`node scripts/sync-assets.mjs`; pass `--authored <name>` when
+- Edit `catalog/<name>/icon.svg`, then regenerate `svg/`, the catalog, sprite and
+  React geometry from it (`node scripts/sync-assets.mjs`; pass `--authored <name>` when
   you redraw a Lucide-inherited glyph so its provenance becomes ours).
 - A glyph that fails `closed` or `merged` at 12 or 16 px: fix it, draw a compact master or write an exception, as
   [craft foundations §12](references/craft-foundations.md#12-a-16-px-master-or-an-exception) decides.
@@ -103,7 +103,7 @@ limits in craft foundations §1.
 - In the commit message, name the glyphs, the audit flags you cleared, and
   the review-sheet paths.
 - If you changed a glyph's element order or count, tell whoever owns its
-  animation story (`site/engine/stories/`). Stories rig specific child elements.
+  animation story (`catalog/<name>/story.mjs`). Stories rig specific child elements.
 
 ## Pass/fail checklist (short form)
 

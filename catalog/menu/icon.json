@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Menu"],
+  "source": "authored",
+  "meaning": {
+    "title": "Menu",
+    "category": "navigation",
+    "actions": ["open navigation", "toggle drawer", "browse sections"],
+    "objects": ["hamburger", "burger", "navigation", "drawer", "bars", "three lines", "nav", "sidebar", "list"],
+    "intents": ["open main menu", "toggle navigation drawer", "mobile menu"],
+    "label": "Menu",
+    "avoid": [
+      { "when": "open contextual more options for one item", "use": "ellipsis" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 17
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Building2Icon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Building",
+    "category": "tools",
+    "actions": ["manage organization", "switch workspace"],
+    "objects": ["company", "office", "organization", "organisation", "enterprise", "headquarters", "agency", "tower", "city", "corporation", "firm", "skyscraper", "workplace", "business", "campus"],
+    "intents": ["open organization settings", "view company profile", "enterprise workspace"],
+    "label": "Organization",
+    "avoid": [
+      { "when": "show personal work or job portfolio", "use": "briefcase" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 2
+  }
+}

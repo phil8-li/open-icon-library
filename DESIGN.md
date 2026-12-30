@@ -3,7 +3,7 @@ name: "Open Icon Library"
 theme: light
 hero_archetype: "H10"
 footer_archetype: "F10"
-closing_device: "All 175 icons at 24 px, with the pinned specimen reversed in white above Actual size."
+closing_device: "All icons at 24 px, with the pinned specimen reversed in white above Actual size."
 ground_temp: "neutral"
 colors:
   stage: "#0047ff"
@@ -76,7 +76,7 @@ Scroll makes the whole wall recede to 80% against a deeper cobalt margin. The wh
 
 Keep search, optical size and filters in reach. A slash moves focus to search. Arrow keys navigate the catalog as a single tab stop. After 50 ms on a drawing, play it in place and in the sticky viewer. Click or Enter pins it. Leaving the grid restores the pin after 200 ms. Shift-click copies the SVG. Play all animates only the visible rows.
 
-The large specimen sits on a true unit grid. Its 24 and 16 px proofs share its timeline. Use each of the 19 separate compact drawings at 16 px; never promise a different drawing where there is none. Copy the displayed optical master. The React action copies an import. Installation, examples, four measured facts and contribution links follow on paper. The optional runtime ships with the package; the stories belong to the site.
+The large specimen sits on a true unit grid. Its 24 and 16 px proofs share its timeline. Use each of the <!--fact:compactMasters-->22<!--/fact--> separate compact drawings at 16 px; never promise a different drawing where there is none. Copy the displayed optical master. The React action copies an import. Installation, examples, four measured facts and contribution links follow on paper. The optional runtime ships with the package; the stories belong to the site.
 
 ## At the exit
 

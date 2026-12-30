@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Play", "PlayIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Play",
+    "category": "tools",
+    "actions": ["start", "run", "resume", "execute", "watch", "listen", "launch", "begin"],
+    "objects": ["triangle", "media", "video", "audio", "playback", "demo"],
+    "states": ["ready", "playing", "running", "started", "resumed"],
+    "intents": ["play video or audio", "run script or test", "start playback"],
+    "label": "Play",
+    "avoid": [
+      { "when": "show a circled media play button", "use": "play-circle" },
+      { "when": "expand a tree disclosure row", "use": "disclosure-caret" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

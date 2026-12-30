@@ -1,0 +1,18 @@
+{
+  "set": "core",
+  "aliases": ["PanelTopOpenIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Top drawer",
+    "category": "layout",
+    "actions": ["open header", "pull down", "expand top bar"],
+    "objects": ["header", "toolbar", "drawer", "topbar", "banner", "pane"],
+    "states": ["expanded", "opened"],
+    "intents": ["toggle top panel", "expand header drawer"],
+    "label": "Top panel"
+  },
+  "story": {
+    "group": "containers",
+    "order": 22
+  }
+}

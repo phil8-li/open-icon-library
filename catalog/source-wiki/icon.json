@@ -1,0 +1,20 @@
+{
+  "set": "product",
+  "aliases": ["SourceWikiIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Knowledge wiki",
+    "category": "files",
+    "actions": ["read", "look up", "browse wiki", "reference"],
+    "objects": ["book", "encyclopedia", "knowledge base", "documentation", "docs", "handbook", "glossary"],
+    "intents": ["open team wiki", "search knowledge base"],
+    "label": "Wiki",
+    "avoid": [
+      { "when": "open a general book or guide", "use": "book-open" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 29
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "set": "lucide",
+  "aliases": ["GripIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "grip-vertical",
+    "version": "1.22.0"
+  },
+  "meaning": {
+    "title": "Drag handle",
+    "category": "actions",
+    "actions": ["drag", "reorder", "sort", "grab", "rearrange", "move item"],
+    "objects": ["handle", "dots", "six dots", "draggable", "list handle"],
+    "intents": ["drag to reorder item", "grab handle in a list"],
+    "label": "Drag to reorder",
+    "avoid": [
+      { "when": "pan or freely move an object in four directions", "use": "move" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 18
+  }
+}

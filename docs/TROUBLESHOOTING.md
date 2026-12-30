@@ -49,6 +49,16 @@ The library is not installed in this folder. Answer no, and use `npx --no open-i
 
 It compares each drawing with `source: "lucide"` to the last closed release. If you drew the icon anew, run `node scripts/sync-assets.mjs --authored <id>`. If you only adjusted it, run it with `--modified <id>`: the credit to Lucide stays, and `upstream.changes` notes the change.
 
+### `sync-assets` names a record
+
+| Message | Fix |
+| --- | --- |
+| `svg/<id>.svg differs from catalog/<id>/icon.svg` | Edit the record if you want the change, then run `node scripts/sync-assets.mjs` |
+| `svg/<id>.svg was edited by hand` | Move your edit to the file that the message names, or delete the SVG to drop the edit. Run the script again |
+| `svg/<id>.svg has no record` | Move it to `catalog/<id>/icon.svg` and add the [other files](../CONTRIBUTING.md#example-a-new-icon) |
+| `add <name> to an import from …` | Your story calls a helper that its group does not import. Add the line at the top of `story.mjs` |
+| `catalog/ is missing` | You are in an installed package. Work in a git clone |
+
 ### `HISTORY_CLOSED`, `HISTORY_STALE`, `HISTORY_REMOVED`, `HISTORY_DEPRECATED`
 
 | Code | Cause | Fix |

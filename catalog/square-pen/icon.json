@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["SquarePen"],
+  "source": "authored",
+  "meaning": {
+    "title": "Compose",
+    "category": "actions",
+    "actions": ["compose", "write", "create post", "new message", "draft", "edit", "author", "note"],
+    "objects": ["post", "note", "message", "composer", "editor", "pencil", "pad"],
+    "intents": ["compose new message", "write a new post", "create note"],
+    "label": "Compose",
+    "avoid": [
+      { "when": "edit an existing inline label or field", "use": "pencil" },
+      { "when": "edit a document file", "use": "file-pen" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

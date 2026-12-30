@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["CircleAlert"],
+  "source": "authored",
+  "meaning": {
+    "title": "Alert circle",
+    "category": "status",
+    "actions": ["warn", "flag error", "notify problem"],
+    "objects": ["exclamation", "error", "problem", "notice", "issue", "important"],
+    "states": ["error", "invalid", "critical", "attention", "failed", "overdue", "expired", "broken", "urgent"],
+    "intents": ["show error alert", "indicate validation error", "require attention"],
+    "label": "Error",
+    "avoid": [
+      { "when": "warn about caution or potential hazard", "use": "triangle-alert" },
+      { "when": "show neutral helpful information", "use": "info" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 4
+  }
+}

@@ -210,22 +210,29 @@ function pinPlantTracks(dist, impactAmp = 0.34) {
 }
 
 export const STORIES = {
+  ...{
   // 3-6. Core directional arrows
   "arrow-left": cardinalArrowStory({
     means: "a left arrow: it points left",
     says: "The arrowhead leads left with its shaft following smoothly, pauses calmly at peak, and springs home.",
   }),
+  },
 
+  ...{
   "arrow-right": cardinalArrowStory({
     means: "a right arrow: it points right",
     says: "The arrowhead leads right with its shaft following smoothly, pauses calmly at peak, and springs home.",
   }),
+  },
 
+  ...{
   "arrow-up": cardinalArrowStory({
     means: "an up arrow: it points up",
     says: "The arrowhead leads upward with its shaft following smoothly, pauses calmly at peak, and springs home.",
   }),
+  },
 
+  ...{
   "arrow-up-right": {
     rung: 1,
     motionClass: "directional",
@@ -257,23 +264,31 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 20-22. Chevrons (same point-lane family as arrows)
   "chevron-down": chevronStory({
     means: "a down chevron: it points downward",
     says: "The chevron apex leads downward while its wings follow into a serene apex breath, then springs home.",
   }),
+  },
 
+  ...{
   "chevron-left": chevronStory({
     means: "a left chevron: it points left",
     says: "The chevron apex leads left while its wings follow into a serene apex breath, then springs home.",
   }),
+  },
 
+  ...{
   "chevron-right": chevronStory({
     means: "a right chevron: it points right",
     says: "The chevron apex leads right while its wings follow into a serene apex breath, then springs home.",
   }),
+  },
 
+  ...{
   // 23. chevrons-up-down (two opposing vertical sort arrows)
   "chevrons-up-down": {
     rung: 1,
@@ -299,7 +314,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 39. corner-down-left (return arrow: vertical drop anchors while horizontal return arm reaches left)
   "corner-down-left": {
     rung: 1,
@@ -324,7 +341,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 41. corner-up-left (undo: vertical rise anchors while the top arm and arrowhead step back left)
   "corner-up-left": {
     rung: 1,
@@ -350,7 +369,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 45. external-link (window frame holds steady; diagonal arrow reaches out up-right)
   "external-link": {
     rung: 1,
@@ -381,7 +402,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 77. list-collapse (four inward corner marks gather toward the centre)
   "list-collapse": {
     rung: 1,
@@ -413,7 +436,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 80. mac-app-download (20x20 viewBox: bottom tray holds steady; arrow drops to kiss the tray)
   "mac-app-download": {
     rung: 1,
@@ -449,7 +474,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 83. map-pin (plants firmly downward onto location; inner aperture settles with landing inertia)
   "map-pin": {
     rung: 1,
@@ -473,7 +500,9 @@ export const STORIES = {
       ctx.track(body, { y: drop }, 720);
     },
   },
+  },
 
+  ...{
   // 90. move (all 4 cardinal arrowheads expand outward while crossed axes stay 100% connected)
   move: {
     rung: 1,
@@ -502,7 +531,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 99. paper-plane (departs through the clip along its nose and uncovers the next plane — L-50)
   "paper-plane": departingPlaneStory({
     // Crease (6.9,13) -> (15.8,8) points -29.3°, and so does the round nose; (27.8, -15.8) = -29.6° clears the 24x24 clip at 290 ms
@@ -512,7 +543,9 @@ export const STORIES = {
     says: "The plane gathers speed along its nose and leaves through the top right corner, and the next plane, waiting under it, glides forward into its place.",
     whyRung: "Departing objects never bounce home: a sent plane leaves the frame while a halo mask uncovers the incoming plane from tail to nose without colliding strokes or a >35% pop jump (L-43, L-46, L-50).",
   }),
+  },
 
+  ...{
   // 116. route (folded map plane holds steady; pin above plants downward onto the map)
   route: {
     rung: 1,
@@ -538,7 +571,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 121. share (tray holds steady; upward arrow lifts cleanly out of tray — exact opposite of mac-app-download)
   share: {
     rung: 1,
@@ -574,7 +609,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 124. sign-in-door (door frame holds steady; arrow strides right into the doorway cavity)
   "sign-in-door": {
     rung: 1,
@@ -600,7 +637,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 148. upload-cloud (cloud holds steady; upward arrow rises smoothly into the cloud canopy)
   "upload-cloud": {
     rung: 1,
@@ -633,7 +672,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 158. chat-collapse (opposing diagonal arrows pull inward cleanly without colliding — opposite of chat-expand)
   "chat-collapse": {
     rung: 1,
@@ -663,7 +704,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 159. chat-expand (opposing diagonal arrows push outward away from center — opposite of chat-collapse)
   "chat-expand": {
     rung: 1,
@@ -693,7 +736,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 160. download-chevron (16x16 viewBox right chevron)
   "download-chevron": {
     rung: 1,
@@ -719,7 +764,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 163. paper-plane-filled (departs along its -29.6° nose and uncovers the next plane — L-50)
   "paper-plane-filled": departingPlaneStory({
     // Open crease (6.813,13.334) -> (15.980,8.135) points -29.6°, and so does the round nose; same exit as the outline
@@ -729,4 +776,5 @@ export const STORIES = {
     says: "The filled plane gathers speed along its nose and leaves through the top right corner, and the next plane, waiting under it, glides forward into its place.",
     whyRung: "Exact sibling of paper-plane: the solid plane leaves the frame and uncovers the next one behind it (L-43, L-46, L-47, L-50).",
   }),
+  },
 };

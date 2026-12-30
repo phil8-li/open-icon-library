@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Mail"],
+  "source": "authored",
+  "meaning": {
+    "title": "Mail",
+    "category": "communication",
+    "actions": ["email", "contact", "subscribe", "send email", "compose"],
+    "objects": ["envelope", "email", "inbox", "letter", "message", "newsletter", "correspondence", "post", "postal", "parcel", "postcard", "outbox", "mailbox"],
+    "states": ["unread", "received", "sent", "delivered", "unopened"],
+    "intents": ["open email inbox", "send an email", "contact by email"],
+    "label": "Email",
+    "avoid": [
+      { "when": "open live chat or comment thread", "use": "message-circle" },
+      { "when": "send a chat message immediately", "use": "paper-plane" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 15
+  }
+}

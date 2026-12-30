@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["AtSign"],
+  "source": "authored",
+  "meaning": {
+    "title": "At sign",
+    "category": "communication",
+    "actions": ["mention", "tag", "address", "ping", "notify"],
+    "objects": ["handle", "username", "email", "mention", "alias", "contact"],
+    "intents": ["mention a person", "enter email address", "tag teammate"],
+    "label": "Mention",
+    "avoid": [
+      { "when": "open email inbox or compose mail", "use": "mail" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 1
+  }
+}

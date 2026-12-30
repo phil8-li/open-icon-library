@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["CornerUpLeft"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Reply",
+    "category": "navigation",
+    "actions": ["reply", "respond", "answer", "go back", "turn back"],
+    "objects": ["response", "thread", "reply arrow", "return"],
+    "intents": ["reply to message", "respond to comment", "answer email"],
+    "label": "Reply",
+    "avoid": [
+      { "when": "undo the last action or edit", "use": "rotate-ccw" },
+      { "when": "navigate to the previous page", "use": "arrow-left" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 10
+  }
+}

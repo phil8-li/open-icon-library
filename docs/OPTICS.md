@@ -88,7 +88,7 @@ An exception says that a departure is on purpose. Add a row to `scripts/optics-e
 
 ## Draw a 16 px master
 
-Add one when the gate reports `closed` or `merged` at 12 or 16 px and the primary cannot change without harm. Put it in `svg/compact/<name>.svg` with this root:
+Add one when the gate reports `closed` or `merged` at 12 or 16 px and the primary cannot change without harm. Put it in `catalog/<name>/icon-16.svg` with this root:
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

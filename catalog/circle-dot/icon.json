@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["CircleDot"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "circle-dot",
+    "version": "1.22.0",
+    "sha256": "9fe63019f2a856d66e0d680b83f57a020cd242acfb3fa2e85ea13d08fbc69f2e"
+  },
+  "meaning": {
+    "title": "Circle dot",
+    "category": "status",
+    "actions": ["record", "select radio", "focus"],
+    "objects": ["radio", "bullseye", "recording", "status", "indicator", "point"],
+    "states": ["active", "live", "selected", "online", "recording"],
+    "intents": ["selected radio option", "show live status", "active indicator"],
+    "label": "Active",
+    "avoid": [
+      { "when": "show a crosshair goal or target", "use": "target" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 6
+  }
+}

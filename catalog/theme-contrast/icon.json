@@ -1,0 +1,21 @@
+{
+  "set": "foundation",
+  "aliases": ["ThemeContrastIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Contrast",
+    "category": "foundation",
+    "actions": ["toggle theme", "increase contrast", "invert"],
+    "objects": ["appearance", "dark mode", "light mode", "accessibility", "a11y", "high contrast", "half circle", "color scheme"],
+    "states": ["high contrast"],
+    "intents": ["toggle light and dark theme", "adjust contrast", "accessibility contrast"],
+    "label": "Theme contrast",
+    "avoid": [
+      { "when": "switch specifically to dark mode", "use": "moon" },
+      { "when": "pick brand paint colours", "use": "palette" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

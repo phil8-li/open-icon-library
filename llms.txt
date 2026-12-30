@@ -17,9 +17,9 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **Package:** `@phil8-li/open-icon-library` v0.3.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/488104d2551ca4f768c5ad3f11edea47dc2ffba1`). This commit is version 0.2.0. Entries marked "New in 0.3.0" come with the next pin.
 - **Static assets:** 175 master SVGs + 22 compact 16 px masters, 175 sprite symbols (`sprite.svg` + `./sprite` / `open-icons sprite`), 170/175 on `0 0 24 24` viewBox, 165/168 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
 - **React exports:** 208 named exports (175 unique `forwardRef` components + 33 legacy aliases) with `react.d.mts` plus 175 per-icon subpaths (`./icons/*`). All 175 names match across SVG, sprite, and React.
-- **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 44,495 B full (2.39%, esbuild 0.28.1, `react` external). Packed tarball = 577 files (161.6 kB packed, 738.4 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 44,495 B full (2.39%, esbuild 0.28.1, `react` external). Packed tarball = 577 files (161.9 kB packed, 739.2 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
 - **Provenance (pinned `488104d`):** 146 authored, 29 Lucide-derived (7 Feather-derived).
-- **Repository-only extras:** 175 spring-physics animated stories (`site/engine/`, 9,199 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (34 files under `skills/`).
+- **Repository-only extras:** 175 spring-physics animated stories (`site/engine/`, 9,549 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (34 files under `skills/`).
 - **Licenses:** MIT (`LICENSE`) for original work; ISC (Lucide) and MIT (Feather) in `LICENSE-lucide.txt`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.
 
 ## Interactive web surfaces

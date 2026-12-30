@@ -22,6 +22,7 @@ import {
 } from "../story-builders.mjs";
 
 export const STORIES = {
+  ...{
   // 13. bot (antenna catches a ping -> eyes glance toward it with calm Ma hold + subtle smile response)
   bot: {
     rung: 1,
@@ -67,7 +68,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 46. eye (pure-flat anatomical curved eyelid blink with live SVG <mask> pupil occlusion)
   eye: {
     rung: 1,
@@ -122,7 +125,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 52. flag (traveling cubic S-wave breeze rippling left-to-right on a rigid flagpole)
   flag: {
     rung: 1,
@@ -168,7 +173,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 63. hand (natural wrist-pivoted hello wave with organic turnaround dwells — L-42)
   hand: {
     rung: 1,
@@ -226,7 +233,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 64. heart (Instagram-voice like: outline → solid bloom from the heart's core, held while hovered)
   heart: solidFillStory({
     motionClass: "gestures",
@@ -240,7 +249,9 @@ export const STORIES = {
     arrive: 300,
     spring: MOTION.paper,
   }),
+  },
 
+  ...{
   // 91. music-2 (beamed eighth notes play an articulated 1-2 syncopated beat, beam tilting live!)
   "music-2": {
     rung: 1,
@@ -277,7 +288,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 128. smile (pure-flat geometric wink morph + living asymmetric grin with calm Ma beat)
   smile: {
     rung: 1,
@@ -339,7 +352,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 141-142. thumbs-down & thumbs-up (crisp wrist pivots, mirror opposites, zero wind-up L-43, fast reset L-53)
   "thumbs-down": {
     rung: 1,
@@ -360,7 +375,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   "thumbs-up": {
     rung: 1,
     motionClass: "gestures",
@@ -380,7 +397,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 149. users (teammates gather together with live pure-flat <mask> shoulder occlusion)
   users: {
     rung: 1,
@@ -434,5 +453,6 @@ export const STORIES = {
         },
       });
     },
+  },
   },
 };

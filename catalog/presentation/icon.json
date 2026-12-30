@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["PresentationIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Presentation",
+    "category": "layout",
+    "actions": ["present", "pitch", "demo", "showcase", "teach", "brief"],
+    "objects": ["slides", "deck", "projector", "screen", "chart", "keynote", "talk", "board", "briefing", "whiteboard", "easel", "chart board", "slideshow"],
+    "intents": ["present slide deck", "start demo mode", "share pitch"],
+    "label": "Presentation",
+    "avoid": [
+      { "when": "view analytics bar chart", "use": "bar-chart-3" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 18
+  }
+}

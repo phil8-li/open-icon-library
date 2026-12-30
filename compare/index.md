@@ -43,9 +43,9 @@
 ## When Open Icon Library fits best
 
 - **You want a compact, consistent 24-unit monochrome set:** 175 glyphs with zero hard-coded colors, 100% round caps and joins, and softer squircle-style cubic corners on authored icons (0.667 median corner handle ratio versus 0.55 for Lucide).
-- **You consume icons in React 18+ or subset HTML sprites:** Import one React component via ./react or ./icons/<name> (1,063 B minified ESM / 693 B gzip for SearchIcon versus 43,718 B for all 208 exports) or build a page-sized sprite with open-icons sprite --scan src --out public/icons.svg.
+- **You consume icons in React 18+ or subset HTML sprites:** Import one React component via ./react or ./icons/<name> (1,063 B minified ESM / 693 B gzip for SearchIcon versus 44,495 B for all 208 exports) or build a page-sized sprite with open-icons sprite --scan src --out public/icons.svg.
 - **You want reusable glyph craft rules and agent skills:** The repository ships 6 MIT-licensed Markdown skills (34 files), a dependency-free SVG geometry auditor, per-release digest tracking in history.json, and deterministic sync-assets generation so humans and coding agents can extend the set cleanly.
-- **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 9,199-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
+- **You want to study or adopt spring-physics icon motion:** All 175 icons have a matching story in the 9,549-line dependency-free engine under site/engine/, complete with 50 ms hover intent, 1.4x leave reversal on held stories, and prefers-reduced-motion handling.
 
 ## When another icon library fits better
 
@@ -98,7 +98,7 @@ Yes. Both the barrel (@phil8-li/open-icon-library/react) and per-icon subpaths (
 
 ### How small is a single React icon import after tree-shaking?
 
-Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,063 B (693 B gzip) via ./react or 1,071 B (695 B gzip) via ./icons/search, versus 43,718 B (13,249 B gzip) for export * across all 208 exports (2.43% of the full bundle). Package metadata declares sideEffects: false, every icon factory call is marked /* @__PURE__ */, and test/tree-shaking.test.mjs guards single-icon size regressions.
+Measured with esbuild 0.28.1 (minified ESM, React external), importing SearchIcon alone produces 1,063 B (693 B gzip) via ./react or 1,071 B (695 B gzip) via ./icons/search, versus 44,495 B (13,402 B gzip) for export * across all 208 exports (2.39% of the full bundle). Package metadata declares sideEffects: false, every icon factory call is marked /* @__PURE__ */, and test/tree-shaking.test.mjs guards single-icon size regressions.
 
 ### How do the 16 px compact icon masters work?
 
@@ -118,4 +118,4 @@ Under skills/, the repository ships 6 MIT-licensed skill directories (34 files t
 
 ### How do I contribute a new icon or verify the repository locally?
 
-Clone the repository, add or edit a monochrome currentColor SVG under svg/ (for a new glyph, also add a row in icons.json and a record in semantics.json), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, and node scripts/check-optics.mjs, and add a matching animation story under site/engine/stories/. Then run npm ci, npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.
+Clone the repository, run npm ci, add or edit one folder under catalog/ (icon.json, icon.svg, story.mjs and an optional icon-16.svg), run node scripts/sync-assets.mjs (pass --authored <name> to re-attribute or --modified <name> to record upstream.changes on a Lucide glyph), node scripts/build-inventory.mjs, node scripts/build-history.mjs, node tools/aeo-gen.mjs, and node scripts/check-optics.mjs. Then run npm run test:regression, node check.mjs --only static, and node tools/aeo-audit.mjs.

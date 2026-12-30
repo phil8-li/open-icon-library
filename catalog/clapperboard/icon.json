@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Clapperboard", "ClapperboardIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Clapperboard",
+    "category": "tools",
+    "actions": ["film", "record video", "produce", "direct", "watch"],
+    "objects": ["video", "movie", "cinema", "film", "slate", "media", "clip", "reel", "studio", "production"],
+    "intents": ["open video library", "create a video", "browse movies and clips"],
+    "label": "Video",
+    "avoid": [
+      { "when": "play audio or video inline", "use": "play" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

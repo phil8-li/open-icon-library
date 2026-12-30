@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Square"],
+  "source": "authored",
+  "meaning": {
+    "title": "Square",
+    "category": "layout",
+    "actions": ["stop", "select", "draw box"],
+    "objects": ["box", "checkbox", "unchecked", "rectangle", "shape", "frame", "placeholder", "tile"],
+    "states": ["unchecked", "empty", "idle", "unselected", "open", "todo", "incomplete"],
+    "intents": ["unchecked checkbox", "draw a square shape", "placeholder box"],
+    "label": "Unchecked",
+    "avoid": [
+      { "when": "stop playback with a circled stop icon", "use": "circle-stop" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 20
+  }
+}

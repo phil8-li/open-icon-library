@@ -88,7 +88,7 @@ export function createTabs(tabs, first) {
 
 ## Make a story readable at 16 px
 
-Four rules held when we measured the 175 stories of the website:
+Use these as design targets. In the 175-story snapshot, 18 stories fall outside the timing ranges below and the longest takes 940 ms. The plane starts in motion. The bubbles, sparkle and window fills still fade in.
 
 - **Let the frame answer.** A check, plus or × that moves alone inside a ring or box is hard to see. Move the frame too, as one rigid part:
   0.4 to 0.6 units on each axis, 20 to 60 ms later, the way the mark pushes. In 14 icons the largest change went from 4–13% of the ink to 33–42%.

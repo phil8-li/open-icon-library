@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["MoveIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "move",
+    "version": "1.22.0",
+    "sha256": "89a15da9abefc27d7812e8511072275480f2f569207ce79fa7ed4d027c051d62"
+  },
+  "meaning": {
+    "title": "Move",
+    "category": "navigation",
+    "actions": ["drag", "reposition", "pan", "arrange", "translate", "shift", "relocate"],
+    "objects": ["four-way arrow", "cross arrows", "cursor", "position", "canvas"],
+    "intents": ["move element freely", "reposition on canvas", "drag in any direction"],
+    "label": "Move",
+    "avoid": [
+      { "when": "reorder rows inside a vertical list", "use": "grip" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 15
+  }
+}

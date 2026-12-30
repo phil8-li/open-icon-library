@@ -63,6 +63,7 @@ if (!readme.match(urlRe)) {
   process.exit(1)
 }
 const nextReadme = readme.replace(urlRe, downloadUrl)
+  .replace(/^This pin installs .*$/m, `This pin installs ${version}.`)
 writeFileSync(README_PATH, nextReadme, "utf8")
 
 execFileSync(process.execPath, [AEO_GEN_PATH], { cwd: ROOT, stdio: "inherit" })

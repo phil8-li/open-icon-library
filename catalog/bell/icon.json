@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Bell"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bell",
+    "category": "status",
+    "actions": ["notify", "alert", "remind", "subscribe", "ring", "ping"],
+    "objects": ["notifications", "alerts", "reminder", "alarm", "updates", "chime", "inbox", "announcement", "ringer", "gong", "doorbell"],
+    "states": ["unread", "subscribed", "notified", "alerted", "ringing", "active"],
+    "intents": ["show notifications", "alert me", "manage alerts", "turn on reminders"],
+    "label": "Notifications",
+    "avoid": [
+      { "when": "warn about a problem or hazard", "use": "triangle-alert" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 1
+  }
+}

@@ -1,3 +1,4 @@
+import contract from "./fixtures/contract-0.1.0.json" with { type: "json" }
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
@@ -227,7 +228,7 @@ test("words that an app added to the data still work", () => {
   }
 })
 
-test("direction is mirror for exactly the 27 directional icons", () => {
+test("direction matches each record and the 27 original directional icons", () => {
   const all = Object.fromEntries(icons.map(({ name }) => [`甲${String.fromCharCode(0x5000 + icons.findIndex((icon) => icon.name === name))}`, name]))
   const every = make({ schemaVersion: 1, locale: "all", action: all })
   const mirrored = Object.entries(all).flatMap(([term, name]) => {
@@ -236,7 +237,7 @@ test("direction is mirror for exactly the 27 directional icons", () => {
     return match.direction === "mirror" ? [name] : assert.equal(match.direction, "keep") ?? []
   })
   assert.deepEqual(mirrored, icons.filter((icon) => icon.rtl).map((icon) => icon.name))
-  assert.equal(mirrored.length, 27)
+  assert.deepEqual(mirrored.filter(id => contract.ids.includes(id)), contract.rtlMirrored)
 })
 
 test("a pack that is wrong fails when the search is built, with a code and a fix", () => {

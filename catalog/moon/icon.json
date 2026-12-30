@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Moon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Moon",
+    "category": "tools",
+    "actions": ["switch to dark mode", "sleep", "snooze", "dim"],
+    "objects": ["crescent", "night", "dark mode", "dark theme", "sleep", "quiet", "nighttime", "evening", "lunar", "bedtime"],
+    "states": ["dark", "night", "asleep", "quiet"],
+    "intents": ["enable dark mode", "switch to night theme", "quiet hours"],
+    "label": "Dark mode",
+    "avoid": [
+      { "when": "switch to light mode or daytime theme", "use": "sun" },
+      { "when": "toggle general contrast or theme pair", "use": "theme-contrast" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

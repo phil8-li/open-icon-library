@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["FlagIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Flag",
+    "category": "status",
+    "actions": ["report", "mark", "prioritise", "prioritize", "escalate", "bookmark"],
+    "objects": ["report", "abuse", "milestone", "priority", "banner", "goal", "country", "feature flag"],
+    "states": ["flagged", "reported", "important"],
+    "intents": ["report abuse or spam", "flag for follow-up", "mark milestone"],
+    "label": "Flag",
+    "avoid": [
+      { "when": "save an article to read later", "use": "bookmark" },
+      { "when": "give simple negative feedback", "use": "thumbs-down" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

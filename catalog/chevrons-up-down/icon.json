@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["ChevronsUpDownIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Chevrons up down",
+    "category": "navigation",
+    "actions": ["sort", "select", "switch", "choose", "reorder"],
+    "objects": ["combobox", "picker", "dropdown", "switcher", "selector", "sort"],
+    "intents": ["open select menu", "sort table column", "switch workspace"],
+    "label": "Select option",
+    "avoid": [
+      { "when": "open a simple downward dropdown", "use": "chevron-down" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 8
+  }
+}

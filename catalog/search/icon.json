@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Search", "SearchIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Search",
+    "category": "navigation",
+    "actions": ["find", "lookup", "query", "filter", "discover", "seek", "explore", "zoom", "scan", "look up", "search for"],
+    "objects": ["magnifying glass", "magnifier", "loupe", "lens", "query", "finder", "glass", "spyglass", "search bar"],
+    "intents": ["search catalog", "find an item", "quick lookup", "look up term", "find text"],
+    "label": "Search",
+    "avoid": [
+      { "when": "preview or reveal hidden text", "use": "eye" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

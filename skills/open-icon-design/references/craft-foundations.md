@@ -225,8 +225,8 @@ by order, so keep element order stable when you redraw.
 
 | Target | Path | Canvas / stroke | Rules that bind |
 |---|---|---|---|
-| Library glyph | `svg/<name>.svg` | 24u / 2u | everything in this file and the audit |
-| Compact master | `svg/compact/<name>.svg` | 24u viewBox / 2u, `width` and `height` 16 | §12, and the root and steps in [docs/OPTICS.md](../../../docs/OPTICS.md#draw-a-16-px-master); tests in `test/optics.test.mjs` |
+| Library glyph | `catalog/<name>/icon.svg` | 24u / 2u | everything in this file and the audit |
+| Compact master | `catalog/<name>/icon-16.svg` | 24u viewBox / 2u, `width` and `height` 16 | §12, and the root and steps in [docs/OPTICS.md](../../../docs/OPTICS.md#draw-a-16-px-master); tests in `test/optics.test.mjs` |
 | Direction specimen | `site/directions/<family>/<concept>.svg` | 24u viewBox; stroke and character per the direction skill | §§ 1–2, 5–9 mechanics; stroke, footprint and corners follow the direction |
 
 ## 12. A 16 px master, or an exception?

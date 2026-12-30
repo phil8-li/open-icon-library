@@ -1,0 +1,25 @@
+{
+  "set": "lucide",
+  "aliases": ["PaletteIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "palette",
+    "version": "1.22.0",
+    "sha256": "c733cb1a4cdbcebc3cb46b58e412502f5f82625feb4ceba8a537e789bf7a7c01",
+    "changes": ["compact"]
+  },
+  "meaning": {
+    "title": "Palette",
+    "category": "tools",
+    "actions": ["style", "theme", "paint", "customise", "customize", "colour", "color"],
+    "objects": ["color", "colour", "theme", "paint", "swatches", "art", "design", "appearance", "brush", "brand"],
+    "intents": ["change color theme", "pick a colour", "customize appearance"],
+    "label": "Colors and theme",
+    "avoid": [
+      { "when": "switch between light and dark contrast", "use": "theme-contrast" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

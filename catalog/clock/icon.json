@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Clock", "ClockIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Clock",
+    "category": "tools",
+    "actions": ["schedule", "wait", "track time", "remind", "delay", "snooze"],
+    "objects": ["time", "watch", "timer", "hours", "duration", "alarm", "recent", "timezone", "stopwatch", "wristwatch", "timepiece", "wall clock", "countdown", "deadline", "schedule"],
+    "states": ["pending", "recent", "late", "scheduled", "waiting", "overdue", "expired", "delayed", "past due", "in progress", "timed out"],
+    "intents": ["show time or duration", "view recent items", "set reminder"],
+    "label": "Time",
+    "avoid": [
+      { "when": "pick a calendar date", "use": "calendar" },
+      { "when": "view version history or past revisions", "use": "history" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

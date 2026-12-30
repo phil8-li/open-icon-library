@@ -7,7 +7,7 @@ What the library does at its borders, and what your code should do then. Each er
 | Code | From | When | What to do |
 | --- | --- | --- | --- |
 | `SPRITE_EMPTY` | `createSprite`, `open-icons sprite` | No name was given | Pass at least one id. In the command: the message says how many files were scanned. Check that they contain a literal `#icon-<id>` |
-| `SPRITE_UNKNOWN_ICON` | the same | A name is not in `icons` | Read `error.names`; the message suggests near names. Use the id (`arrow-right`), not the React name. Do not ship without the sprite: fail your build |
+| `SPRITE_UNKNOWN_ICON` | `createSprite`, `open-icons sprite` | A name is not in `icons` | Read `error.names`; the message suggests near names. Use the id (`arrow-right`), not the React name. Do not ship without the sprite: fail your build |
 | `ICON_SEMANTICS_VERSION` | `createIconSearch` | The data is not an object, or its `schemaVersion` is not 1 | Load `semantics.json` from the same version of the package as `search.mjs` |
 | `ICON_SEMANTICS_INVALID` | the same | A record that you added has no title, an unknown category, a wrong type, or points at an id that does not exist. Or its `sameAs` names an icon that has a `sameAs` too | Fix the record that the message names. Build the index at start-up, so that this fails there and not at the first query |
 | `ICON_CATEGORY_UNKNOWN` | the search function, `open-icons find` | `category` is not in the data | Use an id from the list in the message |

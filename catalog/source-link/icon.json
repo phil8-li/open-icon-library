@@ -1,0 +1,18 @@
+{
+  "set": "product",
+  "aliases": ["SourceLinkIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Source link",
+    "category": "actions",
+    "actions": ["cite", "connect", "reference"],
+    "objects": ["url", "hyperlink", "chain", "citation", "permalink"],
+    "intents": ["link to source", "copy citation url"],
+    "label": "Source link",
+    "sameAs": "link-2"
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 20
+  }
+}

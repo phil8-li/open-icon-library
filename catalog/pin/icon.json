@@ -1,0 +1,26 @@
+{
+  "set": "core",
+  "aliases": ["PinIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Pin",
+    "category": "actions",
+    "actions": ["stick", "keep on top", "anchor", "fix", "tack"],
+    "objects": ["pushpin", "thumbtack", "tack", "sticky", "featured"],
+    "states": ["pinned", "sticky"],
+    "intents": ["pin to top", "keep item visible", "stick note"],
+    "label": "Pin",
+    "avoid": [
+      { "when": "mark a geographic location on a map", "use": "map-pin" },
+      { "when": "save an article to a reading list", "use": "bookmark" }
+    ],
+    "variants": {
+      "filled": "pin-filled",
+      "off": "pin-off"
+    }
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 8
+  }
+}

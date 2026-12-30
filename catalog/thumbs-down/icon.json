@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["ThumbsDown"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "thumbs-down",
+    "version": "1.22.0",
+    "sha256": "ef46e5648f75c4a026a4765795a9cd3cef8e2b67812062c8a1f6747d02b2d571"
+  },
+  "meaning": {
+    "title": "Thumbs down",
+    "category": "status",
+    "actions": ["dislike", "reject", "downvote", "disapprove", "disagree", "veto", "rate down"],
+    "objects": ["feedback", "vote", "rating", "hand", "no"],
+    "states": ["disliked", "unhelpful", "negative", "bad", "poor", "rejected"],
+    "intents": ["mark answer unhelpful", "give negative feedback", "downvote item"],
+    "label": "Dislike",
+    "avoid": [
+      { "when": "report abuse or policy violation", "use": "flag" },
+      { "when": "approve or like", "use": "thumbs-up" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

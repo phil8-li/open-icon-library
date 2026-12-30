@@ -1,0 +1,24 @@
+{
+  "set": "lucide",
+  "aliases": ["Compass", "CompassIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "compass",
+    "version": "1.22.0",
+    "sha256": "88311ec30f60b9eb54ede0708b818868a34e16f3cb6bc3835792a5881dab3556"
+  },
+  "meaning": {
+    "title": "Compass",
+    "category": "navigation",
+    "actions": ["explore", "discover", "navigate", "browse", "orient", "guide"],
+    "objects": ["direction", "north", "needle", "safari", "travel", "adventure", "discovery", "navigator", "orientation", "wayfinder"],
+    "intents": ["explore catalog", "discover new content", "find direction"],
+    "label": "Explore",
+    "avoid": [
+      { "when": "mark a specific address or place on a map", "use": "map-pin" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

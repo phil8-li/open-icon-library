@@ -1,0 +1,20 @@
+{
+  "set": "product",
+  "aliases": ["AssistantMonogramCcIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Assistant monogram CC",
+    "category": "communication",
+    "actions": ["switch assistant", "select helper"],
+    "objects": ["emblem", "letters", "agent", "ai", "avatar", "monogram"],
+    "intents": ["choose assistant profile", "display letter emblem"],
+    "label": "Assistant CC",
+    "avoid": [
+      { "when": "represent a general chatbot or automated agent", "use": "bot" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 26
+  }
+}

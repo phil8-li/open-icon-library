@@ -1,0 +1,25 @@
+{
+  "set": "core",
+  "aliases": ["StarIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Star",
+    "category": "status",
+    "actions": ["favourite", "favorite", "rate", "bookmark", "feature", "recommend"],
+    "objects": ["rating", "review", "favourite", "favorite", "award", "highlight", "score"],
+    "states": ["unstarred", "featured", "top"],
+    "intents": ["add to favorites", "rate this item", "star repository"],
+    "label": "Favorite",
+    "avoid": [
+      { "when": "like or love with a heart", "use": "heart" },
+      { "when": "save an article to read later", "use": "bookmark" }
+    ],
+    "variants": {
+      "filled": "star-filled"
+    }
+  },
+  "story": {
+    "group": "signals",
+    "order": 23
+  }
+}

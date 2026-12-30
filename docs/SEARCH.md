@@ -23,7 +23,7 @@ const matches = search("warn about a problem", { limit: 5 })
 npx --no open-icons find warn about a problem
 ```
 
-It prints one icon on each line: id, score, title and the words that matched. [The command](API.md#the-open-icons-command) has the options.
+Each result line shows the id, score, title and matching words. The last line is a React import for the top match. Use `--json` for structured results. [The command](API.md#the-open-icons-command) has the options.
 
 ## Data format (`semantics.json`)
 
@@ -218,6 +218,6 @@ node --test test/search-packs.test.mjs
 
 The first command scores the sets in `test/fixtures/search/` and times the engine. The second one fails when a set falls below its limit: 95% in the first five for `tuning.tsv` and `blind.tsv`, 90% in the right order for `confusions.tsv`. The results are in [PERFORMANCE.md](PERFORMANCE.md#search-quality).
 
-After you change words in `semantics.json`, add the request that made you do it to `tuning.tsv`, not to `blind.tsv`.
+After you change the words of an icon in `catalog/<id>/icon.json`, add the request that made you do it to `tuning.tsv`, not to `blind.tsv`.
 
 There are no brand names in the data, and the engine uses no language model.

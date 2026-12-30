@@ -131,7 +131,7 @@ export async function run(argv = [], io = {}) {
     if (parsed.lang) found = answer;
     matches = found ? found.matches : answer;
     deprecated = Object.assign({}, ...(await readData("history.json")).releases.map((release) => release.deprecated));
-    if (parsed.json) reactNames = new Map((await readData("inventory.json")).icons.map((icon) => [icon.name, icon.reactExports[0]]));
+    reactNames = new Map((await readData("inventory.json")).icons.map((icon) => [icon.name, icon.reactExports[0]]));
   } catch (err) {
     stderr.write(`${err?.message || String(err)}\n`);
     return 1;
@@ -182,5 +182,6 @@ export async function run(argv = [], io = {}) {
     const matchedCol = m.matched.join(", ");
     stdout.write(`${idCol}  ${scoreCol}  ${titleCol}  ${matchedCol}${Object.hasOwn(deprecated, m.id) ? `  (deprecated: use ${deprecated[m.id].use})` : ""}\n`);
   }
+  stdout.write(`import { ${reactNames.get(matches[0].id)} } from "@phil8-li/open-icon-library/react"\n`);
   return 0;
 }

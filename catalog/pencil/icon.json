@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Pencil", "PencilIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Edit",
+    "category": "actions",
+    "actions": ["edit", "rename", "modify", "change", "write", "update", "revise", "annotate", "draw"],
+    "objects": ["editor", "note", "text", "draft", "crayon", "pen", "stylus", "ballpoint", "marker", "writing"],
+    "intents": ["edit this item", "rename title", "modify text"],
+    "label": "Edit",
+    "avoid": [
+      { "when": "compose a new post or message", "use": "square-pen" },
+      { "when": "draw vector bezier paths", "use": "pen-tool" },
+      { "when": "edit or sign a document file", "use": "file-pen" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

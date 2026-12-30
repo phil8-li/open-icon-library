@@ -490,6 +490,7 @@ function monogramSparkStory({ cx, cy, r = 2.9, letterRotate = 0, letterDy = 0, m
 }
 
 export const STORIES = {
+  ...{
   // 9. bell — 2-body coupled pendulum: clapper swings first on its own shorter period and drives the heavier bell shell 55ms later (L-52)
   bell: {
     rung: 1,
@@ -526,7 +527,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 17. building-2 — lobby door and 4 exact window bays light up cleanly floor-by-floor bottom to top, holding on hover
   "building-2": {
     rung: 2,
@@ -590,7 +593,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 18. calendar — crisp date-picker ring glides across the grid from day 1 to day 2 and settles onto the chosen date (holds: true)
   calendar: {
     rung: 1,
@@ -632,7 +637,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 24. circle-alert
   "circle-alert": exclamationStrike({
     topLift: -1.2,
@@ -642,7 +649,9 @@ export const STORIES = {
     means: "an alert badge: it signals attention",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the ring drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 25. circle-check
   "circle-check": {
     rung: 3,
@@ -656,7 +665,9 @@ export const STORIES = {
       tickPress(svg, ctx, { press: 0.5 });
     },
   },
+  },
 
+  ...{
   // 26. circle-dot — tactile radio click in place: crisp press-in, selected dot bloom, Ma hold, clean return (L-54, L-61)
   "circle-dot": {
     rung: 1,
@@ -687,7 +698,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 28. circle-stop — pure-flat SVG <mask> inner stop-detent press in place (L-54, L-61, works identically on any theme)
   "circle-stop": {
     rung: 1,
@@ -722,7 +735,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 31. clipboard-check — checkmark ticks onto the board, then the metal top clip snaps down gently to clamp it (L-35)
   "clipboard-check": {
     rung: 3,
@@ -745,7 +760,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 44. ellipsis — three dots cascade left-to-right in a clean, fully settled reading wave
   ellipsis: {
     rung: 1,
@@ -776,14 +793,18 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 53. flask-conical — liquid meniscus ripples and 3 flat bubbles rise cleanly inside the cone & neck, staying while hovered
   "flask-conical": flaskBubbleStory({
     means: "a lab flask: bubbles rise from the liquid",
     says: "The liquid meniscus ripples softly as three bubbles rise from the liquid line up through the neck and linger on hover.",
     whyRung: "Bubbles emit directly from their source at the liquid line inside the real flask walls and hold on hover (L-09, L-14).",
   }),
+  },
 
+  ...{
   // 67. icon-keyline — 4 orthogonal crosshairs and an inner keyline construction circle draw from center and hold on hover
   "icon-keyline": {
     rung: 2,
@@ -823,7 +844,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 69. info — circle holds while the 'i' stem perks slightly and its dot lifts cleanly above it, breathing at peak (L-61)
   info: {
     rung: 1,
@@ -844,7 +867,9 @@ export const STORIES = {
       ctx.track(ring, { y: timeline([[0, 0], [20, 0], [165, 0.5], [260, 0.5], [500, 0]]) }, 660);
     },
   },
+  },
 
+  ...{
   // 74. lightbulb — flat tungsten filament warms up inside the bulb first, then 5 crisp flat rays bloom radially from the crown (holds: true)
   lightbulb: {
     rung: 2,
@@ -871,7 +896,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 85. message-circle — 3 typing dots spring sequentially into the bubble center and stay while hovered (L-14)
   "message-circle": {
     rung: 2,
@@ -905,7 +932,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 86. microphone — 4 crisp sound-wave arcs radiate beside the upper capsule grille (clear of cradle tips at y=10!) and hold on hover
   microphone: {
     rung: 2,
@@ -929,7 +958,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 103. phone — incoming ring-wave arcs radiate in the open upper-right quadrant on their own rhythm while the handset lifts slightly and rings (L-52)
   phone: {
     rung: 2,
@@ -953,7 +984,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 113. qr-code — four viewfinder brackets lock inward around the code while an optical scan line sweeps top to bottom
   "qr-code": {
     rung: 2,
@@ -995,7 +1028,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 122. shield-alert
   "shield-alert": exclamationStrike({
     topLift: -1.2,
@@ -1005,7 +1040,9 @@ export const STORIES = {
     means: "a warning shield: it signals an urgent issue",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 123. shield-check
   "shield-check": {
     rung: 3,
@@ -1019,7 +1056,9 @@ export const STORIES = {
       tickPress(svg, ctx);
     },
   },
+  },
 
+  ...{
   // 127. smartphone — incoming notification pill drops into the screen with a crisp haptic buzz and side vibration ticks (L-52, L-61)
   smartphone: {
     rung: 2,
@@ -1053,14 +1092,18 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 130. source-app-doc
   "source-app-doc": sourceDocStory({
     means: "a source app document: its text is written",
     says: "The sheet feeds up a notch while both text lines draw back to their left margin, then settles as they are written out again, top line first.",
     whyRung: "Writing is the document's own act: the paper moves under a pen that stays on the line, each line keeps its left end (never a blank page), and the lines redraw in reading order.",
   }),
+  },
 
+  ...{
   // 132. sparkles — three stars twinkle in staggered bursts with pure-flat pin-glints in the open corners (L-56, L-61)
   sparkles: {
     rung: 1,
@@ -1089,7 +1132,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 136. star — crisp 72° 5-fold symmetry twinkle turn + inner 4-point twinkle + 5 flat radial valley glint ticks (L-56)
   star: starTwinkleStory({
     filled: false,
@@ -1097,7 +1142,9 @@ export const STORIES = {
     says: "The star holds still while a small solid spark grows and turns inside it and short glints flash in the gaps between its arms, top pair first, then the sides, then the bottom.",
     whyRung: "A star outline cannot sparkle by itself; light is added in the glyph's own 2u ink (an inner spark and gap glints) while the star stays exactly at rest.",
   }),
+  },
 
+  ...{
   // 144. triangle-alert
   "triangle-alert": exclamationStrike({
     topLift: -1,
@@ -1107,7 +1154,9 @@ export const STORIES = {
     means: "a caution triangle: it signals a warning",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot a little toward the base, and the triangle drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 152. wifi-off — diagonal slash slices through while signal tiers lose connection ring-by-ring outer to inner
   "wifi-off": {
     rung: 3,
@@ -1146,7 +1195,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 155. assistant-monogram-cc — paired C letters open in a conversational call-and-response beat and spring back into lockup
   "assistant-monogram-cc": {
     rung: 1,
@@ -1178,7 +1229,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 156. assistant-monogram-g — G leans slightly open as a crisp concave 4-point spark lights in its mouth at (20.1, 6.4), holds on hover
   "assistant-monogram-g": monogramSparkStory({
     cx: 20.1,
@@ -1189,7 +1242,9 @@ export const STORIES = {
     says: "The G leans open slightly as a crisp four-point spark turns into place inside its mouth and stays lit while hovered.",
     whyRung: "Couples a poised letterform opening with a 20px-legible flat four-point spark held cleanly on hover (L-09, L-14, L-59).",
   }),
+  },
 
+  ...{
   // 157. assistant-monogram-m — matching sibling: M settles slightly down as a crisp concave 4-point spark lights in its V valley at (12, 5.2), holds on hover
   "assistant-monogram-m": monogramSparkStory({
     cx: 12.0,
@@ -1200,7 +1255,9 @@ export const STORIES = {
     says: "The M settles gently as a crisp four-point spark turns into place inside its upper V valley and stays lit while hovered.",
     whyRung: "Matches assistant-monogram-g sibling class with a 20px-legible flat spark held cleanly on hover (L-14, L-47, L-59).",
   }),
+  },
 
+  ...{
   // 161. download-shield — sibling of shield-alert with compound exclamation path exploded into separate stem + dot
   "download-shield": exclamationStrike({
     topLift: -1,
@@ -1210,21 +1267,27 @@ export const STORIES = {
     means: "a download security shield: it signals a security check",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
   }),
+  },
 
+  ...{
   // 165. source-app-artifact — self-contained sibling of source-app-doc (L-47)
   "source-app-artifact": sourceArtifactStory({
     means: "a source artifact document: its sparkle twinkles",
     says: "The page and fold hold still while the sparkle on the page lifts up and left, away from the fold, with a 30-degree twist, pauses, and settles back into place.",
     whyRung: "The sparkle is the artifact's own mark; lifting and turning it a little (full ink, constant weight) reads as a twinkle and lands exactly on rest.",
   }),
+  },
 
+  ...{
   // 168. source-experiment — self-contained sibling of flask-conical (L-47)
   "source-experiment": flaskBubbleStory({
     means: "an experiment flask source: bubbles rise from the liquid",
     says: "The liquid meniscus ripples softly as three bubbles rise from the liquid line up through the neck and linger on hover.",
     whyRung: "Matches flask-conical sibling cleanly without cross-module delegation (L-09, L-14, L-47).",
   }),
+  },
 
+  ...{
   // 172. star-filled — self-contained sibling of star with pure-flat diagonal mask glint sweep + 5 radial valley ticks (L-47, L-56)
   "star-filled": starTwinkleStory({
     filled: true,
@@ -1232,4 +1295,5 @@ export const STORIES = {
     says: "The solid star holds still while a narrow flat glint sweeps diagonally across its face, then two short glints flash above its upper arms.",
     whyRung: "A flat mask glint (cut, not painted) shows light moving across the solid face without gradients or tints; two 2u glints confirm the sparkle.",
   }),
+  },
 };

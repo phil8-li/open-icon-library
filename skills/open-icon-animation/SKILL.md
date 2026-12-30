@@ -30,7 +30,7 @@ Load, restore, re-select, focus and a changed badge count are not triggers: rend
 
 ### 2. Existing story reuse: is there already a right answer?
 
-Read the entry in `site/engine/stories/*.mjs`, then render it (§5).
+Read the entry in `catalog/<name>/story.mjs`, then render it (§5).
 
 | Finding | Decision |
 | --- | --- |

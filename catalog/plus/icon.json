@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["Plus", "PlusIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Plus",
+    "category": "actions",
+    "actions": ["add", "create", "new", "insert", "append", "increase", "zoom in", "increment", "more"],
+    "objects": ["addition", "item", "positive", "cross"],
+    "intents": ["add item", "create new entry", "zoom in", "increase count"],
+    "label": "Add",
+    "avoid": [
+      { "when": "subtract or decrease", "use": "minus" },
+      { "when": "show a framed create-new button", "use": "square-plus" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

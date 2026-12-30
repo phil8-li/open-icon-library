@@ -1,0 +1,27 @@
+{
+  "set": "lucide",
+  "aliases": ["MinusCircle"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "circle-minus",
+    "version": "1.22.0",
+    "sha256": "079339bf4dbae4a61dfff4f2a3b8ecde0c17b6ad0286b23db7bde563f449bde8"
+  },
+  "meaning": {
+    "title": "Minus circle",
+    "category": "status",
+    "actions": ["remove", "block", "revoke", "exclude", "ban", "restrict", "mute", "forbid"],
+    "objects": ["do not disturb", "dnd", "no entry", "restriction", "prohibit"],
+    "states": ["blocked", "forbidden", "unavailable", "busy", "excluded", "do not disturb"],
+    "intents": ["do not disturb status", "remove item from list", "revoke access"],
+    "label": "Remove",
+    "avoid": [
+      { "when": "show a failed or error cross", "use": "circle-x" },
+      { "when": "decrease a numeric counter", "use": "minus" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 16
+  }
+}

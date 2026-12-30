@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["SlidersHorizontal"],
+  "source": "authored",
+  "meaning": {
+    "title": "Filters and sliders",
+    "category": "actions",
+    "actions": ["filter", "tune", "adjust", "customise", "customize", "refine", "calibrate", "equalise", "equalize"],
+    "objects": ["filters", "equalizer", "mixer", "controls", "preferences", "parameters", "levels", "facets"],
+    "intents": ["filter search results", "open filter panel", "adjust audio or display levels"],
+    "label": "Filters",
+    "avoid": [
+      { "when": "open general app settings", "use": "settings" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 14
+  }
+}

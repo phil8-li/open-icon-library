@@ -1,0 +1,20 @@
+{
+  "set": "core",
+  "aliases": ["GitFork", "GitForkIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Git fork",
+    "category": "layout",
+    "actions": ["clone", "copy repository", "remix", "derive"],
+    "objects": ["repository", "repo", "version control", "copy", "upstream"],
+    "intents": ["fork this repository", "clone and remix project"],
+    "label": "Fork",
+    "avoid": [
+      { "when": "switch branches inside one repository", "use": "git-branch" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 12
+  }
+}

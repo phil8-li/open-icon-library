@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Sparkles", "SparklesIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Sparkles",
+    "category": "status",
+    "actions": ["generate", "enhance", "suggest", "highlight", "polish", "create with ai"],
+    "objects": ["ai", "magic", "stars", "smart", "glitter", "shine", "assistant", "auto"],
+    "states": ["new", "featured", "smart", "generated", "clean"],
+    "intents": ["ai powered feature", "generate with ai", "smart suggestion", "what is new"],
+    "label": "AI features",
+    "avoid": [
+      { "when": "run an automatic magic wand transform or fix", "use": "wand-2" },
+      { "when": "favorite or rate an item with one star", "use": "star" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 22
+  }
+}

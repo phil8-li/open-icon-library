@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["Music2"],
+  "source": "authored",
+  "meaning": {
+    "title": "Music note",
+    "category": "tools",
+    "actions": ["listen", "play audio", "compose"],
+    "objects": ["audio", "song", "sound", "track", "note", "melody", "playlist", "soundtrack", "podcast", "media", "music", "tune", "musical note", "eighth note", "mp3"],
+    "intents": ["play music", "browse audio tracks", "sound settings"],
+    "label": "Music",
+    "avoid": [
+      { "when": "record voice with a microphone", "use": "microphone" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ContactRound"],
+  "source": "authored",
+  "meaning": {
+    "title": "User profile",
+    "category": "communication",
+    "actions": ["view profile", "manage account", "sign in"],
+    "objects": ["user", "person", "profile", "account", "avatar", "member", "customer", "identity", "me", "portrait", "headshot", "individual"],
+    "intents": ["open user profile", "account settings", "view personal details"],
+    "label": "Profile",
+    "avoid": [
+      { "when": "manage a team or multiple users", "use": "users" },
+      { "when": "invite or add a new person", "use": "invite-person" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 6
+  }
+}

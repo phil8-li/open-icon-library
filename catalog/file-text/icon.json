@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["FileText", "FileTextIcon"],
+  "source": "authored",
+  "rtl": true,
+  "meaning": {
+    "title": "Text document",
+    "category": "files",
+    "actions": ["read", "view report", "open note"],
+    "objects": ["document", "article", "note", "page", "report", "paper", "log", "invoice", "pdf", "transcript", "summary", "memo", "essay", "letter", "contract", "receipt", "resume", "cv"],
+    "intents": ["open text document", "read article or report", "view notes"],
+    "label": "Document",
+    "avoid": [
+      { "when": "browse multi-page documentation or handbook", "use": "book-open" },
+      { "when": "show an empty generic file", "use": "file" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 9
+  }
+}

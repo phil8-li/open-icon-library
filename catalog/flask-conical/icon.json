@@ -1,0 +1,23 @@
+{
+  "set": "lucide",
+  "aliases": ["FlaskConicalIcon"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "flask-conical",
+    "version": "1.22.0",
+    "sha256": "08ed0659e454a208ee375e3293a96e83a0e1129a125071f8a65281bc7971ea86"
+  },
+  "meaning": {
+    "title": "Experiment flask",
+    "category": "tools",
+    "actions": ["test", "experiment", "prototype", "try beta"],
+    "objects": ["lab", "laboratory", "science", "chemistry", "beaker", "potion", "beta", "preview", "sandbox", "research", "test tube", "vial", "erlenmeyer"],
+    "states": ["experimental", "beta"],
+    "intents": ["enable experimental features", "open lab or sandbox", "run a test"],
+    "label": "Experiments"
+  },
+  "story": {
+    "group": "signals",
+    "order": 10
+  }
+}

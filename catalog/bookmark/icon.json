@@ -1,0 +1,22 @@
+{
+  "set": "core",
+  "aliases": ["Bookmark"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bookmark",
+    "category": "files",
+    "actions": ["save for later", "keep", "collect", "remember"],
+    "objects": ["ribbon", "reading list", "saved", "collection", "favourite", "favorite", "placeholder", "tab"],
+    "states": ["saved", "bookmarked", "kept", "pinned"],
+    "intents": ["save to reading list", "bookmark this page"],
+    "label": "Bookmark",
+    "avoid": [
+      { "when": "rate or star an item as a favorite", "use": "star" },
+      { "when": "pin an item to the top of a list", "use": "pin" }
+    ]
+  },
+  "story": {
+    "group": "containers",
+    "order": 3
+  }
+}

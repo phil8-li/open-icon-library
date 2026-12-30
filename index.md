@@ -22,14 +22,13 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **SVG sprite & subset CLI:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
 - **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 44,495 B for `export *` (2.39%, measured with esbuild 0.28.1, `react` external).
-- **Package archive:** 577 files (161.6 kB packed, 738.4 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Tests:** 241 tests across 19 files (`npm test`).
+- **Package archive:** 577 files (161.9 kB packed, 739.2 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
 
 ## Motion stories, directions, and agent skills (repository-only)
 
 The following assets live in the GitHub repository and are excluded from the strict 26-entry `package.json#files` allowlist:
 
-- **Animated icon laboratory (`site/engine/`):** 9,199-line dependency-free engine with 175 spring-physics stories (1:1 parity with `icons.json`), 116 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 940 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 137 play once). Supports `prefers-reduced-motion: reduce`.
+- **Animated icon laboratory (`site/engine/`):** 9,549-line dependency-free engine with 175 spring-physics stories (1:1 parity with `icons.json`), 116 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 940 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 137 play once). Supports `prefers-reduced-motion: reduce`.
 - **Design-direction studies (`site/directions/`):** 137 original SVG specimens across 67 comparison rows and 4 families: Instagram-inspired (47, 2.0u (3.0u active for line-only)), ChatGPT-inspired (32, 1.6u light), Edits-inspired (31, 2.5u heavy), Threads-inspired (27, 2.0u (2.5u heavy nav option)). Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
 - **Agent skills (`skills/`):** 6 MIT-licensed skills (34 files) covering glyph design, animation, and the four direction voices.
 

@@ -1,0 +1,26 @@
+{
+  "set": "lucide",
+  "aliases": ["ThumbsUp"],
+  "source": "lucide",
+  "upstream": {
+    "icon": "thumbs-up",
+    "version": "1.22.0",
+    "sha256": "9b76876e31e257665d16832a5b4504eec14c3c9a559ae035b9cfed6037e61b0f"
+  },
+  "meaning": {
+    "title": "Thumbs up",
+    "category": "status",
+    "actions": ["like", "approve", "upvote", "endorse", "agree", "recommend", "rate up"],
+    "objects": ["feedback", "vote", "rating", "approval", "hand", "yes"],
+    "states": ["liked", "helpful", "positive", "good", "great", "approved"],
+    "intents": ["mark answer helpful", "give positive feedback", "upvote item", "approve"],
+    "label": "Like",
+    "avoid": [
+      { "when": "add to wishlist or express love", "use": "heart" },
+      { "when": "dislike or downvote", "use": "thumbs-down" }
+    ]
+  },
+  "story": {
+    "group": "gestures"
+  }
+}

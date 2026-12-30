@@ -1,0 +1,16 @@
+{
+  "set": "foundation",
+  "aliases": ["CornerRadiusIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Corner radius",
+    "category": "foundation",
+    "actions": ["round", "curve", "soften corners"],
+    "objects": ["border radius", "roundness", "fillet", "squircle", "arc", "shape", "token"],
+    "intents": ["adjust border radius", "configure corner roundness"],
+    "label": "Corner radius"
+  },
+  "story": {
+    "group": "tools"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "set": "core",
+  "aliases": ["Home"],
+  "source": "authored",
+  "meaning": {
+    "title": "Home",
+    "category": "navigation",
+    "actions": ["go home", "return to start", "open dashboard"],
+    "objects": ["house", "start", "main", "landing", "dashboard", "lobby", "overview", "root", "residence", "dwelling", "homepage", "shelter"],
+    "intents": ["go to home page", "return to main dashboard"],
+    "label": "Home"
+  },
+  "story": {
+    "group": "containers",
+    "order": 10
+  }
+}

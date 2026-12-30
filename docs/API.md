@@ -64,8 +64,10 @@ console.log(svg.match(/id="[^"]+"/g).join(" ")) // id="icon-gauge" id="icon-gaug
 ```
 
 - `icons`: `readonly SpriteIcon[]`, rows of `{ name, svg, compactSvg? }`. You can add rows of your own.
-- `names`: any iterable of ids. Double names count once. The output follows the order of `icons`.
-- `options.compact`: also writes `#icon-<id>-16` for each icon that has a 16 px master.
+- `names`: any iterable of ids. With a literal catalog declared `as const` and an explicit size, TypeScript checks literal names against the catalog. Double names count once. The output follows the order of `icons`.
+- `options.size`: `createSprite(icons, ["gauge"], { size: 16 })` emits only `icon-gauge-16`. Positive numeric sizes through 16 select a compact drawing when available. Omit size for primary symbols. Unknown ids fail the build.
+- `spriteHref("gauge", 16, id => sprite.getElementById(id), true)` selects the fragment from mounted symbols. Pass a lookup for the actual subset. A missing name throws `SPRITE_UNKNOWN_ICON`. Pass `Boolean(icon.compactSvg)` as the fourth argument. Without it only the exact name is used.
+- `options.compact`: wins over size and writes both the primary symbol and `#icon-<id>-16` for each icon that has a 16 px master.
 - `options.cssStroke`: lets one use change its line width: `<svg style="--icon-stroke: 1.5"><use href="#icon-search"></use></svg>`. Lines inside a drawing that have a width of their own do not change.
 
 `sprite.mjs` also exports `SPRITE_ROOT` and `spriteSymbol`. They are internal, and they can change without notice.

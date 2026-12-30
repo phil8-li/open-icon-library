@@ -111,6 +111,7 @@ function animatePlayFill(svg, ctx, { select, travel, duration }) {
 }
 
 export const STORIES = {
+  ...{
   // 1. aperture (true pure-flat 6-blade mechanical iris shutter via ctx.morph + addMask)
   aperture: {
     rung: 2,
@@ -153,7 +154,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 15. briefcase (handle pulls taut seamlessly as the weighted case lifts and swings from its grip)
   briefcase: {
     rung: 1,
@@ -199,7 +202,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 30. clapperboard (hinged arm lifts 10° as the board dips in phase, claps shut with one small rebound)
   clapperboard: {
     rung: 1,
@@ -268,7 +273,9 @@ export const STORIES = {
       ctx.track(slateGroup, { y: dip }, 680);
     },
   },
+  },
 
+  ...{
   // 40. corner-radius (live radius morph sweeping round -> tight -> rest with calm Ma beats)
   "corner-radius": {
     rung: 1,
@@ -302,7 +309,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 49. file-pen (pen glides onto the page and writes a held ink line directly beneath its nib — L-34, L-45)
   "file-pen": {
     rung: 2,
@@ -384,7 +393,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 62. hammer (pivots from the handle's end (read from the glyph), accelerates into a 12° strike, holds, eases home)
   hammer: {
     rung: 1,
@@ -419,7 +430,9 @@ export const STORIES = {
       ctx.track(whole, { rotate: strike(12), x: strike(-1.4) }, 660);
     },
   },
+  },
 
+  ...{
   // 68. image (sun rises over a smooth parallax mountain ridge whose slopes stay welded to the photo frame)
   image: {
     rung: 1,
@@ -515,7 +528,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 93. palette (palette tilts in hand while the four paint swatches bloom sequentially as sampled)
   palette: {
     rung: 1,
@@ -549,7 +564,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 101. pen-tool (upright nib draws a curve from its own tip (12, 21.5); curve holds while nib returns — L-34, L-45)
   "pen-tool": {
     rung: 2,
@@ -632,7 +649,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 102. pencil (tip writes a baseline stroke while the barrel telescopes along its own axis, so the
   // whole pencil stays inside the frame — L-34, L-45)
   pencil: {
@@ -741,7 +760,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 107. play (triangle launches forward as pure-flat ink sweeps left-to-right across its interior)
   play: {
     rung: 1,
@@ -755,7 +776,9 @@ export const STORIES = {
       animatePlayFill(svg, ctx, { select: (c) => c.querySelector("path"), travel: 1.6, duration: 720 });
     },
   },
+  },
 
+  ...{
   // 108. play-circle (matched sibling of play: outer ring holds steady while inner triangle launches with flat ink sweep)
   "play-circle": {
     rung: 1,
@@ -769,7 +792,9 @@ export const STORIES = {
       animatePlayFill(svg, ctx, { select: (c) => c.children[0], travel: 1.6, duration: 720 });
     },
   },
+  },
 
+  ...{
   // 119. search (lens scans across a line of content, pivoting from the hand that holds the handle)
   search: {
     rung: 1,
@@ -817,7 +842,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 134. square-pen (pad holds; the pen dips and writes a short held line inside the box — L-34, L-45)
   "square-pen": {
     rung: 2,
@@ -897,7 +924,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 151. wand-2 (wand flicks from handle; 3 sparkles push outward and turn 90° onto rest in cascade — L-52)
   "wand-2": {
     rung: 1,
@@ -966,5 +995,6 @@ export const STORIES = {
         );
       });
     },
+  },
   },
 };

@@ -1,0 +1,24 @@
+{
+  "set": "product",
+  "aliases": ["FolderOpenIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Open folder",
+    "category": "files",
+    "actions": ["browse", "explore", "load project", "pick directory"],
+    "objects": ["directory", "workspace", "files", "collection"],
+    "states": ["expanded", "active", "opened"],
+    "intents": ["currently open directory", "open local folder"],
+    "label": "Open folder",
+    "avoid": [
+      { "when": "represent a closed or generic folder", "use": "folder" }
+    ],
+    "variants": {
+      "closed": "folder"
+    }
+  },
+  "story": {
+    "group": "containers",
+    "order": 9
+  }
+}

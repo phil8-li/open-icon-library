@@ -87,6 +87,7 @@ function animatePlusArms(ctx, { hBar, vBar, cx, cy, baseHalf, peakDelta, peakDel
 }
 
 export const STORIES = {
+  ...{
   // 27. circle-help (lifebuoy — 4-fold symmetric 90° turn with gentle buoyant water swell)
   "circle-help": {
     rung: 1,
@@ -114,7 +115,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 32. clock (independent minute & hour hands turning clockwise at coupled 2:1 horological ratio)
   clock: {
     rung: 1,
@@ -136,7 +139,9 @@ export const STORIES = {
       ctx.track(hour, { rotate: keys([[0, 0], [470, 0], [570, 30], [610, 30], [750, 0]], "inOut") }, 780);
     },
   },
+  },
 
+  ...{
   // 35. compass (magnetic needle swings to True North, locks calmly, and settles back to NE)
   compass: {
     rung: 1,
@@ -154,7 +159,9 @@ export const STORIES = {
       ctx.track(needle, { rotate: (ms) => (ms < 370 ? seekNorth(ms) : ms < 450 ? -45 : returnRest(ms)) }, 800);
     },
   },
+  },
 
+  ...{
   // 56. folder-plus (folder holds whole; inner '+' grows arm by arm)
   "folder-plus": {
     rung: 1,
@@ -177,7 +184,9 @@ export const STORIES = {
       ctx.track(folder, { y: keys([[0, 0], [35, 0], [175, 0.5], [245, 0.5], [480, 0]], "inOut") }, 680);
     },
   },
+  },
 
+  ...{
   // 61. globe (3 spherically-projected flat meridians rotate continuously eastward inside clipped sphere)
   globe: {
     rung: 1,
@@ -229,7 +238,9 @@ export const STORIES = {
       ctx.morph({ duration: 900, onUpdate: update });
     },
   },
+  },
 
+  ...{
   // 65. history (the arrow steps back counter-clockwise while the minute hand rewinds a full turn)
   history: {
     rung: 1,
@@ -260,7 +271,9 @@ export const STORIES = {
       ctx.track(outer, { rotate: lunge(-24, { anticipate: 0, out: 200, hold: 160, ease: "out", spring: SPRINGS.soft, backWithin: 420 }) }, 900);
     },
   },
+  },
 
+  ...{
   // 70. invite-person (plus grows arm by arm; person leans warmly toward the invitation)
   "invite-person": {
     rung: 1,
@@ -296,7 +309,9 @@ export const STORIES = {
       );
     },
   },
+  },
 
+  ...{
   // 78. loader-circle (calm full 360° clockwise spin with graceful trailing-arc breath — L-40)
   "loader-circle": {
     rung: 1,
@@ -337,7 +352,9 @@ export const STORIES = {
       }
     },
   },
+  },
 
+  ...{
   // 89. moon (CROWN JEWEL — pure-flat partial eclipse shadow glide + quiet flat star glint)
   moon: {
     rung: 2,
@@ -454,7 +471,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 109. plus (grow-to-add: arms reach outward in sequence; a plus in every frame)
   plus: {
     rung: 1,
@@ -473,7 +492,9 @@ export const STORIES = {
       animatePlusArms(ctx, { hBar: paths[0], vBar: paths[1], cx: 12, cy: 12, baseHalf: half, peakDelta: half > 7.5 ? 1.2 : 1.5, duration: 680 });
     },
   },
+  },
 
+  ...{
   // 114-115. refresh-cw & rotate-ccw (opposites turn opposite ways with subtle tail chase, L-40, L-47)
   "refresh-cw": circularArrowSweep({
     dir: 1,
@@ -481,14 +502,18 @@ export const STORIES = {
     says: "The circular arrow makes one calm clockwise revolution, cruising then decelerating onto exact rest.",
     whyRung: "Rotation follows the arrowhead clockwise; one revolution lands on the glyph's own rest pose.",
   }),
+  },
 
+  ...{
   "rotate-ccw": circularArrowSweep({
     dir: -1,
     means: "a counter-clockwise arrow: it turns back to reset",
     says: "The circular arrow makes one calm counter-clockwise revolution onto exact rest — the exact mirror of refresh.",
     whyRung: "Exact counter-clockwise mirror of refresh-cw so opposites read as opposites.",
   }),
+  },
 
+  ...{
   // 120. settings (axle holds steady; the 8-tooth gear turns 90° = two teeth)
   settings: {
     rung: 1,
@@ -504,7 +529,9 @@ export const STORIES = {
       ctx.track(gearWheel, { rotate: calmTurn(90, 740, 0) }, 780);
     },
   },
+  },
 
+  ...{
   // 129. smile-plus (top-right '+' grows arm by arm; smile deepens & eyes lift warmly)
   "smile-plus": {
     rung: 1,
@@ -554,7 +581,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 135. square-plus (frame holds; inner '+' grows arm by arm)
   "square-plus": {
     rung: 1,
@@ -585,7 +614,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 137. sun (CROWN JEWEL — radiant pure-flat solar corona bloom + serene 45° symmetric ray turn with apex breath)
   sun: {
     rung: 1,
@@ -665,7 +696,9 @@ export const STORIES = {
       });
     },
   },
+  },
 
+  ...{
   // 140. theme-contrast (CROWN JEWEL — eclipse-inspired geometric half-disc sweep through midpoint threshold, holds: true)
   "theme-contrast": {
     rung: 1,
@@ -696,5 +729,6 @@ export const STORIES = {
       update(0);
       ctx.morph({ duration: 500, onUpdate: update });
     },
+  },
   },
 };

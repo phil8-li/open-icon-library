@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["RotateCcw", "RotateCcwIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Undo",
+    "category": "actions",
+    "actions": ["undo", "revert", "reset", "rollback", "restore", "rewind", "step back", "turn back"],
+    "objects": ["counterclockwise", "arrow", "previous state"],
+    "intents": ["undo last change", "reset to defaults", "revert edit"],
+    "label": "Undo",
+    "avoid": [
+      { "when": "reload or refresh data", "use": "refresh-cw" },
+      { "when": "reply to a message", "use": "corner-up-left" },
+      { "when": "browse full version history", "use": "history" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

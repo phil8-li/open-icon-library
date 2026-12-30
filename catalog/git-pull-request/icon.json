@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["GitPullRequest"],
+  "source": "authored",
+  "meaning": {
+    "title": "Pull request",
+    "category": "layout",
+    "actions": ["merge", "review code", "propose change", "compare", "diff"],
+    "objects": ["pr", "merge request", "code review", "change", "patch", "contribution"],
+    "states": ["open", "review", "pending", "merged", "in review"],
+    "intents": ["open pull request", "review proposed changes", "merge branch"],
+    "label": "Pull request",
+    "avoid": [
+      { "when": "create or switch a branch", "use": "git-branch" }
+    ]
+  },
+  "story": {
+    "group": "drawing",
+    "order": 13
+  }
+}

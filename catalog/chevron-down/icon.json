@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["ChevronDown", "ChevronDownIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Chevron down",
+    "category": "navigation",
+    "actions": ["expand", "open menu", "drop down", "reveal", "unfold"],
+    "objects": ["dropdown", "caret", "accordion", "disclosure", "select"],
+    "states": ["collapsed"],
+    "intents": ["open dropdown menu", "expand accordion section", "show more options"],
+    "label": "Expand",
+    "avoid": [
+      { "when": "show a combobox with up and down arrows", "use": "chevrons-up-down" }
+    ]
+  },
+  "story": {
+    "group": "directional",
+    "order": 5
+  }
+}

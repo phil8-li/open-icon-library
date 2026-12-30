@@ -18,6 +18,14 @@ import test from "node:test"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
+function firstFindCommand(readme, appDir) {
+  const [, command, expected] = readme.match(/```sh\n(npx --no open-icons find [^\n]+)\n```\n\n```text\n([\s\S]*?)```/)
+  assert.equal(command, readme.match(/^npx .*$/m)[0])
+  const [program, ...args] = command.split(" ")
+  const output = execFileSync(program, args, { cwd: appDir, encoding: "utf8", env: { ...process.env, npm_config_offline: "true" } })
+  return { output, expected }
+}
+
 function packInto(appDir) {
   const packDir = join(appDir, ".pack")
   mkdirSync(packDir, { recursive: true })
@@ -29,14 +37,13 @@ function packInto(appDir) {
   assert.ok(tgz, "npm pack must produce a .tgz archive")
 
   const pkgDir = join(appDir, "node_modules/@phil8-li/open-icon-library")
-  mkdirSync(pkgDir, { recursive: true })
-  execFileSync("tar", ["-xzf", join(packDir, tgz), "--strip-components=1", "-C", pkgDir])
+  execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", join(packDir, tgz)], { cwd: appDir, stdio: "pipe" })
   symlinkSync(join(ROOT, "node_modules/react"), join(appDir, "node_modules/react"))
   writeFileSync(join(appDir, "package.json"), JSON.stringify({ type: "module" }) + "\n")
   return pkgDir
 }
 
-test("packed archive satisfies every import, motion snippet, and CLI command in README.md", () => {
+test("locally packed checkout runs the README imports, motion snippet, find and sprite commands offline", () => {
   const readme = readFileSync(join(ROOT, "README.md"), "utf8")
   const blocks = [...readme.matchAll(/```(?:tsx|ts|jsx|js|mjs)\n([\s\S]*?)```/g)].map((m) => m[1])
   const specifiers = [
@@ -52,8 +59,12 @@ test("packed archive satisfies every import, motion snippet, and CLI command in 
   try {
     const pkgDir = packInto(appDir)
 
+    const { output, expected } = firstFindCommand(readme, appDir)
+    assert.equal(output, expected)
+    assert.match(output, /^import /m)
+
     for (const spec of specifiers) {
-      execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(spec)})`], {
+      execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(spec)}${spec.endsWith(".json") ? ', { with: { type: "json" } }' : ""})`], {
         cwd: appDir,
         stdio: "pipe",
       })
@@ -107,6 +118,9 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
     for (const rel of [
       "README.md",
       "icons.json",
+      "inventory.json",
+      "search.mjs",
+      "semantics.json",
       "index.html",
       "index.md",
       "setup.md",
@@ -115,11 +129,13 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
       "robots.txt",
       "sitemap.xml",
       "tools",
+      "scripts",
       "site",
       "docs",
     ]) {
       cpSync(join(ROOT, rel), join(dir, rel), { recursive: true })
     }
+    symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
     const before = JSON.parse(readFileSync(join(dir, "tools/entity.json"), "utf8"))
     const nextSha = "0123456789abcdef0123456789abcdef01234567"
     execFileSync(process.execPath, ["tools/set-install-pin.mjs", nextSha], { cwd: dir, stdio: "pipe" })
@@ -165,10 +181,7 @@ test("README.md install pin matches tools/entity.json and is checked against git
   const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
 
-  const match = readme.match(/npm install https:\/\/codeload\.github\.com\/phil8-li\/open-icon-library\/tar\.gz\/([0-9a-f]{40})/)
-  assert.ok(match, "README.md must pin a full 40-character commit SHA tarball URL")
-  const sha = match[1]
-  assert.equal(sha, entity.pinnedSha, "README.md pinned SHA must match tools/entity.json#pinnedSha")
+  const sha = checkInstall(readme, entity)
 
   // Verify pinned commit in git if present in this clone
   let pinnedPkgRaw
@@ -186,6 +199,19 @@ test("README.md install pin matches tools/entity.json and is checked against git
   const pinnedPkg = JSON.parse(pinnedPkgRaw)
   assert.equal(entity.pinnedVersion, pinnedPkg.version, "tools/entity.json#pinnedVersion is the version of the pinned commit")
   if (pinnedPkg.version !== pkg.version) {
+    // Use the exact pinned tree offline. Keep the download URL check separate from installation.
+    const dir = mkdtempSync(join(tmpdir(), "oil-pinned-"))
+    try {
+      const app = join(dir, "app")
+      mkdirSync(app)
+      const archive = join(dir, "pin.tgz")
+      execFileSync("git", ["archive", "--format=tar.gz", "--prefix=package/", "-o", archive, sha], { cwd: ROOT })
+      execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive], { cwd: app })
+      const { output, expected } = firstFindCommand(readme, app)
+      assert.equal(output, expected.replace(/^import .*\n/m, ""))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
     t.diagnostic(
       `pinned commit ${sha.slice(0, 7)} is behind (${pinnedPkg.version} vs ${pkg.version}); move the pin with tools/set-install-pin.mjs after the last change`,
     )
@@ -242,3 +268,45 @@ test("the documents name every entry, public name and error code, and every link
   for (const code of new Set(codes)) if (!limits.includes(`\`${code}\``)) missing.push(`docs/LIMITS.md: ${code}`)
   assert.deepEqual(missing, [])
 })
+
+test("the install note distinguishes the pinned release", () => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+  const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
+  assert.ok(readme.split("## Quick start")[0].includes(entity.pinnedVersion))
+})
+
+test("migration and motion claims describe the measured exceptions", () => {
+  const read = file => readFileSync(join(ROOT, file), "utf8")
+  assert.match(read("docs/ARCHITECTURE.md"), /attribution comments/)
+  assert.doesNotMatch(read("docs/MOTION.md"), /Four rules held/)
+  assert.match(read("docs/MOTION.md"), /940 ms/)
+  assert.doesNotMatch(read("CHANGELOG.md"), /gets no byte more/)
+})
+
+test("design counts and bundle measurements agree", () => {
+  const read = file => readFileSync(join(ROOT, file), "utf8")
+  const entity = read("tools/entity.json")
+  assert.ok(entity.includes(JSON.parse(entity).counts.scripts + " Node scripts"))
+  assert.doesNotMatch(entity, /687 B gzip|43,718 B|2\.43%|13,249 B/)
+  for (const file of ["DESIGN.md", "AGENTS.md"]) assert.doesNotMatch(read(file), /19 (?:separate )?compact/)
+})
+
+test("the first shell command is exactly the documented install pin", () => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+  const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
+  for (const command of ["npm ci", "npm install", "npm update", "npm pack", "npm test", "npm i .", "npm run dev", "npm install ./local", "npm install --offline", "npm install " + entity.downloadUrl + "0"]) {
+    assert.throws(() => checkInstall(`\x60\x60\x60sh\n${command}\n\x60\x60\x60\n` + readme, entity), assert.AssertionError)
+  }
+  checkInstall(readme, entity)
+})
+
+function checkInstall(readme, entity) {
+  const command = readme.match(/^```sh\n([^\n]+)/m)?.[1]
+  assert.equal(command, entity.installCommand)
+  const match = command.match(/^npm install https:\/\/codeload\.github\.com\/phil8-li\/open-icon-library\/tar\.gz\/([0-9a-f]{40})$/)
+  assert.ok(match, "README.md must pin a full 40-character commit SHA tarball URL")
+  const sha = match[1]
+  assert.equal(sha, entity.pinnedSha, "README.md pinned SHA must match tools/entity.json#pinnedSha")
+
+  return sha
+}

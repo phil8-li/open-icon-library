@@ -1,0 +1,23 @@
+{
+  "set": "core",
+  "aliases": ["TriangleAlert"],
+  "source": "authored",
+  "meaning": {
+    "title": "Warning",
+    "category": "status",
+    "actions": ["warn", "caution", "notify risk"],
+    "objects": ["warning", "caution", "hazard", "danger", "exclamation", "risk", "attention", "problem"],
+    "states": ["warning", "risky", "caution", "careful", "degraded", "unsafe", "overdue", "urgent", "expired", "attention"],
+    "intents": ["warn about a problem", "be careful", "show caution banner", "destructive action warning"],
+    "label": "Warning",
+    "avoid": [
+      { "when": "show a critical error badge", "use": "circle-alert" },
+      { "when": "warn about a security threat", "use": "shield-alert" },
+      { "when": "show unread notifications", "use": "bell" }
+    ]
+  },
+  "story": {
+    "group": "signals",
+    "order": 24
+  }
+}

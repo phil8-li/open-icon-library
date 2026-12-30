@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["OverviewGridIcon"],
+  "source": "authored",
+  "meaning": {
+    "title": "Grid view",
+    "category": "layout",
+    "actions": ["browse apps", "switch to grid", "view all"],
+    "objects": ["dashboard", "apps", "launcher", "tiles", "cards", "catalog", "catalogue", "gallery", "matrix", "squares"],
+    "intents": ["switch to grid view", "open app launcher", "view dashboard overview"],
+    "label": "Grid view",
+    "avoid": [
+      { "when": "show a tabular spreadsheet with rows and columns", "use": "table-2" },
+      { "when": "install plugins or extensions", "use": "blocks" }
+    ]
+  },
+  "story": {
+    "group": "mechanical",
+    "order": 7
+  }
+}
