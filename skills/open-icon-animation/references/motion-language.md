@@ -36,7 +36,7 @@ one of 12 families (derived from `means` across all 175):
 | Verb family | Meaning it carries | Representative stories | Typical primitive |
 | --- | --- | --- | --- |
 | **point / go** | navigate, next, direction | `arrow-*`, `chevron-*`, `corner-*`, `sign-in-door` | `followPair` lunge 1–3u, tip leads 22–28 ms |
-| **deliver / depart** | send, upload, share, download | `paper-plane`, `share`, `upload-cloud`, `mac-app-download` | lunge along vector; clipped exit that uncovers the next object |
+| **deliver / depart** | send, upload, share, download | `share`, `upload-cloud`, `mac-app-download` | lunge along vector; tray holds steady while arrow lifts or drops |
 | **open / reveal** | containers, drawers, disclosure | `folder`, `mail`, `archive`, `trash-2`, `panel-*`, `lock`, `menu` | hinge / slide, `holds: true` |
 | **turn / cycle** | settings, refresh, loading, time | `settings`, `refresh-cw`, `loader-circle`, `sun`, `clock` | `calmTurn` / keyed turn onto a symmetry angle |
 | **ring / signal** | notifications, alerts, sound | `bell`, `phone`, `smartphone`, `circle-alert`, `triangle-alert` | `swing` (`bell`), keyed ring from speed 0 (`phone`), strike that drops the badge (alerts) |
@@ -229,7 +229,7 @@ Do not copy these into a new story. They are not defects to fix on sight either:
    `before/` strips: they are the baseline for every later pair.
 2. **Pick targets.** Redo and refine verdicts first, then the icons people see most.
 3. **Prefer shared fixes.** `tickCheckStroke`, `crossFromCentre`, `exclamationStrike`, `animatePlusArms`,
-   `departingPlaneStory`, `animateBarChart3` and `animateFileCodeBrackets` serve several icons. Re-verify every member
+   `unfoldingPlaneStory`, `animateBarChart3` and `animateFileCodeBrackets` serve several icons. Re-verify every member
    of the family.
 4. **Change the story, not only the numbers,** when the verdict is redo, and rewrite `means` / `says` / `whyRung`.
 5. **Pair the evidence.** Same flags, `after/` beside `before/`, one changed variable per round. Keep the approved version.

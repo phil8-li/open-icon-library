@@ -298,38 +298,56 @@ test("rtl mirrors both planes and keeps the crease open", () => {
 
 // ---------------------------------------------------------------- the send story on the site
 
-test("the send story flies along the crease, leaves the frame, and a fresh plane takes over", (t) => {
-  const before = globalThis.document
-  globalThis.document = { createElementNS: (_ns, tag) => new Node(tag) }
-  t.after(() => { if (before === undefined) delete globalThis.document; else globalThis.document = before })
+test("paper-plane and paper-plane-filled unfold their wings along the crease in 380 ms with fixed nose and exact rest", () => {
   const problems = []
   for (const name of Object.keys(DRAWING)) {
+    const story = STORIES[name]
+    assert.equal(story.duration, 380, `${name}: duration must be 380 ms`)
+    assert.equal(story.holds, false, `${name}: must be a one-shot`)
     const svg = new Node("svg")
     for (const { tag, attrs } of flat(catalog.get(name).svg)) svg.appendChild(new Node(tag, attrs))
+    const path = svg.children[0]
+    const restD = path.attrs.d
     let update
-    STORIES[name].animate(svg, { morph: ({ onUpdate }) => { update = onUpdate } })
-    const [out, fresh] = svg.children.find((node) => node.attrs["clip-path"]).children
-    const pose = (node, ms) => {
-      update(0, ms)
-      const [, x, y, turn] = node.style.transform.match(/^translate\((.+)px, (.+)px\) rotate\((.+)deg\)$/)
-      return { x: Number(x), y: Number(y), turn: (Number(turn) * Math.PI) / 180, shown: node.style.opacity }
+    story.animate(svg, { morph: ({ onUpdate }) => { update = onUpdate } })
+    assert.equal(typeof update, "function", `${name}: must register a morph update`)
+
+    // Frame 0 and final 380 ms must return byte-identically to the static master path
+    update(0, 0)
+    assert.equal(path.attrs.d, restD, `${name}: frame 0 must equal rest`)
+    update(1, 380)
+    assert.equal(path.attrs.d, restD, `${name}: frame 380 ms must equal rest`)
+
+    // Peak pose at 150 ms must stay inside 24x24 and keep nose + inner crease fixed while unfolding wings
+    update(150 / 380, 150)
+    const peakD = path.attrs.d
+    assert.notEqual(peakD, restD, `${name}: peak pose at 150 ms must move`)
+    if (name === "paper-plane-filled") {
+      assert.ok(peakD.includes("L16.473 9.004A1 1 0 0 0 15.486 7.265"), `${name}: inner crease tip must stay fixed`)
+      const peakSvg = catalog.get(name).svg.replace(restD, peakD)
+      const peakBits = bitsOf(peakSvg)
+      // Open crease at mouth remains transparent (zero ink) at peak
+      assert.equal(cellAt(peakBits, [6.9, 13.3]), 0, `${name}: open crease must stay transparent at peak`)
+      assert.equal(holes(peakBits).some((area) => area > 0.01), false, `${name}: crease must stay open to outside`)
+    } else {
+      assert.ok(peakD.includes("L15.8 8"), `${name}: inner crease tip (15.8, 8) must stay fixed`)
     }
-    const last = pose(out, 290)
-    const line = innerLine(catalog.get("paper-plane").svg)
-    const off = Math.abs(degrees([0, 0], [last.x, last.y]) - degrees(line.mouth, line.end))
-    if (off > 1) problems.push(`${name} | site send story | the flight is ${off.toFixed(1)}° away from the crease, 1° at most`)
-    // Every point of the plane is right of the frame, or above it, when the story hides it.
+
+    // Check containment across the full 380 ms timeline
     const reach = name === "paper-plane" ? 1 : 0
-    const points = pathData(catalog.get(name).svg).flatMap((d) => parsePath(d).subs).filter((sub) => sub.segs.length).flatMap((sub) => sampleSub(sub, 0.1).pts.map((s) => s.p))
-    const left = Math.min(...points.map(([x, y]) => 12 + (x - 12) * Math.cos(last.turn) - (y - 12) * Math.sin(last.turn) + last.x)) - reach
-    const low = Math.max(...points.map(([x, y]) => 12 + (x - 12) * Math.sin(last.turn) + (y - 12) * Math.cos(last.turn) + last.y)) + reach
-    if (left < 24 && low > 0) problems.push(`${name} | site send story | the plane is still in the frame when it is hidden (left ${left.toFixed(2)}, bottom ${low.toFixed(2)})`)
-    assert.equal(pose(out, 300).shown, "0", `${name}: the first plane does not come back`)
-    assert.equal(pose(fresh, 85).shown, "1", `${name}: the fresh plane enters while the first one leaves`)
-    const end = pose(fresh, STORIES[name].duration)
-    assert.deepEqual([end.x, end.y, end.turn, end.shown], [0, 0, 0, "1"], `${name}: the fresh plane lands exactly`)
+    for (const ms of [0, 70, 115, 138, 150, 204, 290, 322, 380]) {
+      update(ms / 380, ms)
+      const pts = parsePath(path.attrs.d).subs.filter((sub) => sub.segs.length).flatMap((sub) => sampleSub(sub, 0.2).pts.map((s) => s.p))
+      const minX = Math.min(...pts.map(([x]) => x)) - reach
+      const maxX = Math.max(...pts.map(([x]) => x)) + reach
+      const minY = Math.min(...pts.map(([, y]) => y)) - reach
+      const maxY = Math.max(...pts.map(([, y]) => y)) + reach
+      if (minX < 0 || maxX > 24 || minY < 0 || maxY > 24) {
+        problems.push(`${name} @ ${ms} ms | ink leaves 24x24 box: x=[${minX.toFixed(2)}, ${maxX.toFixed(2)}] y=[${minY.toFixed(2)}, ${maxY.toFixed(2)}]`)
+      }
+    }
   }
-  none(problems, "the send story does not fit the drawing")
+  none(problems, "the unfolding paper-plane story failed geometry checks")
 })
 
 // ---------------------------------------------------------------- the neighbours

@@ -86,7 +86,7 @@ end, `T` the inner one and `ΔP` the offset above, a circle centre `C` of that w
 complex numbers. That gives (+0.127, −1.812) for the upper circle at (4.917, 6.071) and (+1.759, +0.268) for the lower one at
 (12.233, 19.153). The nose circle (19.996, 6.096) does not move. The narrowest crease is 1.80u, near 315 ms.
 
-Sending keeps the depart story, in which the next plane is uncovered under the leaving one. Opening a chat never uses it.
+Both the site stories (`paper-plane` and `paper-plane-filled`) and the navigation selection story use this 380 ms wing unfold around the fixed nose and inner crease so the full rounded plane stays readable in every frame.
 
 ### `bell`: the clapper leads
 

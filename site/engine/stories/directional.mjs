@@ -9,11 +9,7 @@
  */
 
 import {
-  EASES,
   SPRINGS,
-  addClipRect,
-  addExtra,
-  addMask,
   explodePath,
   keys,
   lunge,
@@ -98,45 +94,105 @@ function chevronStory({ means, says, duration = 720 }) {
   };
 }
 
-/** Progress 0 -> 1 of a part whose speed changes in a straight line between `[ms, speed]` points. Only the shape matters. */
-function travel(points) {
-  const sums = [0];
-  for (let i = 1; i < points.length; i++) {
-    const [[t0, v0], [t1, v1]] = [points[i - 1], points[i]];
-    sums.push(sums[i - 1] + ((v0 + v1) / 2) * (t1 - t0));
-  }
-  const total = sums[sums.length - 1];
-  return (ms) => {
-    if (ms <= points[0][0]) return 0;
-    for (let i = 1; i < points.length; i++) {
-      const [[t0, v0], [t1, v1]] = [points[i - 1], points[i]];
-      if (ms < t1) return (sums[i - 1] + v0 * (ms - t0) + ((v1 - v0) * (ms - t0) ** 2) / (2 * (t1 - t0))) / total;
+const PLANE_KEYS = {
+  upper: [[0, 0], [115, 1], [153, 1], [290, -0.09], [362, 0]],
+  lower: [[0, 0], [28, 0], [150, 1], [173, 1], [322, -0.06], [380, 0]],
+};
+
+const PLANE_FILLED_REST =
+  "M6.355 12.444L2.422 8.677A3.608 3.608 0 0 1 4.923 2.463L20.003 2.488A3.608 3.608 0 0 1 23.098 7.939L15.334 20.997A3.608 3.608 0 0 1 8.734 20.035L7.27 14.224L16.473 9.004A1 1 0 0 0 15.486 7.265L6.355 12.444Z";
+
+const PLANE_OUTLINE_REST =
+  "M6.9 13 3.1 9.4A3.15 3.15 0 0 1 5.1 3.5L19.5 3.52A3.15 3.15 0 0 1 22.04 8L14.55 20.4A3.15 3.15 0 0 1 9.1 19.6L6.9 13ZM6.9 13L15.8 8";
+
+const pNum = (v) => String(Number(v.toFixed(3)));
+const pAt = ([x, y]) => `${pNum(x)} ${pNum(y)}`;
+const pMove = ([x, y], [dx, dy], k) => [x + dx * k, y + dy * k];
+
+/** Smoothstep `3u^2 - 2u^3` between neighboring `[ms, value]` keys, exact on every key. */
+function smoothKeys(table, ms) {
+  if (ms <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [t0, v0] = table[i - 1];
+    const [t1, v1] = table[i];
+    if (ms === t1) return v1;
+    if (ms < t1) {
+      const u = (ms - t0) / (t1 - t0);
+      return v0 + (v1 - v0) * u * u * (3 - 2 * u);
     }
-    return 1;
-  };
+  }
+  return table[table.length - 1][1];
 }
 
-/**
- * Shared builder for departing paper planes (L-50): depart and replace.
- * The plane gathers speed along its nose and leaves through a 24x24 clip. The next plane waits just behind it, hidden
- * by a flat mask in the shape of the leaving plane plus a halo, and glides into place after it is uncovered.
- *
- * Why not two planes that cross the frame: a 2u outline that moves more than 2u in 10 ms shares no pixel with its last
- * position, and two of them gave a 57% change in 10 ms. One flight and one uncovering stay at 28%. The flight is slow
- * while the whole outline is in the frame and fast when the clip has taken most of it, so each frame changes by about
- * the same amount. It starts at its low speed, not from 0: a ramp costs time that the rest of the flight must win back.
- */
-function departingPlaneStory({ dx, dy, bankDeg = -4.3, means, says, whyRung, duration = 640 }) {
-  const HALO = 2.8; // more than BEHIND, so the next plane is hidden in frame 0
-  const BEHIND = 1.6;
-  const EXIT = 300;
-  const GONE = 290; // the leaving plane is out of the frame
-  const leave = travel([[0, 0.35], [40, 0.34], [110, 0.38], [190, 0.68], [250, 0.9], [280, 3.07], [EXIT, 3.36]]);
-  // The cover follows on a slower clock while the plane is in the frame, then runs ahead to show the nose of the next one.
-  const coverClock = keys([[0, 0], [GONE, 209], [360, EXIT]], "linear");
-  const glide = keys([[GONE, 0], [560, 1]], "inOut");
-  const heading = Math.hypot(dx, dy);
-  const [ux, uy] = [dx / heading, dy / heading];
+function pNormal(a, b, r) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const length = Math.hypot(dx, dy);
+  return [(dy / length) * r, (-dx / length) * r];
+}
+
+function pTangent(p, c, r, side) {
+  const dx = p[0] - c[0];
+  const dy = p[1] - c[1];
+  const angle = Math.atan2(dy, dx) + side * Math.acos(r / Math.hypot(dx, dy));
+  return [c[0] + r * Math.cos(angle), c[1] + r * Math.sin(angle)];
+}
+
+function pRot([x, y], [cx, cy], deg) {
+  if (deg === 0) return [x, y];
+  const rad = (deg * Math.PI) / 180;
+  const ca = Math.cos(rad);
+  const sa = Math.sin(rad);
+  const dx = x - cx;
+  const dy = y - cy;
+  return [cx + dx * ca - dy * sa, cy + dx * sa + dy * ca];
+}
+
+/** Filled paper plane: unfold upper and lower wings around fixed nose and inner crease, keeping the open transparent notch. */
+function planeFilledWings(restD, upper, lower) {
+  if (upper === 0 && lower === 0) return restD;
+  const r = 3.608;
+  const nose = [19.99623, 6.09599];
+  const p = pMove([6.355, 12.444], [-0.95, -1.52], upper);
+  const cu = pMove([4.91728, 6.071], [0.12674, -1.81167], upper);
+  const q = pMove([7.27, 14.224], [1.18, 1.24], lower);
+  const cl = pMove([12.23262, 19.15334], [1.75927, 0.26787], lower);
+  const top = pNormal(cu, nose, r);
+  const side = pNormal(nose, cl, r);
+  const arc = `A${r} ${r} 0 0 1 `;
+  return (
+    `M${pAt(p)}L${pAt(pTangent(p, cu, r, 1))}${arc}${pAt(pMove(cu, top, 1))}L${pAt(pMove(nose, top, 1))}${arc}${pAt(pMove(nose, side, 1))}` +
+    `L${pAt(pMove(cl, side, 1))}${arc}${pAt(pTangent(q, cl, r, -1))}L${pAt(q)}L16.473 9.004A1 1 0 0 0 15.486 7.265L${pAt(p)}Z`
+  );
+}
+
+/** Outline paper plane: unfold upper and lower wings rigidly around fixed nose circle and fixed inner crease tip (15.8, 8). */
+function planeOutlineWings(restD, upper, lower) {
+  if (upper === 0 && lower === 0) return restD;
+  const nose = [19.19164, 6.65487];
+  const upperDeg = 6.65;
+  const lowerDeg = -6.49;
+  const au = upperDeg * upper;
+  const al = lowerDeg * lower;
+  const u1 = pRot([3.1, 9.4], nose, au);
+  const u2 = pRot([5.1, 3.5], nose, au);
+  const n1 = pRot([19.5, 3.52], nose, au);
+  const n2 = pRot([22.04, 8], nose, al);
+  const l1 = pRot([14.55, 20.4], nose, al);
+  const l2 = pRot([9.1, 19.6], nose, al);
+  const arc = "A3.15 3.15 0 0 1 ";
+  if (upper <= 0 && lower <= 0) {
+    return `M6.9 13 ${pAt(u1)}${arc}${pAt(u2)}L${pAt(n1)}${arc}${pAt(n2)}L${pAt(l1)}${arc}${pAt(l2)}L6.9 13ZM6.9 13L15.8 8`;
+  }
+  const pu = pRot([6.9, 13], nose, upperDeg * Math.max(0, upper));
+  const ql = pRot([6.9, 13], nose, lowerDeg * Math.max(0, lower));
+  return `M${pAt(pu)}L${pAt(u1)}${arc}${pAt(u2)}L${pAt(n1)}${arc}${pAt(n2)}L${pAt(l1)}${arc}${pAt(l2)}L${pAt(ql)}L15.8 8L${pAt(pu)}Z`;
+}
+
+/** Shared builder for unfolding paper planes (`paper-plane`, `paper-plane-filled`): 380 ms wing unfold around fixed nose and inner crease. */
+function unfoldingPlaneStory({ kind, means, says, whyRung, duration = 380 }) {
+  const expectedRest = kind === "filled" ? PLANE_FILLED_REST : PLANE_OUTLINE_REST;
+  const shapeAt = kind === "filled" ? planeFilledWings : planeOutlineWings;
   return {
     rung: 1,
     motionClass: "directional",
@@ -146,46 +202,16 @@ function departingPlaneStory({ dx, dy, bankDeg = -4.3, means, says, whyRung, dur
     holds: false,
     duration,
     animate(svg, ctx) {
-      const clipId = addClipRect(svg, 0, 0, 24, 24);
-      const { id: maskId, mask } = addMask(svg);
-      const kids = [...svg.children].filter((el) => el.tagName.toLowerCase() !== "defs");
-      const clipWrap = addExtra(svg, "g", { "clip-path": `url(#${clipId})` });
-      const mover = (parent, attrs) => {
-        const g = addExtra(parent, "g", attrs);
-        g.style.transformBox = "view-box";
-        g.style.transformOrigin = "12px 12px";
-        return g;
-      };
-      const planeOut = mover(clipWrap);
-      const planeIn = mover(clipWrap, { mask: `url(#${maskId})` });
-      const cover = mover(mask);
-      for (const k of kids) {
-        const next = k.cloneNode(true);
-        next.dataset.fxExtra = "true";
-        planeIn.appendChild(next);
-        const shade = k.cloneNode(true);
-        for (const [name, value] of [["fill", "black"], ["stroke", "black"], ["stroke-width", 2 + 2 * HALO], ["stroke-linejoin", "round"]]) shade.setAttribute(name, value);
-        cover.appendChild(shade);
-        planeOut.appendChild(k);
-      }
-      planeIn.style.opacity = "1";
-
-      const place = (el, x, y, deg) => {
-        el.style.transform = `translate(${f2(x)}px, ${f2(y)}px) rotate(${f2(deg)}deg)`;
-      };
+      const path = svg.querySelector("path");
+      if (!path) return;
+      const rest = path.getAttribute("d");
+      if (rest !== expectedRest) return;
       ctx.morph({
         duration,
         onUpdate(_u, ms) {
-          const k = leave(ms);
-          place(planeOut, dx * k, dy * k, bankDeg * EASES.inOut(k));
-          planeOut.style.opacity = ms < EXIT ? "1" : "0";
-
-          const back = BEHIND * (1 - glide(ms));
-          const [x, y] = [-ux * back || 0, -uy * back || 0];
-          place(planeIn, x, y, 0);
-          // The mask moves with the plane that it hides. Subtract that glide, so the cover stays on the flight path.
-          const c = leave(coverClock(ms));
-          place(cover, dx * c - x, dy * c - y, bankDeg * EASES.inOut(c));
+          const upper = smoothKeys(PLANE_KEYS.upper, ms);
+          const lower = smoothKeys(PLANE_KEYS.lower, ms);
+          path.setAttribute("d", shapeAt(rest, upper, lower));
         },
       });
     },
@@ -534,14 +560,12 @@ export const STORIES = {
   },
 
   ...{
-  // 99. paper-plane (departs through the clip along its nose and uncovers the next plane — L-50)
-  "paper-plane": departingPlaneStory({
-    // Crease (6.9,13) -> (15.8,8) points -29.3°, and so does the round nose; (27.8, -15.8) = -29.6° clears the 24x24 clip at 290 ms
-    dx: 27.8,
-    dy: -15.8,
-    means: "a paper plane: it departs along its nose and the next one takes its place",
-    says: "The plane gathers speed along its nose and leaves through the top right corner, and the next plane, waiting under it, glides forward into its place.",
-    whyRung: "Departing objects never bounce home: a sent plane leaves the frame while a halo mask uncovers the incoming plane from tail to nose without colliding strokes or a >35% pop jump (L-43, L-46, L-50).",
+  // 99. paper-plane (unfolds upper and lower wings along the crease around the fixed nose and inner crease tip)
+  "paper-plane": unfoldingPlaneStory({
+    kind: "outline",
+    means: "a paper plane: its wings unfold along the crease around a fixed nose and fold back to rest",
+    says: "The nose and inner crease tip stay locked while the upper wing opens first and the lower wing follows 28 ms later, widening the crease into a crisp V before settling back to rest in 380 ms.",
+    whyRung: "Unfolding wings keep the full rounded paper plane recognizable on every frame inside the 24x24 box with constant 2u stroke and zero clipped fragments.",
   }),
   },
 
@@ -767,14 +791,12 @@ export const STORIES = {
   },
 
   ...{
-  // 163. paper-plane-filled (departs along its -29.6° nose and uncovers the next plane — L-50)
-  "paper-plane-filled": departingPlaneStory({
-    // Open crease (6.813,13.334) -> (15.980,8.135) points -29.6°, and so does the round nose; same exit as the outline
-    dx: 27.8,
-    dy: -15.8,
-    means: "a filled paper plane: it departs along its nose and the next one takes its place",
-    says: "The filled plane gathers speed along its nose and leaves through the top right corner, and the next plane, waiting under it, glides forward into its place.",
-    whyRung: "Exact sibling of paper-plane: the solid plane leaves the frame and uncovers the next one behind it (L-43, L-46, L-47, L-50).",
+  // 163. paper-plane-filled (unfolds upper and lower wings along the open transparent crease around the fixed nose)
+  "paper-plane-filled": unfoldingPlaneStory({
+    kind: "filled",
+    means: "a filled paper plane: its wings unfold along the open crease around a fixed nose and fold back to rest",
+    says: "The nose and inner crease tip stay locked while the upper wing opens first and the lower wing follows 28 ms later, widening the transparent crease before settling back to rest in 380 ms.",
+    whyRung: "Exact sibling of paper-plane: unfolding wings preserve the rounded corners and open transparent crease on every frame inside the 24x24 box.",
   }),
   },
 };
