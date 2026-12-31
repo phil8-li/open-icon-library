@@ -450,7 +450,7 @@ test("contribution instructions install before generating every output", () => {
 function siteFixture(t) {
   const dir = mkdtempSync(join(tmpdir(), "oil-facts-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  for (const file of ["tools", "index.html", "README.md", "AGENTS.md", "DESIGN.md", "inventory.json", "icons.json", "site/engine", "scripts"]) {
+  for (const file of ["tools", "package.json", "index.html", "README.md", "AGENTS.md", "DESIGN.md", "inventory.json", "icons.json", "site/engine", "scripts"]) {
     cpSync(join(ROOT, file), join(dir, file), { recursive: true })
   }
   symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"))
@@ -462,6 +462,97 @@ function siteFixture(t) {
   }
   return { read, write, generate }
 }
+
+test("one source change updates live version, catalog facts and tables without rewriting history", t => {
+  const { dir, run, read, write } = sandbox(t)
+  const pages = [
+    "README.md", "index.html", "DESIGN.md", "AGENTS.md", "CONTRIBUTING.md", "docs/API.md", "docs/ACCESSIBILITY.md",
+    "docs/ALIASES.md", "docs/LIMITS.md", "docs/ARCHITECTURE.md", "docs/SEARCH.md", "site/animated.html", "site/sticker-sheet.html",
+  ]
+  for (const file of ["tools", "search.mjs", ...pages]) cpSync(join(ROOT, file), join(dir, file), { recursive: true })
+  const json = file => JSON.parse(read(file))
+  const before = json("tools/entity.json")
+  const pkg = json("package.json")
+  const version = "9.8.7"
+  pkg.version = version
+  pkg.files.push("example.txt")
+  write("package.json", JSON.stringify(pkg, null, 2))
+  write("scripts/example.mjs", "")
+  const example = exampleRecord()
+  const id = Object.keys(example)[0].split("/")[1]
+  const path = `catalog/${id}`
+  const record = JSON.parse(example[`${path}/icon.json`])
+  const primary = record.aliases[0]
+  const legacy = primary + "Icon"
+  example[`${path}/icon.json`] = JSON.stringify({ ...record, rtl: true, aliases: [primary, legacy] })
+  example[`${path}/icon-16.svg`] = example[`${path}/icon.svg`].replaceAll('"24"', '"16"')
+  for (const [file, text] of Object.entries(example)) write(file, text)
+  const note = `History: version ${before.softwareVersion} had ${before.counts.masterSvgs} icons and ${before.counts.reactExports} exports.`
+  for (const file of pages) write(file, read(file) + `\n<!-- ${note} -->\n`)
+  const generate = (script, ...args) => {
+    const result = run(script, ...args)
+    assert.equal(result.status, 0, result.out)
+  }
+  const generator = "tools/aeo-gen.mjs"
+  generate("scripts/sync-assets.mjs")
+  generate("scripts/build-inventory.mjs")
+  generate(generator)
+  generate(generator, "--check")
+
+  const entity = json("tools/entity.json")
+  const { counts } = entity
+  for (const key of ["masterSvgs", "compactMasters", "reactAliases", "rtlMirrored", "animatedStories", "scripts", "packageFilesEntries"]) {
+    assert.equal(counts[key], before.counts[key] + 1, key)
+  }
+  assert.equal(counts.reactExports, before.counts.reactExports + 2)
+  assert.equal(entity.softwareVersion, version)
+  assert.equal(entity.pinnedVersion, before.pinnedVersion)
+  assert.equal(json("package.json").version, version)
+  assert.ok(json("package.json").description.includes(`${counts.masterSvgs} glyphs, ${counts.reactExports} React exports`))
+  assert.ok(entity.compactMasterNames.includes(id))
+  assert.ok(entity.featureList.some(text => text.includes(`${counts.scripts} Node scripts`)))
+  const allowlist = `${pkg.files.length}-entry package.json#files allowlist`
+  assert.ok(entity.featureList.some(text => text.includes(allowlist)))
+  assert.ok(entity.faq.find(row => row.id === "stories").a.includes(allowlist))
+  assert.ok(entity.faq.find(row => row.id === "license").a.includes(`${counts.lucideOnMain} icons`))
+  assert.ok(entity.whenAnotherFits.find(row => row.name === "Lucide").body.includes(`${counts.lucideOnMain} Lucide`))
+  const includes = (file, text) => assert.ok(read(file).replace(/<!--.*?-->/g, "").includes(text), `${file}: ${text}`)
+  for (const file of ["README.md", "index.html"]) includes(file, `MIT licensed, v${version}`)
+  for (const file of ["index.md", "llms.txt", "llms-full.txt", "compare/index.html"]) includes(file, version)
+  includes("README.md", `This pin installs ${before.pinnedVersion}.`)
+  includes("README.md", "With 0.3.0")
+  includes("docs/API.md", `${counts.reactExports} named exports`)
+  includes("docs/API.md", `${counts.rtlMirrored} directional`)
+  includes("docs/API.md", `${counts.masterSvgs} rows`)
+  includes("docs/ACCESSIBILITY.md", `${counts.compactMasters} dense icons`)
+  includes("docs/ACCESSIBILITY.md", `### Canonical ${counts.rtlMirrored} RTL-mirrorable icons`)
+  includes("docs/ACCESSIBILITY.md", json("inventory.json").rtlMirrored.toSorted().map(name => `\`${name}\``).join(", "))
+  includes("docs/ALIASES.md", `**${counts.reactExports}** total React exports (**${counts.reactAliases}** legacy aliases)`)
+  includes("docs/ALIASES.md", `| \`${id}\` | \`${primary}\` | \`${legacy}\` |`)
+  includes("docs/ALIASES.md", `| \`#icon-${id}\` | \`${primary}\` | \`${legacy}\` | yes |`)
+  includes("docs/LIMITS.md", `${counts.animatedStories} spring-physics stories`)
+  includes("docs/ARCHITECTURE.md", `${counts.animatedStories} stories`)
+  includes("CONTRIBUTING.md", `${counts.lucideOnMain} Lucide drawings`)
+  includes("site/sticker-sheet.html", `browse all ${counts.masterSvgs} icons`)
+  includes("site/animated.html", `${counts.animatedStories} animated icons`)
+  assert.equal(read("site/animated.html").split(`Explore all ${counts.animatedStories} spring-physics icon animations`).length - 1, 4)
+  for (const file of pages) assert.ok(read(file).includes(note), file)
+
+  // Neither prior output bytes nor git history are inputs, including on the mixed-ownership files.
+  const outputs = [...pages, "package.json", "tools/entity.json", "index.md", "setup.md", "llms.txt", "llms-full.txt",
+    "compare/index.html", "compare/index.md", "robots.txt", "sitemap.xml"]
+  const clean = filesOf(dir, outputs)
+  for (const file of pages) write(file, read(file)
+    .replace(/(<!--fact:\w+-->)[\s\S]*?<!--\/fact-->/g, "$1stale<!--/fact-->")
+    .replace(/(<!-- AEO:(\w+):START -->)[\s\S]*?(<!-- AEO:\2:END -->)/g, "$1stale$3"))
+  write("package.json", read("package.json").replace(json("package.json").description, "stale"))
+  write("tools/entity.json", read("tools/entity.json").replace(/"softwareVersion": "[^"]+"/, '"softwareVersion": "stale"')
+    .replace(/"(lucidePinnedUpstream|svgOnlyIcons|packageFilesEntries|scripts)": \d+/g, '"$1": 99999'))
+  assert.equal(run(generator, "--check").status, 1)
+  generate(generator)
+  generate(generator, "--check")
+  assert.deepEqual(changed(clean, filesOf(dir, outputs)), [])
+})
 
 test("catalog generation preserves unmarked quantities", t => {
   const { read, write, generate } = siteFixture(t)
@@ -573,7 +664,7 @@ test("generated descriptions follow their keys across reorderings", t => {
   const entity = JSON.parse(read("tools/entity.json"))
   for (let i = 0; i < 12; i++) {
     const expected = structuredClone(entity)
-    for (const rows of [expected.exports, expected.formats, expected.comparison.rows, expected.runtimes, expected.whenItFits, expected.faq, expected.featureList]) {
+    for (const rows of [expected.exports, expected.formats, expected.comparison.rows, expected.runtimes, expected.whenItFits, expected.whenAnotherFits, expected.faq, expected.featureList]) {
       rows.push(...rows.splice(0, i % rows.length))
     }
     write("tools/entity.json", JSON.stringify(expected))

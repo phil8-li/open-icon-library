@@ -2,7 +2,7 @@
 // Zero-dependency static quality gate for Open Icon Library.
 // Usage: node check.mjs [--only static] [--family <dir>] [--json]
 
-import crypto from "node:crypto";
+import { findBannedTerms } from "./tools/aeo-audit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -395,25 +395,11 @@ function checkAntiPatterns() {
   record("anti-patterns-hygiene", errs.length === 0, errs.length ? errs.join("; ") : "no 100vw/100vh/transition-all/hash-write/gaming");
 }
 
-// Private repo names and internal codenames are matched by truncated SHA-256 so the
-// banned terms themselves never appear in this public repository.
-const BANNED_TERM_HASHES = new Set(["9918f0455cefecd7","137e2a55f90ba98a","095b029eb35a9758","693b286515bd1dd0","13d8e677e4660d13","7287afc74731c5aa","e1e487c249d6054d","0facb269d0e1d402"]);
-function findBannedTerms(text) {
-  const tokens = String(text).toLowerCase().match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) || [];
-  const hits = new Set();
-  const h = (t) => crypto.createHash("sha256").update(t).digest("hex").slice(0, 16);
-  for (let i = 0; i < tokens.length; i += 1) {
-    if (BANNED_TERM_HASHES.has(h(tokens[i]))) hits.add(h(tokens[i]));
-    if (i + 1 < tokens.length && BANNED_TERM_HASHES.has(h(tokens[i] + " " + tokens[i + 1]))) hits.add(h(tokens[i] + " " + tokens[i + 1]));
-  }
-  return [...hits];
-}
-
 function checkForbiddenStrings() {
   const errs = [];
   const files = [
     ...SITE_PAGES, "index.md", "setup.md", "llms.txt", "robots.txt", "sitemap.xml",
-    "DESIGN.md", "CONTRIBUTING.md",
+    "DESIGN.md", "CONTRIBUTING.md", "AGENTS.md",
     "site/animated.mjs", "site/directions.mjs", "tools/build-confusions.mjs",
     "site/sticker-sheet.html", "site/sticker-sheet.mjs", "site/catalog-meta.mjs", "site/server.mjs",
     "site/styles/tokens.css", ...SITE_STYLES, "site/landing/app.js",
@@ -427,12 +413,11 @@ function checkForbiddenStrings() {
       else if (match(ent.name)) files.push(sub);
     }
   };
+  addDirFiles("test", () => true);
   addDirFiles("site/engine/stories", (n) => n.endsWith(".mjs"));
   addDirFiles("catalog", (n) => n.endsWith(".mjs") || n.endsWith(".json"));
   const patterns = [
     { name: "local-path", re: /(?:\/Users\/|\/home\/)[A-Za-z0-9_.-]+/ },
-    { name: "corp-email", re: /@google\.com\b/i },
-    { name: "internal-handle", re: /@matteodotsui|\/@zuck|\/@mosseri/i },
     { name: "curl-pipe-bash", re: /curl\b[^|\n]*\|\s*(?:ba)?sh\b/i },
   ];
   for (const rel of files) {

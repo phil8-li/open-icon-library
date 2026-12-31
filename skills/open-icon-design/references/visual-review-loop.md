@@ -20,7 +20,7 @@ from rendered sheets that a reviewer other than the author has looked at.
 
 ```sh
 cd open-icon-library                       # repository root
-export PATH="$HOME/.nvm/versions/node/v24.23.0/bin:$PATH"   # or any Node ≥ 20 on PATH
+# Requires Node >= 20
 REV=../icon-reviews                        # review output lives OUTSIDE the repo
 BATCH=b1-hearts                            # one name per batch
 GLYPHS="svg/heart.svg svg/bell.svg svg/search.svg svg/home.svg svg/message-circle.svg"

@@ -78,7 +78,7 @@ rules bind library glyphs, compact masters, and specimens.
 ## 4. Measure, render, critique, fix
 
 ```sh
-export PATH=~/.nvm/versions/node/v24.23.0/bin:$PATH   # or any Node ≥ 20
+# Requires Node >= 20
 node scripts/audit-icons.mjs --md /tmp/audit.md --json /tmp/audit.json
 node scripts/render-sheet.mjs --out /tmp/before.png    --grid --dpr 2 --cols 2 svg/heart.svg svg/bell.svg
 node scripts/render-sheet.mjs --out /tmp/before-1x.png --grid --dpr 1 --cols 2 svg/heart.svg svg/bell.svg

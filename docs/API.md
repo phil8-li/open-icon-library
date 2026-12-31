@@ -5,7 +5,7 @@ Error codes, limits and what to do about them are in [LIMITS.md](LIMITS.md).
 
 | Entry | Public names | Needs React |
 | --- | --- | --- |
-| `…/react` | 208 components, types `IconProps`, `LucideIcon` | yes |
+| `…/react` | <!--fact:reactExports-->208<!--/fact--> named exports, types `IconProps`, `LucideIcon` | yes |
 | `…/icons/<id>` | `default` and the React names of that icon | yes |
 | `…/sprite` | `createSprite`, types `SpriteIcon`, `SpriteOptions` | no |
 | `…/search` | `createIconSearch`, types `IconSemantics`, `IconRecord`, `IconMatch`, `IconSearch` | no |
@@ -14,7 +14,7 @@ Error codes, limits and what to do about them are in [LIMITS.md](LIMITS.md).
 | `…/motion` | `createMotionController`, `MotionStoryRun`, `prefersReducedMotion`, and the types [below](#motion) | no |
 | `…/stroke` | `resolveIconStroke`, `isPositive` | no |
 | `…/svg/<id>.svg`, `…/svg/compact/<id>.svg` | the drawings as files | no |
-| `…/sprite.svg` | all 175 primary drawings in one file | no |
+| `…/sprite.svg` | all <!--fact:masterSvgs-->175<!--/fact--> primary drawings in one file | no |
 | `…/icons.json`, `…/semantics.json`, `…/inventory.json`, `…/history.json`, `…/coverage.json`, `…/excluded.json`, `…/package.json` | [data](#data-files) | no |
 | `open-icons` | the [command](#the-open-icons-command) | no |
 
@@ -39,14 +39,14 @@ export function Row({ icon: Icon = Search }: { icon?: LucideIcon }) {
 }
 ```
 
-`…/react` and `…/icons/<id>` give the same component object. Without a bundler, `…/icons/<id>` loads one icon and `…/react` loads all 175.
+`…/react` and `…/icons/<id>` give the same component object. Without a bundler, `…/icons/<id>` loads one icon and `…/react` loads all <!--fact:masterSvgs-->175<!--/fact-->.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `size` | `number \| string` | `24` | Sets `width` and `height`. From more than 0 to 16, an icon with a 16 px master draws that master. A CSS length such as `"1em"` keeps the primary drawing |
 | `strokeWidth` | `number \| string` | the native width, 2 for most icons | In units of the drawing, not in pixels. A thicker line can close small holes |
 | `absoluteStrokeWidth` | `boolean` | `false` | Keeps the line at `strokeWidth` pixels at any numeric `size` |
-| `rtl` | `boolean` | `false` | Mirrors the drawing when the icon is one of the 27 directional ones. No effect on the others |
+| `rtl` | `boolean` | `false` | Mirrors the drawing when the icon is one of the <!--fact:rtlMirrored-->27<!--/fact--> directional ones. No effect on the others |
 | other SVG props, `ref` | `SVGProps<SVGSVGElement>` | | Go to the `<svg>`. `children` go after the drawing, for example a `<title>` |
 
 An icon without a label, a role, a title or children gets `aria-hidden="true"`. With `aria-label` or `aria-labelledby` it gets `role="img"`. Every icon gets `focusable="false"`. See [Accessibility](ACCESSIBILITY.md).
@@ -175,7 +175,7 @@ console.log(readFileSync(file, "utf8").startsWith("<svg"), inventory.aliases.Sea
 
 | Entry | Content |
 | --- | --- |
-| `icons.json` | An array of 175 rows: `name`, `set`, `aliases`, `source` and `svg`. Some have `compactSvg`, `rtl` and `upstream`. `upstream.changes` says which drawings of a Lucide icon we adjusted |
+| `icons.json` | An array of <!--fact:masterSvgs-->175<!--/fact--> rows: `name`, `set`, `aliases`, `source` and `svg`. Some have `compactSvg`, `rtl` and `upstream`. `upstream.changes` says which drawings of a Lucide icon we adjusted |
 | `semantics.json` | The words for search. Format in [SEARCH.md](SEARCH.md#data-format-semanticsjson) |
 | `inventory.json` | One row for each icon with its files, React names, view box, paint, licence, mirror flag and [measured centre, ink and smallest readable size](OPTICS.md#what-ink-mass-is-and-what-it-is-not). Also `aliases`, `rtlMirrored`, `excluded` and `summary` |
 | `history.json` | For each release: `version`, `date`, `commit`, and the drawings that were `added`, `redrawn` or `removed`. `deprecated` maps an id to `{ use, reason }`: take the icon in `use` instead. Each drawing has a digest: the first 16 hex digits of its SHA-256. `<id>@16` is a 16 px master. `date: null` is a release that is still open |

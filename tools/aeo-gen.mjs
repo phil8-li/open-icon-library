@@ -2,9 +2,9 @@
 /**
  * Single-source AEO & SEO generator for Open Icon Library.
  *
- * Reads tools/entity.json, icons.json, and index.html and generates:
+ * Renders package and catalog facts into marked docs and site metadata:
  *   - index.html JSON-LD @graph between <!-- AEO:JSONLD:START --> and <!-- AEO:JSONLD:END -->
- *   - index.html static no-JS 175-icon catalog list between <!-- AEO:CATALOG:START --> and <!-- AEO:CATALOG:END -->
+ *   - index.html static no-JS icon catalog list between <!-- AEO:CATALOG:START --> and <!-- AEO:CATALOG:END -->
  *   - index.md
  *   - setup.md
  *   - llms.txt
@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, "..")
+const PACKAGE_PATH = path.join(ROOT, "package.json")
 const ENTITY_PATH = path.join(HERE, "entity.json")
 const ICONS_PATH = path.join(ROOT, "icons.json")
 const INDEX_PATH = path.join(ROOT, "index.html")
@@ -118,7 +119,7 @@ function replaceMarkedBlock(html, startMark, endMark, replacement) {
   const startIdx = html.indexOf(startMark)
   const endIdx = html.indexOf(endMark)
   if (startIdx < 0 || endIdx < 0 || endIdx < startIdx) {
-    throw new Error(`index.html must contain ${startMark} and ${endMark}`)
+    throw new Error(`Expected ${startMark} and ${endMark}`)
   }
   return html.slice(0, startIdx) + replacement + html.slice(endIdx + endMark.length)
 }
@@ -236,11 +237,33 @@ function buildHomeJsonLd(html, entity, dateModified) {
   }
 }
 
-function injectHomeJsonLd(html, entity, dateModified) {
-  const data = buildHomeJsonLd(html, entity, dateModified)
+function injectJsonLd(html, data) {
   const safeJson = JSON.stringify(data).replace(/<\/script/gi, "<\\/script")
   const block = `${JSONLD_START}\n  <script type="application/ld+json">${safeJson}</script>\n  ${JSONLD_END}`
   return replaceMarkedBlock(html, JSONLD_START, JSONLD_END, block)
+}
+
+function buildAnimatedJsonLd(html, entity) {
+  const { animatedUrl: url, updatedDate: dateModified } = entity
+  const { author, website, base, siteId, authorId } = buildCoreGraphNodes(entity, dateModified)
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      author, website,
+      {
+        "@type": "WebPage", "@id": `${url}#webpage`, url,
+        name: parseTitle(html), description: parseMetaContent(html, "name", "description"),
+        isPartOf: { "@id": siteId }, author: { "@id": authorId }, inLanguage: "en", dateModified,
+      },
+      {
+        "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: entity.name, item: base },
+          { "@type": "ListItem", position: 2, name: "Animated Lab", item: url },
+        ],
+      },
+    ],
+  }
 }
 
 function injectHomeInstallPin(html, entity) {
@@ -1000,11 +1023,15 @@ function buildSitemapXml(entity, lastmodDate) {
 
 // Update only catalog facts in the hand-written text. Keep unrelated numbers (versions, dates, sizes) intact.
 function catalogFacts(icons) {
+  const packageSource = fs.readFileSync(PACKAGE_PATH, "utf8")
+  const pkg = JSON.parse(packageSource)
+  const scripts = fs.readdirSync(path.join(ROOT, "scripts"), { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith(".mjs")).length
   const compact = icons.filter(icon => icon.compactSvg).map(icon => icon.name)
   const exports = icons.flatMap(icon => icon.aliases).length
   const n = icons.length
   const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, "inventory.json"), "utf8"))
-  const { bySet, bySource, rtlMirroredCount } = inventory.summary
+  const { bySet, bySource, rtlMirroredCount, svgOnlyIcons, lucideMissingUpstream } = inventory.summary
   const viewBox24 = inventory.icons.filter(icon => icon.viewBox === "0 0 24 24").length
   const strokedGlyphs = inventory.icons.filter(icon => icon.strokeWidth).length
   const stroked2u = inventory.icons.filter(icon => icon.strokeWidth === 2).length
@@ -1012,6 +1039,8 @@ function catalogFacts(icons) {
   const times = stories.map(story => story.duration).sort((a, b) => a - b)
   const held = stories.filter(story => story.holds).length
   const counts = {
+    packageFilesEntries: pkg.files.length, scripts, svgOnlyIcons, lucideMissingUpstream,
+    lucidePinnedUpstream: bySource.lucide - lucideMissingUpstream,
     masterSvgs: n, compactMasters: compact.length, totalSvgFiles: n + compact.length, spriteSymbols: n,
     reactExports: exports, reactUniqueComponents: n, reactAliases: exports - n,
     authoredOnMain: bySource.authored, lucideOnMain: bySource.lucide, rtlMirrored: rtlMirroredCount,
@@ -1026,21 +1055,35 @@ function catalogFacts(icons) {
   }
   const unreadable = icons.filter(icon => icon.compactSvg && needsCompact.get(icon.svg)).length
   const templates = JSON.parse(fs.readFileSync(path.join(HERE, "catalog-text.json"), "utf8"))
-  const facts = { ...counts, unreadable }
+  const facts = { ...counts, unreadable, softwareVersion: pkg.version }
   const render = template => template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!Object.hasOwn(facts, key)) throw new Error(`Unknown catalog fact ${key}`)
     return facts[key]
   })
-  const prose = text => text.replace(/(<!--fact:(\w+)-->\n?)[\s\S]*?(<!--\/fact-->)/g,
-    (_, start, key, end) => start + render(templates.html[key] ?? `{{${key}}}`) + end)
+  // A comment at the start of a Markdown paragraph needs a newline before the visible text.
+  const prose = text => text.replace(/(<!--fact:(\w+)-->)[\s\S]*?(<!--\/fact-->)/g,
+    (_, start, key, end, at) => {
+      const separator = at === 0 || text[at - 1] === "\n" ? "\n" : ""
+      return start + separator + render(templates.html[key] ?? `{{${key}}}`) + end
+    })
 
-  // JSON has no comments. Only the listed fields are generated. Keep all other bytes intact.
-  const raw = fs.readFileSync(ENTITY_PATH, "utf8")
-  const tree = ts.parseJsonText("entity.json", raw)
+  const fields = Object.entries(templates.entity).map(([field, template]) => [field, render(template)])
+  for (const [key, value] of Object.entries(counts)) {
+    fields.push([Object.hasOwn(bySet, key) ? "counts.sets." + key : "counts." + key, value])
+  }
+  fields.push(["softwareVersion", pkg.version], ["compactMasterNames", compact])
+  const entityText = updateJson(ENTITY_PATH, fs.readFileSync(ENTITY_PATH, "utf8"), fields)
+  const packageText = updateJson(PACKAGE_PATH, packageSource, [["description", render(templates.package.description)]])
+  return { entityText, packageText, prose, inventory }
+}
+
+// JSON has no comments. Only the listed fields are generated. Keep all other bytes intact.
+function updateJson(file, raw, fields) {
+  const tree = ts.parseJsonText(file, raw)
   const edits = []
-  const rowKeys = { exports: "subpath", faq: "id", formats: "surface", "comparison.rows": "label", whenItFits: "title", runtimes: "name" }
+  const rowKeys = { exports: "subpath", faq: "id", formats: "surface", "comparison.rows": "label", whenItFits: "title", whenAnotherFits: "name", runtimes: "name" }
   const property = (node, key) => node?.properties?.find(p => p.name.text === key)?.initializer
-  function replaceField(field, value) {
+  for (const [field, value] of fields) {
     const [, group, key, leaf] = field.match(/^([^[]+)(?:\[([^\]]+)\](?:\.(\w+))?)?$/)
     let node = group.split(".").reduce(property, tree.statements[0].expression)
     if (key) {
@@ -1051,28 +1094,53 @@ function catalogFacts(icons) {
       node = leaf ? property(rows[0], leaf) : rows[0]
     }
     if (!node) throw new Error(`Missing catalog field ${field}`)
-    edits.push([node.getStart(tree), node.end, value])
+    edits.push([node.getStart(tree), node.end, JSON.stringify(value, null, 2).replaceAll("\n", "\n  ")])
   }
-  for (const [field, template] of Object.entries(templates.entity)) replaceField(field, JSON.stringify(render(template)))
-  for (const [key, value] of Object.entries(counts)) {
-    replaceField(Object.hasOwn(bySet, key) ? "counts.sets." + key : "counts." + key, String(value))
-  }
-  replaceField("compactMasterNames", JSON.stringify(compact, null, 2).replaceAll("\n", "\n  "))
-  let entityText = raw
   for (const [start, end, value] of edits.sort(([a], [b]) => b - a)) {
-    entityText = entityText.slice(0, start) + value + entityText.slice(end)
+    raw = raw.slice(0, start) + value + raw.slice(end)
   }
-  return { entityText, prose }
+  return raw
+}
+
+function docBlock(text, name, lines) {
+  const start = `<!-- AEO:${name}:START -->`
+  const end = `<!-- AEO:${name}:END -->`
+  return replaceMarkedBlock(text, start, end, [start, ...lines, end].join("\n"))
+}
+
+function aliasGuide({ summary, schemaVersion, icons }) {
+  const { totalIcons, reactIcons, reactExports, reactAliases, svgOnlyIcons, threeWayParityPct } = summary
+  const legacy = icons.filter(icon => icon.reactExports.length > 1)
+  const code = name => `\`${name}\``
+  return [
+    `Current manifest summary (\`inventory.json\`, schema v${schemaVersion}): **${totalIcons}** canonical glyphs, **${reactIcons}** with React exports (**${threeWayParityPct}%** 3-way parity across SVG, sprite, and React), **${reactExports}** total React exports (**${reactAliases}** legacy aliases), and **${svgOnlyIcons}** SVG/sprite-only glyphs. Direct per-icon subpath imports (\`@phil8-li/open-icon-library/icons/<name>\`) are available for all ${reactIcons} glyphs alongside the \`@phil8-li/open-icon-library/react\` barrel.`,
+    "",
+    `## Legacy aliases (${legacy.length} glyphs, ${reactAliases} aliases)`,
+    "",
+    "| Canonical glyph | Primary export | Legacy alias | Suggested migration |",
+    "| --- | --- | --- | --- |",
+    ...legacy.flatMap(({ name, reactExports: [primary, ...aliases] }) => aliases.map(alias => {
+      const verb = alias === "FolderTreeIcon" ? "Renamed concept: replace" : "Replace"
+      return `| ${code(name)} | ${code(primary)} | ${code(alias)} | ${verb} ${code(alias)} with ${code(primary)} |`
+    })),
+    "",
+    `## Complete glyph-to-export table (${totalIcons} glyphs)`,
+    "",
+    "| Canonical glyph | Set | Source | Sprite ID | Primary export | Legacy aliases | RTL |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...icons.map(({ name, set, source, spriteId, reactExports: [primary, ...aliases], rtl }) =>
+      `| ${code(name)} | ${set} | ${source} | ${code("#" + spriteId)} | ${primary ? code(primary) : "—"} | ${aliases.map(code).join(", ") || "—"} | ${rtl ? "yes" : "no"} |`),
+  ]
 }
 
 async function run() {
   const icons = JSON.parse(fs.readFileSync(ICONS_PATH, "utf8"))
-  const { entityText, prose } = catalogFacts(icons)
+  const { entityText, packageText, prose, inventory } = catalogFacts(icons)
   const entity = JSON.parse(entityText)
   const rawIndex = prose(fs.readFileSync(INDEX_PATH, "utf8"))
   const dateModified = entity.updatedDate
 
-  let nextIndex = injectHomeJsonLd(rawIndex, entity, dateModified)
+  let nextIndex = injectJsonLd(rawIndex, buildHomeJsonLd(rawIndex, entity, dateModified))
   nextIndex = injectHomeInstallPin(nextIndex, entity)
   nextIndex = injectHomeCatalog(nextIndex, icons)
 
@@ -1081,6 +1149,7 @@ async function run() {
   const compareMd = buildCompareMd(entity, dateModified)
   const outputs = [
     [ENTITY_PATH, entityText],
+    [PACKAGE_PATH, packageText],
     [INDEX_PATH, nextIndex],
     [path.join(ROOT, "index.md"), indexMd],
     [path.join(ROOT, "setup.md"), setupMd],
@@ -1098,7 +1167,7 @@ async function run() {
     const { createIconSearch } = await import("../search.mjs")
     const search = createIconSearch(JSON.parse(fs.readFileSync(path.join(ROOT, "semantics.json"), "utf8")))
     const current = fs.readFileSync(guide, "utf8")
-    let next = current.replace(/(\bsearch\("([^"]+)"[^\n]*\)\s*\/\/ \[\{ id: "([^"]+)", score: )[\d.]+/g,
+    let next = prose(current).replace(/(\bsearch\("([^"]+)"[^\n]*\)\s*\/\/ \[\{ id: "([^"]+)", score: )[\d.]+/g,
       (example, prefix, query, id) => {
         const [match] = search(query)
         return match?.id === id ? prefix + match.score : example
@@ -1118,11 +1187,20 @@ async function run() {
     if (current !== next) outputs.push([guide, next])
   }
 
-  for (const name of ["README.md", "DESIGN.md", "AGENTS.md"]) {
+  for (const name of [
+    "README.md", "DESIGN.md", "AGENTS.md", "CONTRIBUTING.md", "docs/API.md", "docs/ACCESSIBILITY.md",
+    "docs/ALIASES.md", "docs/LIMITS.md", "docs/ARCHITECTURE.md", "site/animated.html", "site/sticker-sheet.html",
+  ]) {
     const file = path.join(ROOT, name)
     if (!fs.existsSync(file)) continue
     const current = fs.readFileSync(file, "utf8")
-    const next = prose(current)
+    let next = prose(current)
+    if (name === "docs/ACCESSIBILITY.md") {
+      const ids = inventory.rtlMirrored.toSorted()
+      next = docBlock(next, "RTL", [`### Canonical ${ids.length} RTL-mirrorable icons`, "", ids.map(id => `\`${id}\``).join(", ") + "."])
+    }
+    if (name === "docs/ALIASES.md") next = docBlock(next, "ALIASES", aliasGuide(inventory))
+    if (name === "site/animated.html") next = injectJsonLd(next, buildAnimatedJsonLd(next, entity))
     if (current !== next) outputs.push([file, next])
   }
 

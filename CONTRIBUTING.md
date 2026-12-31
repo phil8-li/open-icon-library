@@ -47,7 +47,7 @@ One folder, `catalog/<id>/`, is the whole source of an icon. The scripts write e
 
 6. **Look at it** beside its neighbours at 12, 16, 20 and 24 px. The check cannot see whether a drawing is good.
 
-If you change one of the 29 Lucide drawings, `sync-assets.mjs` stops and asks who should get the credit. [Troubleshooting](docs/TROUBLESHOOTING.md#sync-assets-stops-at-a-lucide-drawing) has both answers.
+If you change one of the <!--fact:lucideOnMain-->29<!--/fact--> Lucide drawings, `sync-assets.mjs` stops and asks who should get the credit. [Troubleshooting](docs/TROUBLESHOOTING.md#sync-assets-stops-at-a-lucide-drawing) has both answers.
 
 ### Example: a new icon
 

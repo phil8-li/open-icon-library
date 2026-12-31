@@ -27,7 +27,7 @@ With plain inline SVG:
 
 ## Small sizes
 
-22 dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
+The <!--fact:compactMasters-->22<!--/fact--> dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
 
 ## Icon-only controls (host-owned `<button aria-label>`)
 
@@ -79,11 +79,13 @@ For a standalone informative sprite icon, put `role="img"` and `aria-label` on t
 
 ## Right-to-left (RTL) mirroring
 
-Only **directional** icons flip in RTL layouts (27 of 175 glyphs). The canonical list is published in `inventory.json` under `rtlMirrored` and as a per-icon `rtl: true` boolean.
+Only **directional** icons flip in RTL layouts (<!--fact:rtlMirrored-->27<!--/fact--> of <!--fact:masterSvgs-->175<!--/fact--> glyphs). The canonical list is published in `inventory.json` under `rtlMirrored` and as a per-icon `rtl: true` boolean.
 
+<!-- AEO:RTL:START -->
 ### Canonical 27 RTL-mirrorable icons
 
 `arrow-left`, `arrow-right`, `arrow-up-right`, `chat-collapse`, `chat-expand`, `chevron-left`, `chevron-right`, `columns-2`, `content-quote`, `corner-down-left`, `corner-up-left`, `disclosure-caret`, `download-chevron`, `external-link`, `file-text`, `layout-template`, `panel-left`, `panel-left-open`, `panel-right`, `panel-right-open`, `paper-plane`, `paper-plane-filled`, `sign-in-door`, `source-app-doc`, `source-dashboard`, `table-2`, `ui-text-scale`.
+<!-- AEO:RTL:END -->
 
 ### Icons that must NOT be mirrored
 
@@ -97,7 +99,7 @@ Do **not** blindly apply `transform: scaleX(-1)` to every icon in `[dir="rtl"]`.
 
 ### How to mirror safely
 
-- **React `rtl` prop (opt-in):** Pass `rtl={isRtl}` on icon components. When `rtl` is `true` and the glyph is in the canonical 27-icon set, the runtime wraps its child nodes in a `viewBox`-aware `<g transform="translate(2*minX + width 0) scale(-1 1)">` (preserving non-zero origins and custom `viewBox` widths, without clobbering consumer `style` or `className` transforms) and sets `data-rtl="mirrored"`. Non-directional glyphs ignore `rtl={true}` completely, and omitting `rtl` emits zero wrapper `<g>` and no `data-rtl` attribute.
+- **React `rtl` prop (opt-in):** Pass `rtl={isRtl}` on icon components. When `rtl` is `true` and the glyph is in the canonical <!--fact:rtlMirrored-->27<!--/fact-->-icon set, the runtime wraps its child nodes in a `viewBox`-aware `<g transform="translate(2*minX + width 0) scale(-1 1)">` (preserving non-zero origins and custom `viewBox` widths, without clobbering consumer `style` or `className` transforms) and sets `data-rtl="mirrored"`. Non-directional glyphs ignore `rtl={true}` completely, and omitting `rtl` emits zero wrapper `<g>` and no `data-rtl` attribute.
 - **Plain SVG / sprite `<use>`:** Mark only directional icons using `inventory.json#rtlMirrored` (for example with a `data-rtl-mirror` attribute or CSS class) and mirror via CSS or the same `viewBox`-aware `<g>` transform:
 
 ```css

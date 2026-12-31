@@ -22,7 +22,8 @@ history.json ─────────┘                      react.mjs, reac
 semantics.json ──(the caller passes it in)──> search.mjs ──(the caller passes it in)──> search-packs.mjs
 packs/<language>.mjs ──(the caller passes it in)────────────────────────────────────────────^
 icons.json ──────(the caller passes it in)──> sprite.mjs ──> a sprite with your icons
-tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, llms.txt, compare/, blocks of index.html
+package.json + tools/{entity,catalog-text}.json + inventory.json + icons.json + stories + scripts/
+    └── aeo-gen.mjs ──> site metadata, package description, catalog counts, marked documentation and tables
 ```
 
 `sync-assets.mjs` gets the records from `build-from-records.mjs`, which checks them and renders each file in memory. `sync-assets.mjs` compares the result with the disk, and writes only what differs. It reads `history.json` for two reasons: a Lucide drawing that differs from the last closed release needs a decision about its credit, and the React types mark a deprecated icon.
@@ -42,7 +43,7 @@ tools/entity.json + icons.json ── aeo-gen.mjs ──> index.md, setup.md, ll
 | --- | --- |
 | The library | Drawings, ids, React names, line scaling, the default ARIA attributes, the moving copy of a story |
 | Your app | Labels, controls, focus, colour, text direction, where a sprite is served, story files, and every DOM node that you made |
-| The repository only | The 175 stories in `site/engine/`, the site, the 137 study drawings in `site/directions/`, the skills |
+| The repository only | The <!--fact:animatedStories-->175<!--/fact--> stories in `site/engine/`, the site, the 137 study drawings in `site/directions/`, the skills |
 
 ## Invariants
 

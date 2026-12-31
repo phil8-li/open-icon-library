@@ -1,7 +1,7 @@
 # Open Icon Library
 
 <!--fact:masterSvgs-->
-175<!--/fact--> monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, v0.3.0, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
+175<!--/fact--> monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, <!--fact:softwareVersion-->v0.3.0<!--/fact-->, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
 - **Browse the icons:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/) · [Animated icons](https://phil8-li.github.io/open-icon-library/site/animated.html) · [Navigation selection demo](https://phil8-li.github.io/open-icon-library/site/nav-selection-demo.html)
 - **For coding agents:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) to install and check, [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) for the facts, [AGENTS.md](AGENTS.md) to change the library

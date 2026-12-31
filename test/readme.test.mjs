@@ -1,3 +1,5 @@
+import ts from "typescript"
+import { isLegible, legibility, rasterize } from "../scripts/raster.mjs"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import {
@@ -117,6 +119,7 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
   try {
     for (const rel of [
       "README.md",
+      "package.json",
       "icons.json",
       "inventory.json",
       "search.mjs",
@@ -176,55 +179,170 @@ test("tools/set-install-pin.mjs updates every pinned SHA surface without leaving
   }
 })
 
-test("README.md install pin matches tools/entity.json and is checked against git when available", (t) => {
-  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
-  const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
-  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
+const PACKAGE = "@phil8-li/open-icon-library"
 
+function installPin(t, readme, entity) {
   const sha = checkInstall(readme, entity)
-
-  // Verify pinned commit in git if present in this clone
-  let pinnedPkgRaw
   try {
-    pinnedPkgRaw = execFileSync("git", ["show", `${sha}:package.json`], {
-      cwd: ROOT,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    })
-  } catch {
+    execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd: ROOT, stdio: "pipe" })
+  } catch (error) {
+    if (process.env.CI || error.code) throw error
     t.skip(`pinned commit ${sha.slice(0, 7)} is not present in this clone`)
     return
   }
+  const dir = mkdtempSync(join(tmpdir(), "oil-pinned-"))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const archive = join(dir, "pin.tgz")
+  execFileSync("git", ["archive", "--format=tar.gz", "--prefix=package/", "-o", archive, sha], { cwd: ROOT })
+  const app = join(dir, "app")
+  mkdirSync(app)
+  execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive], { cwd: app, stdio: "pipe" })
+  const root = join(app, "node_modules", PACKAGE)
+  const read = file => JSON.parse(readFileSync(join(root, file), "utf8"))
+  return { app, root, pkg: read("package.json"), icons: read("icons.json") }
+}
 
-  const pinnedPkg = JSON.parse(pinnedPkgRaw)
-  assert.equal(entity.pinnedVersion, pinnedPkg.version, "tools/entity.json#pinnedVersion is the version of the pinned commit")
-  if (pinnedPkg.version !== pkg.version) {
-    // Use the exact pinned tree offline. Keep the download URL check separate from installation.
-    const dir = mkdtempSync(join(tmpdir(), "oil-pinned-"))
-    try {
-      const app = join(dir, "app")
-      mkdirSync(app)
-      const archive = join(dir, "pin.tgz")
-      execFileSync("git", ["archive", "--format=tar.gz", "--prefix=package/", "-o", archive, sha], { cwd: ROOT })
-      execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive], { cwd: app })
-      const { output, expected } = firstFindCommand(readme, app)
-      assert.equal(output, expected.replace(/^import .*\n/m, ""))
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
+// Include the import printed by `find` in a text fence, not just JavaScript examples.
+function readmeImports(readme) {
+  const imports = new Map()
+  for (const [, code] of readme.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)) {
+    const tree = ts.createSourceFile("example.tsx", code, ts.ScriptTarget.Latest)
+    for (const node of tree.statements.filter(ts.isImportDeclaration)) {
+      const spec = node.moduleSpecifier.text
+      if (!spec?.startsWith(PACKAGE)) continue
+      const bindings = imports.get(spec) ?? new Set()
+      const clause = node.importClause
+      if (clause?.name) bindings.add("default")
+      for (const item of clause?.namedBindings?.elements ?? []) bindings.add((item.propertyName ?? item.name).text)
+      imports.set(spec, bindings)
     }
-    t.diagnostic(
-      `pinned commit ${sha.slice(0, 7)} is behind (${pinnedPkg.version} vs ${pkg.version}); move the pin with tools/set-install-pin.mjs after the last change`,
-    )
-    return
   }
+  assert.ok(imports.size >= 3)
+  return imports
+}
 
-  // When pinned commit is on the current version, every documented entry and bin must exist in it
-  for (const key of Object.keys(pkg.exports)) {
-    assert.ok(pinnedPkg.exports?.[key], `pinned commit ${sha.slice(0, 7)} is missing export ${key}`)
+function checkPinPromises(readme, entity, { app, root, pkg, icons }) {
+  const plain = readme.replace(/<!--.*?-->/g, "")
+  assert.equal(pkg.name, PACKAGE)
+  assert.equal(pkg.license, "MIT")
+  assert.equal(entity.pinnedVersion, pkg.version, "pinned version")
+  assert.equal(plain.match(/^This pin installs (\d+\.\d+\.\d+)\.$/m)?.[1], pkg.version, "install version")
+  assert.equal(plain.match(/MIT licensed, v(\d+\.\d+\.\d+)\b/)?.[1], pkg.version, "README version")
+  const checkout = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
+  for (const key of Object.keys(checkout.exports)) assert.ok(pkg.exports?.[key], `missing export ${key}`)
+  for (const name of Object.keys(checkout.bin)) {
+    assert.ok(pkg.bin?.[name] && existsSync(join(root, pkg.bin[name])), `missing bin ${name}`)
   }
-  for (const binName of Object.keys(pkg.bin ?? {})) {
-    assert.ok(pinnedPkg.bin?.[binName], `pinned commit ${sha.slice(0, 7)} is missing bin ${binName}`)
+  const compact = icons.filter(icon => icon.compactSvg)
+  const facts = {
+    softwareVersion: `v${pkg.version}`,
+    masterSvgs: icons.length,
+    compactMasters: compact.length,
+    unreadable: compact.filter(icon => !isLegible(legibility(rasterize(icon.svg), 16), 16)).length,
+    rtlMirrored: icons.filter(icon => icon.rtl).length,
+    lucideOnMain: icons.filter(icon => icon.source === "lucide").length,
   }
+  const seen = new Set()
+  for (const [, key, value] of readme.matchAll(/<!--fact:(\w+)-->([\s\S]*?)<!--\/fact-->/g)) {
+    assert.ok(Object.hasOwn(facts, key), `unverified fact: ${key}`)
+    assert.equal(value.trim(), String(facts[key]), `pinned ${key}`)
+    seen.add(key)
+  }
+  assert.deepEqual(seen, new Set(Object.keys(facts)))
+
+  const imports = readmeImports(readme)
+  for (const spec of imports.keys()) {
+    const key = spec.replace(PACKAGE, ".").replace(/^\.\/icons\/.+$/, "./icons/*")
+    assert.ok(pkg.exports[key], `missing export ${key}`)
+  }
+  const { output, expected } = firstFindCommand(readme, app)
+  assert.equal(output, expected, "pinned find output")
+  assert.match(output, /^import /m)
+  const ids = new Set([...expected.matchAll(/^([\w-]+)\s+[\d.]+\s/gm)].map(m => m[1]))
+  for (const [, id] of readme.matchAll(/(?:\bicons\/|#icon-|<Icon name=")([a-z][\w-]*)/g)) ids.add(id)
+  for (const [, file, prose] of readme.matchAll(/\bsvg\/(?:compact\/)?([\w-]+)\.svg|`([\w-]+)` is `/g)) ids.add(file ?? prose)
+  for (const [, names] of readme.matchAll(/--names ([\w,-]+)/g)) for (const id of names.split(",")) ids.add(id)
+  for (const [, id] of readme.matchAll(/for example `([a-z][\w-]+)`/g)) ids.add(id)
+  for (const id of ids) {
+    const icon = icons.find(icon => icon.name === id.replace(/-16$/, ""))
+    assert.ok(icon && (!id.endsWith("-16") || icon.compactSvg), `missing pinned icon ${id}`)
+  }
+  return imports
+}
+
+function runPinExamples(readme, { app, root, pkg, icons }, imports) {
+  const run = code => execFileSync(process.execPath, ["--input-type=module", "-e", code], { cwd: app, stdio: "pipe" })
+  const cli = args => execFileSync(process.execPath, [join(root, pkg.bin["open-icons"]), ...args], { cwd: app, encoding: "utf8", stdio: "pipe" })
+  const verifyImports = react => {
+    for (const [spec, names] of imports) {
+      if ((spec.endsWith("/react") || spec.includes("/icons/")) !== react) continue
+      run(`import assert from "node:assert/strict"
+        const mod = await import(${JSON.stringify(spec)}${spec.endsWith(".json") ? ', { with: { type: "json" } }' : ""})
+        for (const name of ${JSON.stringify([...names])}) assert.notEqual(mod[name], undefined, name)`)
+    }
+  }
+  assert.ok(!existsSync(join(app, "node_modules/react")))
+  verifyImports(false)
+  const motion = readme.match(/### Optional on-demand motion[\s\S]*?```js\n([\s\S]*?)```/)?.[1]
+  assert.ok(motion)
+  run(`const buttonEl = { addEventListener() {}, removeEventListener() {} }
+    const slotEl = { isConnected: true, querySelector() { return null } }
+    ${motion}`)
+  if (/Chinese|zh-CN/.test(readme)) {
+    assert.match(cli(["find", "搜索", "--lang", "zh-CN", "--limit", "1"]), /^search\s/)
+  }
+  mkdirSync(join(app, "src"))
+  mkdirSync(join(app, "public"))
+  writeFileSync(join(app, "src/index.html"), readme.match(/```html\n([\s\S]*?)```/)[1])
+  const commands = [...readme.matchAll(/^npx --no open-icons (sprite .+)$/gm)]
+  assert.ok(commands.length)
+  for (const [, command] of commands) {
+    const args = command.split(/\s+/)
+    const sprite = join(app, args[args.indexOf("--out") + 1])
+    cli(args)
+    const svg = readFileSync(sprite, "utf8")
+    for (const id of args[args.indexOf("--names") + 1].split(",")) assert.ok(svg.includes(`id="icon-${id}"`))
+    cli([...args, "--compact"])
+    assert.match(readFileSync(sprite, "utf8"), /id="icon-gauge-16"/)
+  }
+  if (readme.includes("`spriteHref`")) run(`import { spriteHref } from "${PACKAGE}/sprite"
+    import assert from "node:assert/strict"
+    assert.equal(spriteHref("gauge", 16, () => true, true), "#icon-gauge-16")`)
+
+  symlinkSync(join(ROOT, "node_modules/react"), join(app, "node_modules/react"))
+  const barrel = imports.get(`${PACKAGE}/react`)
+  for (const name of ["Trash2", "ArrowRight", "Search"]) assert.ok(barrel.has(name), name)
+  for (const [, id, name] of readme.matchAll(/`([\w-]+)` is `(\w+)`/g)) {
+    assert.ok(icons.find(icon => icon.name === id)?.aliases.includes(name), `${id} must export ${name}`)
+    barrel.add(name)
+  }
+  verifyImports(true)
+  run(`import assert from "node:assert/strict"
+    import Trash from "${PACKAGE}/icons/trash-2"
+    import { Trash2 } from "${PACKAGE}/react"
+    assert.equal(Trash, Trash2)`)
+}
+
+test("the exact README pin delivers the promised version, facts, imports and commands offline", t => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+  const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
+  const pin = installPin(t, readme, entity)
+  if (!pin) return
+  const imports = checkPinPromises(readme, entity, pin)
+  runPinExamples(readme, pin, imports)
+})
+
+test("the front door rejects a newer version, inflated count, missing export or stale find example", t => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+  const entity = JSON.parse(readFileSync(join(ROOT, "tools/entity.json"), "utf8"))
+  const pin = installPin(t, readme, entity)
+  if (!pin) return
+  const verify = text => checkPinPromises(text, entity, pin)
+  assert.throws(() => verify(readme.replace(`v${pin.pkg.version}`, "v99.0.0")), /README version/)
+  assert.throws(() => verify(readme.replace(/^This pin installs .*$/m, "This pin installs 99.0.0.")), /install version/)
+  assert.throws(() => verify(readme.replace(/(<!--fact:masterSvgs-->\s*)\d+/, (_, start) => start + (pin.icons.length + 1))), /pinned masterSvgs/)
+  assert.throws(() => verify(readme.replace(`${PACKAGE}/motion`, `${PACKAGE}/missing`)), /missing export .\/missing/)
+  assert.throws(() => verify(readme.replace("import { Trash2 }", "import { Other }")), /pinned find output/)
 })
 
 test("the documents name every entry, public name and error code, and every link between them works", () => {
@@ -233,7 +351,7 @@ test("the documents name every entry, public name and error code, and every link
 
   // GitHub makes a heading's anchor from its text: lower case, no punctuation, hyphens for spaces.
   const prose = (file) => read(file).replace(/^ *```[\s\S]*?^ *```$/gm, "")
-  const anchors = (file) => [...prose(file).matchAll(/^#+ (.+)$/gm)].map(([, text]) => text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-"))
+  const anchors = (file) => [...prose(file).matchAll(/^#+ (.+)$/gm)].map(([, text]) => text.replace(/<!--.*?-->/g, "").toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-"))
   const broken = []
   for (const file of files) {
     for (const [, target] of prose(file).matchAll(/\]\(([^)\s]+)\)/g)) {
