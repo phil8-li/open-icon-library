@@ -338,6 +338,7 @@ test("the front door rejects a newer version, inflated count, missing export or 
   const pin = installPin(t, readme, entity)
   if (!pin) return
   const verify = text => checkPinPromises(text, entity, pin)
+  verify(readme)
   assert.throws(() => verify(readme.replace(`v${pin.pkg.version}`, "v99.0.0")), /README version/)
   assert.throws(() => verify(readme.replace(/^This pin installs .*$/m, "This pin installs 99.0.0.")), /install version/)
   assert.throws(() => verify(readme.replace(/(<!--fact:masterSvgs-->\s*)\d+/, (_, start) => start + (pin.icons.length + 1))), /pinned masterSvgs/)

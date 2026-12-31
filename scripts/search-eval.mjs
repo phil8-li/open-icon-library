@@ -411,6 +411,8 @@ async function main() {
     return step > 1 ? arr.filter((_, i) => i % step === 0).map((v) => Number(v.toFixed(4))) : arr.map((v) => Number(v.toFixed(4)));
   };
 
+  const iconCount = Object.keys(semantics.icons).length;
+  const iconCount10x = iconCount * 10;
   const payload = {
     repo: "open-icon-library",
     suite: "search-eval",
@@ -474,11 +476,11 @@ async function main() {
       ),
       {
         id: "search-query",
-        title: "Single query latency at 175 icons",
+        title: `Single query latency at ${iconCount} icons`,
         unit: "ms",
         better: "lower",
         scope: "algorithm",
-        input: "1000 queries over 175 icons",
+        input: `1000 queries over ${iconCount} icons`,
         warmup: 100,
         samples: thin(querySamples),
         ...queryStats,
@@ -487,11 +489,11 @@ async function main() {
       },
       {
         id: "search-index-build",
-        title: "Index build latency at 175 icons",
+        title: `Index build latency at ${iconCount} icons`,
         unit: "ms",
         better: "lower",
         scope: "algorithm",
-        input: "175 icon records",
+        input: `${iconCount} icon records`,
         warmup: 3,
         samples: thin(buildSamples),
         ...buildStats,
@@ -500,11 +502,11 @@ async function main() {
       },
       {
         id: "search-query-10x",
-        title: "Single query latency at 1,750 icons (10x catalog)",
+        title: `Single query latency at ${iconCount10x.toLocaleString("en-US")} icons (10x catalog)`,
         unit: "ms",
         better: "lower",
         scope: "algorithm",
-        input: "1000 queries over 1750 icons",
+        input: `1000 queries over ${iconCount10x} icons`,
         warmup: 100,
         samples: thin(query10xSamples),
         ...query10xStats,
@@ -531,7 +533,7 @@ async function main() {
           unit: "B",
           better: "lower",
           scope: "library",
-          input: "175 icon semantic records",
+          input: `${iconCount} icon semantic records`,
           target: "<= 95000",
           notes: "",
         },
@@ -544,7 +546,7 @@ async function main() {
           unit: "B",
           better: "lower",
           scope: "library",
-          input: "175 icon semantic records (gzip -9)",
+          input: `${iconCount} icon semantic records (gzip -9)`,
           target: "<= 24576",
           notes: "",
         },
@@ -559,9 +561,9 @@ async function main() {
   console.log(`search-blind-top5:        ${blindRes ? `${blindRes.pct}% (${blindRes.hits}/${blindRes.total})` : "N/A (blind.tsv not present)"} [target >= 95%]`);
   console.log(`search-absent-weak:       ${weak.wrongWeak} of ${weak.wrong} wrong first results are weak; ${weak.empty} of ${weak.absent} absent things give no result`);
   console.log(`search-right-weak:        ${weak.rightWeak} of ${weak.right} right first results are weak too`);
-  console.log(`search-query (175):       median ${queryStats.median} ms, p95 ${queryStats.p95} ms, p99 ${queryStats.p99} ms [target p95 <= 0.5 ms]`);
-  console.log(`search-index-build (175): median ${buildStats.median} ms, p95 ${buildStats.p95} ms [target median <= 10 ms]`);
-  console.log(`search-query-10x (1750):  median ${query10xStats.median} ms, p95 ${query10xStats.p95} ms, p99 ${query10xStats.p99} ms [target p95 <= 2 ms]`);
+  console.log(`search-query (${iconCount}):       median ${queryStats.median} ms, p95 ${queryStats.p95} ms, p99 ${queryStats.p99} ms [target p95 <= 0.5 ms]`);
+  console.log(`search-index-build (${iconCount}): median ${buildStats.median} ms, p95 ${buildStats.p95} ms [target median <= 10 ms]`);
+  console.log(`search-query-10x (${iconCount10x}):  median ${query10xStats.median} ms, p95 ${query10xStats.p95} ms, p99 ${query10xStats.p99} ms [target p95 <= 2 ms]`);
   console.log(`search.mjs:               ${engineSize.minBytes} B min / ${engineSize.gzBytes} B gzip [target <= 3072 B]`);
   console.log(`semantics.json:           ${dataRaw} B raw / ${dataGzip} B gzip [target <= 95000 B / <= 24576 B]`);
 

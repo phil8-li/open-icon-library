@@ -1190,6 +1190,7 @@ async function run() {
   for (const name of [
     "README.md", "DESIGN.md", "AGENTS.md", "CONTRIBUTING.md", "docs/API.md", "docs/ACCESSIBILITY.md",
     "docs/ALIASES.md", "docs/LIMITS.md", "docs/ARCHITECTURE.md", "site/animated.html", "site/sticker-sheet.html",
+    "skills/open-icon-animation/SKILL.md",
   ]) {
     const file = path.join(ROOT, name)
     if (!fs.existsSync(file)) continue

@@ -77,6 +77,9 @@ move freely in four directions	move	grip
 stop recording playback	circle-stop	x
 pause playback temporarily	pause	stop
 pause audio recording	pause	circle-stop
+pause button	pause	circle-stop
+pause generation	pause	circle-stop
+pause a running task	pause	circle-stop
 stop playback completely	stop	pause
 stop running generation	circle-stop	pause
 resume media playback	play	pause

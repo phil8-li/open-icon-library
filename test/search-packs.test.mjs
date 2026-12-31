@@ -556,7 +556,7 @@ test("the required contrasts have the right status, first icon and direction", (
     assert.equal(found[0], "pause", q)
     assert.ok(!found.includes("stop") && !found.includes("circle-stop"), `${q}: stop icon must not appear (${found.join(", ")})`)
   }
-  for (const q of ["pause", "pause playback", "pause recording"]) {
+  for (const q of ["pause", "pause button", "pause generation", "pause a running task", "pause playback", "pause recording"]) {
     const found = ids(zh(q))
     assert.equal(found[0], "pause", q)
     assert.ok(found[0] !== "stop" && found[0] !== "circle-stop", `${q}: stop icon must never be the answer for pause`)

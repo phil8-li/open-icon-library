@@ -81,7 +81,7 @@ package.json + tools/{entity,catalog-text}.json + inventory.json + icons.json + 
 - **Search takes its data as an argument.** The cost is visible in your bundle, and you can add your own icons. An entry with the data inside would hide 88 kB.
 - **Search ranks by the share of the request that a record covers.** BM25F, the usual formula, stays in `scripts/search-eval.mjs` as a control. It found 99.67% on the tuning set, against 100%.
 - **A language is a pack beside the English search, not a part of it.** Nobody pays for a language that they do not load, and the English results cannot change. The cost is a second function with an object as its answer.
-- **A Chinese request without an icon gives no icon.** Pause names stop and play as related, and does not return them. A wrong icon that looks sure is worse than none.
+- **A Chinese request without an icon gives no icon.** Cut names copy as related, and does not return it. A wrong icon that looks sure is worse than none.
 - **A story plays on a copy beside your icon.** To move the icon itself would change nodes that React owns. The cost is one more child in the slot.
 - **The geometry check has its own small rasteriser.** A browser in CI is a large download, and its pixels change with each version. The rasteriser was compared with Chromium on the 194 drawings of 0.2.0.
 - **A closed release cannot change its drawings.** Before 0.2.0, one version number stood for several different sets of drawings.

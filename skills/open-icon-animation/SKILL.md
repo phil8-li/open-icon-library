@@ -121,7 +121,7 @@ Read more: [failure examples](references/visual-invariants.md) · [springs and b
   For a selection: `bind(button, slot, name, { hover: false })`, `stop(oldSlot)`, `play(newSlot)`. `play()` gives `null`
   when nothing starts, which is correct with reduced motion. The app's `<svg>` stays in place, hidden, while a copy
   beside it moves. Host contract: [docs/MOTION.md](../../docs/MOTION.md).
-- **This site** plays the 175 `ICON_STORIES` with `site/engine/`.
+- **This site** plays the <!--fact:animatedStories-->179<!--/fact--> `ICON_STORIES` with `site/engine/`.
 
 ## 5. Review loop
 

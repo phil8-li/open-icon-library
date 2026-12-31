@@ -6,9 +6,9 @@
     "title": "Pause",
     "category": "tools",
     "actions": ["suspend", "hold", "freeze", "interrupt", "wait", "break", "pause playback", "pause recording"],
-    "objects": ["bars", "media", "playback", "audio", "video", "recording", "timer", "player", "transport"],
+    "objects": ["bars", "button", "media", "playback", "audio", "video", "recording", "generation", "task", "timer", "player", "transport"],
     "states": ["paused", "suspended", "held", "on hold", "waiting"],
-    "intents": ["pause playback", "pause audio or video", "suspend timer or recording", "hold media playback"],
+    "intents": ["pause playback", "pause audio or video", "pause button", "pause generation", "pause a running task", "suspend timer or recording", "hold media playback"],
     "label": "Pause",
     "avoid": [
       { "when": "resume or start playback", "use": "play" },
