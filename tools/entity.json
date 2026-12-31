@@ -480,8 +480,9 @@
       "a": "Open Icon Library (@phil8-li/open-icon-library) is an MIT-licensed, open-source monochrome icon library by Haoyang (Phil) Li (phil8-li). It ships 175 master SVG glyphs, 22 compact 16 px masters, a pure subset sprite builder (./sprite and open-icons CLI), a combined 175-symbol SVG sprite, a JSON catalog, consistency inventory, release history, 208 tree-shakable React 18+ exports (plus 175 per-icon subpath modules), and an optional standalone on-demand motion runtime with zero runtime dependencies. The repository also contains 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 agent skills."
     },
     {
+      "id": "license",
       "q": "Who maintains Open Icon Library and what is its license?",
-      "a": "Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). Original glyphs, the animation engine, the 6 agent skills, and the static site are released under the MIT License (LICENSE). Twenty-nine icons are derived from Lucide under the ISC License (including 7 originally from Feather Icons under the MIT License), documented in LICENSE-lucide.txt. Self-hosted Instrument Sans and Inter fonts use the SIL Open Font License 1.1."
+      "a": "Open Icon Library is maintained by Haoyang (Phil) Li (GitHub handle phil8-li). Original glyphs, the animation engine, the 6 agent skills, and the static site are released under the MIT License (LICENSE). 29 icons are derived from Lucide under the ISC License (including 7 originally from Feather Icons under the MIT License), documented in LICENSE-lucide.txt. Self-hosted Instrument Sans and Inter fonts use the SIL Open Font License 1.1."
     },
     {
       "q": "How do I install Open Icon Library if it is not on npm?",

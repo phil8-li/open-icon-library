@@ -42,13 +42,13 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | Part | Limit |
 | --- | --- |
 | Color and logos | Every icon is monochrome (`currentColor`). There is no multicolor artwork and no third-party brand logos |
-| Motion stories | The 175 spring-physics stories live in `site/engine/` inside the repository, not in the published package allowlist |
+| Motion stories | The <!--fact:animatedStories-->175<!--/fact--> spring-physics stories live in `site/engine/` inside the repository, not in the published package allowlist |
 | Search query | The first 200 characters and 16 words count. The rest is ignored. A query without a word gives `[]` |
 | Search `limit` | 1 to 50, default 10. A larger number gives 50, and a value that is not a number gives 10. The command refuses other numbers with exit code 2 |
 | Search for something that the catalog lacks | Gives the nearest icon, which is a wrong one. [How to see it](SEARCH.md#when-no-icon-fits) |
 | Search language | `./search`: English words, British and American. Words in other scripts work when you add them. `./search-packs` with `./packs/zh-CN`: Chinese too, also mixed with English |
 | Chinese search | Known words only. A new compound can be split at the wrong place. Of a longer sentence only the first verb counts. "Cannot delete" reads as "do not delete". [How it reads](SEARCH.md#how-a-request-is-read) |
-| English words with a pack | The same rows, but short 1–3 letter typo-only matches [stay out](SEARCH.md#how-a-request-is-read), `pause` or `redo` give `weak` and name the missing concept, tied `choice` aliases such as `cancel` give `ambiguous`, and English `not`/`or` clauses are not parsed |
+| English words with a pack | The same rows, but short 1–3 letter typo-only matches [stay out](SEARCH.md#how-a-request-is-read), `print` or `mute` give `weak` and name the missing concept, tied `choice` aliases such as `cancel` give `ambiguous`, and English `not`/`or` clauses are not parsed |
 | Sprite scan | Inside a folder: files up to 2 MB of the [listed types](API.md#the-open-icons-command), and no links. The command prints what it left out. A file that you name has no such limit |
 | Sprite in another file | Same origin, as browsers ask for `<use>`. `--icon-stroke` needs `--css-stroke` |
 | Full `sprite.svg` | Primary drawings only: no 16 px masters and no `--icon-stroke` |

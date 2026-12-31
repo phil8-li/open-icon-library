@@ -2,9 +2,7 @@
 
 Every glyph in `@phil8-li/open-icon-library` has one canonical kebab-case identifier (matching `svg/<name>.svg`, `sprite.svg` symbol `#icon-<name>`, and `icons.json`). In `@phil8-li/open-icon-library/react`, `aliases[0]` is the **primary export**; any additional exports are **legacy compatibility aliases** bound to the exact same component reference (`Legacy === Primary`).
 
-Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs, **175** with React exports (**100%** 3-way parity across SVG, sprite, and React), **208** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 175 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
-
-> `inventory.json` is the dynamic source of truth for aliases (`aliases.<ExportName> -> { icon, canonical, legacy }`). Whenever exports are added or changed, regenerate it with `node scripts/build-inventory.mjs`.
+> `inventory.json` is the dynamic source of truth for aliases (`aliases.<ExportName> -> { icon, canonical, legacy }`). Whenever exports are added or changed, run `node scripts/build-inventory.mjs` and `node tools/aeo-gen.mjs` to refresh the inventory and tables.
 
 ## Migration guidance
 
@@ -21,6 +19,9 @@ import { ArrowRightIcon, FolderTreeIcon, SearchIcon } from "@phil8-li/open-icon-
 // After (primary export)
 import { ArrowRight, Folder, Search } from "@phil8-li/open-icon-library/react"
 ```
+
+<!-- AEO:ALIASES:START -->
+Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs, **175** with React exports (**100%** 3-way parity across SVG, sprite, and React), **208** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 175 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
 
 ## Legacy aliases (33 glyphs, 33 aliases)
 
@@ -239,3 +240,4 @@ import { ArrowRight, Folder, Search } from "@phil8-li/open-icon-library/react"
 | `wifi-off` | lucide | lucide | `#icon-wifi-off` | `WifiOff` | — | no |
 | `workspace-folder` | product | authored | `#icon-workspace-folder` | `WorkspaceFolderIcon` | — | no |
 | `x` | core | authored | `#icon-x` | `X` | `XIcon` | no |
+<!-- AEO:ALIASES:END -->

@@ -110,5 +110,5 @@ Use made-up or openly licensed data. Do not write private addresses or local pat
 
 ## Git identity
 
-- Never commit with an `@google.com` email. Use `phil8-li <phil8-li@users.noreply.github.com>` as the author and committer of every commit.
-- Before you commit, check `git config user.email`. If it ends in `@google.com`, run `git config user.email phil8-li@users.noreply.github.com` in this repository.
+- Never commit with a personal or work email. Always use `phil8-li <phil8-li@users.noreply.github.com>` as author and committer.
+- Before committing, check `git config user.name` and `git config user.email`. Verify both addresses with `git log -1 --format="%ae %ce"` afterwards.

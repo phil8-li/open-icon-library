@@ -4,18 +4,18 @@ For the next maintainer. The rules are in [AGENTS.md](../AGENTS.md), the reasons
 
 ## State
 
-- `package.json` says 0.3.0, and its release is open in `history.json`. 0.2.0 and 0.1.0 are closed. The install pin still names a 0.2.0 commit.
+- `package.json` gives the source version, `history.json` records open and closed releases, and the README install line names the exact commit a user receives.
 - Nothing is on the npm registry and there is no release tag for 0.2.0. Users install a commit.
 - The site deploys from `main` with `.github/workflows/pages.yml`. `.github/workflows/test.yml` runs the checks on Node.js 22, 24 and 26.
 
 ## Release
 
-1. Raise `version` in `package.json`, run `npm install --package-lock-only`, and set `softwareVersion` in `tools/entity.json`. Do this before the first change of a drawing.
+1. Raise `version` only in `package.json` before changing drawings. Run `npm install --package-lock-only` and `node tools/aeo-gen.mjs`. The generator copies that version into `tools/entity.json` and the site; the install pin describes a separate commit.
 2. Make the changes. After each one, run the four generators (see [AGENTS.md](../AGENTS.md#commands)).
-3. Write [CHANGELOG.md](../CHANGELOG.md). Update the numbers that moved: `npm pack --dry-run` gives the archive, and the tests print the sizes. They stand in `tools/entity.json`, `README.md`, `DESIGN.md` and `index.html`. In the limits of the README, remove the sentence that the address installs an older version.
-4. Run `npm run test:regression`, `npm run test:stress`, `node check.mjs --only static` and `node tools/aeo-audit.mjs`.
-5. Close the record: `node scripts/build-history.mjs --release YYYY-MM-DD`. Use the same date in `CHANGELOG.md` and as `updatedDate` in `tools/entity.json`. Commit.
-6. Move the install pin to that commit: `node tools/set-install-pin.mjs <40-character-sha> YYYY-MM-DD`. Commit this alone, as the last commit. It changes `tools/entity.json`, `README.md` and the generated pages, and nothing else.
+3. Write [CHANGELOG.md](../CHANGELOG.md). Update measured sizes from `npm pack --dry-run` and the tests. Edit generated copy in `tools/catalog-text.json`, not in the generated spans.
+4. Run `npm run test:regression`, `npm run test:stress`, `node check.mjs --only static` and `node tools/aeo-audit.mjs`. The README test installs the actual pin even for a same-version change. If the old pin lacks new promises, isolate that failure and require the full suite to pass in step 6.
+5. Close the record with `node scripts/build-history.mjs --release YYYY-MM-DD`. Use that date in `CHANGELOG.md` and as `updatedDate` in `tools/entity.json`. Regenerate and commit the release contents (`C_pin`).
+6. Run `node tools/set-install-pin.mjs <40-character-sha-of-C_pin> YYYY-MM-DD`. With the commit present locally, rerun `npm run test:regression`. The README test must pass without skipping: it archives `C_pin`, installs offline in an empty app, and verifies the advertised version, counts, imports and examples. Commit the pin and regenerated pages alone, last.
 7. Push `main`, and wait for both workflows. Then install from the address in the README in an empty project.
 
 A commit cannot hold its own SHA, so the pin always names the commit before it. `commit` in the closed release stays `null` until a later commit writes the SHA there.

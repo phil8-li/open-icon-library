@@ -11,6 +11,7 @@
  */
 
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -27,15 +28,43 @@ const FABRICATED_JSONLD_KEYS = new Set([
   "downloadCount",
 ])
 
-// Built programmatically so this script does not contain literal restricted terms.
+// Use the same fingerprints for published pages and repository hygiene. Match
+// words separately from fragments that can also appear inside a URL or address.
+const PRIVATE_WORDS = new Set([
+  "9918f0455cefecd7", "137e2a55f90ba98a", "095b029eb35a9758", "5609d8ee246803bf",
+  "693b286515bd1dd0", "13d8e677e4660d13", "7287afc74731c5aa",
+])
+const PRIVATE_FRAGMENTS = [
+  // delimiter, characters before it, total length, digest
+  ["-", 5, 19, "e1e487c249d6054d"], ["-", 5, 18, "0facb269d0e1d402"], ["-", 3, 7, "b77e09445a1212b7"],
+  ["@", 0, 11, "82fb828b05e21bb5"], ["@", 0, 13, "7c08ec016cc90fe2"],
+  ["@", 0, 5, "f89aa0eb068e23c5"], ["@", 0, 8, "7154f328c6cfb327"],
+]
+const fingerprint = text => createHash("sha256").update(text).digest("hex").slice(0, 16)
+
+export function findBannedTerms(text) {
+  const lower = text.toLowerCase()
+  const hits = new Set()
+  const candidates = new Set(lower.match(/(?<![a-z0-9])[a-z0-9]{5,11}(?![a-z0-9])/g))
+  for (const [pair] of lower.matchAll(/(?<![a-z0-9])[a-z0-9]{6}[^a-z0-9]+[a-z0-9]{5}(?![a-z0-9])/g)) {
+    candidates.add(pair.replace(/[^a-z0-9]+/, " "))
+  }
+  for (const word of candidates) {
+    const digest = fingerprint(word)
+    if (PRIVATE_WORDS.has(digest)) hits.add(digest)
+  }
+  for (const [delimiter, offset, length, digest] of PRIVATE_FRAGMENTS) {
+    for (let i = lower.indexOf(delimiter, offset); i !== -1; i = lower.indexOf(delimiter, i + 1)) {
+      const part = lower.slice(i - offset, i - offset + length)
+      if (part.length === length && fingerprint(part) === digest) hits.add(digest)
+    }
+  }
+  return [...hits]
+}
+
 const FORBIDDEN_PATTERNS = [
-  { label: "private-design-repo", re: new RegExp(["phils", "design", "skills"].join("-"), "i") },
-  { label: "private-video-repo", re: new RegExp(["phils", "video", "skills"].join("-"), "i") },
-  { label: "internal-tool-codename", re: new RegExp(`\\b(?:${["Jet" + "Ski", "Cloud" + "Code", "Design ?" + "Layer", "Mid" + "day", "Ast" + "ra", "google" + "3"].join("|")})\\b`, "i") },
-  { label: "internal-aeo-ref", re: new RegExp(["adk", "aeo"].join("-"), "i") },
   { label: "local-user-path", re: /(?:\/Users\/|\/home\/)[A-Za-z0-9_.-]+/ },
   { label: "internal-shortlink", re: /\bgo\/[a-z0-9][a-z0-9_-]{2,}\b/i },
-  { label: "corp-email", re: new RegExp(`@${"google"}\\.com\\b`, "i") },
 ]
 
 const REQUIRED_BOTS = [
@@ -554,7 +583,7 @@ function auditGeneratedTextArtifacts() {
   const missingInMd = icons.filter((i) => !indexMd.includes(`\`${i.name}\``)).map((i) => i.name)
   const missingInHtml = icons.filter((i) => !indexHtml.includes(i.name)).map((i) => i.name)
   check(
-    "all 175 icon names present in static index.html and index.md",
+    `all ${ENTITY.counts.masterSvgs} icon names present in static index.html and index.md`,
     missingInMd.length === 0 && missingInHtml.length === 0 && icons.length === ENTITY.counts.masterSvgs,
     `${icons.length} icons`,
   )
@@ -574,7 +603,9 @@ function auditHygieneAndFreshness() {
     if (!TEXT_EXT.has(path.extname(full).toLowerCase())) return
     scanned += 1
     const rel = path.relative(ROOT, full)
-    const lines = fs.readFileSync(full, "utf8").split("\n")
+    const text = fs.readFileSync(full, "utf8")
+    for (const digest of findBannedTerms(text)) hits.push(`${rel}: private term (${digest})`)
+    const lines = text.split("\n")
     lines.forEach((line, idx) => {
       for (const { label, re } of FORBIDDEN_PATTERNS) {
         const m = re.exec(line)
@@ -738,4 +769,4 @@ async function main() {
   }
 }
 
-await main()
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main()

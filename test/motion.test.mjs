@@ -1276,7 +1276,7 @@ test("short leak regression: 20 icons x 10 mount/unmount cycles = 200 ops per en
   }
 })
 
-test("Astra review hardening: sibling DOM nodes survive swaps, mid-frame throws clean up, self-unsubscribing listeners never skip siblings", () => {
+test("Motion review hardening: sibling DOM nodes survive swaps, mid-frame throws clean up, self-unsubscribing listeners never skip siblings", () => {
   const env = createMockEnv()
   try {
     // 1. Sibling DOM nodes inside slot survive animation start and rest restoration (both engines)
