@@ -14,11 +14,11 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 ## Core technical facts
 
 - **Owner & repository:** [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`) — https://github.com/phil8-li/open-icon-library
-- **Package:** `@phil8-li/open-icon-library` v0.3.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351`).
+- **Package:** `@phil8-li/open-icon-library` v0.3.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97`).
 - **Static assets:** 179 master SVGs + 23 compact 16 px masters, 179 sprite symbols (`sprite.svg` + `./sprite` / `open-icons sprite`), 174/179 on `0 0 24 24` viewBox, 167/170 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
 - **React exports:** 212 named exports (179 unique `forwardRef` components + 33 legacy aliases) with `react.d.mts` plus 179 per-icon subpaths (`./icons/*`). All 179 names match across SVG, sprite, and React.
 - **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 45,246 B full (2.35%, esbuild 0.28.1, `react` external). Packed tarball = 590 files (159.7 kB packed, 742.8 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Provenance (pinned `9b8a25a`):** 150 authored, 29 Lucide-derived (7 Feather-derived).
+- **Provenance (pinned `1c20831`):** 150 authored, 29 Lucide-derived (7 Feather-derived).
 - **Repository-only extras:** 179 spring-physics animated stories (`site/engine/`, 9,672 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (34 files under `skills/`).
 - **Licenses:** MIT (`LICENSE`) for original work; ISC (Lucide) and MIT (Feather) in `LICENSE-lucide.txt`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.
 

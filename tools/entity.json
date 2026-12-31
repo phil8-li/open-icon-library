@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-30",
+  "updatedDate": "2026-12-31",
   "name": "Open Icon Library",
   "siteName": "Open Icon Library",
   "packageName": "@phil8-li/open-icon-library",
@@ -29,12 +29,12 @@
   "licenseName": "MIT",
   "codeRepository": "https://github.com/phil8-li/open-icon-library",
   "issuesUrl": "https://github.com/phil8-li/open-icon-library/issues",
-  "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351",
-  "pinnedSha": "9b8a25a37a481e0fc58e2879e9c9bd885d491351",
-  "pinnedShortSha": "9b8a25a",
-  "pinnedDate": "2026-12-30",
+  "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97",
+  "pinnedSha": "1c20831d5794af238a5b9bf813f416a429b7bc97",
+  "pinnedShortSha": "1c20831",
+  "pinnedDate": "2026-12-31",
   "pinnedVersion": "0.3.0",
-  "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351",
+  "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97",
   "publishedOnNpm": false,
   "owner": {
     "type": "Person",
@@ -487,7 +487,7 @@
     },
     {
       "q": "How do I install Open Icon Library if it is not on npm?",
-      "a": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
+      "a": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
     },
     {
       "q": "How do I ship only the icons my page uses in a sprite?",

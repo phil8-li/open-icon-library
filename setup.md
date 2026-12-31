@@ -11,7 +11,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-30
+- Last updated: 2026-12-31
 
 ## 1. Check prerequisites
 
@@ -29,10 +29,10 @@ git --version
 
 ## 2. Option A: Install the package into an existing project
 
-Install the pinned GitHub commit tarball (`9b8a25a`).
+Install the pinned GitHub commit tarball (`1c20831`).
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/9b8a25a37a481e0fc58e2879e9c9bd885d491351
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97
 ```
 
 ### Find an icon id from plain words
