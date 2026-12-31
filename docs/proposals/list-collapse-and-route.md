@@ -13,7 +13,7 @@ The [roadmap](../ROADMAP.md) lists two names that do not fit their picture. This
 | --- | --- | --- | --- | --- |
 | Parts, in order | 4 paths, one for each corner | down chevron, up chevron, one path with three rows | pin, ring, map sheet | start ring, path, end ring |
 | Centre-line span | 17u | 18u | 20u | 19u |
-| Small details | 5.5u legs | 3u chevron arms, rows at y 5, 12 and 19 as in `rows-3` | r2 ring in the pin | r2.5 rings, r3.5 turns |
+| Small details | 5.5u legs | chevrons 6u wide and 3u high, centred on the outer rows; rows at y 5, 12 and 19 as in `rows-3` | r2 ring in the pin | r2.5 rings, r3.5 turns |
 | Points off the half-unit grid | 0% | 0% | 50% | 0% |
 | 16 px master | none | not needed | yes | not needed |
 
@@ -27,7 +27,7 @@ From `checkOptics` and `audit-icons.mjs`, with each proposal added to the full l
 | --- | --- | --- | --- | --- |
 | Ink coverage | 0.173 | 0.203 | 0.332 (16 px master 0.266) | 0.255 |
 | Box centre, x and y | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
-| 12 px `light` / `join` | 1 / 0 | 1 / 0.077 | 1 / 0.393 (16 px master) | 0.94 / 0 |
+| 12 px `light` / `join` | 1 / 0 | 1 / 0 | 1 / 0.393 (16 px master) | 0.94 / 0 |
 | 16 px `light` / `join` | 1 / 0 | 1 / 0 | 1 / 0.095 (16 px master) | 1 / 0 |
 | 20 px `light` / `join` | 1 / 0 | 1 / 0 | 0.759 / 0.31 | 1 / 0 |
 | Optics findings | 0 | 0 | 0 | 0 |
@@ -35,7 +35,7 @@ From `checkOptics` and `audit-icons.mjs`, with each proposal added to the full l
 
 ## At 16 px
 
-- **`list-collapse`:** the two chevrons and the full middle row stay apart. The short outer rows keep it clear of `list-checks`, which has two rows and check marks. At 12 px on a 1x screen the chevrons are small, but they do not touch the row.
+- **`list-collapse`:** the two chevrons keep 3.5u of white to the full middle row. The short outer rows keep it clear of `list-checks`, which has two rows and check marks. At 12 px on a 1x screen the chevrons are small, but they do not touch the row.
 - **`route`:** both rings stay open and the path has two clear turns. It no longer looks like `map-pin`. At 12 px on a 1x screen the middle of the path is softer than its sides, because it lies between two pixels.
 
 ## If the maintainer accepts
