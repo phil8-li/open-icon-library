@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Stop"],
+  "source": "authored",
+  "meaning": {
+    "title": "Stop",
+    "category": "tools",
+    "actions": ["halt", "end", "finish", "terminate", "abort", "stop playback", "stop recording"],
+    "objects": ["square", "media", "playback", "audio", "video", "recording", "player", "transport"],
+    "states": ["stopped", "halted", "ended", "finished", "aborted", "terminated"],
+    "intents": ["stop playback", "stop audio or video", "end recording", "halt media player"],
+    "label": "Stop",
+    "avoid": [
+      { "when": "pause playback or recording temporarily", "use": "pause" },
+      { "when": "show a circled stop button", "use": "circle-stop" }
+    ]
+  },
+  "story": {
+    "group": "signals"
+  }
+}

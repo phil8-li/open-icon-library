@@ -45,8 +45,11 @@ share: 分享 转发
 share shared-space: 共享
 corner-up-left: 回复 回应
 corner-down-left: 回车 换行
-circle-stop square: 停止
+circle-stop stop: 停止
+stop circle-stop: 停止播放 停止录音
 circle-stop: 终止 结束 停下来
+pause: 暂停
+redo: 重做 反撤销
 play play-circle: 播放
 play-circle play: 播放视频 观看 看视频
 play: 运行 启动
@@ -214,6 +217,7 @@ clapperboard: 电影
 play-circle: 播放器
 music-2: 音乐 音频 音符
 microphone: 麦克风 语音
+waveform: 波形 声波 音频波形 音浪
 phone: 电话 通话
 smartphone: 手机
 system-appearance: 电脑 屏幕
@@ -317,8 +321,6 @@ chat-expand plus: 放大
 chat-collapse minus: 缩小
 `),
   missing: words(`
-circle-stop play: 暂停
-rotate-ccw: 重做
 : 打印 静音 音量 蓝牙 电池 耳机 购物车 支付
 copy: 剪切
 clipboard-check copy: 粘贴
@@ -437,8 +439,6 @@ copy rotate-ccw: 复
 打印: 列印 print
 剪切: 剪下
 粘贴: 贴上
-重做: redo
-暂停: pause
 解锁: unlock
 隐藏: 不显示
 `),

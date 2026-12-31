@@ -26,9 +26,9 @@ notify-user	提心	bell	typo	提心
 notify-user	提醒日历	bell	simplified	提醒,日历
 warn-user	敬告	triangle-alert	typo	敬告
 stop-run	停只	circle-stop	typo	停只
-stop-run	停止播放	circle-stop	simplified	停止,播放
-pause-run	暂停下载	-	missing-ui	暂停,下载
-pause-run	播放器暂停按钮	-	missing-ui	播放器,暂停
+stop-run	停止播放	stop,circle-stop	simplified	停止,播放
+pause-run	暂停下载	pause	simplified	暂停,下载
+pause-run	播放器暂停按钮	pause	simplified	播放器,暂停
 unpin-item	取消固定消息	pin-off	simplified	取消固定,消息
 play-media	播放视频教程	play,play-circle	simplified	播放,视频,教程
 archive-item	归档而不是删除	archive	negated	归档,删除
@@ -36,3 +36,9 @@ disclose-item	向右展开评论	chevron-right,disclosure-caret	simplified	向�
 disconnect	断开网络连接	wifi-off	simplified	断开,网络,连接
 noise	地图册	-	unrelated	地图册
 noise	闹钟电量	-	unrelated	闹钟,电量
+stop-run	停止录音	stop,circle-stop	simplified	停止,录音
+redo-edit	反撤销	redo	simplified	反撤销
+audio-wave	声波	waveform	simplified	声波
+audio-wave	音浪	waveform	simplified	音浪
+print-page	打印文档	-	missing-ui	打印,文档
+mute-audio	静音播放	-	missing-ui	静音,播放

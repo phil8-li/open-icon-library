@@ -86,7 +86,12 @@ action	record video	clapperboard
 action	play audio	play,music-2
 action	start playback	play
 action	watch tutorial video	play-circle
-action	stop recording	circle-stop
+action	stop recording	stop,circle-stop
+action	stop playback	stop,circle-stop
+action	pause playback	pause
+action	suspend timer	pause
+action	redo last edit	redo
+action	reapply undone change	redo
 action	halt generation	circle-stop
 action	dictate voice	microphone
 action	start audio recording	microphone
@@ -243,6 +248,9 @@ object	keyboard shortcut cmd	project-command
 object	bold checkmark	task-inline-check
 object	selection checkmark	task-selection-check
 object	download security shield	download-shield
+object	audio waveform	waveform
+object	sound waves	waveform
+object	voice memo equalizer	waveform
 state	loading spinner	loader-circle
 state	busy in progress	loader-circle
 state	offline no internet	wifi-off
@@ -273,6 +281,7 @@ state	happy positive mood	smile
 state	currently open folder	folder-open
 state	left sidebar expanded	panel-left-open
 state	right sidebar open	panel-right-open
+state	playback paused	pause
 sentence	i want to throw this away forever	trash-2
 sentence	please close this popup window	x
 sentence	show me unread alerts and reminders	bell
@@ -300,3 +309,7 @@ sentence	notificatons for my inbox	bell
 sentence	downlaod installer package	mac-app-download
 sentence	setings and preferences	settings
 sentence	calender appointment	calendar
+sentence	pause the audio player without stopping it	pause
+sentence	redo the edit i just undid	redo
+sentence	show live sound waves while speaking	waveform
+sentence	stop the media player completely	stop,circle-stop

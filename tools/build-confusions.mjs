@@ -35,10 +35,12 @@ const groups = [
     ["paper-plane-filled", "发送", "The filled plane still means Send. Fill alone does not confirm delivery."],
     ["share", "分享", "Open sharing options. Label the tray arrow to distinguish it from Upload."],
   ]],
-  ["暂停 vs 停止", "Pause vs Stop", "Pause holds a position for resuming. Stop ends the operation. Use a text button for Pause.", [
-    ["circle-stop", "停止", "End playback or generation. Never use Stop for a resumable pause."],
+  ["暂停 vs 停止", "Pause vs Stop", "Pause holds a position for resuming. Stop ends the operation. Never use Stop for a resumable pause.", [
+    ["pause", "暂停", "Hold playback or a timer so it can resume from the same position."],
+    ["stop", "停止", "End playback or recording completely. Never use Stop for a resumable pause."],
+    ["circle-stop", "停止", "End playback or generation inside a circle. Never use Stop for a resumable pause."],
     ["square", "未选中", "An unchecked box is a state, not a playback control."],
-    ["play", "播放", "Start playback. Do not use this triangle to stand for Pause."],
+    ["play", "播放", "Start or resume playback. Do not use this triangle to stand for Pause."],
     ["play-circle", "播放视频", "Start the video. Look for an outlined triangle, not a solid stop square."],
   ]],
   ["警告 vs 提醒", "Warning vs Reminder", "A bell signals a notification, not a hazard. At 14 and 16 px, <code>download-shield</code> and <code>shield-alert</code> look nearly identical. Use visible text to distinguish a download warning from a general security alert.", [
@@ -48,10 +50,11 @@ const groups = [
     ["bell", "通知提醒", "Show notifications. Pair a scheduled reminder with its time."],
     ["clock", "时间", "Show a time or duration. Do not imply that a reminder has been set."],
   ]],
-  ["重试 vs 撤销", "Retry vs Undo", "Label a retry explicitly. The clockwise and counterclockwise loops differ only at the arrowhead and gap.", [
-    ["refresh-cw", "刷新", "Reload data. If repeating a failed action, label it Retry / 重试, not Undo."],
+  ["重试 vs 撤销", "Retry vs Undo", "Label a retry explicitly. Clockwise reload, clockwise redo and counterclockwise undo differ in loop closure and arrowhead direction.", [
+    ["refresh-cw", "刷新", "Reload data. If repeating a failed action, label it Retry / 重试, not Undo or Redo."],
     undo,
-    ["history", "历史记录", "Browse previous versions. The clock hands distinguish this from Undo."],
+    ["redo", "重做", "Reapply the last undone edit. Keep the clockwise arrow in both directions."],
+    ["history", "历史记录", "Browse previous versions. The clock hands distinguish this from Undo and Redo."],
   ]],
   ["搜索 vs 附件", "Search vs Attach", "The magnifier finds an item. The clip adds it to a message. Upload transfers it to storage.", [
     ["search", "搜索", "Search for an item. Look for a single round lens with a handle."],
@@ -65,7 +68,7 @@ const groups = [
   ]],
 ];
 const directional = ["arrow-left", "chevron-left", "corner-up-left", "paper-plane", "external-link", "file-text", "panel-left-open", "sign-in-door", "download-chevron"];
-const fixed = ["rotate-ccw", "refresh-cw", "clock", "search", "check", "circle-help", "triangle-alert", "save", "trash-2", "mac-app-download", "share", "circle-stop", "paperclip", "bell"];
+const fixed = ["rotate-ccw", "redo", "refresh-cw", "clock", "search", "check", "circle-help", "triangle-alert", "save", "trash-2", "mac-app-download", "share", "pause", "stop", "circle-stop", "waveform", "paperclip", "bell"];
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const zh = (label) => `<span lang="zh-Hans">${label}</span>`;
 const number = (i) => String(i + 1).padStart(2, "0");
@@ -87,14 +90,9 @@ function label(name, chinese) {
 }
 
 function group([chinese, english, note, rows], i) {
-  const missing = rows.some(([name]) => name === "circle-stop") ? `
-      <div class="missing">
-        <span aria-hidden="true"></span>
-        <div><strong>${zh("暂停")} / Pause</strong>Catalog has no dedicated pause icon — do not silently substitute <code>circle-stop</code>.</div>
-      </div>` : "";
   return `    <article>
       <h3><b>${number(i)}</b> ${zh(chinese)} <span>${english}</span></h3>
-      <p>${note}</p>${missing}
+      <p>${note}</p>
       <div class="row scale"><span>Label / ID</span>${surfaces("<span>14</span><span>16</span><span>20</span><span>24</span>")}</div>
 ${rows.map(([name, text]) => `      <div class="row">
         <div>${label(name, text)}${compact(name) ? `<small>14 / 16: ${small(name)}</small>` : ""}</div>
@@ -188,7 +186,7 @@ ${cards.map(card).join("\n")}
 ${strip(directional, "mirror")}
       </div>
       <h3>Keep in RTL</h3>
-      <p>Never flip these icons. Keep Undo counterclockwise, Retry clockwise and clock hands in place. Preserve the magnifier, checkmark and help lifebuoy (<code>circle-help</code>).</p>
+      <p>Never flip these icons. Keep Undo counterclockwise, Redo and Retry clockwise, media transport and clock hands in place. Preserve the magnifier, checkmark and help lifebuoy (<code>circle-help</code>).</p>
       <div class="strips">
 ${strip(fixed, "keep")}
       </div>

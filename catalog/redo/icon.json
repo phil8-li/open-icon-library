@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Redo"],
+  "source": "authored",
+  "meaning": {
+    "title": "Redo",
+    "category": "actions",
+    "actions": ["repeat", "reapply", "restore", "step forward", "re-do", "redo edit", "bring back"],
+    "objects": ["clockwise", "arrow", "next state", "edit history"],
+    "states": ["redone", "reapplied"],
+    "intents": ["redo undone edit", "reapply last change", "repeat undone action", "step forward in edit history"],
+    "label": "Redo",
+    "avoid": [
+      { "when": "undo the last change", "use": "rotate-ccw" },
+      { "when": "reload or refresh data", "use": "refresh-cw" }
+    ]
+  },
+  "story": {
+    "group": "rotational"
+  }
+}

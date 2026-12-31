@@ -1,4 +1,4 @@
-// Search in other languages, on top of createIconSearch. Imports nothing.
+// Multilingual search packs over createIconSearch.
 
 const HAN = /[\u3400-\u9fff]/;
 const DIR_PRE = /^[往朝向]$/;
@@ -9,9 +9,9 @@ const ABBR_VAL = /^[a-z0-9]+(?: [a-z0-9]+)*$/;
 const ICONS = ["action", "light", "object", "choice", "missing"];
 const LISTS = ["skip", "negate", "resume", "either"];
 
-const LATER = 0.65; // The second and later icons of a term.
-const REST = 0.3; // The most that all other terms add. LATER + REST < 1, so they never change the first icon.
-const ROOT_MULT = 0.75; // Productive single-character root fallback never outranks a full-word term.
+const LATER = 0.65;
+const REST = 0.3;
+const ROOT_MULT = 0.75;
 const VIA = { alias: 0.95, english: 0.95, abbreviation: 0.9 };
 
 const fail = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code });
@@ -40,7 +40,6 @@ function readFold(value, bad) {
   return fold;
 }
 
-// Copies everything that a query needs, so a later change of a pack has no effect.
 function compile(icons, packs) {
   const fold = new Map();
   const terms = new Map();
@@ -66,7 +65,7 @@ function compile(icons, packs) {
       if (plain !== term) throw bad(`no query can reach "${term}"; write "${plain}"`);
       if (seen.has(term)) throw bad(`"${term}" stands twice; keep it in one field`);
       seen.add(term);
-      return normalize(term, fold); // The fold of another pack can change it.
+      return normalize(term, fold);
     };
     const add = (field, term, value) => {
       const key = checkKey(field, term);
@@ -136,8 +135,8 @@ export function createPackSearch(semantics, options) {
   const { fold, terms, roots, short } = compile(icons, packs);
   const longest = Math.max(0, ...Array.from(terms.keys(), (term) => term.length));
 
-  const starts = new Set(); // The first letters of each English word in the data.
-  const verbs = new Map(); // English action or label -> ids of the icons that have it
+  const starts = new Set();
+  const verbs = new Map();
   if (loaded) {
     for (const [id, r] of Object.entries(semantics.icons)) {
       const text = [id, r.title, r.category, r.label, semantics.categories?.[r.category], r.actions, r.objects, r.states, r.intents, r.avoid?.map((a) => a.when)];
@@ -147,11 +146,9 @@ export function createPackSearch(semantics, options) {
       for (const w of [...(r.actions ?? []), (r.label ?? "").toLowerCase()]) verbs.set(w, (verbs.get(w) ?? new Set()).add(id));
     }
   }
-  // The first direct action of each icon:
   const native = new Map();
   for (const t of terms.values()) if (isAct(t) && t.kind !== "choice" && !t.via && !native.has(t.ids[0])) native.set(t.ids[0], t);
 
-  // A word of up to three letters that starts no known word can only have matched by a changed letter.
   const noise = (w) => /^[a-z0-9]{1,3}$/.test(w) && !starts.has(w);
   const grade = (rows) => (!rows.length ? "no-match" : rows[0].score < 0.5 ? "weak" : "match");
   const result = (status, rows = [], ambiguous = [], missing = []) => ({ status, matches: rows, ambiguous, missing });
@@ -162,7 +159,6 @@ export function createPackSearch(semantics, options) {
   const english = (rows, expanded = new Map()) => rows.map((m) =>
     row(m, m.matched.map((term) => reason({ kind: "english", term, from: expanded.get(term), via: expanded.has(term) && "abbreviation" }))));
 
-  // One Latin word, or a phrase that the English search knows well.
   function latin(text) {
     const phrase = PHRASE.exec(text)?.[0];
     const strong = phrase ? search(phrase, { limit: 5 }) : [];
@@ -176,8 +172,6 @@ export function createPackSearch(semantics, options) {
     return { kind: "english", term, ids, from, ...(via === "abbreviation" && { via }) };
   }
 
-  // Resolve guarded single-character root hits in a clause, returning any promoted root spans
-  // and pushing unactivated roots back into unknown positions.
   function activateRoots(clause) {
     if (!clause.roots.length) return;
     const { spans, roots: rList, unknown, words } = clause;
@@ -185,7 +179,6 @@ export function createPackSearch(semantics, options) {
     const used = new Set();
     const added = [];
 
-    // (b) 2+ agreeing roots sharing at least one icon id (e.g. 查寻, 标星, 改写, 退回).
     if (rList.length >= 2 && unknown.length <= 1) {
       const counts = new Map();
       rList.forEach((entry, idx) => {
@@ -206,8 +199,6 @@ export function createPackSearch(semantics, options) {
       }
     }
 
-    // (a) directional prefix (往/朝/向) + root (<=1 unknown), or known Chinese pack span (0 unknown),
-    // (c) single root immediately followed by a skip complement with 0 unknown chars & 0 unknown Latin words.
     rList.forEach((entry, idx) => {
       if (used.has(idx)) return;
       const okDir = entry.afterDir && unknown.length <= 1;
@@ -224,11 +215,10 @@ export function createPackSearch(semantics, options) {
     if (added.length) spans.push(...added);
   }
 
-  // Splits the text into clauses at "or".
   function read(text) {
     const clauses = [];
-    const banned = new Set(); // The first icon of each negated target.
-    const avoided = new Set(); // Its other icons. Another term can still lead to them.
+    const banned = new Set();
+    const avoided = new Set();
     const missing = new Map();
     let clause;
     const open = () => clauses.push((clause = { spans: [], roots: [], unknown: [], words: 0, blocked: false }));
@@ -246,7 +236,6 @@ export function createPackSearch(semantics, options) {
       }
       negRoots = [];
       if (!neg.length) return;
-      // When a negated clause has a verb, only the verb is excluded so a later clause can still affirm the object.
       const acts = neg.filter((s) => s.kind === "action" || s.kind === "choice");
       for (const hit of acts.length ? acts : [leadOf(neg)]) {
         hit.ids.forEach((id, k) => (k && hit.kind !== "choice" ? avoided : banned).add(id));
@@ -258,7 +247,7 @@ export function createPackSearch(semantics, options) {
     for (let i = 0; i < text.length; ) {
       const left = text.slice(i);
       const word = WORD.exec(left)?.[0];
-      let hit; // The longest known term. It does not end inside a Latin word.
+      let hit;
       let size = Math.min(longest, left.length) + 1;
       while (!hit && --size >= (word?.length ?? 1)) hit = terms.get(left.slice(0, size));
       if (hit) i += size;
@@ -308,13 +297,12 @@ export function createPackSearch(semantics, options) {
         ban();
         not = false;
       } else if (hit.kind === "either") {
-        if (not) ban(); // "Not A or B" excludes both.
+        if (not) ban();
         else open();
       } else if (not) {
         if (hit.kind !== "missing") neg.push(hit);
       } else if (hit.kind === "missing") {
         missing.set(hit.term, hit);
-        // "Stop printing" has a stop icon. "Pause the video" has no icon at all.
         if (!clause.spans.some((s) => s.kind === "action" || s.kind === "choice")) clause.blocked = true;
       } else clause.spans.push(hit);
     }
@@ -323,7 +311,6 @@ export function createPackSearch(semantics, options) {
     return { clauses, banned, avoided, sawNeg, missing: [...missing.values()].map(gap) };
   }
 
-  // "Upload a picture or a video" has one verb for two things, so the two clauses are one request.
   function join(clauses) {
     const nonEmpty = clauses.filter((c) => c.blocked || c.spans.length);
     const pureObj = (c) => !c.blocked && c.spans.every((s) => !isAct(s));
@@ -345,7 +332,6 @@ export function createPackSearch(semantics, options) {
     return out;
   }
 
-  // Bridge verb + object spans (e.g. 删除这个文件 -> file-x-2, 新建一个文件夹 -> folder-plus) via the English index.
   function bridgeCompound(spans, rows, banned, category, total, thing) {
     const verbSpan = spans.find(isAct);
     const objSpan = spans.findLast((s) => s.kind === "object" || s.kind === "english");
@@ -393,13 +379,11 @@ export function createPackSearch(semantics, options) {
 
   function score({ spans, unknown, words, blocked }, banned, avoided, category) {
     if (blocked || !spans.length) return [];
-    // The first verb leads. Without one, or with a light one, the last thing leads: Chinese puts the main noun last.
     const lead = leadOf(spans);
     const at = spans.indexOf(lead);
     const rest = spans.filter((s) => s !== lead);
     const isRoot = lead.kind === "root";
     const thing = !isAct(lead) && !isRoot;
-    // An unknown Chinese prefix before a non-action English noun is noise, not a match.
     if (lead.kind === "english" && unknown.length >= 1 && spans.every((s) => s.kind === "english")) return [];
     let total = 1 + words * 0.4 + (rest.length ? REST : 0);
     if (lead.kind === "light") {
@@ -407,7 +391,6 @@ export function createPackSearch(semantics, options) {
     } else if (!thing) {
       total += Math.min(0.6, unknown.length * 0.12);
     } else {
-      // An unknown character after the main noun makes another thing of it: a phone case is no phone.
       const hasLight = rest.some((s) => s.kind === "light");
       let pre = 0;
       for (const place of unknown) {
@@ -442,7 +425,6 @@ export function createPackSearch(semantics, options) {
     return rows;
   }
 
-  // Broad single-term lookups (e.g. 搜索, 撤销, 附件) backfill up to 3 related neighbors strictly below topScore * 0.62.
   function backfillRelated(rows, clause, banned, avoided, category, limit) {
     const target = Math.min(limit, 3);
     if (!rows.length || rows.length >= target) return rows;
@@ -495,7 +477,7 @@ export function createPackSearch(semantics, options) {
       return result(grade(rows), english(rows));
     }
     const category = options?.category;
-    search("", { category }); // An unknown category throws here.
+    search("", { category });
     let limit;
     try {
       limit = Math.min(50, Math.max(1, Math.trunc(Number(options?.limit))));
@@ -518,7 +500,6 @@ export function createPackSearch(semantics, options) {
 
     const { clauses, banned, avoided, sawNeg, missing } = read(text);
     if (!missing.length && !banned.size && !sawNeg && !clauses.some((c) => c.spans.length)) {
-      // The app can have added its own words to the data.
       const rows = search(query, { category, limit }).filter((m) => m.matched.some((w) => HAN.test(w)));
       return result(grade(rows), english(rows));
     }

@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Pause"],
+  "source": "authored",
+  "meaning": {
+    "title": "Pause",
+    "category": "tools",
+    "actions": ["suspend", "hold", "freeze", "interrupt", "wait", "break", "pause playback", "pause recording"],
+    "objects": ["bars", "media", "playback", "audio", "video", "recording", "timer", "player", "transport"],
+    "states": ["paused", "suspended", "held", "on hold", "waiting"],
+    "intents": ["pause playback", "pause audio or video", "suspend timer or recording", "hold media playback"],
+    "label": "Pause",
+    "avoid": [
+      { "when": "stop playback or end a recording completely", "use": "stop" },
+      { "when": "resume or start playback", "use": "play" }
+    ]
+  },
+  "story": {
+    "group": "tools"
+  }
+}

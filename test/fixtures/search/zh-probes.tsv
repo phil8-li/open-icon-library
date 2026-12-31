@@ -8,7 +8,7 @@ find-content	文件 search	search	mixed	文件,search
 undo-edit	撤销	rotate-ccw	headline	撤销
 navigate-back	返回	arrow-left	headline	返回
 navigate-back	上一步	arrow-left,chevron-left,rotate-ccw	ambiguous	上一步
-redo-edit	重做	-	missing-ui	重做
+redo-edit	重做	redo	headline	重做
 download-fetch	下載	mac-app-download	traditional	下載
 delete-item	删除	trash-2	simplified	删除
 remove-item	移除	minus-circle	simplified	移除
@@ -43,3 +43,9 @@ download-fetch	dl	mac-app-download	abbreviation	dl
 upload-data	ul	upload-cloud	abbreviation	ul
 navigate-back	prev	arrow-left,chevron-left	abbreviation	prev
 warn-user	warn	triangle-alert	abbreviation	warn
+pause-run	暂停	pause	headline	暂停
+stop-run	停止播放	stop,circle-stop	simplified	停止,播放
+audio-wave	波形	waveform	simplified	波形
+audio-wave	音频波形	waveform	simplified	音频,波形
+print-page	打印	-	missing-ui	打印
+mute-audio	静音	-	missing-ui	静音
