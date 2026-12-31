@@ -75,3 +75,16 @@ downvote unhelpful feedback	thumbs-down	flag
 drag handle to reorder list	grip	move
 move freely in four directions	move	grip
 stop recording playback	circle-stop	x
+pause playback temporarily	pause	stop
+pause audio recording	pause	circle-stop
+stop playback completely	stop	pause
+stop running generation	circle-stop	pause
+resume media playback	play	pause
+redo undone edit	redo	rotate-ccw
+undo last edit	rotate-ccw	redo
+redo previous edit	redo	refresh-cw
+reload and refresh data	refresh-cw	redo
+audio waveform frequency bars	waveform	microphone
+start voice recording with microphone	microphone	waveform
+audio waveform voice level	waveform	music-2
+play music note track	music-2	waveform

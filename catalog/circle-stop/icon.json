@@ -7,11 +7,13 @@
     "category": "status",
     "actions": ["halt", "abort", "cancel", "terminate", "end", "finish"],
     "objects": ["square", "media", "playback", "recording", "generation"],
-    "states": ["stopped", "halted", "ended", "aborted", "terminated", "paused"],
+    "states": ["stopped", "halted", "ended", "aborted", "terminated"],
     "intents": ["stop generation", "end recording", "halt running task", "stop playback"],
     "label": "Stop",
     "avoid": [
-      { "when": "close a modal or dismiss a banner", "use": "x" }
+      { "when": "close a modal or dismiss a banner", "use": "x" },
+      { "when": "pause playback or recording temporarily", "use": "pause" },
+      { "when": "show a plain stop square without a circle", "use": "stop" }
     ]
   },
   "story": {

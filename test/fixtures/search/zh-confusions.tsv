@@ -9,8 +9,8 @@
 下载到本地	mac-app-download	save	save-download	fixed
 发送消息	paper-plane,paper-plane-filled	share	send-share	mirror
 分享链接	share	paper-plane,paper-plane-filled	send-share	fixed
-停止生成	circle-stop	play,play-circle,hand	pause-stop	fixed
-暂停播放	-	circle-stop,play,play-circle,hand	pause-stop	-
+停止生成	circle-stop	pause,play,play-circle,hand	pause-stop	fixed
+暂停播放	pause	stop,circle-stop,play,play-circle,hand	pause-stop	fixed
 回复评论	corner-up-left	rotate-ccw,arrow-left	reply-undo-back	mirror
 撤销上一步	rotate-ccw	corner-up-left,arrow-left	reply-undo-back	fixed
 返回	arrow-left	corner-up-left,rotate-ccw	reply-undo-back	mirror
@@ -30,5 +30,11 @@
 不是删除而是归档	archive	trash-2	negate-delete	fixed
 断开网络	wifi-off	globe	connect-disconnect	fixed
 断开电缆	unplug	wifi-off,power	connect-disconnect	fixed
-重做	-	rotate-ccw,refresh-cw	redo-undo	-
-撤銷上次修改	rotate-ccw	refresh-cw	redo-undo	fixed
+重做	redo	rotate-ccw,refresh-cw	redo-undo	fixed
+撤銷上次修改	rotate-ccw	redo,refresh-cw	redo-undo	fixed
+停止播放	stop,circle-stop	pause,play,play-circle,hand	pause-stop	fixed
+停止录音	stop,circle-stop	pause,microphone	pause-stop	fixed
+音频波形	waveform	microphone,music-2	waveform-mic	fixed
+麦克风语音	microphone	waveform,music-2	waveform-mic	fixed
+静音	-	music-2,microphone,waveform	missing-ui	-
+打印	-	file,file-text,save	missing-ui	-

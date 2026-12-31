@@ -12,7 +12,7 @@ import semantics from "@phil8-li/open-icon-library/semantics.json" with { type: 
 
 const search = createIconSearch(semantics)
 const matches = search("warn about a problem", { limit: 5 })
-// [{ id: "triangle-alert", score: 0.789718, matched: ["warn", "about", "problem"], record: { ... } }, ...]
+// [{ id: "triangle-alert", score: 0.789719, matched: ["warn", "about", "problem"], record: { ... } }, ...]
 ```
 
 `createIconSearch` takes the data as an argument rather than bundling it. Apps that only import `./react`, `./icons/*`, or `./motion` never load `search.mjs` or `semantics.json`, and hosts can merge their own icons or terminology into the catalog before building an index.
@@ -49,7 +49,7 @@ Field conventions:
 
 - **`actions`, `objects`, `states`, `intents`**: plain English descriptions of what the drawing depicts and what products use it for, including British and American spellings where common. Words already in the icon id are not repeated unnecessarily.
 - **`label`**: suggested accessible name when the icon is used inside an icon-only control. The host remains responsible for labeling controls in context.
-- **`direction: "mirror"`**: present on the exact 27 directional icons that carry `rtl: true` in `icons.json`.
+- **`direction: "mirror"`**: present on the exact <!--fact:rtlMirrored-->27<!--/fact--> directional icons that carry `rtl: true` in `icons.json`.
 - **`avoid`**: near-neighbour disambiguation hints (`{ when, use }`). The engine indexes each `avoid.when` phrase as an intent of the icon named in `use`, never on the icon that holds the `avoid` entry.
 - **`variants`**: links explicit state drawings (`star`/`star-filled`, `pin`/`pin-filled`/`pin-off`, `paper-plane`/`paper-plane-filled`, `folder`/`folder-open`, `panel-left`/`panel-left-open`, `panel-right`/`panel-right-open`). `wifi-off` has no `variants` map because no base `wifi` glyph exists. **Disabled states are shown by the host with color or opacity, not with a separate drawing.**
 - **`sameAs`**: marks the four pairs of identical drawings on the secondary name (`source-visualization` -> `bar-chart-3`, `source-diff` -> `file-code-2`, `workspace-folder` -> `folder`, `source-link` -> `link-2`). On a score tie, records without `sameAs` sort ahead of records with `sameAs`. It names the preferred id, so that record must not have a `sameAs` of its own.
@@ -96,7 +96,7 @@ Search gives the nearest icons. It does not say that the catalog lacks an icon. 
 | `rain` | `panel-left` | 0.25 | yes | "rain" is one letter away from "rail", a word for a side panel |
 | `key` | `project-command` | 0.85 | no | It is the command key of a keyboard |
 
-Of 84 things that the catalog lacks, 40 give no result, and 35 of the other 44 give a weak one. So 9 wrong results look good. The rule also doubts 51 of 443 right first results. `node scripts/search-eval.mjs` prints these counts.
+Of 84 things that the catalog lacks, 40 give no result, and 35 of the other 44 give a weak one. So 9 wrong results look good. The rule also doubts 52 of 454 right first results. `node scripts/search-eval.mjs` prints these counts.
 
 So use the rule as a reason to look, not as a filter. Before you take an icon, read `title` and `objects` of its record, or look at the drawing. If no icon fits, use one of your own ([how to add it](#extending-with-host-data)) or a text label. Do not take the nearest one.
 
@@ -125,7 +125,7 @@ const find = createPackSearch(semantics, { search, packs: [zhCN] })
 const { status, matches } = find("撤销编辑")
 console.log(status, matches[0].id, matches[0].reasons) // match rotate-ccw [ { kind: 'action', term: '撤销' } ]
 console.log(find("删除还是移除").ambiguous) // [ 'minus-circle', 'trash-2' ]
-console.log(find("暂停").missing) // [ { term: '暂停', nearest: [ 'circle-stop', 'play' ] } ]
+console.log(find("打印").missing) // [ { term: '打印', nearest: [] } ]
 ```
 
 In a terminal: `npx --no open-icons find 撤销编辑 --lang zh-CN`.
@@ -139,9 +139,9 @@ To unload a pack, build the function again without it, or call the old `search`.
 | `status` | `match`: the words fit. `ambiguous`: several icons fit equally, so ask the user. `weak`: look before you use it, because the first score is under 0.5 or a part of the request has no icon. `no-match`: `matches` is empty |
 | `matches` | The rows of `./search`, each with `direction` and `reasons` |
 | `ambiguous` | The ids that fit equally, also those after `limit`. Empty with any other status |
-| `missing` | Concepts that no icon shows, such as pause and redo. `nearest` has related ids for a person to read. **Do not draw them as the answer:** a stop icon is not a pause icon |
+| `missing` | Concepts that no icon shows, such as print and mute. `nearest` has related ids for a person to read. **Do not draw them as the answer:** a stop icon is never the answer for pause, and a nearby icon is not a missing concept |
 
-`direction` is `mirror` for the 27 icons that flip in a layout from right to left, and `keep` for all others. Undo, refresh, the clock, the magnifying glass and the check mark never flip.
+`direction` is `mirror` for the <!--fact:rtlMirrored-->27<!--/fact--> icons that flip in a layout from right to left, and `keep` for all others. Undo, redo, pause, stop, refresh, the clock, the magnifying glass and the check mark never flip.
 
 Each reason has the `kind` of the word (`action`, `light`, `object`, `choice`, `root`, `related` or `english`) and its `term`. When the user typed something else, `from` has it, and `via` says how it led to the term: `alias`, `abbreviation` or `english`.
 
@@ -150,7 +150,7 @@ A score is good for the order in one answer. It is not a probability, and you ca
 ### How a request is read
 
 1. The first 200 characters go through NFKC, small letters and the `fold` table. Runs of whitespace collapse to one space and are trimmed before spaces between Chinese characters are dropped.
-2. Without a Chinese character, abbreviations are written out and the English search answers. A row stays out when its only matched words have three letters or fewer and start no known word, so `ＡＢＣ` gives nothing. Missing concepts such as `pause` or `redo` mark the status `weak` (keeping the English rows), and tied top scores on a `choice` alias such as `cancel` mark the status `ambiguous`. English-only queries do not parse `not` or `or` clauses.
+2. Without a Chinese character, abbreviations are written out and the English search answers. A row stays out when its only matched words have three letters or fewer and start no known word, so `ＡＢＣ` gives nothing. Missing concepts such as `print` or `mute` mark the status `weak` (keeping the English rows), and tied top scores on a `choice` alias such as `cancel` mark the status `ambiguous`. English-only queries do not parse `not` or `or` clauses.
 3. In Chinese text the longest known term is taken first, from left to right. `取消固定` is one term and not `取消`. English words go to the English search; an unknown Chinese prefix with only a non-action English noun (`地铁 ticket`, `火星飞船 file`) drops to `no-match`. Unmatched Han characters fall back to optional single-character `root` morphemes only when guarded by a directional prefix (`往`/`朝`/`向`), another Chinese pack span, two agreeing roots (`查寻`, `标星`, `改写`), or a trailing resultative complement with zero unknown characters (`删去`, `存好`, `锁住`, `停掉`), scored at `0.75` so they never outrank explicit full words.
 4. After a word such as `不要`, negated terms are excluded up to a `resume` word (`而是`, `要`, `只`) or punctuation. When a negated clause has a verb, only the verb is excluded so a resumed clause can still affirm a repeated object (`不是上传附件而是添加附件` gives `paperclip`). Without a verb, the negated object itself is excluded (`不要附件` gives `no-match`).
 5. `还是`, `或` and `/` split the request into alternatives, and each keeps its primary icon (a single verb governing two coordinated objects, such as `上传图片或视频`, stays one request; `附件还是搜索` stays `ambiguous`). Under a `category` filter, a demoted secondary icon far below the top score does not create false ambiguity.

@@ -530,18 +530,38 @@ test("the required contrasts have the right status, first icon and direction", (
     ["永久删除", "match", "trash-2", "keep"], ["从列表移除", "match", "minus-circle", "keep"],
     ["保存草稿", "match", "save", "keep"], ["下载到本地", "match", "mac-app-download", "keep"],
     ["发送消息", "match", "paper-plane", "mirror"], ["分享链接", "match", "share", "keep"],
-    ["停止生成", "match", "circle-stop", "keep"], ["暂停播放", "no-match"],
+    ["停止生成", "match", "circle-stop", "keep"], ["停止播放", "match", "stop", "keep"], ["暂停播放", "match", "pause", "keep"], ["暂停", "match", "pause", "keep"],
     ["向右展开", "match", "chevron-right", "mirror"], ["断开网络", "match", "wifi-off", "keep"], ["添加附件", "match", "paperclip", "keep"],
     ["回车提交", "match", "corner-down-left", "mirror"], ["取消固定", "match", "pin-off", "keep"], ["文件 search", "match", "search", "keep"],
-    ["上一步", "ambiguous", "arrow-left", "mirror"], ["取消", "ambiguous", "circle-stop", "keep"], ["重做", "no-match"], ["ＡＢＣ", "no-match"],
+    ["上一步", "ambiguous", "arrow-left", "mirror"], ["取消", "ambiguous", "circle-stop", "keep"], ["重做", "match", "redo", "keep"], ["音频波形", "match", "waveform", "keep"], ["打印", "no-match"], ["静音", "no-match"], ["ＡＢＣ", "no-match"],
   ]) {
     const result = zh(query)
     assert.deepEqual([result.status, result.matches[0]?.id, result.matches[0]?.direction], [status, id, direction], query)
   }
   assert.deepEqual(zh("上一步").ambiguous, ["arrow-left", "rotate-ccw"])
   assert.deepEqual(zh("取消").ambiguous, ["circle-stop", "rotate-ccw", "x"])
-  assert.deepEqual(zh("暂停播放").missing, [{ term: "暂停", nearest: ["circle-stop", "play"] }])
-  assert.deepEqual(zh("重做").missing, [{ term: "重做", nearest: ["rotate-ccw"] }])
+  assert.deepEqual(zh("暂停").missing, [])
+  assert.deepEqual(zh("暂停播放").missing, [])
+  assert.deepEqual(zh("重做").missing, [])
+  assert.deepEqual(zh("打印").missing, [{ term: "打印", nearest: [] }])
+  assert.deepEqual(zh("静音").missing, [{ term: "静音", nearest: [] }])
+  for (const [q, id] of [["pause", "pause"], ["redo", "redo"], ["stop", "stop"], ["waveform", "waveform"]]) {
+    const res = zh(q)
+    assert.deepEqual([res.status, res.matches[0]?.id, res.missing], ["match", id, []], q)
+  }
+  assert.deepEqual([zh("print").status, zh("print").missing], ["weak", [{ term: "打印", nearest: [] }]])
+  assert.deepEqual([zh("mute").status, zh("mute").missing], ["weak", [{ term: "静音", nearest: [] }]])
+  for (const q of ["pause", "暂停播放", "暂停下载", "播放器暂停按钮"]) {
+    const found = ids(zh(q))
+    assert.equal(found[0], "pause", q)
+    assert.ok(!found.includes("stop") && !found.includes("circle-stop"), `${q}: stop icon must not appear (${found.join(", ")})`)
+  }
+  const pauseHeadline = zh("暂停")
+  assert.equal(pauseHeadline.matches[0]?.id, "pause")
+  assert.ok(
+    pauseHeadline.matches.filter((m) => m.reasons[0]?.kind !== "related").every((m) => m.id !== "stop" && m.id !== "circle-stop"),
+    "暂停 primary matches must never include a stop icon"
+  )
 })
 
 test("with the zh-CN pack every English request keeps its rows", () => {

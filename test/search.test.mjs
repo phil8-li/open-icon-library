@@ -625,6 +625,22 @@ test("find prints the actual React import for pin", async () => {
   assert.ok(io.out.includes('import { PinIcon } from "@phil8-li/open-icon-library/react"'), io.out);
 });
 
+test("pause, stop, redo and waveform resolve cleanly and a stop icon is never returned for pause", () => {
+  for (const [query, id] of [
+    ["pause", "pause"],
+    ["pause playback", "pause"],
+    ["pause recording", "pause"],
+    ["stop", "stop"],
+    ["redo", "redo"],
+    ["waveform", "waveform"],
+  ]) {
+    assert.equal(search(query)[0]?.id, id, query);
+  }
+  const pauseIds = search("pause", { limit: 50 }).map((m) => m.id);
+  assert.deepEqual(pauseIds, ["pause"]);
+  assert.ok(!pauseIds.includes("stop") && !pauseIds.includes("circle-stop"));
+});
+
 test("documented find output ends with the top match's React import", async () => {
   for (const query of ["warn about a problem", "delete item", "pin", "search", "menu", "bell", "home", "arrow left", "gauge", "folder", "calendar", "upload"]) {
     const text = captureIo(), json = captureIo();

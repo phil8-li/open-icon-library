@@ -1,0 +1,21 @@
+{
+  "set": "core",
+  "aliases": ["Waveform"],
+  "source": "authored",
+  "meaning": {
+    "title": "Waveform",
+    "category": "tools",
+    "actions": ["listen", "speak", "record audio", "transcribe", "visualize sound", "capture voice"],
+    "objects": ["audio waveform", "sound wave", "sound waves", "voice", "audio", "speech", "voice memo", "voice recording", "audio level", "equalizer", "frequency bars", "volume bars", "acoustics", "podcast"],
+    "states": ["speaking", "recording", "listening", "active audio"],
+    "intents": ["show audio waveform", "voice recording level", "sound wave visualizer", "voice memo playback"],
+    "label": "Waveform",
+    "avoid": [
+      { "when": "start voice recording with a microphone", "use": "microphone" },
+      { "when": "play music or show musical notes", "use": "music-2" }
+    ]
+  },
+  "story": {
+    "group": "signals"
+  }
+}
