@@ -227,8 +227,13 @@
       "date": null,
       "commit": null,
       "added": {
+        "pause": "c1ad805654e37038",
+        "redo": "dc5a9a3044ff68df",
         "source-app-artifact@16": "0f93837bb890e918",
+        "stop": "90a6262546b9374e",
         "users@16": "3fa360c6ec2fbb32",
+        "waveform": "ff82f1b43c8b430d",
+        "waveform@16": "8513bbb10acb90ae",
         "wifi-off@16": "7f79d709a45dc0be"
       },
       "redrawn": {

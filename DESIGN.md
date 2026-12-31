@@ -76,7 +76,7 @@ Scroll makes the whole wall recede to 80% against a deeper black margin. The whi
 
 Keep search, optical size and filters in reach. A slash moves focus to search. Arrow keys navigate the catalog as a single tab stop. After 50 ms on a drawing, play it in place and in the sticky viewer. Click or Enter pins it. Leaving the grid restores the pin after 200 ms. Shift-click copies the SVG. Play all animates only the visible rows.
 
-The large specimen sits on a true unit grid. Its 24 and 16 px proofs share its timeline. Use each of the <!--fact:compactMasters-->22<!--/fact--> separate compact drawings at 16 px; never promise a different drawing where there is none. Copy the displayed optical master. The React action copies an import. Installation, examples, four measured facts and contribution links follow on paper. The optional runtime ships with the package; the stories belong to the site.
+The large specimen sits on a true unit grid. Its 24 and 16 px proofs share its timeline. Use each of the <!--fact:compactMasters-->23<!--/fact--> separate compact drawings at 16 px; never promise a different drawing where there is none. Copy the displayed optical master. The React action copies an import. Installation, examples, four measured facts and contribution links follow on paper. The optional runtime ships with the package; the stories belong to the site.
 
 ## At the exit
 

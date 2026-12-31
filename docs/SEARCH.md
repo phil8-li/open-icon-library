@@ -96,7 +96,7 @@ Search gives the nearest icons. It does not say that the catalog lacks an icon. 
 | `rain` | `panel-left` | 0.25 | yes | "rain" is one letter away from "rail", a word for a side panel |
 | `key` | `project-command` | 0.85 | no | It is the command key of a keyboard |
 
-Of 84 things that the catalog lacks, 40 give no result, and 35 of the other 44 give a weak one. So 9 wrong results look good. The rule also doubts 52 of 454 right first results. `node scripts/search-eval.mjs` prints these counts.
+Of 84 things that the catalog lacks, 40 give no result, and 35 of the other 44 give a weak one. So 9 wrong results look good. The rule also doubts 54 of 455 right first results. `node scripts/search-eval.mjs` prints these counts.
 
 So use the rule as a reason to look, not as a filter. Before you take an icon, read `title` and `objects` of its record, or look at the drawing. If no icon fits, use one of your own ([how to add it](#extending-with-host-data)) or a text label. Do not take the nearest one.
 

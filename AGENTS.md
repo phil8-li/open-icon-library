@@ -5,7 +5,7 @@ A guide for a coding agent or a person who changes this repository. To only use 
 ## Purpose
 
 <!--fact:masterSvgs-->
-175<!--/fact--> monochrome icons as SVG files, React components, sprites and search data. No runtime dependency; React 18 or newer is an optional peer. The app that uses them owns labels, controls, theme and product names.
+179<!--/fact--> monochrome icons as SVG files, React components, sprites and search data. No runtime dependency; React 18 or newer is an optional peer. The app that uses them owns labels, controls, theme and product names.
 
 ## Map
 

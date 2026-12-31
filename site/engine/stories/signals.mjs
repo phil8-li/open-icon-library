@@ -1,4 +1,4 @@
-/** Open Icon Library stories — category: signals (32 icons). */
+/** Open Icon Library stories — category: signals (34 icons). */
 /**
  * Pure-flat storytelling animations for the signals category.
  * Built strictly on the icon-animation skill (Story -> Clarity -> Delight; L-01..L-62):
@@ -1295,5 +1295,66 @@ export const STORIES = {
     says: "The solid star holds still while a narrow flat glint sweeps diagonally across its face, then two short glints flash above its upper arms.",
     whyRung: "A flat mask glint (cut, not painted) shows light moving across the solid face without gradients or tints; two 2u glints confirm the sparkle.",
   }),
+  },
+
+  ...{
+  stop: {
+    rung: 1,
+    motionClass: "signals",
+    means: "a stop key: playback stops on a firm press",
+    says: "The four edges press toward the centre together, stay put for a beat, then release with a small rebound.",
+    whyRung: "The key itself can press in place. Its centre and corner radius stay fixed.",
+    holds: false,
+    duration: 620,
+    animate(svg, ctx) {
+      const key = shapeContainer(svg).querySelector("rect");
+      if (!key) throw new Error("Expected a stop key");
+      const edges = ["x", "y", "width", "height"].map((name) => [name, key.getAttribute(name)]);
+      const inset = keys([[0, 0], [170, 1.5], [310, 1.5], [500, -0.25], [620, 0]], "inOut");
+      ctx.morph({
+        duration: 620,
+        onUpdate(_u, ms) {
+          const d = inset(ms);
+          for (const [name, rest] of edges) {
+            const delta = name === "x" || name === "y" ? d : -2 * d;
+            key.setAttribute(name, d === 0 ? rest : (Number(rest) + delta).toFixed(3));
+          }
+        },
+      });
+    },
+  },
+  },
+
+  ...{
+  waveform: {
+    rung: 1,
+    motionClass: "signals",
+    means: "a waveform: a pulse travels through the signal",
+    says: "The short bars rise and the tall ones recede, left to right. The crest crosses the centre, then the original wave returns.",
+    whyRung: "Only the endpoints move. The five strokes keep their own lanes and weight on both masters.",
+    holds: false,
+    duration: 760,
+    animate(svg, ctx) {
+      const paths = [...shapeContainer(svg).querySelectorAll("path")];
+      if (paths.length !== 5) throw new Error("Expected five waveform bars");
+      const bars = paths.map((path, i) => {
+        const rest = path.getAttribute("d");
+        const [, x, y, height] = rest.match(/^M([\d.]+) ([\d.]+)v([\d.]+)$/);
+        const delay = 40 * i;
+        const reach = [3, -4, 5, -3, 3][i];
+        const pulse = keys([[0, 0], [200, reach], [310, reach], [520, -0.1 * reach], [600, 0]], "inOut");
+        return (ms) => {
+          const d = pulse(ms - delay);
+          path.setAttribute("d", d === 0 ? rest : `M${x} ${(Number(y) - d).toFixed(3)}v${(Number(height) + 2 * d).toFixed(3)}`);
+        };
+      });
+      ctx.morph({
+        duration: 760,
+        onUpdate(_u, ms) {
+          for (const bar of bars) bar(ms);
+        },
+      });
+    },
+  },
   },
 };

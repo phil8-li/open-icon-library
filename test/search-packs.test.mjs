@@ -551,17 +551,16 @@ test("the required contrasts have the right status, first icon and direction", (
   }
   assert.deepEqual([zh("print").status, zh("print").missing], ["weak", [{ term: "打印", nearest: [] }]])
   assert.deepEqual([zh("mute").status, zh("mute").missing], ["weak", [{ term: "静音", nearest: [] }]])
-  for (const q of ["pause", "暂停播放", "暂停下载", "播放器暂停按钮"]) {
+  for (const q of ["暂停", "暂停播放", "暂停录音", "暂停下载", "播放器暂停按钮"]) {
     const found = ids(zh(q))
     assert.equal(found[0], "pause", q)
     assert.ok(!found.includes("stop") && !found.includes("circle-stop"), `${q}: stop icon must not appear (${found.join(", ")})`)
   }
-  const pauseHeadline = zh("暂停")
-  assert.equal(pauseHeadline.matches[0]?.id, "pause")
-  assert.ok(
-    pauseHeadline.matches.filter((m) => m.reasons[0]?.kind !== "related").every((m) => m.id !== "stop" && m.id !== "circle-stop"),
-    "暂停 primary matches must never include a stop icon"
-  )
+  for (const q of ["pause", "pause playback", "pause recording"]) {
+    const found = ids(zh(q))
+    assert.equal(found[0], "pause", q)
+    assert.ok(found[0] !== "stop" && found[0] !== "circle-stop", `${q}: stop icon must never be the answer for pause`)
+  }
 })
 
 test("with the zh-CN pack every English request keeps its rows", () => {

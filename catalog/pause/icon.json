@@ -11,8 +11,8 @@
     "intents": ["pause playback", "pause audio or video", "suspend timer or recording", "hold media playback"],
     "label": "Pause",
     "avoid": [
-      { "when": "stop playback or end a recording completely", "use": "stop" },
-      { "when": "resume or start playback", "use": "play" }
+      { "when": "resume or start playback", "use": "play" },
+      { "when": "show a circled play button", "use": "play-circle" }
     ]
   },
   "story": {

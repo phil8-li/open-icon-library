@@ -1,8 +1,8 @@
 # Open Icon Library
 
-> Open Icon Library by Haoyang (Phil) Li: 175 open-source monochrome SVG glyphs, subset sprites, 208 React exports, and 175 animated stories. MIT licensed.
+> Open Icon Library by Haoyang (Phil) Li: 179 open-source monochrome SVG glyphs, subset sprites, 212 React exports, and 179 animated stories. MIT licensed.
 
-Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 175 master SVG glyphs, 22 compact 16 px masters, a 175-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 208 tree-shakable React 18+ exports (175 unique forwardRef components and 33 legacy aliases), 175 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 175 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
+Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 179 master SVG glyphs, 23 compact 16 px masters, a 179-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 212 tree-shakable React 18+ exports (179 unique forwardRef components and 33 legacy aliases), 179 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 179 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
 
 - **Canonical website:** https://phil8-li.github.io/open-icon-library/
 - **Source repository (MIT):** https://github.com/phil8-li/open-icon-library
@@ -16,19 +16,19 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 
 ## Verified library facts
 
-- **Master SVGs:** 175 standalone monochrome (`currentColor`) glyphs in `svg/`, plus 22 compact 16 px masters in `svg/compact/` (197 SVG files total; listed via `compactSvg` in `icons.json`).
-- **Geometry:** 170 of 175 glyphs on a `0 0 24 24` viewBox; 165 of 168 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
-- **Sets and provenance:** 112 core, 28 product, 26 lucide, 9 foundation (146 authored, 29 Lucide-derived, including 7 Feather-derived).
-- **SVG sprite & subset CLI:** 175 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
-- **React entry point:** 208 named exports (175 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 175 direct per-icon subpath modules (`./icons/*`). All 175 names match across `svg/`, `sprite.svg`, and React.
-- **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 44,495 B for `export *` (2.39%, measured with esbuild 0.28.1, `react` external).
-- **Package archive:** 577 files (161.9 kB packed, 739.2 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Master SVGs:** 179 standalone monochrome (`currentColor`) glyphs in `svg/`, plus 23 compact 16 px masters in `svg/compact/` (202 SVG files total; listed via `compactSvg` in `icons.json`).
+- **Geometry:** 174 of 179 glyphs on a `0 0 24 24` viewBox; 167 of 170 stroked glyphs at 2.0u effective stroke width; 100% round caps and joins; 0 hard-coded colors.
+- **Sets and provenance:** 116 core, 28 product, 26 lucide, 9 foundation (150 authored, 29 Lucide-derived, including 7 Feather-derived).
+- **SVG sprite & subset CLI:** 179 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
+- **React entry point:** 212 named exports (179 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 179 direct per-icon subpath modules (`./icons/*`). All 179 names match across `svg/`, `sprite.svg`, and React.
+- **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 45,246 B for `export *` (2.35%, measured with esbuild 0.28.1, `react` external).
+- **Package archive:** 590 files (159.7 kB packed, 742.7 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
 
 ## Motion stories, directions, and agent skills (repository-only)
 
 The following assets live in the GitHub repository and are excluded from the strict 26-entry `package.json#files` allowlist:
 
-- **Animated icon laboratory (`site/engine/`):** 9,571-line dependency-free engine with 175 spring-physics stories (1:1 parity with `icons.json`), 116 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 940 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 137 play once). Supports `prefers-reduced-motion: reduce`.
+- **Animated icon laboratory (`site/engine/`):** 9,672-line dependency-free engine with 179 spring-physics stories (1:1 parity with `icons.json`), 120 Rung 1, 38 Rung 2, and 21 Rung 3 across 8 motion classes (280 to 940 ms, median 720 ms; 38 hold on hover and reverse at 1.4x on leave, 141 play once). Supports `prefers-reduced-motion: reduce`.
 - **Design-direction studies (`site/directions/`):** 137 original SVG specimens across 67 comparison rows and 4 families: Instagram-inspired (47, 2.0u (3.0u active for line-only)), ChatGPT-inspired (32, 1.6u light), Edits-inspired (31, 2.5u heavy), Threads-inspired (27, 2.0u (2.5u heavy nav option)). Each family is an independent inspired exercise with no affiliation with or endorsement by Instagram, Threads, Edits, Meta, OpenAI, or Apple.
 - **Agent skills (`skills/`):** 6 MIT-licensed skills (34 files) covering glyph design, animation, and the four direction voices.
 
@@ -66,13 +66,13 @@ cd open-icon-library && npm ci
 npm run dev
 ```
 
-Local routes on `http://localhost:4190/`: `/` (landing page and 175-icon browser), `/site/animated.html` (Animated Lab), `/site/directions.html` (Direction Matrix), and `/compare/` (comparison and FAQ).
+Local routes on `http://localhost:4190/`: `/` (landing page and 179-icon browser), `/site/animated.html` (Animated Lab), `/site/directions.html` (Direction Matrix), and `/compare/` (comparison and FAQ).
 
-## Complete 175-icon catalog
+## Complete 179-icon catalog
 
-### Core (112)
+### Core (116)
 
-`aperture`, `archive`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-up-right`, `at-sign`, `bar-chart-3`, `bell`, `blocks`, `bookmark`, `bot`, `briefcase`, `bug`, `building-2`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevrons-up-down`, `circle-alert`, `circle-check`, `circle-stop`, `circle-x`, `clapperboard`, `clipboard-check`, `clock`, `columns-2`, `contact-round`, `copy`, `corner-up-left`, `ellipsis`, `external-link`, `eye`, `file`, `file-code-2`, `file-pen`, `file-text`, `file-x-2`, `flag`, `folder`, `folder-plus`, `git-branch`, `git-fork`, `git-pull-request`, `globe`, `hammer`, `hand`, `heart`, `history`, `home`, `image`, `invite-person`, `layers-3`, `layout-template`, `lightbulb`, `link-2`, `list-checks`, `list-collapse`, `loader-circle`, `lock`, `mail`, `map`, `map-pin`, `menu`, `message-circle`, `microphone`, `minus`, `moon`, `music-2`, `overview-grid`, `panel-left`, `panel-right`, `panel-top-open`, `paper-plane`, `pen-tool`, `pencil`, `phone`, `pin`, `pin-off`, `play`, `play-circle`, `plus`, `power`, `presentation`, `qr-code`, `refresh-cw`, `rotate-ccw`, `rows-3`, `save`, `search`, `settings`, `share`, `shield-alert`, `sign-in-door`, `sliders`, `sliders-horizontal`, `smartphone`, `smile`, `smile-plus`, `sparkles`, `square`, `square-pen`, `star`, `table-2`, `trash-2`, `triangle-alert`, `upload-cloud`, `users`, `wand-2`, `x`
+`aperture`, `archive`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-up-right`, `at-sign`, `bar-chart-3`, `bell`, `blocks`, `bookmark`, `bot`, `briefcase`, `bug`, `building-2`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevrons-up-down`, `circle-alert`, `circle-check`, `circle-stop`, `circle-x`, `clapperboard`, `clipboard-check`, `clock`, `columns-2`, `contact-round`, `copy`, `corner-up-left`, `ellipsis`, `external-link`, `eye`, `file`, `file-code-2`, `file-pen`, `file-text`, `file-x-2`, `flag`, `folder`, `folder-plus`, `git-branch`, `git-fork`, `git-pull-request`, `globe`, `hammer`, `hand`, `heart`, `history`, `home`, `image`, `invite-person`, `layers-3`, `layout-template`, `lightbulb`, `link-2`, `list-checks`, `list-collapse`, `loader-circle`, `lock`, `mail`, `map`, `map-pin`, `menu`, `message-circle`, `microphone`, `minus`, `moon`, `music-2`, `overview-grid`, `panel-left`, `panel-right`, `panel-top-open`, `paper-plane`, `pause`, `pen-tool`, `pencil`, `phone`, `pin`, `pin-off`, `play`, `play-circle`, `plus`, `power`, `presentation`, `qr-code`, `redo`, `refresh-cw`, `rotate-ccw`, `rows-3`, `save`, `search`, `settings`, `share`, `shield-alert`, `sign-in-door`, `sliders`, `sliders-horizontal`, `smartphone`, `smile`, `smile-plus`, `sparkles`, `square`, `square-pen`, `star`, `stop`, `table-2`, `trash-2`, `triangle-alert`, `upload-cloud`, `users`, `wand-2`, `waveform`, `x`
 
 ### Product (28)
 
@@ -86,22 +86,22 @@ Local routes on `http://localhost:4190/`: `/` (landing page and 175-icon browser
 
 `content-quote`, `corner-radius`, `easing-curve`, `icon-keyline`, `spacing-gap`, `theme-contrast`, `type-scale`, `ui-text-scale`, `viewport-resize`
 
-All 175 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).
+All 179 glyphs are exported in `svg/`, `sprite.svg`, `./react`, and `./icons/*` (100% 3-way parity).
 
 ## Package exports
 
 | Subpath | Target | Purpose |
 | --- | --- | --- |
-| `./react` | `./react.mjs (+ ./react.d.mts)` | 208 tree-shakable React 18+ exports (175 components, 33 legacy aliases) and TypeScript types. |
-| `./icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 175 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
+| `./react` | `./react.mjs (+ ./react.d.mts)` | 212 tree-shakable React 18+ exports (179 components, 33 legacy aliases) and TypeScript types. |
+| `./icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 179 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
 | `./sprite` | `./sprite.mjs (+ ./sprite.d.mts)` | Pure createSprite(icons, names, options) builder for subset sprites with optional 16 px masters and CSS variable stroke. |
-| `./sprite.svg` | `./sprite.svg` | Combined 175-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
-| `./svg/*` | `./svg/*` | 175 standalone master SVGs plus 22 compact 16 px masters under svg/compact/. |
+| `./sprite.svg` | `./sprite.svg` | Combined 179-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
+| `./svg/*` | `./svg/*` | 179 standalone master SVGs plus 23 compact 16 px masters under svg/compact/. |
 | `./search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
 | `./search-packs` | `./search-packs.mjs (+ ./search-packs.d.mts)` | Search in other languages: createPackSearch(semantics, { search, packs }) adds a status, reasons, open alternatives and concepts without an icon. New in 0.3.0. |
 | `./packs/zh-CN` | `./packs/zh-CN.mjs (+ ./packs/zh-CN.d.mts)` | Simplified Chinese words for ./search-packs, with traditional characters folded. New in 0.3.0. |
-| `./semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 175 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
-| `./icons.json` | `./icons.json` | JSON catalog of all 175 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
+| `./semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 179 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
+| `./icons.json` | `./icons.json` | JSON catalog of all 179 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
 | `./inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map). |
 | `./history.json` | `./history.json` | Per-release drawing SHA-256 digest and deprecation record. |
 | `./coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |

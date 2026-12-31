@@ -1,6 +1,6 @@
 /** Open Icon Library stories — category: gestures (10 icons). */
 /**
- * Authored icon animation stories for all 175 glyphs in @phil8-li/open-icon-library.
+ * Authored icon animation stories for all 179 glyphs in @phil8-li/open-icon-library.
  * Built strictly on the icon-animation skill (Story -> Clarity -> Delight; 3-rung ladder: Act, Add marks, Draw).
  */
 

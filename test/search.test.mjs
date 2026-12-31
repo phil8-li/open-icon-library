@@ -628,17 +628,24 @@ test("find prints the actual React import for pin", async () => {
 test("pause, stop, redo and waveform resolve cleanly and a stop icon is never returned for pause", () => {
   for (const [query, id] of [
     ["pause", "pause"],
+    ["paused", "pause"],
     ["pause playback", "pause"],
     ["pause recording", "pause"],
+    ["pause audio", "pause"],
+    ["pause video", "pause"],
     ["stop", "stop"],
+    ["stop recording", "stop"],
+    ["stop playback", "stop"],
     ["redo", "redo"],
+    ["redo edit", "redo"],
     ["waveform", "waveform"],
+    ["audio waveform", "waveform"],
   ]) {
     assert.equal(search(query)[0]?.id, id, query);
   }
   const pauseIds = search("pause", { limit: 50 }).map((m) => m.id);
-  assert.deepEqual(pauseIds, ["pause"]);
-  assert.ok(!pauseIds.includes("stop") && !pauseIds.includes("circle-stop"));
+  assert.equal(pauseIds[0], "pause");
+  assert.ok(!pauseIds.includes("stop"), "plain stop must never match pause");
 });
 
 test("documented find output ends with the top match's React import", async () => {

@@ -137,6 +137,7 @@ export declare const PanelTopOpenIcon: LucideIcon
 export declare const PaperPlaneIcon: LucideIcon
 export declare const PaperPlaneFilledIcon: LucideIcon
 export declare const Paperclip: LucideIcon
+export declare const Pause: LucideIcon
 export declare const PenToolIcon: LucideIcon
 export declare const Pencil: LucideIcon
 export declare const PencilIcon: LucideIcon
@@ -154,6 +155,7 @@ export declare const PresentationIcon: LucideIcon
 export declare const ProjectCommandIcon: LucideIcon
 export declare const QrCode: LucideIcon
 export declare const QrCodeIcon: LucideIcon
+export declare const Redo: LucideIcon
 export declare const RefreshCw: LucideIcon
 export declare const RotateCcw: LucideIcon
 export declare const RotateCcwIcon: LucideIcon
@@ -192,6 +194,7 @@ export declare const SquarePen: LucideIcon
 export declare const SquarePlusIcon: LucideIcon
 export declare const StarIcon: LucideIcon
 export declare const StarFilledIcon: LucideIcon
+export declare const Stop: LucideIcon
 export declare const Sun: LucideIcon
 export declare const SystemAppearanceIcon: LucideIcon
 export declare const Table2Icon: LucideIcon
@@ -212,6 +215,7 @@ export declare const Users: LucideIcon
 export declare const UsersIcon: LucideIcon
 export declare const ViewportResizeIcon: LucideIcon
 export declare const Wand2: LucideIcon
+export declare const Waveform: LucideIcon
 export declare const WifiOff: LucideIcon
 export declare const WorkspaceFolderIcon: LucideIcon
 export declare const X: LucideIcon

@@ -10,7 +10,6 @@
     "intents": ["undo last change", "reset to defaults", "revert edit"],
     "label": "Undo",
     "avoid": [
-      { "when": "redo an undone edit", "use": "redo" },
       { "when": "reload or refresh data", "use": "refresh-cw" },
       { "when": "reply to a message", "use": "corner-up-left" },
       { "when": "browse full version history", "use": "history" }

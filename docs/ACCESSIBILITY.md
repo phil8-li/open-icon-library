@@ -27,7 +27,7 @@ With plain inline SVG:
 
 ## Small sizes
 
-The <!--fact:compactMasters-->22<!--/fact--> dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
+The <!--fact:compactMasters-->23<!--/fact--> dense icons have a simpler drawing for 16 px and below. The files are in [`svg/compact/`](../svg/compact), and `inventory.json` names them in `compactSvgPath`. React components switch by themselves. With plain SVG, use the compact file at 16 px or less. In a sprite, build with `--compact` and use `#icon-<id>-16`. `readableFrom` in `inventory.json` gives the smallest size at which each icon keeps its counters and gaps on a 1x screen; [the optics rules](OPTICS.md) say how it is measured.
 
 ## Icon-only controls (host-owned `<button aria-label>`)
 
@@ -79,7 +79,7 @@ For a standalone informative sprite icon, put `role="img"` and `aria-label` on t
 
 ## Right-to-left (RTL) mirroring
 
-Only **directional** icons flip in RTL layouts (<!--fact:rtlMirrored-->27<!--/fact--> of <!--fact:masterSvgs-->175<!--/fact--> glyphs). The canonical list is published in `inventory.json` under `rtlMirrored` and as a per-icon `rtl: true` boolean.
+Only **directional** icons flip in RTL layouts (<!--fact:rtlMirrored-->27<!--/fact--> of <!--fact:masterSvgs-->179<!--/fact--> glyphs). The canonical list is published in `inventory.json` under `rtlMirrored` and as a per-icon `rtl: true` boolean.
 
 <!-- AEO:RTL:START -->
 ### Canonical 27 RTL-mirrorable icons

@@ -21,7 +21,7 @@ import { ArrowRight, Folder, Search } from "@phil8-li/open-icon-library/react"
 ```
 
 <!-- AEO:ALIASES:START -->
-Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs, **175** with React exports (**100%** 3-way parity across SVG, sprite, and React), **208** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 175 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
+Current manifest summary (`inventory.json`, schema v1): **179** canonical glyphs, **179** with React exports (**100%** 3-way parity across SVG, sprite, and React), **212** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 179 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
 
 ## Legacy aliases (33 glyphs, 33 aliases)
 
@@ -61,7 +61,7 @@ Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs
 | `users` | `Users` | `UsersIcon` | Replace `UsersIcon` with `Users` |
 | `x` | `X` | `XIcon` | Replace `XIcon` with `X` |
 
-## Complete glyph-to-export table (175 glyphs)
+## Complete glyph-to-export table (179 glyphs)
 
 | Canonical glyph | Set | Source | Sprite ID | Primary export | Legacy aliases | RTL |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -174,6 +174,7 @@ Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs
 | `paper-plane` | core | authored | `#icon-paper-plane` | `PaperPlaneIcon` | — | yes |
 | `paper-plane-filled` | lucide | lucide | `#icon-paper-plane-filled` | `PaperPlaneFilledIcon` | — | yes |
 | `paperclip` | lucide | lucide | `#icon-paperclip` | `Paperclip` | — | no |
+| `pause` | core | authored | `#icon-pause` | `Pause` | — | no |
 | `pen-tool` | core | authored | `#icon-pen-tool` | `PenToolIcon` | — | no |
 | `pencil` | core | authored | `#icon-pencil` | `Pencil` | `PencilIcon` | no |
 | `phone` | core | authored | `#icon-phone` | `Phone` | — | no |
@@ -187,6 +188,7 @@ Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs
 | `presentation` | core | authored | `#icon-presentation` | `PresentationIcon` | — | no |
 | `project-command` | product | authored | `#icon-project-command` | `ProjectCommandIcon` | — | no |
 | `qr-code` | core | authored | `#icon-qr-code` | `QrCode` | `QrCodeIcon` | no |
+| `redo` | core | authored | `#icon-redo` | `Redo` | — | no |
 | `refresh-cw` | core | authored | `#icon-refresh-cw` | `RefreshCw` | — | no |
 | `rotate-ccw` | core | authored | `#icon-rotate-ccw` | `RotateCcw` | `RotateCcwIcon` | no |
 | `route` | lucide | lucide | `#icon-route` | `Route` | — | no |
@@ -219,6 +221,7 @@ Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs
 | `square-plus` | lucide | lucide | `#icon-square-plus` | `SquarePlusIcon` | — | no |
 | `star` | core | authored | `#icon-star` | `StarIcon` | — | no |
 | `star-filled` | product | authored | `#icon-star-filled` | `StarFilledIcon` | — | no |
+| `stop` | core | authored | `#icon-stop` | `Stop` | — | no |
 | `sun` | lucide | lucide | `#icon-sun` | `Sun` | — | no |
 | `system-appearance` | product | authored | `#icon-system-appearance` | `SystemAppearanceIcon` | — | no |
 | `table-2` | core | authored | `#icon-table-2` | `Table2Icon` | — | yes |
@@ -237,6 +240,7 @@ Current manifest summary (`inventory.json`, schema v1): **175** canonical glyphs
 | `users` | core | authored | `#icon-users` | `Users` | `UsersIcon` | no |
 | `viewport-resize` | foundation | authored | `#icon-viewport-resize` | `ViewportResizeIcon` | — | no |
 | `wand-2` | core | authored | `#icon-wand-2` | `Wand2` | — | no |
+| `waveform` | core | authored | `#icon-waveform` | `Waveform` | — | no |
 | `wifi-off` | lucide | lucide | `#icon-wifi-off` | `WifiOff` | — | no |
 | `workspace-folder` | product | authored | `#icon-workspace-folder` | `WorkspaceFolderIcon` | — | no |
 | `x` | core | authored | `#icon-x` | `X` | `XIcon` | no |

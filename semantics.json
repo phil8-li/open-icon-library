@@ -1294,6 +1294,19 @@
         {"when":"upload files to cloud backup","use":"upload-cloud"}
       ]
     },
+    "pause": {
+      "title": "Pause",
+      "category": "tools",
+      "actions": ["suspend","hold","freeze","interrupt","wait","break","pause playback","pause recording"],
+      "objects": ["bars","media","playback","audio","video","recording","timer","player","transport"],
+      "states": ["paused","suspended","held","on hold","waiting"],
+      "intents": ["pause playback","pause audio or video","suspend timer or recording","hold media playback"],
+      "label": "Pause",
+      "avoid": [
+        {"when":"resume or start playback","use":"play"},
+        {"when":"show a circled play button","use":"play-circle"}
+      ]
+    },
     "pen-tool": {
       "title": "Pen tool",
       "category": "actions",
@@ -1438,6 +1451,19 @@
       "objects": ["barcode","matrix","scanner","ticket","pass","mobile link","checkin"],
       "intents": ["scan qr code","pair mobile device","show digital ticket"],
       "label": "QR code"
+    },
+    "redo": {
+      "title": "Redo",
+      "category": "actions",
+      "actions": ["repeat","reapply","restore","step forward","re-do","redo edit","bring back"],
+      "objects": ["clockwise","arrow","next state","edit history"],
+      "states": ["redone","reapplied"],
+      "intents": ["redo undone edit","reapply last change","repeat undone action","step forward in edit history"],
+      "label": "Redo",
+      "avoid": [
+        {"when":"undo the last change","use":"rotate-ccw"},
+        {"when":"reload or refresh data","use":"refresh-cw"}
+      ]
     },
     "refresh-cw": {
       "title": "Refresh",
@@ -1801,6 +1827,19 @@
       "label": "Favorited",
       "variants": {"outline":"star"}
     },
+    "stop": {
+      "title": "Stop",
+      "category": "tools",
+      "actions": ["halt","end","finish","terminate","abort","stop playback","stop recording"],
+      "objects": ["square","media","playback","audio","video","recording","player","transport"],
+      "states": ["stopped","halted","ended","finished","aborted","terminated"],
+      "intents": ["stop playback","stop audio or video","end recording","halt media player"],
+      "label": "Stop",
+      "avoid": [
+        {"when":"pause playback or recording temporarily","use":"pause"},
+        {"when":"show a circled stop button","use":"circle-stop"}
+      ]
+    },
     "sun": {
       "title": "Sun",
       "category": "tools",
@@ -2016,6 +2055,19 @@
       "label": "Auto enhance",
       "avoid": [
         {"when":"indicate a general ai badge or highlight","use":"sparkles"}
+      ]
+    },
+    "waveform": {
+      "title": "Waveform",
+      "category": "tools",
+      "actions": ["listen","speak","record audio","transcribe","visualize sound","capture voice"],
+      "objects": ["audio waveform","sound wave","sound waves","voice","audio","speech","voice memo","voice recording","audio level","equalizer","frequency bars","volume bars","acoustics","podcast"],
+      "states": ["speaking","recording","listening","active audio"],
+      "intents": ["show audio waveform","voice recording level","sound wave visualizer","voice memo playback"],
+      "label": "Waveform",
+      "avoid": [
+        {"when":"start voice recording with a microphone","use":"microphone"},
+        {"when":"play music or show musical notes","use":"music-2"}
       ]
     },
     "wifi-off": {
