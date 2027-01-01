@@ -80,7 +80,7 @@ The large specimen sits on a true unit grid. Its 24 and 16 px proofs share its t
 
 ## At the exit
 
-As the paper lifts away, light the 25 columns from left to right. Each of the seven rows contains real 24 px icons. Reverse the visitor’s choice in white and keep its name and copy action above the closing line. Keep licenses and related projects in disclosures, not separate chapters.
+As the paper lifts away, light the columns from left to right. Fit the grid to the number of 24 px icons and center any shorter last row. Reverse the visitor’s choice in white and keep its name and copy action above the closing line. Keep licenses and related projects in disclosures, not separate chapters.
 
 ## Small screens and motion
 
