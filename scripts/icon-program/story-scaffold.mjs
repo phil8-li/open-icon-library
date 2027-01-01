@@ -49,7 +49,7 @@ export function scaffoldStory(input, { group } = {}) {
   const actorVars = motion.actors.map((name) => `${name.replace(/[^a-zA-Z0-9_$]/g, "_")}Node`)
   const wrapTarget = actorVars.length === 1 ? actorVars[0] : `[${actorVars.join(", ")}]`
 
-  const code = `import { timeline, wrapPart } from "../../site/engine/story-builders.mjs"
+  const code = `import { keys, wrapPart } from "../../site/engine/story-builders.mjs"
 
 export default {
   // ${id} — TODO: describe the one physical verb performed by ${motion.actors.join(", ")} around pivot ${pivotComment} while ${motion.anchor.join(", ")} holds.
@@ -66,7 +66,7 @@ export default {
 ${anchorNotes.join("\n")}
 ${actorDecls.join("\n")}
       const actor = wrapPart(${wrapTarget}, [${px}, ${py}]);
-      void actor; void ctx; void timeline;
+      void actor; void ctx; void keys;
       // TODO: author explicit (ms, value) key poses for the verb above, then remove this guard.
       const err = new Error("${ERROR_CODES.STORY_INCOMPLETE}: Fill in verb, means, says, whyRung, and key poses for ${id} before shipping — never use a default wiggle.");
       err.code = "${ERROR_CODES.STORY_INCOMPLETE}";
