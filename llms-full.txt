@@ -5,7 +5,7 @@
 - **Canonical website:** https://phil8-li.github.io/open-icon-library/
 - **Source repository:** https://github.com/phil8-li/open-icon-library
 - **Concise index:** https://phil8-li.github.io/open-icon-library/llms.txt
-- **Last updated:** 2026-12-31
+- **Last updated:** 2027-01-01
 
 ---
 
@@ -23,7 +23,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **LLM index:** [https://phil8-li.github.io/open-icon-library/llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt)
 - **Animated icon laboratory:** [https://phil8-li.github.io/open-icon-library/site/animated.html](https://phil8-li.github.io/open-icon-library/site/animated.html)
 - **Design directions matrix:** [https://phil8-li.github.io/open-icon-library/site/directions.html](https://phil8-li.github.io/open-icon-library/site/directions.html)
-- **Last updated:** 2026-12-31
+- **Last updated:** 2027-01-01
 
 ## Verified library facts
 
@@ -155,7 +155,7 @@ For humans and AI coding agents. Someone asked you to install, use, or run **Ope
 
 - Website: https://phil8-li.github.io/open-icon-library/
 - Repository (MIT): https://github.com/phil8-li/open-icon-library
-- Last updated: 2026-12-31
+- Last updated: 2027-01-01
 
 ## 1. Check prerequisites
 
@@ -315,7 +315,7 @@ Open:
 - **Coding-agent setup:** https://phil8-li.github.io/open-icon-library/setup.md
 - **LLM index:** https://phil8-li.github.io/open-icon-library/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-icon-library
-- **Last updated:** 2026-12-31
+- **Last updated:** 2027-01-01
 
 ## How Open Icon Library compares with peer icon libraries
 
@@ -323,11 +323,12 @@ Open:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Primary focus | Focused 182-glyph monochrome UI set plus subset sprites, motion engine, and skills | Broad general-purpose open-source stroke icon set | Tailwind-aligned outline and solid UI icons | Flexible multi-weight family for UI and diagrams | Compact crisp icons for dense product interfaces | Large outline and filled set for web dashboards | Massive multi-style icon platform (Free and Pro) |
 | Grid and weights | 24×24 (177/182), 2.0u stroke, 100% round caps/joins | 24×24, configurable 2 px stroke, round caps/joins | 24×24 outline/solid, 20×20 mini, 16×16 micro | Single grid, 6 weights (thin to bold, fill, duotone) | 15×15 grid, single optical weight | 24×24 grid, outline and filled variants | 16×16 / 24×24 base, multiple styles (solid, regular, light) |
-| Catalog scale | 182 exact glyphs (153 authored, 29 Lucide) | Large catalog (over 1,000 community icons) | Medium catalog (around 300 concepts across 4 styles) | Large catalog (over 1,000 concepts × 6 weights) | Compact catalog (around 300 UI glyphs) | Very large catalog (thousands of glyphs) | Very large catalog (Free subset + larger Pro) |
-| Compact 16 px masters | 23 dedicated 16 px masters (auto-swap in React at size <= 16; --compact in subset sprites) | No separate compact masters | Yes (dedicated 20 px mini and 16 px micro sets) | No (uses 6 weights instead) | Native 15×15 design | No separate compact masters | No separate compact redraws |
+| Catalog scale | 182 exact glyphs (153 authored, 29 Lucide) | Very large catalog (2,228 SVG files in the repository on 2027-01-01) | 324 icons at 24 px, outline and solid (2027-01-01) | Large catalog (over 1,000 concepts × 6 weights) | Compact catalog (around 300 UI glyphs) | Very large catalog (thousands of glyphs) | Very large catalog (Free subset + larger Pro) |
+| Compact 16 px masters | 23 dedicated 16 px masters (auto-swap in React at size <= 16; --compact in subset sprites) | No separate compact masters | Yes, solid only: all 324 at 20 px and 316 at 16 px | No (uses 6 weights instead) | Native 15×15 design | No separate compact masters | No separate compact redraws |
+| Matching size and weight | Written rule and automatic check, 55 written exceptions | Design rule for consistent visual weight | Not checked | Not checked | Not checked | Not checked | Not checked |
 | Package distribution | Pinned GitHub commit tarball (not on npm registry) | Public npm registry (lucide-react, lucide, etc.) | Public npm registry (@heroicons/react, /vue) | Public npm registry (@phosphor-icons/react, etc.) | Public npm registry (@radix-ui/react-icons) | Public npm registry (@tabler/icons-react, etc.) | Public npm registry (Free), private registry/CDN (Pro) |
-| Framework wrappers | React 18+, raw SVG, subset sprite CLI, JSON catalog | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, raw SVG | React, Vue, Svelte, Elm, Flutter, Web, SVG | React, raw SVG | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, Angular, Ember, SVG/JS, CSS webfont |
-| Built-in icon animations | 182 spring-physics stories in repo (not in tarball) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | CSS utility animations (spin, pulse, bounce, beat) |
+| Framework wrappers | React 18+, raw SVG, subset sprite CLI, JSON catalog | React, React Native, Vue, Svelte, Solid, Preact, Angular, Astro, SVG | React, Vue, raw SVG | React, Vue, Svelte, Elm, Flutter, Web, SVG | React, raw SVG | React, Vue, Svelte, Solid, Preact, Angular, SVG | React, Vue, Angular, Ember, SVG/JS, CSS webfont |
+| Built-in icon animations | 182 spring-physics stories in repo (not in tarball) | None built in. The separate lucide-animated project has 469 for React | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | None built in (static glyphs) | CSS utility animations (spin, pulse, bounce, beat) |
 | Authoring skills and audits | 6 MIT agent skills, 4 direction studies, geometry audit & history CLI | Contribution docs and repo validators | None (fixed official catalog) | None (official release set) | None (fixed official catalog) | Contribution docs | Icon upload/kit tooling (Pro) |
 | License and pricing | MIT original; ISC (Lucide) and MIT (Feather) notices; free | ISC (MIT portions from Feather); free | MIT; free | MIT; free | MIT; free | MIT for icons; free (separate paid templates) | Free: CC BY 4.0 icons, OFL fonts, MIT code; Pro: paid commercial plans |
 
@@ -357,8 +358,9 @@ Open:
 
 ## When another icon library fits better
 
-- **Lucide:** Choose Lucide when you need over 1,000 general-purpose icons, a public npm install (lucide-react), or official packages for Vue, Svelte, Solid, Preact, or Angular. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution.
-- **Heroicons:** Choose Heroicons when you want dedicated 20 px mini and 16 px micro optical redraws across the entire catalog, plus matching solid variants and Tailwind CSS conventions on npm.
+- **Lucide:** Choose Lucide when you need more than 2,000 icons, a public npm install (lucide-react), or official packages for React Native, Vue, Svelte, Solid, Preact, Angular, or Astro. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution.
+- **lucide-animated:** Choose lucide-animated when you use React and want motion ready to add. It has 469 animated icons based on Lucide. Each one is copied into your project and needs the motion package.
+- **Heroicons:** Choose Heroicons when you want solid icons drawn for small sizes: all 324 at 20 px and 316 at 16 px. It also has outline and solid icons at 24 px, and packages for React and Vue on npm.
 - **Phosphor Icons:** Choose Phosphor Icons when your interface needs 6 coordinated stroke weights (thin, light, regular, bold, fill, and duotone) across a broad library.
 - **Radix Icons:** Choose Radix Icons when your UI renders mostly at 15×15 px in dense toolbars, inspectors, or Radix Primitives layouts and you prefer a public npm package.
 - **Tabler Icons:** Choose Tabler Icons when you need thousands of MIT-licensed outline and filled dashboard glyphs installed straight from npm.

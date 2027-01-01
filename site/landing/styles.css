@@ -234,14 +234,14 @@ h1 { align-self: start; grid-column: 1 / -1; font-size: var(--text-hero); line-h
 }
 
 /* Optical size and weight */
-:is(#optics-why, #motion-why) .intro { column-gap: 0; text-wrap: balance; margin-bottom: var(--thought-gap); }
-.proof-tools, .proof { display: flex; align-items: center; border-top: 1px solid var(--rule); }
+:is(#optics-why, #motion-why, #more-room, #compare-why) .intro { column-gap: 0; text-wrap: balance; margin-bottom: var(--thought-gap); }
+.proof-tools, .proof[role] { display: flex; align-items: center; border-top: 1px solid var(--rule); }
 .proof-tools { flex-wrap: wrap; justify-content: space-between; font-size: var(--text-meta); }
 .proof-tools button { min-width: 40px; min-height: 48px; }
 .proof-tools [data-tabs]:first-child button { width: 58px; }
 #boxes::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 1px solid; margin-right: 6px; vertical-align: -2px; }
 #boxes[aria-pressed=true]::before { background: currentColor; }
-.proof { padding-block: var(--thought-gap); }
+.proof[role] { padding-block: var(--thought-gap); }
 .proof h3 { width: 25%; font-size: 22px; }
 .proof button { display: grid; place-items: center; width: 8%; min-height: 64px; }
 .proof button:is(:hover,:focus-visible), #ink { background: var(--paper-soft); }
@@ -296,6 +296,30 @@ h1 { align-self: start; grid-column: 1 / -1; font-size: var(--text-hero); line-h
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   #compare-bells .btn, .timeline .transport { display: none; }
+}
+
+/* Illustration and comparison. */
+#subjects button { width: 100px; }
+[data-subject] { display: grid; grid-template-columns: 1fr 1fr 2fr; border-block: 1px solid var(--rule); }
+[data-subject] span { display: grid; grid-template-rows: 200px 48px; justify-items: center; font-size: var(--text-meta); }
+[data-subject] span + span { border-inline-start: 1px solid var(--rule); }
+[data-subject] svg { width: 24px; height: 24px; }
+[data-subject] :is(img,svg) { align-self: center; max-width: 90%; object-fit: contain; }
+[data-subject] figcaption { grid-column: 1/-1; padding: 16px var(--gutter); background: var(--paper-soft); }
+#compare-why table { table-layout: fixed; min-width: 900px; font-size: var(--text-meta); }
+#compare-why :is(th,td) { padding-block: 8px; }
+#compare-why th:first-child { position: sticky; left: 0; width: 14%; background: var(--paper); }
+#compare-why thead th { font-weight: 600; border-color: var(--ink); }
+@media (max-width: 949px) {
+  #compare-why .table::before { content: "Scroll across to compare →"; font-size: var(--text-meta); }
+}
+@media (max-width: 500px) {
+  #compare-why table { min-width: calc(400% - 330px); }
+  #compare-why th:first-child { width: 110px; }
+}
+@media (max-width: 719px) {
+  [data-subject] figcaption { min-height: 88px; }
+  #subjects button { width: 33.33%; }
 }
 
 /* Install and compatibility. */

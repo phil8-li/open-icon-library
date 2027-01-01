@@ -102,7 +102,7 @@
         "https://github.com/phil8-li/open-icon-library",
         "https://phil8-li.github.io/open-icon-library/"
       ],
-      "dateModified": "2026-12-31"
+      "dateModified": "2027-01-01"
     },
     {
       "@type": "SoftwareSourceCode",
@@ -125,7 +125,7 @@
         "@id": "https://phil8-li.github.io/open-icon-library/#author"
       },
       "url": "https://phil8-li.github.io/open-icon-library/",
-      "dateModified": "2026-12-31"
+      "dateModified": "2027-01-01"
     },
     {
       "@type": "WebPage",
@@ -140,7 +140,7 @@
         "@id": "https://phil8-li.github.io/open-icon-library/#software"
       },
       "inLanguage": "en",
-      "dateModified": "2026-12-31"
+      "dateModified": "2027-01-01"
     },
     {
       "@type": "BreadcrumbList",
@@ -312,7 +312,7 @@
       <a class="link" href="https://github.com/phil8-li/open-icon-library" target="_blank" rel="noopener">GitHub</a>
     </div>
     <div class="meta-line">
-      <span>Updated <time datetime="2026-12-31">December 31, 2026</time></span>
+      <span>Updated <time datetime="2027-01-01">January 1, 2027</time></span>
       <span>MIT License · 1,063 B single React import · 0 runtime deps</span>
       <a href="index.md">Read as Markdown</a>
       <a href="../llms.txt">llms.txt</a>
@@ -360,8 +360,8 @@
           <tr>
             <th scope="row">Catalog scale</th>
             <td class="col-featured">182 exact glyphs (153 authored, 29 Lucide)</td>
-            <td>Large catalog (over 1,000 community icons)</td>
-            <td>Medium catalog (around 300 concepts across 4 styles)</td>
+            <td>Very large catalog (2,228 SVG files in the repository on 2027-01-01)</td>
+            <td>324 icons at 24 px, outline and solid (2027-01-01)</td>
             <td>Large catalog (over 1,000 concepts × 6 weights)</td>
             <td>Compact catalog (around 300 UI glyphs)</td>
             <td>Very large catalog (thousands of glyphs)</td>
@@ -371,11 +371,21 @@
             <th scope="row">Compact 16 px masters</th>
             <td class="col-featured">23 dedicated 16 px masters (auto-swap in React at size &lt;= 16; --compact in subset sprites)</td>
             <td>No separate compact masters</td>
-            <td>Yes (dedicated 20 px mini and 16 px micro sets)</td>
+            <td>Yes, solid only: all 324 at 20 px and 316 at 16 px</td>
             <td>No (uses 6 weights instead)</td>
             <td>Native 15×15 design</td>
             <td>No separate compact masters</td>
             <td>No separate compact redraws</td>
+          </tr>
+          <tr>
+            <th scope="row">Matching size and weight</th>
+            <td class="col-featured">Written rule and automatic check, 55 written exceptions</td>
+            <td>Design rule for consistent visual weight</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
+            <td>Not checked</td>
           </tr>
           <tr>
             <th scope="row">Package distribution</th>
@@ -390,7 +400,7 @@
           <tr>
             <th scope="row">Framework wrappers</th>
             <td class="col-featured">React 18+, raw SVG, subset sprite CLI, JSON catalog</td>
-            <td>React, Vue, Svelte, Solid, Preact, Angular, SVG</td>
+            <td>React, React Native, Vue, Svelte, Solid, Preact, Angular, Astro, SVG</td>
             <td>React, Vue, raw SVG</td>
             <td>React, Vue, Svelte, Elm, Flutter, Web, SVG</td>
             <td>React, raw SVG</td>
@@ -400,7 +410,7 @@
           <tr>
             <th scope="row">Built-in icon animations</th>
             <td class="col-featured">182 spring-physics stories in repo (not in tarball)</td>
-            <td>None built in (static glyphs)</td>
+            <td>None built in. The separate lucide-animated project has 469 for React</td>
             <td>None built in (static glyphs)</td>
             <td>None built in (static glyphs)</td>
             <td>None built in (static glyphs)</td>
@@ -536,9 +546,11 @@
     <h2 id="alternatives"><span id="h-alternatives">When another icon library fits better</span></h2>
     <p>Pick one of these libraries when catalog breadth, public npm installation, or multi-weight coverage matters more than a focused set.</p>
     <h3>Lucide</h3>
-    <p>Choose Lucide when you need over 1,000 general-purpose icons, a public npm install (lucide-react), or official packages for Vue, Svelte, Solid, Preact, or Angular. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution.</p>
+    <p>Choose Lucide when you need more than 2,000 icons, a public npm install (lucide-react), or official packages for React Native, Vue, Svelte, Solid, Preact, Angular, or Astro. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution.</p>
+    <h3>lucide-animated</h3>
+    <p>Choose lucide-animated when you use React and want motion ready to add. It has 469 animated icons based on Lucide. Each one is copied into your project and needs the motion package.</p>
     <h3>Heroicons</h3>
-    <p>Choose Heroicons when you want dedicated 20 px mini and 16 px micro optical redraws across the entire catalog, plus matching solid variants and Tailwind CSS conventions on npm.</p>
+    <p>Choose Heroicons when you want solid icons drawn for small sizes: all 324 at 20 px and 316 at 16 px. It also has outline and solid icons at 24 px, and packages for React and Vue on npm.</p>
     <h3>Phosphor Icons</h3>
     <p>Choose Phosphor Icons when your interface needs 6 coordinated stroke weights (thin, light, regular, bold, fill, and duotone) across a broad library.</p>
     <h3>Radix Icons</h3>
@@ -687,6 +699,7 @@
       <summary>Licenses and notices</summary>
       <div>
         <p>Copyright © 2026 Haoyang Li. Original glyphs, animation engine, skills and site are released under the <a href="https://github.com/phil8-li/open-icon-library/blob/main/LICENSE">MIT License</a>.</p>
+        <p>Open Illustration drawings: <a href="../site/assets/illustrations/LICENSE-open-illustration.txt">MIT License</a>.</p>
         <p>This page uses <a href="../site/fonts/OFL-InstrumentSans.txt">Instrument Sans</a> and <a href="../site/fonts/OFL-FragmentMono.txt">Fragment Mono</a>, both under the SIL Open Font License 1.1.</p>
         <p>The other studies use <a href="../site/fonts/LICENSE-Inter.txt">Inter</a> under the same license.</p>
         <table>

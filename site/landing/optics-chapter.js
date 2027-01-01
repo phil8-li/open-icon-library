@@ -44,7 +44,8 @@ export function init(section, { icons }, reduce) {
   function inspect(icon) {
     selected = icon;
     label.textContent = `${icon.id} · ${icon.opticalClass}`;
-    before.textContent = `Before ${measurement(icon.before)}`;
+    const draft = icon.id === "keyboard-hide" ? " (unreleased first draft)" : "";
+    before.textContent = `Before ${measurement(icon.before)}${draft}`;
     after.textContent = `→ After ${measurement(icon.after)}`;
   }
 
