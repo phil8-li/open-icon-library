@@ -576,6 +576,14 @@ async function initCatalog() {
   else window.addEventListener("load", scheduleIdleHeroWave, { once: true });
 }
 
+const subjects = $("#subjects");
+subjects.addEventListener("tabs:change", ({ detail }) => {
+  for (const figure of document.querySelectorAll("[data-subject]")) {
+    figure.hidden = figure.dataset.subject !== detail.value;
+  }
+});
+for (const button of subjects.children) button.disabled = false;
+
 labels();
 $("#copy-clone").disabled = false;
 initCatalog().catch(() => {
