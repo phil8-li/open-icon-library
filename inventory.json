@@ -1,39 +1,39 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "totalIcons": 179,
-    "svgFiles": 179,
+    "totalIcons": 182,
+    "svgFiles": 182,
     "compactSvgFiles": 23,
-    "spriteSymbols": 179,
-    "reactIcons": 179,
-    "reactExports": 212,
+    "spriteSymbols": 182,
+    "reactIcons": 182,
+    "reactExports": 215,
     "reactAliases": 33,
-    "reactDeclarations": 212,
+    "reactDeclarations": 215,
     "svgOnlyIcons": 0,
-    "threeWayParity": 179,
+    "threeWayParity": 182,
     "threeWayParityPct": 100,
     "coverageEntries": 172,
     "excludedCount": 10,
     "rtlMirroredCount": 27,
     "bySet": {
-      "core": 116,
+      "core": 119,
       "foundation": 9,
       "lucide": 26,
       "product": 28
     },
     "bySource": {
-      "authored": 150,
+      "authored": 153,
       "lucide": 29
     },
     "byPaintMode": {
       "fill": 9,
-      "mixed": 20,
-      "stroke": 150
+      "mixed": 21,
+      "stroke": 152
     },
     "byLicense": {
       "ISC": 22,
       "ISC AND MIT": 7,
-      "MIT": 150
+      "MIT": 153
     },
     "missingDimensions": 0,
     "clippingIcons": 0,
@@ -188,6 +188,11 @@
     "BlocksIcon": {
       "icon": "blocks",
       "canonical": "BlocksIcon",
+      "legacy": false
+    },
+    "Bold": {
+      "icon": "bold",
+      "canonical": "Bold",
       "legacy": false
     },
     "BookOpen": {
@@ -583,6 +588,16 @@
     "InvitePersonIcon": {
       "icon": "invite-person",
       "canonical": "InvitePersonIcon",
+      "legacy": false
+    },
+    "Italic": {
+      "icon": "italic",
+      "canonical": "Italic",
+      "legacy": false
+    },
+    "KeyboardHide": {
+      "icon": "keyboard-hide",
+      "canonical": "KeyboardHide",
       "legacy": false
     },
     "Layers3": {
@@ -1190,6 +1205,7 @@
     {"name":"bar-chart-3","set":"core","source":"authored","license":"MIT","svgPath":"svg/bar-chart-3.svg","compactSvgPath":null,"spriteId":"icon-bar-chart-3","reactExports":["BarChart3","BarChart3Icon"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0.4,"dy":1.5},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.314,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"bell","set":"core","source":"authored","license":"MIT","svgPath":"svg/bell.svg","compactSvgPath":null,"spriteId":"icon-bell","reactExports":["Bell"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":0.63},"boxCenter":{"dx":0,"dy":0.42},"inkCoverage":0.211,"readableFrom":12,"minGap":1.5,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"blocks","set":"core","source":"authored","license":"MIT","svgPath":"svg/blocks.svg","compactSvgPath":null,"spriteId":"icon-blocks","reactExports":["BlocksIcon"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":-0.7,"dy":0.7},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.366,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
+    {"name":"bold","set":"core","source":"authored","license":"MIT","svgPath":"svg/bold.svg","compactSvgPath":null,"spriteId":"icon-bold","reactExports":["Bold"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":-0.74,"dy":0.02},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.195,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"book-open","set":"lucide","source":"lucide","license":"ISC","upstream":{"icon":"book-open-text","version":"1.22.0","sha256":"f79a88ae8e69405751af3bb3d10bcd67558c35bafab1e02ca490c10e6671f064"},"svgPath":"svg/book-open.svg","compactSvgPath":null,"spriteId":"icon-book-open","reactExports":["BookOpen","BookOpenIcon"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":-1.16},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.342,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"bookmark","set":"core","source":"authored","license":"MIT","svgPath":"svg/bookmark.svg","compactSvgPath":null,"spriteId":"icon-bookmark","reactExports":["Bookmark"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":-0.3},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.241,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"bot","set":"core","source":"authored","license":"MIT","svgPath":"svg/bot.svg","compactSvgPath":null,"spriteId":"icon-bot","reactExports":["Bot"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"mixed","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":1.22},"boxCenter":{"dx":0,"dy":-0.5},"inkCoverage":0.295,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
@@ -1255,6 +1271,8 @@
     {"name":"image","set":"core","source":"authored","license":"MIT","svgPath":"svg/image.svg","compactSvgPath":null,"spriteId":"icon-image","reactExports":["Image"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"mixed","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":-0.28,"dy":0.6},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.356,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"info","set":"lucide","source":"lucide","license":"ISC AND MIT","upstream":{"icon":"info","version":"1.22.0","sha256":"e191f9488e815a8be1a11ecc1da402d0d99da3abe65442ab4a5ae79c324fa35a"},"svgPath":"svg/info.svg","compactSvgPath":null,"spriteId":"icon-info","reactExports":["Info","InfoIcon"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":0.07},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.243,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"invite-person","set":"core","source":"lucide","license":"ISC","upstream":{"icon":"user-round-plus","version":"1.22.0","sha256":"2407c51ad60dd89f1dbce9994e6128619b6d5ebddcd008f429ea0a1661861472"},"svgPath":"svg/invite-person.svg","compactSvgPath":null,"spriteId":"icon-invite-person","reactExports":["InvitePersonIcon"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":-0.86,"dy":0.5},"boxCenter":{"dx":0,"dy":0.5},"inkCoverage":0.207,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
+    {"name":"italic","set":"core","source":"authored","license":"MIT","svgPath":"svg/italic.svg","compactSvgPath":null,"spriteId":"icon-italic","reactExports":["Italic"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":0},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.117,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
+    {"name":"keyboard-hide","set":"core","source":"authored","license":"MIT","svgPath":"svg/keyboard-hide.svg","compactSvgPath":null,"spriteId":"icon-keyboard-hide","reactExports":["KeyboardHide"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"mixed","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":-1.46},"boxCenter":{"dx":0,"dy":0.5},"inkCoverage":0.306,"readableFrom":12,"minGap":1.5,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"layers","set":"lucide","source":"lucide","license":"ISC","upstream":{"icon":"copy","version":"1.22.0","sha256":"a4b43a0bb917773e0ecbcdeb4a464ad3c77428f872ef74752a3663c87166c372"},"svgPath":"svg/layers.svg","compactSvgPath":null,"spriteId":"icon-layers","reactExports":["LayersIcon"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0.28,"dy":-0.28},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.29,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"layers-3","set":"core","source":"authored","license":"MIT","svgPath":"svg/layers-3.svg","compactSvgPath":"svg/compact/layers-3.svg","spriteId":"icon-layers-3","reactExports":["Layers3"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":0,"dy":0.58},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.296,"readableFrom":24,"minGap":1.57,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":false},
     {"name":"layout-template","set":"core","source":"authored","license":"MIT","svgPath":"svg/layout-template.svg","compactSvgPath":null,"spriteId":"icon-layout-template","reactExports":["LayoutTemplate"],"viewBox":"0 0 24 24","width":24,"height":24,"paintMode":"stroke","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","opticalCenter":{"dx":-0.35,"dy":-0.35},"boxCenter":{"dx":0,"dy":0},"inkCoverage":0.358,"readableFrom":12,"minGap":null,"clipsViewBox":false,"hairlineRiskAt12px1x":false,"rtl":true},

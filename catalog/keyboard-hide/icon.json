@@ -1,0 +1,19 @@
+{
+  "set": "core",
+  "aliases": ["KeyboardHide"],
+  "source": "authored",
+  "meaning": {
+    "title": "Hide keyboard",
+    "category": "actions",
+    "actions": ["hide keyboard", "dismiss keyboard", "close keyboard", "lower keyboard"],
+    "objects": ["on-screen keyboard", "virtual keyboard", "soft keyboard", "touch keyboard"],
+    "states": ["keyboard open"],
+    "intents": ["put the keyboard away after typing", "get the keyboard out of the way"],
+    "label": "Hide keyboard",
+    "avoid": [
+      { "when": "show keyboard shortcuts", "use": "project-command" },
+      { "when": "show the return key", "use": "corner-down-left" }
+    ]
+  },
+  "story": { "group": "mechanical" }
+}

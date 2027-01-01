@@ -1,0 +1,17 @@
+{
+  "set": "core",
+  "aliases": ["Bold"],
+  "source": "authored",
+  "meaning": {
+    "title": "Bold text",
+    "category": "actions",
+    "actions": ["bold", "embolden", "make text bold"],
+    "objects": ["bold text", "strong text", "font weight", "heavy type", "letter b", "formatting"],
+    "intents": ["make the selected text bold", "emphasize a word with heavier letters"],
+    "label": "Bold",
+    "avoid": [
+      { "when": "choose a font or a text size", "use": "type-scale" }
+    ]
+  },
+  "story": { "group": "mechanical" }
+}

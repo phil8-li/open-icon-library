@@ -23,6 +23,7 @@ export declare const BarChart3: LucideIcon
 export declare const BarChart3Icon: LucideIcon
 export declare const Bell: LucideIcon
 export declare const BlocksIcon: LucideIcon
+export declare const Bold: LucideIcon
 export declare const BookOpen: LucideIcon
 export declare const BookOpenIcon: LucideIcon
 export declare const Bookmark: LucideIcon
@@ -102,6 +103,8 @@ export declare const Image: LucideIcon
 export declare const Info: LucideIcon
 export declare const InfoIcon: LucideIcon
 export declare const InvitePersonIcon: LucideIcon
+export declare const Italic: LucideIcon
+export declare const KeyboardHide: LucideIcon
 export declare const LayersIcon: LucideIcon
 export declare const Layers3: LucideIcon
 export declare const LayoutTemplate: LucideIcon

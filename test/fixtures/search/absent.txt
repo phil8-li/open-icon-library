@@ -15,7 +15,6 @@ violin
 headphones
 television
 game controller
-keyboard
 mouse
 usb cable
 battery charging

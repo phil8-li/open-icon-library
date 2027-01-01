@@ -69,9 +69,12 @@ export const CATEGORY_BY_NAME = {
   "workspace-folder": "files",
 
   // Actions & editing
+  "bold": "actions",
   "check": "actions",
   "ellipsis": "actions",
   "grip": "actions",
+  "italic": "actions",
+  "keyboard-hide": "actions",
   "link-2": "actions",
   "list-checks": "actions",
   "list-collapse": "actions",

@@ -5,7 +5,7 @@ Error codes, limits and what to do about them are in [LIMITS.md](LIMITS.md).
 
 | Entry | Public names | Needs React |
 | --- | --- | --- |
-| `…/react` | <!--fact:reactExports-->212<!--/fact--> named exports, types `IconProps`, `LucideIcon` | yes |
+| `…/react` | <!--fact:reactExports-->215<!--/fact--> named exports, types `IconProps`, `LucideIcon` | yes |
 | `…/icons/<id>` | `default` and the React names of that icon | yes |
 | `…/sprite` | `createSprite`, types `SpriteIcon`, `SpriteOptions` | no |
 | `…/search` | `createIconSearch`, types `IconSemantics`, `IconRecord`, `IconMatch`, `IconSearch` | no |
@@ -14,7 +14,7 @@ Error codes, limits and what to do about them are in [LIMITS.md](LIMITS.md).
 | `…/motion` | `createMotionController`, `MotionStoryRun`, `prefersReducedMotion`, and the types [below](#motion) | no |
 | `…/stroke` | `resolveIconStroke`, `isPositive` | no |
 | `…/svg/<id>.svg`, `…/svg/compact/<id>.svg` | the drawings as files | no |
-| `…/sprite.svg` | all <!--fact:masterSvgs-->179<!--/fact--> primary drawings in one file | no |
+| `…/sprite.svg` | all <!--fact:masterSvgs-->182<!--/fact--> primary drawings in one file | no |
 | `…/icons.json`, `…/semantics.json`, `…/inventory.json`, `…/history.json`, `…/coverage.json`, `…/excluded.json`, `…/package.json` | [data](#data-files) | no |
 | `open-icons` | the [command](#the-open-icons-command) | no |
 
@@ -39,7 +39,7 @@ export function Row({ icon: Icon = Search }: { icon?: LucideIcon }) {
 }
 ```
 
-`…/react` and `…/icons/<id>` give the same component object. Without a bundler, `…/icons/<id>` loads one icon and `…/react` loads all <!--fact:masterSvgs-->179<!--/fact-->.
+`…/react` and `…/icons/<id>` give the same component object. Without a bundler, `…/icons/<id>` loads one icon and `…/react` loads all <!--fact:masterSvgs-->182<!--/fact-->.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ console.log(readFileSync(file, "utf8").startsWith("<svg"), inventory.aliases.Sea
 
 | Entry | Content |
 | --- | --- |
-| `icons.json` | An array of <!--fact:masterSvgs-->179<!--/fact--> rows: `name`, `set`, `aliases`, `source` and `svg`. Some have `compactSvg`, `rtl` and `upstream`. `upstream.changes` says which drawings of a Lucide icon we adjusted |
+| `icons.json` | An array of <!--fact:masterSvgs-->182<!--/fact--> rows: `name`, `set`, `aliases`, `source` and `svg`. Some have `compactSvg`, `rtl` and `upstream`. `upstream.changes` says which drawings of a Lucide icon we adjusted |
 | `semantics.json` | The words for search. Format in [SEARCH.md](SEARCH.md#data-format-semanticsjson) |
 | `inventory.json` | One row for each icon with its files, React names, view box, paint, licence, mirror flag and [measured centre, ink and smallest readable size](OPTICS.md#what-ink-mass-is-and-what-it-is-not). Also `aliases`, `rtlMirrored`, `excluded` and `summary` |
 | `history.json` | For each release: `version`, `date`, `commit`, and the drawings that were `added`, `redrawn` or `removed`. `deprecated` maps an id to `{ use, reason }`: take the icon in `use` instead. Each drawing has a digest: the first 16 hex digits of its SHA-256. `<id>@16` is a 16 px master. `date: null` is a release that is still open |

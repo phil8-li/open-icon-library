@@ -21,7 +21,7 @@ import { ArrowRight, Folder, Search } from "@phil8-li/open-icon-library/react"
 ```
 
 <!-- AEO:ALIASES:START -->
-Current manifest summary (`inventory.json`, schema v1): **179** canonical glyphs, **179** with React exports (**100%** 3-way parity across SVG, sprite, and React), **212** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 179 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
+Current manifest summary (`inventory.json`, schema v1): **182** canonical glyphs, **182** with React exports (**100%** 3-way parity across SVG, sprite, and React), **215** total React exports (**33** legacy aliases), and **0** SVG/sprite-only glyphs. Direct per-icon subpath imports (`@phil8-li/open-icon-library/icons/<name>`) are available for all 182 glyphs alongside the `@phil8-li/open-icon-library/react` barrel.
 
 ## Legacy aliases (33 glyphs, 33 aliases)
 
@@ -61,7 +61,7 @@ Current manifest summary (`inventory.json`, schema v1): **179** canonical glyphs
 | `users` | `Users` | `UsersIcon` | Replace `UsersIcon` with `Users` |
 | `x` | `X` | `XIcon` | Replace `XIcon` with `X` |
 
-## Complete glyph-to-export table (179 glyphs)
+## Complete glyph-to-export table (182 glyphs)
 
 | Canonical glyph | Set | Source | Sprite ID | Primary export | Legacy aliases | RTL |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ Current manifest summary (`inventory.json`, schema v1): **179** canonical glyphs
 | `bar-chart-3` | core | authored | `#icon-bar-chart-3` | `BarChart3` | `BarChart3Icon` | no |
 | `bell` | core | authored | `#icon-bell` | `Bell` | — | no |
 | `blocks` | core | authored | `#icon-blocks` | `BlocksIcon` | — | no |
+| `bold` | core | authored | `#icon-bold` | `Bold` | — | no |
 | `book-open` | lucide | lucide | `#icon-book-open` | `BookOpen` | `BookOpenIcon` | no |
 | `bookmark` | core | authored | `#icon-bookmark` | `Bookmark` | — | no |
 | `bot` | core | authored | `#icon-bot` | `Bot` | — | no |
@@ -143,6 +144,8 @@ Current manifest summary (`inventory.json`, schema v1): **179** canonical glyphs
 | `image` | core | authored | `#icon-image` | `Image` | — | no |
 | `info` | lucide | lucide | `#icon-info` | `Info` | `InfoIcon` | no |
 | `invite-person` | core | lucide | `#icon-invite-person` | `InvitePersonIcon` | — | no |
+| `italic` | core | authored | `#icon-italic` | `Italic` | — | no |
+| `keyboard-hide` | core | authored | `#icon-keyboard-hide` | `KeyboardHide` | — | no |
 | `layers` | lucide | lucide | `#icon-layers` | `LayersIcon` | — | no |
 | `layers-3` | core | authored | `#icon-layers-3` | `Layers3` | — | no |
 | `layout-template` | core | authored | `#icon-layout-template` | `LayoutTemplate` | — | yes |

@@ -1,4 +1,4 @@
-/** Open Icon Library stories — category: mechanical (20 icons). */
+/** Open Icon Library stories — category: mechanical (23 icons). */
 /**
  * Authored icon animation stories for the mechanical category in @phil8-li/open-icon-library.
  * Pure flat currentColor ink only (L-59..L-62): zero scale() on stroked shapes, zero wrong-way
@@ -9,10 +9,12 @@ import {
   EASES,
   MOTION,
   SPRINGS,
+  addClipRect,
   addExtra,
   breathe,
   explodePath,
   go,
+  keys,
   lerp,
   lunge,
   settle,
@@ -705,6 +707,114 @@ export const STORIES = {
     duration: 740,
     animate(svg, ctx) {
       animateLinkCoupling(svg, ctx);
+    },
+  },
+  },
+
+  ...{
+  // bold: a second strike of the same letter slides out from under the first, as a typewriter makes bold type
+  bold: {
+    rung: 2,
+    motionClass: "mechanical",
+    means: "a capital B for bold: the letter gets heavier",
+    says: "The letter stays put while a second strike of it slides out to the right, which thickens the stem and both bowls. It holds the heavier weight for a moment, then slides back.",
+    whyRung: "Bold is about weight, and one line cannot get thicker without looking stretched. Striking the same letter twice, as a typewriter does, adds real weight.",
+    holds: false,
+    duration: 700,
+    animate(svg, ctx) {
+      const letter = shapeContainer(svg).querySelector("path");
+      if (!letter) throw new Error("Expected a letter B");
+      const strike = addExtra(letter.parentNode, "path", { d: letter.getAttribute("d"), visibility: "hidden" });
+      // 1.5u keeps both counters more than 5u wide and the right edge 4u inside the canvas.
+      const shift = keys([[0, 0], [220, 1.5], [400, 1.5], [700, 0]], "inOut");
+      ctx.morph({
+        duration: 700,
+        onUpdate(_u, ms) {
+          const dx = shift(ms);
+          // Two copies in one place would darken the soft edges, so the second strike is hidden at rest.
+          strike.setAttribute("visibility", dx < 0.01 ? "hidden" : "visible");
+          strike.setAttribute("transform", `translate(${dx.toFixed(3)} 0)`);
+        },
+      });
+    },
+  },
+  },
+
+  ...{
+  // italic: the foot stays on the baseline while the top slides, so the stem shears instead of turning
+  italic: {
+    rung: 1,
+    motionClass: "mechanical",
+    means: "a slanted letter I for italic: upright type leans over",
+    says: "The foot stays on the baseline. The top slides back until the letter stands upright, waits for a beat, then leans forward into its slant.",
+    whyRung: "Italic is a slant, so showing the upright letter first makes the lean easy to see. The three lines already there can do it with nothing added.",
+    holds: false,
+    duration: 720,
+    animate(svg, ctx) {
+      const [head, stem, foot] = shapeContainer(svg).querySelectorAll("path");
+      if (!foot) throw new Error("Expected a head, a stem and a foot");
+      const headRest = head.getAttribute("d");
+      const stemRest = stem.getAttribute("d");
+      const h = head.getBBox();
+      const f = foot.getBBox();
+      const headMid = h.x + h.width / 2;
+      const footMid = f.x + f.width / 2;
+      const upright = footMid - headMid;
+      const slide = keys([[0, 0], [220, upright], [340, upright], [590, 0.5], [720, 0]], "inOut");
+      const n = (v) => v.toFixed(3);
+      ctx.morph({
+        duration: 720,
+        onUpdate(_u, ms) {
+          const dx = slide(ms);
+          head.setAttribute("d", dx === 0 ? headRest : `M${n(h.x + dx)} ${n(h.y)}h${n(h.width)}`);
+          stem.setAttribute("d", dx === 0 ? stemRest : `M${n(headMid + dx)} ${n(h.y)}L${n(footMid)} ${n(f.y)}`);
+        },
+      });
+    },
+  },
+  },
+
+  ...{
+  // keyboard-hide: the bottom edge holds while the top edge and the keys sink behind it
+  "keyboard-hide": {
+    rung: 1,
+    motionClass: "mechanical",
+    means: "a keyboard above a down arrow: the keyboard goes away",
+    says: "The arrow dips first. The top edge and the keys follow it down behind the bottom edge until only a thin bar is left, then the keyboard comes back up.",
+    whyRung: "Hiding the keyboard means it sinks out of view, and its own frame and keys can do that. The bottom edge stays still, so you can see where it went.",
+    holds: false,
+    duration: 800,
+    animate(svg, ctx) {
+      const parts = [...shapeContainer(svg).children];
+      const frame = parts[0];
+      const arrow = parts[parts.length - 1];
+      const keycaps = parts.slice(1, -1);
+      if (frame?.tagName.toLowerCase() !== "rect" || !keycaps.length) throw new Error("Expected a keyboard frame, keys and an arrow");
+      const [x, y, width, height, rx] = ["x", "y", "width", "height", "rx"].map((name) => Number(frame.getAttribute(name)));
+      const rest = ["y", "height", "rx"].map((name) => [name, frame.getAttribute(name)]);
+      const floor = y + height;
+      // The keys are cut off at the bottom edge, so they never show below the frame.
+      const clip = wrapPart(keycaps, [12, 12]);
+      clip.setAttribute("clip-path", `url(#${addClipRect(svg, x, y, width, height)})`);
+      const caps = wrapPart(keycaps, [12, 12]);
+      // 8u leaves a bar 4u high with 2u of paper inside it: still a shape at 16 px.
+      const sink = keys([[0, 0], [50, 0], [300, height - 4], [440, height - 4], [800, 0]], "inOut");
+      const dip = keys([[0, 0], [180, 0.6], [440, 0.6], [700, 0]], "inOut");
+      ctx.morph({
+        duration: 800,
+        onUpdate(_u, ms) {
+          const dy = sink(ms);
+          if (dy === 0) {
+            for (const [name, value] of rest) frame.setAttribute(name, value);
+          } else {
+            frame.setAttribute("y", (y + dy).toFixed(3));
+            frame.setAttribute("height", (floor - y - dy).toFixed(3));
+            frame.setAttribute("rx", Math.min(rx, (height - dy) / 2).toFixed(3));
+          }
+        },
+      });
+      ctx.track(caps, { y: sink }, 800);
+      ctx.track(wrapPart(arrow, [12, 20]), { y: dip }, 800);
     },
   },
   },

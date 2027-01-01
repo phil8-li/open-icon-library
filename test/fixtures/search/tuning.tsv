@@ -1,5 +1,5 @@
 # Tuning queries for semantic icon search: kind<TAB>query<TAB>ids
-# Kinds: action, object, state, sentence. Covers all 175 icons.
+# Kinds: action, object, state, sentence. Covers every icon.
 action	delete item	trash-2
 action	remove permanently	trash-2
 action	throw in the bin	trash-2
@@ -313,3 +313,15 @@ sentence	pause the audio player without stopping it	pause
 sentence	redo the edit i just undid	redo
 sentence	show live sound waves while speaking	waveform
 sentence	stop the media player completely	stop,circle-stop
+action	bold	bold
+action	make text bold	bold
+object	bold text	bold
+action	italic	italic
+action	italicize text	italic
+object	italic text	italic
+action	hide keyboard	keyboard-hide
+action	dismiss keyboard	keyboard-hide
+object	on-screen keyboard	keyboard-hide
+sentence	make the selected words bold	bold
+sentence	set the book title in italics	italic
+sentence	put the keyboard away when typing is done	keyboard-hide
