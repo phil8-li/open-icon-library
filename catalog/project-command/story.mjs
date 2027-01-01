@@ -4,6 +4,7 @@ export default {
     getPath: (svg) => svg.querySelector("path"),
     means: "a command knot: a continuous four-loop circuit",
     says: "A continuous trace flows smoothly through all four loops while keeping the knot silhouette whole.",
+    whyRung: "The command sign is one unbroken line with four loops. Nothing can move on its own, so a short gap follows the line through every loop.",
     duration: 720,
   }),
 }

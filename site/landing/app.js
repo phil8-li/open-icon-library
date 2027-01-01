@@ -7,6 +7,8 @@ const $ = selector => document.querySelector(selector);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const hero = $("#hero-stage");
 const wall = $("#footer-stage");
+const phone = matchMedia("(max-width: 719px)");
+const shortPhone = matchMedia("(max-width: 719px) and (max-height: 739px)");
 const grid = $(".demo-thumbs");
 const search = $("#icon-search");
 const narrow = matchMedia("(max-width: 499px)");
@@ -94,6 +96,7 @@ function pin(name) {
   buttons.get(name).setAttribute("aria-pressed", "true");
   pinned = name;
   highlight(wall, cells.get(name));
+  if (phone.matches) layoutWall();
   $("#footer-icon-name").textContent = name;
   $("#footer-run").dataset.copy = icons.get(name).svg;
   $("#footer-run").disabled = false;
@@ -116,8 +119,16 @@ function prepareViewer() {
   const icon = icons.get(shown);
   slots.forEach((slot, i) => hydrateSlot(slot, icon, [size, 24, 16][i]));
   const story = stories?.[shown];
-  $("#specimen-status").textContent = (story?.says || (reduce.matches ? "Reduced motion is on." : "")).replace(/\s*\([^)]*\)/g, "").trim();
+  describe(story);
   time(0, story?.duration || 1000);
+}
+
+function describe(story) {
+  $("#specimen-status").textContent = reduce.matches ? "Reduced motion is on." : (story?.says || "").replace(/\s*\([^)]*\)/g, "").trim();
+  const why = $("#specimen-why");
+  const reason = story?.whyRung?.replace(/\s*\(L-\d+(?:,\s*L-\d+)*\)|\s*\bL-\d+\b/g, "").trim();
+  why.hidden = reduce.matches || !reason;
+  why.textContent = why.hidden ? "" : `Why: ${reason}`;
 }
 
 // Use one story clock, including reverse travel, pause and keyboard scrubbing.
@@ -293,7 +304,7 @@ function motionPreference() {
   }
   play.disabled = stage.disabled = reduce.matches;
   scrub.disabled = reduce.matches || !player;
-  if (!player) $("#specimen-status").textContent = reduce.matches ? "Reduced motion is on." : "";
+  describe(stories?.[shown]);
 }
 
 function scheduleIdleHeroWave() {
@@ -437,19 +448,40 @@ function enableSearch(all, rank, semantics) {
 }
 
 function buildWall(all) {
-  const fragment = document.createDocumentFragment();
-  all.forEach(({ name }, i) => {
+  for (const { name } of all) {
     const cell = document.createElement("span");
     cell.className = "wall-cell";
     cell.dataset.value = name;
-    cell.style.setProperty("--column", i % 25);
     cell.append(buttons.get(name).querySelector("svg").cloneNode(true));
     listen(cell);
     cell.addEventListener("click", () => { pin(name); select(name, { animate: false }); });
     cells.set(name, cell);
-    fragment.append(cell);
+  }
+  phone.addEventListener("change", layoutWall);
+  shortPhone.addEventListener("change", layoutWall);
+  if (!phone.matches) layoutWall();
+}
+
+function layoutWall() {
+  const rows = phone.matches ? (shortPhone.matches ? 3 : 5) : Math.ceil(cells.size / 26);
+  const cols = phone.matches ? 7 : Math.ceil(cells.size / rows);
+  wall.style.setProperty("--wall-cols", cols);
+  wall.style.setProperty("--wall-rows", rows);
+  const list = [...cells.values()];
+  const center = Math.floor(rows * cols / 2);
+  if (phone.matches) {
+    const selected = cells.get(pinned);
+    list.splice(list.indexOf(selected), 1);
+    list.splice(rows * cols - 1);
+    list.splice(center, 0, selected);
+  }
+  const gap = phone.matches ? 0 : rows * cols - cells.size;
+  list.forEach((cell, i) => {
+    const offset = i >= (rows - 1) * cols ? gap / 2 : 0;
+    cell.style.translate = offset ? `${offset * 100}%` : "";
+    cell.style.setProperty("--column", i % cols + offset);
   });
-  wall.replaceChildren(fragment);
+  wall.replaceChildren(...list);
 }
 
 function labels() {

@@ -122,13 +122,13 @@ function tickPress(svg, ctx, { press = 0.55, duration = 640 } = {}) {
  * its rest length, knocks the dot down past rest, and the blow drops the badge by `recoil` 60 ms later.
  * Stem ends and dot are read from the glyph, so a redrawn badge keeps working.
  */
-function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, recoil = 0.6, means, says }) {
+function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, recoil = 0.6, means, says, whyRung }) {
   return {
     rung: 1,
     motionClass: "signals",
     means,
     says,
-    whyRung: "An alert is a blow that is felt: stem and dot gather upward, the stem strikes down past rest, and the badge takes the hit as one rigid part (no tilt, constant stroke weight).",
+    whyRung,
     holds: false,
     duration: 600,
     animate(svg, ctx) {
@@ -648,6 +648,7 @@ export const STORIES = {
     dotRecoil: 0.9,
     means: "an alert badge: it signals attention",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the ring drops under the blow before all of it settles.",
+    whyRung: "An alert should feel like a knock. The stem and dot are already there to strike, and the ring dips to show that the knock landed.",
   }),
   },
 
@@ -1039,6 +1040,7 @@ export const STORIES = {
     dotRecoil: 0.9,
     means: "a warning shield: it signals an urgent issue",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
+    whyRung: "The shield stands for protection, so the warning strikes it from inside. The stem and dot do the work, and the shield dips as one solid piece.",
   }),
   },
 
@@ -1153,6 +1155,7 @@ export const STORIES = {
     dotRecoil: 0.5,
     means: "a caution triangle: it signals a warning",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot a little toward the base, and the triangle drops under the blow before all of it settles.",
+    whyRung: "The warning mark is the part with something to say, so the stem strikes and the triangle dips under it. The triangle never tilts, so it still looks like a road sign.",
   }),
   },
 
@@ -1266,6 +1269,7 @@ export const STORIES = {
     dotRecoil: 0.9,
     means: "a download security shield: it signals a security check",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
+    whyRung: "This shield marks a download to check, so the stem gives it one firm tap. The shield dips a little and stays whole, with no second symbol to read.",
   }),
   },
 

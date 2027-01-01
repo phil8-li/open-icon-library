@@ -7,5 +7,6 @@ export default {
     dotRecoil: 0.9,
     means: "a download security shield: it signals a security check",
     says: "The exclamation stem pulls up short from below and the dot rises after it, then the stem strikes back down, knocks the dot down, and the shield drops under the blow before all of it settles.",
+    whyRung: "This shield marks a download to check, so the stem gives it one firm tap. The shield dips a little and stays whole, with no second symbol to read.",
   }),
 }

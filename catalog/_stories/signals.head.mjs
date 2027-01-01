@@ -122,13 +122,13 @@ function tickPress(svg, ctx, { press = 0.55, duration = 640 } = {}) {
  * its rest length, knocks the dot down past rest, and the blow drops the badge by `recoil` 60 ms later.
  * Stem ends and dot are read from the glyph, so a redrawn badge keeps working.
  */
-function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, recoil = 0.6, means, says }) {
+function exclamationStrike({ topLift = -1.2, pull = -3, strike = 0.5, dotLift = -2, dotRecoil = 0.9, recoil = 0.6, means, says, whyRung }) {
   return {
     rung: 1,
     motionClass: "signals",
     means,
     says,
-    whyRung: "An alert is a blow that is felt: stem and dot gather upward, the stem strikes down past rest, and the badge takes the hit as one rigid part (no tilt, constant stroke weight).",
+    whyRung,
     holds: false,
     duration: 600,
     animate(svg, ctx) {
