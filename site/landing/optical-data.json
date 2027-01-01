@@ -1,0 +1,414 @@
+{
+  "meta": {
+    "totalIcons": 182,
+    "compactMasters": 23,
+    "writtenExceptions": 55,
+    "changedCount": 7,
+    "beforeCommit": "2d8955e",
+    "keyboardBeforeCommit": "ef9c3e5",
+    "units": {
+      "extent": "u (1/24 of viewBox, inclusive of stroke)",
+      "coverage": "fraction 0..1 (coveragePct is 0..100)"
+    }
+  },
+  "rows": {
+    "editing": [
+      "type-scale",
+      "microphone",
+      "bold",
+      "italic",
+      "link-2",
+      "rotate-ccw",
+      "ellipsis",
+      "keyboard-hide"
+    ],
+    "second": [
+      "home",
+      "search",
+      "message-circle",
+      "calendar",
+      "bell",
+      "image"
+    ]
+  },
+  "icons": {
+    "type-scale": {
+      "id": "type-scale",
+      "opticalClass": "letter",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 20 7 4l4.5 16\"></path><path d=\"M4.2 14h5.6\"></path><path d=\"M15 20l3-9.5 3 9.5\"></path><path d=\"M16.1 16.5h3.8\"></path></svg>",
+        "compactSvg": null,
+        "width": 20.5,
+        "height": 18,
+        "maxDim": 20.5,
+        "minDim": 18,
+        "coverage": 0.207,
+        "coveragePct": 20.7
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 20 7 4l4.5 16\"></path><path d=\"M4.2 14h5.6\"></path><path d=\"M15 20l3-9.5 3 9.5\"></path><path d=\"M16.1 16.5h3.8\"></path></svg>",
+        "compactSvg": null,
+        "width": 20.5,
+        "height": 18,
+        "maxDim": 20.5,
+        "minDim": 18,
+        "coverage": 0.207,
+        "coveragePct": 20.7
+      }
+    },
+    "microphone": {
+      "id": "microphone",
+      "opticalClass": "tall",
+      "changed": true,
+      "morphable": true,
+      "compactMorphable": true,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19v3\"></path><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"></path><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"></rect></svg>",
+        "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 18v4\"></path><path d=\"M19 11a7 7 0 0 1-14 0\"></path><rect x=\"9\" y=\"2\" width=\"6\" height=\"11\" rx=\"3\"></rect></svg>",
+        "width": 16,
+        "height": 22,
+        "maxDim": 22,
+        "minDim": 16,
+        "coverage": 0.219,
+        "coveragePct": 21.9
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 18v3\"></path><path d=\"M19 10v1a7 7 0 0 1-14 0v-1\"></path><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"></rect></svg>",
+        "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 18v3\"></path><path d=\"M19 11a7 7 0 0 1-14 0\"></path><rect x=\"9\" y=\"3\" width=\"6\" height=\"10\" rx=\"3\"></rect></svg>",
+        "width": 16,
+        "height": 20,
+        "maxDim": 20,
+        "minDim": 16,
+        "coverage": 0.199,
+        "coveragePct": 19.9
+      }
+    },
+    "bold": {
+      "id": "bold",
+      "opticalClass": "letter",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6.5 11H13a4.5 4.5 0 0 1 0 9H7.5c-.7 0-1-.3-1-1V5c0-.7.3-1 1-1h5a3.5 3.5 0 0 1 0 7\"></path></svg>",
+        "compactSvg": null,
+        "width": 13,
+        "height": 18,
+        "maxDim": 18,
+        "minDim": 13,
+        "coverage": 0.195,
+        "coveragePct": 19.5
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6.5 11H13a4.5 4.5 0 0 1 0 9H7.5c-.7 0-1-.3-1-1V5c0-.7.3-1 1-1h5a3.5 3.5 0 0 1 0 7\"></path></svg>",
+        "compactSvg": null,
+        "width": 13,
+        "height": 18,
+        "maxDim": 18,
+        "minDim": 13,
+        "coverage": 0.195,
+        "coveragePct": 19.5
+      }
+    },
+    "italic": {
+      "id": "italic",
+      "opticalClass": "letter",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.5 4h8\"></path><path d=\"M14.5 4l-5 16\"></path><path d=\"M5.5 20h8\"></path></svg>",
+        "compactSvg": null,
+        "width": 15,
+        "height": 18,
+        "maxDim": 18,
+        "minDim": 15,
+        "coverage": 0.117,
+        "coveragePct": 11.7
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.5 4h8\"></path><path d=\"M14.5 4l-5 16\"></path><path d=\"M5.5 20h8\"></path></svg>",
+        "compactSvg": null,
+        "width": 15,
+        "height": 18,
+        "maxDim": 18,
+        "minDim": 15,
+        "coverage": 0.117,
+        "coveragePct": 11.7
+      }
+    },
+    "link-2": {
+      "id": "link-2",
+      "opticalClass": "diagonal",
+      "changed": true,
+      "morphable": true,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.88 12.42 18.65 10.65A3.75 3.75 0 0 0 13.35 5.35L11.58 7.12\"></path><path d=\"M7.12 11.58 5.35 13.35A3.75 3.75 0 0 0 10.65 18.65L12.42 16.88\"></path><path d=\"M9.5 14.5 14.5 9.5\"></path></svg>",
+        "compactSvg": null,
+        "width": 17.3,
+        "height": 17.3,
+        "maxDim": 17.3,
+        "minDim": 17.3,
+        "coverage": 0.156,
+        "coveragePct": 15.6
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.5 12.5 20 10A4.25 4.25 0 0 0 14 4L11.5 6.5\"></path><path d=\"M6.5 11.5 4 14A4.25 4.25 0 0 0 10 20L12.5 17.5\"></path><path d=\"M9.5 14.5 14.5 9.5\"></path></svg>",
+        "compactSvg": null,
+        "width": 20.15,
+        "height": 20.15,
+        "maxDim": 20.15,
+        "minDim": 20.15,
+        "coverage": 0.179,
+        "coveragePct": 17.9
+      }
+    },
+    "rotate-ccw": {
+      "id": "rotate-ccw",
+      "opticalClass": "round",
+      "changed": true,
+      "morphable": true,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5\"></path><path d=\"M3.5 4v4.5H8\"></path></svg>",
+        "compactSvg": null,
+        "width": 19,
+        "height": 19,
+        "maxDim": 19,
+        "minDim": 19,
+        "coverage": 0.207,
+        "coveragePct": 20.7
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 2.64-6.36L3 8.5\"></path><path d=\"M3 4.5v4h4\"></path></svg>",
+        "compactSvg": null,
+        "width": 20,
+        "height": 20,
+        "maxDim": 20,
+        "minDim": 20,
+        "coverage": 0.214,
+        "coveragePct": 21.4
+      }
+    },
+    "ellipsis": {
+      "id": "ellipsis",
+      "opticalClass": "sparse",
+      "changed": true,
+      "morphable": true,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"4\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"20\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle></svg>",
+        "compactSvg": null,
+        "width": 19.6,
+        "height": 3.6,
+        "maxDim": 19.6,
+        "minDim": 3.6,
+        "coverage": 0.053,
+        "coveragePct": 5.3
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"4.5\" cy=\"12\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"12\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"19.5\" cy=\"12\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"></circle></svg>",
+        "compactSvg": null,
+        "width": 19.5,
+        "height": 4.5,
+        "maxDim": 19.5,
+        "minDim": 4.5,
+        "coverage": 0.083,
+        "coveragePct": 8.3
+      }
+    },
+    "keyboard-hide": {
+      "id": "keyboard-hide",
+      "opticalClass": "wide",
+      "changed": true,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"12\" rx=\"3\"></rect><circle cx=\"6\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"10\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"14\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"18\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M7 11h10\"></path><path d=\"M8.5 18.5 12 22l3.5-3.5\"></path></svg>",
+        "compactSvg": null,
+        "width": 22,
+        "height": 21,
+        "maxDim": 22,
+        "minDim": 21,
+        "coverage": 0.306,
+        "coveragePct": 30.6
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"12\" rx=\"3\"></rect><circle cx=\"7\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"17\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"7\" cy=\"11\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M10.5 11h3\"></path><circle cx=\"17\" cy=\"11\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M9 18.5l3 3 3-3\"></path></svg>",
+        "compactSvg": null,
+        "width": 20,
+        "height": 20.5,
+        "maxDim": 20.5,
+        "minDim": 20,
+        "coverage": 0.268,
+        "coveragePct": 26.8
+      }
+    },
+    "home": {
+      "id": "home",
+      "opticalClass": "square",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 21H6c-2 0-3-1-3-3v-7c0-.9.4-1.7 1.1-2.3l6.4-5.3c.9-.7 2.1-.7 3 0l6.4 5.3c.7.6 1.1 1.4 1.1 2.3v7c0 2-1 3-3 3h-3.5v-4.5a2.5 2.5 0 0 0-5 0Z\"></path></svg>",
+        "compactSvg": null,
+        "width": 20,
+        "height": 20.13,
+        "maxDim": 20.13,
+        "minDim": 20,
+        "coverage": 0.252,
+        "coveragePct": 25.2
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 21H6c-2 0-3-1-3-3v-7c0-.9.4-1.7 1.1-2.3l6.4-5.3c.9-.7 2.1-.7 3 0l6.4 5.3c.7.6 1.1 1.4 1.1 2.3v7c0 2-1 3-3 3h-3.5v-4.5a2.5 2.5 0 0 0-5 0Z\"></path></svg>",
+        "compactSvg": null,
+        "width": 20,
+        "height": 20.13,
+        "maxDim": 20.13,
+        "minDim": 20,
+        "coverage": 0.252,
+        "coveragePct": 25.2
+      }
+    },
+    "search": {
+      "id": "search",
+      "opticalClass": "round",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.5 16.5 21 21\"></path><circle cx=\"10.5\" cy=\"10.5\" r=\"8\"></circle></svg>",
+        "compactSvg": null,
+        "width": 20.5,
+        "height": 20.5,
+        "maxDim": 20.5,
+        "minDim": 20.5,
+        "coverage": 0.198,
+        "coveragePct": 19.8
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.5 16.5 21 21\"></path><circle cx=\"10.5\" cy=\"10.5\" r=\"8\"></circle></svg>",
+        "compactSvg": null,
+        "width": 20.5,
+        "height": 20.5,
+        "maxDim": 20.5,
+        "minDim": 20.5,
+        "coverage": 0.198,
+        "coveragePct": 19.8
+      }
+    },
+    "message-circle": {
+      "id": "message-circle",
+      "opticalClass": "round",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.7 15.3A9 9 0 1 0 15.3 19.7L21 21Z\"></path></svg>",
+        "compactSvg": null,
+        "width": 20.48,
+        "height": 20.48,
+        "maxDim": 20.48,
+        "minDim": 20.48,
+        "coverage": 0.214,
+        "coveragePct": 21.4
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.7 15.3A9 9 0 1 0 15.3 19.7L21 21Z\"></path></svg>",
+        "compactSvg": null,
+        "width": 20.48,
+        "height": 20.48,
+        "maxDim": 20.48,
+        "minDim": 20.48,
+        "coverage": 0.214,
+        "coveragePct": 21.4
+      }
+    },
+    "calendar": {
+      "id": "calendar",
+      "opticalClass": "square",
+      "changed": true,
+      "morphable": true,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"18\" rx=\"4\"></rect><path d=\"M8 2v4m8-4v4M2 9.5h20\"></path><circle cx=\"7\" cy=\"13.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"13.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"17\" cy=\"13.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"7\" cy=\"17.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"17.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"17\" cy=\"17.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle></svg>",
+        "compactSvg": null,
+        "width": 22,
+        "height": 22,
+        "maxDim": 22,
+        "minDim": 22,
+        "coverage": 0.379,
+        "coveragePct": 37.9
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"4\"></rect><path d=\"M8 2v3m8-3v3M3 9h18\"></path><circle cx=\"7.5\" cy=\"13\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"13\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"16.5\" cy=\"13\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"7.5\" cy=\"17\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"17\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"16.5\" cy=\"17\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle></svg>",
+        "compactSvg": null,
+        "width": 20,
+        "height": 21,
+        "maxDim": 21,
+        "minDim": 20,
+        "coverage": 0.344,
+        "coveragePct": 34.4
+      }
+    },
+    "bell": {
+      "id": "bell",
+      "opticalClass": "round",
+      "changed": false,
+      "morphable": false,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 20.5a3 3 0 0 0 5 0\"></path><path d=\"M5.5 9.5a6.5 6.5 0 0 1 13 0v2.5c0 1.6.7 2.6 1.8 3.6.7.6.3 1.4-.7 1.4H4.4c-1 0-1.4-.8-.7-1.4 1.1-1 1.8-2 1.8-3.6Z\"></path></svg>",
+        "compactSvg": null,
+        "width": 19.3,
+        "height": 20.85,
+        "maxDim": 20.85,
+        "minDim": 19.3,
+        "coverage": 0.211,
+        "coveragePct": 21.1
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 20.5a3 3 0 0 0 5 0\"></path><path d=\"M5.5 9.5a6.5 6.5 0 0 1 13 0v2.5c0 1.6.7 2.6 1.8 3.6.7.6.3 1.4-.7 1.4H4.4c-1 0-1.4-.8-.7-1.4 1.1-1 1.8-2 1.8-3.6Z\"></path></svg>",
+        "compactSvg": null,
+        "width": 19.3,
+        "height": 20.85,
+        "maxDim": 20.85,
+        "minDim": 19.3,
+        "coverage": 0.211,
+        "coveragePct": 21.1
+      }
+    },
+    "image": {
+      "id": "image",
+      "opticalClass": "square",
+      "changed": true,
+      "morphable": true,
+      "compactMorphable": false,
+      "before": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"4\"></rect><circle cx=\"7.5\" cy=\"7.5\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M2 17l5-5 5.5 5.5 3-3 5.8 5.8\"></path></svg>",
+        "compactSvg": null,
+        "width": 22,
+        "height": 22,
+        "maxDim": 22,
+        "minDim": 22,
+        "coverage": 0.356,
+        "coveragePct": 35.6
+      },
+      "after": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"></rect><circle cx=\"8\" cy=\"8\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M3 17l4.5-4.5 5 5 3-3 4.5 4.5\"></path></svg>",
+        "compactSvg": null,
+        "width": 20,
+        "height": 20,
+        "maxDim": 20,
+        "minDim": 20,
+        "coverage": 0.319,
+        "coveragePct": 31.9
+      }
+    }
+  }
+}
