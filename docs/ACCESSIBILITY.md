@@ -79,7 +79,7 @@ For a standalone informative sprite icon, put `role="img"` and `aria-label` on t
 
 ## Right-to-left (RTL) mirroring
 
-Only **directional** icons flip in RTL layouts (<!--fact:rtlMirrored-->27<!--/fact--> of <!--fact:masterSvgs-->179<!--/fact--> glyphs). The canonical list is published in `inventory.json` under `rtlMirrored` and as a per-icon `rtl: true` boolean.
+Only **directional** icons flip in RTL layouts (<!--fact:rtlMirrored-->27<!--/fact--> of <!--fact:masterSvgs-->182<!--/fact--> glyphs). The canonical list is published in `inventory.json` under `rtlMirrored` and as a per-icon `rtl: true` boolean.
 
 <!-- AEO:RTL:START -->
 ### Canonical 27 RTL-mirrorable icons

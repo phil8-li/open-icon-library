@@ -1,7 +1,7 @@
 # Open Icon Library
 
 <!--fact:masterSvgs-->
-179<!--/fact--> monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, <!--fact:softwareVersion-->v0.3.0<!--/fact-->, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
+182<!--/fact--> monochrome interface icons for React, plain HTML and any framework that can show an SVG. Search finds an icon from plain words, offline. An app ships only the icons it uses. MIT licensed, <!--fact:softwareVersion-->v0.3.0<!--/fact-->, no runtime dependency, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
 - **Browse the icons:** [phil8-li.github.io/open-icon-library](https://phil8-li.github.io/open-icon-library/) · [Animated icons](https://phil8-li.github.io/open-icon-library/site/animated.html) · [Navigation selection demo](https://phil8-li.github.io/open-icon-library/site/nav-selection-demo.html)
 - **For coding agents:** [setup.md](https://phil8-li.github.io/open-icon-library/setup.md) to install and check, [llms.txt](https://phil8-li.github.io/open-icon-library/llms.txt) for the facts, [AGENTS.md](AGENTS.md) to change the library
@@ -99,7 +99,7 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
-**At 16 px and below,** React switches to a simpler drawing by itself, and this component does not. <!--fact:compactMasters-->23<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->10<!--/fact--> of them are not readable at 16 px without it. Use `spriteHref` ([API](docs/API.md#sprite)) for automatic 16 px selection, or add `--compact` and `-16` (`<Icon name="gauge-16" size={16} />`). For all other icons, use the id alone at every size.
+**At 16 px and below,** React switches to a simpler drawing by itself, and this component does not. <!--fact:compactMasters-->23<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->11<!--/fact--> of them are not readable at 16 px without it. Use `spriteHref` ([API](docs/API.md#sprite)) for automatic 16 px selection, or add `--compact` and `-16` (`<Icon name="gauge-16" size={16} />`). For all other icons, use the id alone at every size.
 
 ### Optional on-demand motion
 
@@ -133,6 +133,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 | --- | --- |
 | **id** | The name of an icon, for example `arrow-right`. It never changes. One id gives the module, the SVG file and the sprite symbol |
 | **master** | The hand-drawn SVG file on a grid of 24 units. Everything else is generated from it |
+| **optical size** | Icons look the same size in a row, so their boxes differ: a circle is drawn larger than a square. [The rule](docs/OPTICS.md#optical-size) |
 | **16 px master** | A simpler drawing for 16 px and below. <!--fact:compactMasters-->23<!--/fact--> dense icons have one. React switches by itself; a sprite needs `--compact` |
 | **alias** | A second React name for the same component, such as `SearchIcon` for `Search` |
 | **meaning** | The words that search uses, in `semantics.json`: actions, objects, states, a suggested label, and "use that icon instead" hints |
@@ -144,7 +145,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 - An icon is one colour, the colour of the text around it.
 - Search knows English words. With 0.3.0 it can also read [Chinese](docs/SEARCH.md#other-languages). You can add your own words.
 - A sprite in another file must come from the same origin.
-- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 590 files, 159.7 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
+- The pinned address downloads the whole repository, about 3 MB on disk. The package itself is 599 files, 161.4 kB packed. [How to install only that](docs/TROUBLESHOOTING.md#the-installed-folder-is-larger-than-the-package).
 - Not tested: Safari, Firefox, phones, screen readers, webpack, Rollup and Windows. The [compatibility matrix](docs/COMPATIBILITY.md) says what was.
 
 ## Documents

@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } fr
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { measure } from "./audit-icons.mjs"
+import { checkOpticalClass, classifyIcon, getDeliberateException, measureExtent } from "./lib/optical-classes.mjs"
 import { SIZES, downsample, holes, inkStats, legibility, legibilityLimits, rasterize } from "./raster.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -24,6 +25,7 @@ export const LIMITS = Object.freeze({
 export const EXCEPTION_TOLERANCE = 0.05
 export const RULES = Object.freeze([
   "drawable", "stroke", "cap-join", "colour", "centre", "small", "edge", "pinhole", "weight",
+  "class-size", "class-weight",
   ...SIZES.map((size) => `closed@${size}`), ...SIZES.map((size) => `merged@${size}`), "duplicate",
 ])
 
@@ -78,6 +80,41 @@ function inspect(master, sizes) {
   if (!(ink.coverage >= LIMITS.weightFrom && ink.coverage <= LIMITS.weightTo)) add("weight", ink.coverage, `${LIMITS.weightFrom} to ${LIMITS.weightTo} of the canvas`, ink.coverage > LIMITS.weightTo ? "Remove detail; it reads as a blot." : "Add ink; it fades next to its neighbours.", ink.coverage.toFixed(3))
   row.coverage = Number(ink.coverage.toFixed(3))
   row.center = ink.center.map((v) => Number(two(v)))
+  if (!master.compact) {
+    const extent = measureExtent(bits)
+    const viewBoxEx = getDeliberateException(master.name, master.svg)
+    const fullClass = viewBoxEx.exempt
+      ? { id: master.name, opticalClass: null, exempt: true, exemptKind: viewBoxEx.kind, exemptReason: viewBoxEx.reason, source: "exception" }
+      : classifyIcon(extent, master.name)
+    row.opticalClass = fullClass.exempt ? `exempt:${fullClass.exemptKind}` : fullClass.opticalClass
+    row.inkExtent = [extent.width, extent.height]
+    if (!fullClass.exempt) {
+      const check = checkOpticalClass(extent, fullClass.opticalClass)
+      for (const dev of check.deviations) {
+        if (dev.metric === "extent") {
+          add(
+            "class-size",
+            dev.actual,
+            `${dev.limit[0].toFixed(1)} to ${dev.limit[1].toFixed(1)}u (${fullClass.opticalClass})`,
+            dev.direction === "large"
+              ? `Draw it smaller for a ${fullClass.opticalClass} shape, or verify in a toolbar row.`
+              : `Draw it larger for a ${fullClass.opticalClass} shape, or verify in a toolbar row.`,
+            two(dev.actual),
+          )
+        } else if (dev.metric === "coverage") {
+          add(
+            "class-weight",
+            dev.actual,
+            `${dev.limit[0].toFixed(2)} to ${dev.limit[1].toFixed(2)} (${fullClass.opticalClass})`,
+            dev.direction === "heavy"
+              ? `Open up the interior for a ${fullClass.opticalClass} shape, or verify in a toolbar row.`
+              : `Add visual mass for a ${fullClass.opticalClass} shape, or verify in a toolbar row.`,
+            dev.actual.toFixed(3),
+          )
+        }
+      }
+    }
+  }
   row.legibility = {}
   for (const size of sizes) {
     const limit = legibilityLimits(size)

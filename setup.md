@@ -77,12 +77,12 @@ Run this minimal Node check inside the project directory:
 node -e 'const icons = require("./node_modules/@phil8-li/open-icon-library/icons.json"); console.log("icons:", icons.length)'
 ```
 
-Expected output: `icons: 179`.
+Expected output: `icons: 182`.
 
 ### Key package caveats
 
 - Dense glyphs with 16 px masters in `svg/compact/` (marked by `compactSvg` in `icons.json`) automatically swap in React when `0 < size <= 16`. For sprites, pass `--compact` to `open-icons sprite` to include `#icon-<name>-16` symbols.
-- 212 named React exports cover 179 unique components plus 33 legacy aliases across all 179 names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`.
+- 215 named React exports cover 182 unique components plus 33 legacy aliases across all 182 names, and every glyph is also importable directly via `@phil8-li/open-icon-library/icons/<name>`.
 - The animation engine (`site/engine/`), direction specimens (`site/directions/`), and agent skills (`skills/`) are not part of the package: no entry reaches them, and `npm pack` leaves them out. The pinned commit address downloads the whole repository, so their files do appear in `node_modules`.
 - Keep decorative icons hidden from assistive technology (`aria-hidden="true"`, set automatically by React components when no accessible-name prop is passed) and label icon-only controls.
 
@@ -108,8 +108,8 @@ npm run dev
 ```
 
 Open:
-- `http://localhost:4190/` (landing page and interactive 179-icon browser)
-- `http://localhost:4190/site/animated.html` (Animated Lab, all 179 stories)
+- `http://localhost:4190/` (landing page and interactive 182-icon browser)
+- `http://localhost:4190/site/animated.html` (Animated Lab, all 182 stories)
 - `http://localhost:4190/site/directions.html` (4-family Direction Matrix)
 - `http://localhost:4190/compare/` (comparison matrix and FAQ)
 
@@ -117,16 +117,16 @@ Open:
 
 | Entry point | Location | Notes |
 | --- | --- | --- |
-| `@phil8-li/open-icon-library/react` | `./react.mjs (+ ./react.d.mts)` | 212 tree-shakable React 18+ exports (179 components, 33 legacy aliases) and TypeScript types. |
-| `@phil8-li/open-icon-library/icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 179 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
+| `@phil8-li/open-icon-library/react` | `./react.mjs (+ ./react.d.mts)` | 215 tree-shakable React 18+ exports (182 components, 33 legacy aliases) and TypeScript types. |
+| `@phil8-li/open-icon-library/icons/*` | `./icons/*.mjs (+ ./icons/*.d.mts)` | 182 per-icon direct subpath modules for zero-barrel single-icon loading with default and named TypeScript types. |
 | `@phil8-li/open-icon-library/sprite` | `./sprite.mjs (+ ./sprite.d.mts)` | Pure createSprite(icons, names, options) builder for subset sprites with optional 16 px masters and CSS variable stroke. |
-| `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 179-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
-| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 179 standalone master SVGs plus 23 compact 16 px masters under svg/compact/. |
+| `@phil8-li/open-icon-library/sprite.svg` | `./sprite.svg` | Combined 182-symbol inline SVG sprite (#icon-<name>) with zero-layout-shift hidden root. |
+| `@phil8-li/open-icon-library/svg/*` | `./svg/*` | 182 standalone master SVGs plus 23 compact 16 px masters under svg/compact/. |
 | `@phil8-li/open-icon-library/search` | `./search.mjs (+ ./search.d.mts)` | Offline search: createIconSearch(semantics) returns the best icon ids for plain words. No model, no network. |
 | `@phil8-li/open-icon-library/search-packs` | `./search-packs.mjs (+ ./search-packs.d.mts)` | Search in other languages: createPackSearch(semantics, { search, packs }) adds a status, reasons, open alternatives and concepts without an icon. New in 0.3.0. |
 | `@phil8-li/open-icon-library/packs/zh-CN` | `./packs/zh-CN.mjs (+ ./packs/zh-CN.d.mts)` | Simplified Chinese words for ./search-packs, with traditional characters folded. New in 0.3.0. |
-| `@phil8-li/open-icon-library/semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 179 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
-| `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 179 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
+| `@phil8-li/open-icon-library/semantics.json` | `./semantics.json (+ ./semantics.d.mts)` | Meaning of all 182 icons: actions, objects, states, suggested label, mirror rule, better alternatives, and identical drawings. |
+| `@phil8-li/open-icon-library/icons.json` | `./icons.json` | JSON catalog of all 182 icons with set, aliases, rtl flag, source, inline SVG, and optional upstream or compactSvg. |
 | `@phil8-li/open-icon-library/inventory.json` | `./inventory.json` | Platform-neutral 3-entry consistency manifest (SVG, sprite, React, viewBox, stroke/paint, center metrics, RTL, provenance, alias map). |
 | `@phil8-li/open-icon-library/history.json` | `./history.json` | Per-release drawing SHA-256 digest and deprecation record. |
 | `@phil8-li/open-icon-library/coverage.json` | `./coverage.json` | 172 concept mappings (162 assets, 2 Lucide replacements, 8 service exclusions). |
@@ -135,7 +135,7 @@ Open:
 | `@phil8-li/open-icon-library/motion` | `./motion.mjs (+ ./motion.d.mts)` | Optional zero-dependency on-demand motion runtime: static by default, respects prefers-reduced-motion, pauses offscreen/hidden, and reports failed stories to onError. |
 | `@phil8-li/open-icon-library/package.json` | `./package.json` | Package manifest. |
 | `open-icons` | `bin/open-icons.mjs` | Package CLI (`open-icons find`, `open-icons sprite`). |
-| `site/engine/` | Repository only | 179 spring-physics animation stories (excluded from tarball). |
+| `site/engine/` | Repository only | 182 spring-physics animation stories (excluded from tarball). |
 | `site/directions/` | Repository only | 137 original direction specimens across 4 inspired families. |
 | `skills/*/SKILL.md` | Repository only | 6 MIT-licensed skills (34 files) for drawing and animating glyphs. |
 | `scripts/sync-assets.mjs` | Repository only | Regenerates `svg/`, `icons.json`, `semantics.json`, `coverage.json`, `sprite.svg`, `react.mjs`, `react.d.mts`, `icons/*` and the stories from the records in `catalog/`. |

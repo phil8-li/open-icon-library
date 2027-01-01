@@ -16,19 +16,19 @@ All numbers are **development-machine numbers**: Apple M5 Pro, 15 cores, 48 GB, 
 | 10 icons, sprite | 58,609 / 11,023 B | 3,137 / 841 B |
 | 10 icons, sprite and `<Icon>` | none | 3,411 / 1,069 B |
 | 10 icons, sprite with `--compact` and `<Icon>` | none | 3,411 / 1,069 B |
-| 40 icons, React modules | 9,494 / 3,797 B | 9,951 / 3,851 B |
-| 40 icons, sprite | 58,609 / 11,023 B | 12,179 / 2,381 B |
-| 40 icons, sprite and `<Icon>` | none | 12,453 / 2,607 B |
-| 40 icons, sprite with `--compact` and `<Icon>` | none | 13,377 / 2,712 B |
-| 100 icons, React modules | 21,887 / 7,120 B | 23,802 / 7,427 B |
-| 100 icons, sprite | 58,609 / 11,023 B | 30,840 / 5,167 B |
-| 100 icons, sprite and `<Icon>` | none | 31,114 / 5,396 B |
-| 100 icons, sprite with `--compact` and `<Icon>` | none | 35,746 / 5,774 B |
-| `sprite.svg`, all icons | 58,609 / 11,023 B | 56,566 / 9,944 B |
+| 40 icons, React modules | 9,494 / 3,797 B | 9,933 / 3,882 B |
+| 40 icons, sprite | 58,609 / 11,023 B | 12,161 / 2,371 B |
+| 40 icons, sprite and `<Icon>` | none | 12,435 / 2,599 B |
+| 40 icons, sprite with `--compact` and `<Icon>` | none | 13,359 / 2,709 B |
+| 100 icons, React modules | 21,887 / 7,120 B | 23,742 / 7,416 B |
+| 100 icons, sprite | 58,609 / 11,023 B | 30,780 / 5,143 B |
+| 100 icons, sprite and `<Icon>` | none | 31,054 / 5,371 B |
+| 100 icons, sprite with `--compact` and `<Icon>` | none | 35,686 / 5,746 B |
+| `sprite.svg`, all icons | 58,609 / 11,023 B | 58,704 / 10,286 B |
 
 `<Icon>` is the [component of the README](../README.md#or-use-it-in-html-vue-svelte-or-a-template). The React modules hold the drawings for 16 px, and a sprite has them only with `--compact`. Of the 10, 40 and 100 icons, 0, 3 and 14 have one.
 
-The raw bytes under "After" include the two paper planes and the three 16 px drawings of 0.3.0. The planes moved a row by 41 B at most. The 16 px drawings are in four rows: React modules and `--compact`, at 40 and 100 icons. They add 228 B to 839 B there, and the gzip values of these four rows are measured with them. The six inline component rows and the optional sprite and full React entries were measured on Node 26.8.2. The optional entries use the default gzip level. Other gzip values are from 0.2.0: the planes move them by 26 B at most, less than two builds of zlib differ.
+The raw bytes under "After" include the two paper planes and the three 16 px drawings of 0.3.0. They also include the twelve icons that 0.3.0 resized, which make the rows with 40 and 100 icons 18 B and 60 B smaller. The `sprite.svg` row now has 182 icons. The planes moved a row by 41 B at most. The 16 px drawings are in four rows: React modules and `--compact`, at 40 and 100 icons. They add 228 B to 839 B there, and the gzip values of these four rows are measured with them. The six inline component rows and the optional sprite and full React entries were measured on Node 26.8.2. The optional entries use the default gzip level. The rows with 40 and 100 icons were measured again on Node 24.23.0 after the resize. The rows with 10 icons did not change.
 
 Before 0.2.0 every sprite page loaded all 175 symbols. In 0.2.0, React modules with 100 icons grew by 3.5%, because the 16 px masters are a second drawing.
 

@@ -1,0 +1,17 @@
+{
+  "set": "core",
+  "aliases": ["Italic"],
+  "source": "authored",
+  "meaning": {
+    "title": "Italic text",
+    "category": "actions",
+    "actions": ["italic", "italicize", "slant text"],
+    "objects": ["italic text", "slanted letters", "oblique type", "cursive style", "letter i", "formatting"],
+    "intents": ["make the selected text italic", "set a title in italics"],
+    "label": "Italic",
+    "avoid": [
+      { "when": "choose a font or a text size", "use": "type-scale" }
+    ]
+  },
+  "story": { "group": "mechanical" }
+}

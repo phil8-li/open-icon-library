@@ -6,7 +6,9 @@ Text search appends an import for the top match. Use `--json` for machine-readab
 
 Your code compiles and runs without a change: every id, React name, alias and entry stays, and `./search`, `semantics.json` and `open-icons find --json` without `--lang` give the same results.
 
-Two drawings changed (`paper-plane` and `paper-plane-filled`). `paper-plane-filled` is now a pure filled glyph (`fill="currentColor" stroke="none"`) with an open transparent crease, so passing `strokeWidth` or `--icon-stroke` no longer changes its weight unless you also override `stroke`. If you compare screenshots of either plane, update them.
+Thirteen drawings changed. `paper-plane-filled` is now a pure filled glyph (`fill="currentColor" stroke="none"`) with an open transparent crease, so passing `strokeWidth` or `--icon-stroke` no longer changes its weight unless you also override `stroke`. If you compare screenshots of either plane, update them.
+
+Eleven of them have a new size, so that they match their neighbours in a toolbar. `link-2`, `source-link`, `rotate-ccw`, `refresh-cw`, `history`, `loader-circle` and `moon` are larger; `microphone`, `image` and `calendar` are smaller. The dots of `ellipsis` are larger. Their box stays 24 units, so your layout does not move. If you compare screenshots, update them.
 
 On the website, open `#demo` to search and preview an icon. Existing `#browse` links still work. Use the arrow keys to move through results and Enter to select one.
 

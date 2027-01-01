@@ -42,7 +42,7 @@ Under 0.1.0, or with a wrong subpath, Node throws `ERR_PACKAGE_PATH_NOT_EXPORTED
 | Part | Limit |
 | --- | --- |
 | Color and logos | Every icon is monochrome (`currentColor`). There is no multicolor artwork and no third-party brand logos |
-| Motion stories | The <!--fact:animatedStories-->179<!--/fact--> spring-physics stories live in `site/engine/` inside the repository, not in the published package allowlist |
+| Motion stories | The <!--fact:animatedStories-->182<!--/fact--> spring-physics stories live in `site/engine/` inside the repository, not in the published package allowlist |
 | Search query | The first 200 characters and 16 words count. The rest is ignored. A query without a word gives `[]` |
 | Search `limit` | 1 to 50, default 10. A larger number gives 50, and a value that is not a number gives 10. The command refuses other numbers with exit code 2 |
 | Search for something that the catalog lacks | Gives the nearest icon, which is a wrong one. [How to see it](SEARCH.md#when-no-icon-fits) |

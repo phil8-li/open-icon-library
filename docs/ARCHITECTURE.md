@@ -43,7 +43,7 @@ package.json + tools/{entity,catalog-text}.json + inventory.json + icons.json + 
 | --- | --- |
 | The library | Drawings, ids, React names, line scaling, the default ARIA attributes, the moving copy of a story |
 | Your app | Labels, controls, focus, colour, text direction, where a sprite is served, story files, and every DOM node that you made |
-| The repository only | The <!--fact:animatedStories-->179<!--/fact--> stories in `site/engine/`, the site, the 137 study drawings in `site/directions/`, the skills |
+| The repository only | The <!--fact:animatedStories-->182<!--/fact--> stories in `site/engine/`, the site, the 137 study drawings in `site/directions/`, the skills |
 
 ## Invariants
 

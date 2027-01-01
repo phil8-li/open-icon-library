@@ -36,12 +36,14 @@ rectangles read as the same size:
 | Keyline | Centre-line box | Use for |
 |---|---|---|
 | Circle | **r 9.5** centred (authored default); r 10 only to match an existing r10 row | circle-* family, clock, globe, smile |
-| Square | 18 × 18 at (3,3) | square, panels, app tiles |
+| Square | 18 × 18 at (3,3) | square, image, panels, app tiles |
 | Portrait | 16 × 20 at (4,2) | file, phone, bookmark, shield |
-| Landscape | 20 × 16 at (2,4) | mail, image, aperture, folder |
+| Landscape | 20 × 16 at (2,4) | mail, aperture, folder |
 
 A circle needs a slightly larger nominal size than a square to look equal.
 r 9.5 (19u) ≈ square 18u ≈ portrait 16 × 20.
+[Optical size](../../../docs/OPTICS.md#optical-size) explains why, and how to
+check it in a row.
 
 ## 3. Stroke
 

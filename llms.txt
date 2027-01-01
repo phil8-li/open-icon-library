@@ -1,13 +1,13 @@
 # Open Icon Library
 
-> Open Icon Library by Haoyang (Phil) Li: 179 open-source monochrome SVG glyphs, subset sprites, 212 React exports, and 179 animated stories. MIT licensed.
+> Open Icon Library by Haoyang (Phil) Li: 182 open-source monochrome SVG glyphs, subset sprites, 215 React exports, and 182 animated stories. MIT licensed.
 
-Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 179 master SVG glyphs, 23 compact 16 px masters, a 179-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 212 tree-shakable React 18+ exports (179 unique forwardRef components and 33 legacy aliases), 179 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 179 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
+Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library) by Haoyang (Phil) Li (phil8-li), containing 182 master SVG glyphs, 23 compact 16 px masters, a 182-symbol SVG sprite and pure subset sprite builder (./sprite and open-icons CLI), 215 tree-shakable React 18+ exports (182 unique forwardRef components and 33 legacy aliases), 182 direct per-icon subpath modules (./icons/*), a platform-neutral consistency inventory (./inventory.json), a per-release drawing digest record (./history.json), an offline search that finds an icon from plain words (./search, ./semantics.json and open-icons find), and an optional zero-dependency on-demand motion runtime (./motion), plus repository-only assets including 182 spring-physics animated stories, 137 inspired design-direction specimens across 4 families, and 6 MIT-licensed agent skills. Distributed via a pinned GitHub commit tarball rather than the public npm registry.
 
 ## Start here
 
 - [Setup guide (setup.md)](https://phil8-li.github.io/open-icon-library/setup.md): Step-by-step installation via pinned GitHub tarball, React 18+ and HTML sprite examples, verification command, and local dev runbook.
-- [Homepage (Markdown)](https://phil8-li.github.io/open-icon-library/index.md): Complete landing-page facts, package exports, and the full 179-icon catalog grouped by set.
+- [Homepage (Markdown)](https://phil8-li.github.io/open-icon-library/index.md): Complete landing-page facts, package exports, and the full 182-icon catalog grouped by set.
 - [Compare icon libraries and FAQ (Markdown)](https://phil8-li.github.io/open-icon-library/compare/index.md): Side-by-side matrix against Lucide, Heroicons, Phosphor Icons, Radix Icons, Tabler Icons, and Font Awesome, delivery formats, runtime support, and 13 FAQs.
 - [Full single-file docs (llms-full.txt)](https://phil8-li.github.io/open-icon-library/llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.
 
@@ -15,11 +15,11 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 
 - **Owner & repository:** [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`) — https://github.com/phil8-li/open-icon-library
 - **Package:** `@phil8-li/open-icon-library` v0.3.0 (not on npm; install via `npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97`).
-- **Static assets:** 179 master SVGs + 23 compact 16 px masters, 179 sprite symbols (`sprite.svg` + `./sprite` / `open-icons sprite`), 174/179 on `0 0 24 24` viewBox, 167/170 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
-- **React exports:** 212 named exports (179 unique `forwardRef` components + 33 legacy aliases) with `react.d.mts` plus 179 per-icon subpaths (`./icons/*`). All 179 names match across SVG, sprite, and React.
-- **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 45,246 B full (2.35%, esbuild 0.28.1, `react` external). Packed tarball = 590 files (159.7 kB packed, 742.8 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
-- **Provenance (pinned `1c20831`):** 150 authored, 29 Lucide-derived (7 Feather-derived).
-- **Repository-only extras:** 179 spring-physics animated stories (`site/engine/`, 9,672 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (34 files under `skills/`).
+- **Static assets:** 182 master SVGs + 23 compact 16 px masters, 182 sprite symbols (`sprite.svg` + `./sprite` / `open-icons sprite`), 177/182 on `0 0 24 24` viewBox, 170/173 stroked at 2.0u, 100% round caps/joins, 0 hard-coded colors.
+- **React exports:** 215 named exports (182 unique `forwardRef` components + 33 legacy aliases) with `react.d.mts` plus 182 per-icon subpaths (`./icons/*`). All 182 names match across SVG, sprite, and React.
+- **Bundle & archive:** `SearchIcon` minified ESM = 1,063 B vs 45,246 B full (2.35%, esbuild 0.28.1, `react` external). Packed tarball = 599 files (161.4 kB packed, 752.6 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Provenance (pinned `1c20831`):** 153 authored, 29 Lucide-derived (7 Feather-derived).
+- **Repository-only extras:** 182 spring-physics animated stories (`site/engine/`, 9,672 lines, excluded from tarball), 137 original direction specimens across 4 inspired families (`site/directions/`, no brand affiliation), and 6 MIT agent skills (34 files under `skills/`).
 - **Licenses:** MIT (`LICENSE`) for original work; ISC (Lucide) and MIT (Feather) in `LICENSE-lucide.txt`; SIL OFL 1.1 for self-hosted Instrument Sans and Inter fonts.
 
 ## Interactive web surfaces

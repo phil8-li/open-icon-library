@@ -12,6 +12,36 @@ node scripts/check-optics.mjs --timing
 
 One unit (`u`) is 1/24 of the canvas. At 12 px one unit is half a pixel; at 16 px it is two thirds.
 
+## Optical size
+
+**Icons in a row must look the same size. They should not have the same box.** This is the first rule of a drawing, before detail and polish.
+
+A square fills its corners, so it looks larger than a circle of the same width. A diagonal leaves two corners empty and looks smaller. So the box of an
+icon depends on its shape. These are the sizes of the ink, with the round ends of the lines:
+
+| Shape | Aim for | Example |
+| --- | --- | --- |
+| Square | 20u | `square`, `image` |
+| Round | 20u to 21u | `clock`, `refresh-cw` |
+| Tall | 20u to 21u high | `microphone`, `bookmark` |
+| Wide | 22u across | `mail`, `archive` |
+| Diagonal | 20u to 21u | `link-2`, `pencil` |
+| Letter | 18u high | `bold`, `italic` |
+| Open lines and dots | about 19u | `ellipsis`, `menu` |
+
+Weight counts too. A solid shape looks heavier than an outline, so draw it smaller: `stop` is 14u. A dense drawing looks larger than an open one.
+
+![Two toolbars. In the first, the link is small and the microphone and the image are large. In the second, all eight look the same size.](visual-checks/optical-size.png)
+
+1. **Start with the neighbours.** Put the draft in a toolbar row, without boxes, at 16, 20 and 24 px on light and dark:
+   `node scripts/render-sheet.mjs --toolbar --no-boxes --out row.png --row "Text:bold,italic,link-2,rotate-ccw"`.
+2. **Ask which icon stands out.** If one looks larger, smaller, heavier or lighter, redraw it. Move the points. Never scale the drawing: that changes the 2u line.
+3. **Change the family together.** `rotate-ccw`, `refresh-cw`, `redo`, `history` and `loader-circle` share one ring, so one of them cannot change alone.
+4. **Play the story again.** A larger drawing can leave the canvas while it turns.
+
+`node scripts/optical-report.mjs` lists the icons outside the range of their shape. The ranges are in `scripts/lib/optical-classes.mjs`. The list names suspects;
+the row decides. Some icons stay outside on purpose, and each has a written reason.
+
 ## Rules
 
 | Rule | Limit | Why |
@@ -25,6 +55,8 @@ One unit (`u`) is 1/24 of the canvas. At 12 px one unit is half a pixel; at 16 p
 | `edge` | ink stays 0.9u away from the canvas edge | Nothing is cut off |
 | `pinhole` | no enclosed paper from 0.01u² to 1u² | Such a hole flickers between open and closed |
 | `weight` | ink covers 5% to 42% of the canvas | Lighter fades, heavier is a blot |
+| `class-size` | ink max extent within the icon's shape-class range (`scripts/lib/optical-classes.mjs`) | Icons of one shape read the same size next to neighbours |
+| `class-weight` | ink share within the icon's shape-class range (`scripts/lib/optical-classes.mjs`) | Icons of one shape share visual weight; eye-reviewed keeps use written exceptions |
 | `closed@N` | `light` at least 0.55 at 16 and 20 px, 0.50 at 12, 24, 32, 48 and 64 px | An enclosed counter stays visible |
 | `merged@N` | `join` below 0.40 at 16 and 20 px, below 0.505 at the other sizes | Separate parts stay separate |
 | `duplicate` | no two primary drawings with the same 48 px picture | One picture, one name |

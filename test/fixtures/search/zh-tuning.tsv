@@ -42,3 +42,12 @@ audio-wave	声波	waveform	simplified	声波
 audio-wave	音浪	waveform	simplified	音浪
 print-page	打印文档	-	missing-ui	打印,文档
 mute-audio	静音播放	-	missing-ui	静音,播放
+format-bold	加粗	bold	simplified	加粗
+format-bold	粗体	bold	simplified	粗体
+format-bold	粗體	bold	traditional	粗體
+format-italic	斜体	italic	simplified	斜体
+format-italic	斜體文字	italic	traditional	斜體,文字
+hide-keyboard	收起键盘	keyboard-hide	simplified	收起,键盘
+hide-keyboard	隐藏键盘	keyboard-hide	simplified	隐藏,键盘
+hide-keyboard	關閉鍵盤	keyboard-hide	traditional	關閉,鍵盤
+hide-keyboard	收起侧边栏	panel-left-open	simplified	收起,侧边栏

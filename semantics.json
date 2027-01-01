@@ -162,6 +162,17 @@
         {"when":"show a simple 2x2 grid or app launcher","use":"overview-grid"}
       ]
     },
+    "bold": {
+      "title": "Bold text",
+      "category": "actions",
+      "actions": ["bold","embolden","make text bold"],
+      "objects": ["bold text","strong text","font weight","heavy type","letter b","formatting"],
+      "intents": ["make the selected text bold","emphasize a word with heavier letters"],
+      "label": "Bold",
+      "avoid": [
+        {"when":"choose a font or a text size","use":"type-scale"}
+      ]
+    },
     "book-open": {
       "title": "Open book",
       "category": "files",
@@ -924,6 +935,30 @@
       "avoid": [
         {"when":"view the existing team or members list","use":"users"},
         {"when":"open a single user profile","use":"contact-round"}
+      ]
+    },
+    "italic": {
+      "title": "Italic text",
+      "category": "actions",
+      "actions": ["italic","italicize","slant text"],
+      "objects": ["italic text","slanted letters","oblique type","cursive style","letter i","formatting"],
+      "intents": ["make the selected text italic","set a title in italics"],
+      "label": "Italic",
+      "avoid": [
+        {"when":"choose a font or a text size","use":"type-scale"}
+      ]
+    },
+    "keyboard-hide": {
+      "title": "Hide keyboard",
+      "category": "actions",
+      "actions": ["hide keyboard","dismiss keyboard","close keyboard","lower keyboard"],
+      "objects": ["on-screen keyboard","virtual keyboard","soft keyboard","touch keyboard"],
+      "states": ["keyboard open"],
+      "intents": ["put the keyboard away after typing","get the keyboard out of the way"],
+      "label": "Hide keyboard",
+      "avoid": [
+        {"when":"show keyboard shortcuts","use":"project-command"},
+        {"when":"show the return key","use":"corner-down-left"}
       ]
     },
     "layers": {
