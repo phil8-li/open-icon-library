@@ -2,6 +2,7 @@ import { parseIconSvg } from "../catalog-meta.mjs";
 
 export function init(chapter, icons, player, stories, reduce) {
   const says = chapter.querySelector("#motion-says");
+  const caption = says.firstElementChild;
   // Only navigation responds to pointer entry. Other slots use explicit playback
   // but still get the player's visibility, offscreen and reduced-motion handling.
   function bind(slot, host = new EventTarget()) {
@@ -11,15 +12,22 @@ export function init(chapter, icons, player, stories, reduce) {
     return name;
   }
 
+  // Preview Messages without making the first tap count as a repeat.
+  const preview = chapter.querySelector("[data-preview]");
   let selected = () => {};
   for (const button of chapter.querySelectorAll(".rail button")) {
     const on = button.dataset.on;
     const label = button.lastChild;
     const off = label.data;
     const name = bind(button, on ? undefined : button);
-    const describe = () => { says.textContent = stories[name].says.replace(/\s*\(L-[^)]+\)/g, ""); };
+    const explanation = button === preview ? caption.lastChild.data
+      : ` — ${stories[name].says.replace(/\s*\(L-[^)]+\)|,? (?:and stays|staying) \w+ while hovered| while hovered/g, "")}`;
+    const describe = () => {
+      caption.firstElementChild.textContent = off;
+      caption.lastChild.data = explanation;
+    };
     const play = () => player.playSlot(button, { restart: false, releaseAfterHold: true });
-    if (button.hasAttribute("aria-current")) selected = describe;
+    if (button === preview) selected = describe;
     button.disabled = false;
     button.setAttribute("aria-describedby", says.id);
     button.addEventListener("pointerenter", describe);
@@ -38,7 +46,8 @@ export function init(chapter, icons, player, stories, reduce) {
         label.data = pressed ? on : off;
       } else {
         if (button.hasAttribute("aria-current")) return;
-        chapter.querySelector("[aria-current]").removeAttribute("aria-current");
+        preview.removeAttribute("data-preview");
+        chapter.querySelector("[aria-current]")?.removeAttribute("aria-current");
         button.setAttribute("aria-current", "page");
       }
       play();

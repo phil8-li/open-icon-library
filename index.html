@@ -89,9 +89,9 @@
       <div class="pair">
         <nav class="rail" aria-labelledby="places">
           <h3 id="places">Find your way</h3>
-          <button disabled aria-current="page"><svg><use href="./sprite.svg#icon-home"/></svg>Home</button>
+          <button disabled><svg><use href="./sprite.svg#icon-home"/></svg>Home</button>
           <button disabled><svg><use href="./sprite.svg#icon-search"/></svg>Search</button>
-          <button disabled><svg><use href="./sprite.svg#icon-message-circle"/></svg>Messages</button>
+          <button disabled data-preview><svg><use href="./sprite.svg#icon-message-circle"/></svg>Messages</button>
           <button disabled><svg><use href="./sprite.svg#icon-calendar"/></svg>Calendar</button>
           <button disabled><svg><use href="./sprite.svg#icon-bell"/></svg>Alerts</button>
         </nav>
@@ -104,7 +104,7 @@
           <button disabled aria-pressed="false" data-on="Liked"><svg><use href="./sprite.svg#icon-heart"/></svg>Like</button>
         </div>
       </div>
-      <p id="motion-says">The house outline holds while solid ink rises from the floor to the roof peak, leaving the doorway open, and stays active while hovered.</p>
+      <p id="motion-says"><span><strong>Messages</strong> — Three dots rise in sequence inside the bubble like someone typing.</span></p>
       <div class="pair">
         <button id="compare-bells" disabled>
           <span><svg><use href="./sprite.svg#icon-bell"/></svg>Moves</span>
@@ -112,12 +112,12 @@
           <span class="btn">Play both</span>
         </button>
         <div class="timeline">
-          <div class="poses meta" role="img" aria-label="Bell: rest, clapper leads, shell follows, counter-swing, rest.">
-            <span><svg viewBox="0 0 24 24"><g id="rest"><path id="clapper" d="M9.5 20.5a3 3 0 0 0 5 0"/><path id="shell" d="M5.5 9.5a6.5 6.5 0 0 1 13 0v2.5c0 1.6.7 2.6 1.8 3.6.7.6.3 1.4-.7 1.4H4.4c-1 0-1.4-.8-.7-1.4 1.1-1 1.8-2 1.8-3.6Z"/></g></svg>0 ms</span>
-            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.597) rotate(-13.933 12 12)"/><use href="#shell" transform="rotate(-.972 12 2.5)"/></svg>60 ms</span>
-            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.068) rotate(-1.586 12 12)"/><use href="#shell" transform="rotate(-8.387 12 2.5)"/></svg>115 ms</span>
-            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.321) rotate(-7.4905 12 12)"/><use href="#shell" transform="rotate(6.245 12 2.5)"/></svg>295 ms</span>
-            <span><svg viewBox="0 0 24 24"><use href="#rest"/></svg>940 ms</span>
+          <div class="poses meta" role="group" aria-label="Bell frames">
+            <span><svg viewBox="0 0 24 24"><g id="rest"><path id="clapper" d="M9.5 20.5a3 3 0 0 0 5 0"/><path id="shell" d="M5.5 9.5a6.5 6.5 0 0 1 13 0v2.5c0 1.6.7 2.6 1.8 3.6.7.6.3 1.4-.7 1.4H4.4c-1 0-1.4-.8-.7-1.4 1.1-1 1.8-2 1.8-3.6Z"/></g></svg>0 ms<small>rest</small></span>
+            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.597) rotate(-13.933 12 12)"/><use href="#shell" transform="rotate(-.972 12 2.5)"/></svg>60 ms<small>clapper leads</small></span>
+            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.068) rotate(-1.586 12 12)"/><use href="#shell" transform="rotate(-8.387 12 2.5)"/></svg>115 ms<small>shell follows</small></span>
+            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.321) rotate(-7.4905 12 12)"/><use href="#shell" transform="rotate(6.245 12 2.5)"/></svg>295 ms<small>counter-swing</small></span>
+            <span><svg viewBox="0 0 24 24"><use href="#rest"/></svg>940 ms<small>rest</small></span>
           </div>
           <div class="transport">
             <button disabled>Play</button>
@@ -127,7 +127,7 @@
           </div>
         </div>
       </div>
-      <p class="limit">Motion waits for your input, skips repeat clicks on the current tab and gives way to still frames with reduced motion.</p>
+      <p class="limit">Nothing plays on load, an active tab stays still when clicked again, and reduced motion shows the still frames instead.</p>
     </section>
 
     <section id="demo" data-scheme="white" aria-labelledby="demo-title">
