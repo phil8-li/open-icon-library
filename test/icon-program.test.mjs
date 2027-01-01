@@ -245,7 +245,7 @@ test("scaffoldStory populates anchor, actors, and pivot, marks TODOs, and throws
 
   // Executing the scaffolded story's animate() must throw ICON_STORY_INCOMPLETE (never invent a default wiggle!).
   const stripped = code.replace(/^import [^\n]+\n/, "").replace("export default ", "return ")
-  const storyMap = new Function("timeline", "wrapPart", stripped)(() => () => 0, (n) => n)
+  const storyMap = new Function("keys", "wrapPart", stripped)(() => () => 0, (n) => n)
   const story = storyMap["message-circle"]
   assert.ok(story && typeof story.animate === "function")
   const fakeSvg = { querySelectorAll: () => [{}] }
