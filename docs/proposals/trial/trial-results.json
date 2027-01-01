@@ -1,0 +1,85 @@
+{
+  "checkedDate": "2027-01-01",
+  "results": [
+    {
+      "checksPassed": true,
+      "chosenIdea": 1,
+      "filesWritten": [
+        "docs/proposals/trial/key/idea-1.svg",
+        "docs/proposals/trial/key/idea-2.svg",
+        "docs/proposals/trial/key/idea-3.svg",
+        "docs/proposals/trial/key/ideas-row.png",
+        "docs/proposals/trial/key/program.mjs",
+        "docs/proposals/trial/key/icon.svg",
+        "docs/proposals/trial/key/story.mjs",
+        "docs/proposals/trial/key/final-row.png"
+      ],
+      "id": "key",
+      "ideaSummaries": [
+        "Idea 1 (chosen): Classic 45-degree diagonal key (diagonal class) with circular bow at bottom-left, straight blade to top-right, and two stepped perpendicular bitting teeth. Matches link-2's diagonal rhythm and lock/shield-check's optical presence with wide-open bow counter and clear teeth at 16 px.",
+        "Idea 2: Horizontal modern key (wide class) with rounded-rect bow on the left, horizontal blade to the right, and two downward vertical teeth. Crisp integer strokes, but visually shorter/flatter than vertical neighbours in an unboxed toolbar row.",
+        "Idea 3: Vertical skeleton key (tall class) with circular bow at top, vertical shaft down, and two horizontal teeth to the right. Matches neighbour height, but reads slightly narrower/spindlier and less instantly key-like at 16 px on dark."
+      ],
+      "misses": [
+        "Scaffolded story.mjs used a 2-level relative import (../../site/engine/story-builders.mjs) and imported non-exported timeline; updated to ../../../../site/engine/story-builders.mjs and keys before running playStory."
+      ],
+      "rounds": 1,
+      "summary": "Designed three distinct key icon ideas, inspected them in a toolbar row with neighbours (lock, sign-in-door, shield-check, link-2), selected Idea 1 (45-degree diagonal key), authored a declarative diagonal-class program.mjs, compiled canonical 24x24 icon.svg (20x20u ink, 16.9% coverage, 0% off-grid, light=1 / join=0 across 12-64 px so no icon-16.svg needed), verified zero findings in icon-program fit, checkOptics, and audit-icons, authored and verified a rung-1 mechanical turn animation story.mjs via playStory (6 runs, exact rest at t=0 and t=740ms), and visually verified final-row.png at 16/20/24 px light and dark.",
+      "elapsedSeconds": 188.1
+    },
+    {
+      "checksPassed": true,
+      "chosenIdea": 1,
+      "filesWritten": [
+        "docs/proposals/trial/scissors/idea-1.svg",
+        "docs/proposals/trial/scissors/idea-2.svg",
+        "docs/proposals/trial/scissors/idea-3.svg",
+        "docs/proposals/trial/scissors/ideas-row.png",
+        "docs/proposals/trial/scissors/program.mjs",
+        "docs/proposals/trial/scissors/icon.svg",
+        "docs/proposals/trial/scissors/story.mjs",
+        "docs/proposals/trial/scissors/final-row.png"
+      ],
+      "id": "scissors",
+      "ideaSummaries": [
+        "Idea 1 (chosen): Classic horizontal-right open shears with two r=3 finger rings on the left and straight crossed blades opening rightward. Strongest instant 'cut' recognition at 16/20/24 px on light and dark, wide-open ring counters, and clear silhouette contrast between square copy and diagonal pencil.",
+        "Idea 2: Diagonal 45-degree craft shears with smaller r=2.5 rings at bottom-left and blades pointing up-right. Rings feel tighter at 16 px dark and off-axis blade angles read less immediately as scissors next to pencil.",
+        "Idea 3: Upright symmetric vertical snip shears with r=3 rings at the bottom and crossed V-blades pointing up. Crisp counters, but less conventional for a UI cut toolbar action and visually closer in vertical symmetry to trash-2 and pen-tool."
+      ],
+      "misses": [
+        "Round 1: icon:fit refused 19x19u ink extent as ICON_TOO_SMALL for diagonal class (needs 19.5-22u); expanded rings to cy=6/18 and tips to x=21 (19.5x20u).",
+        "Rounds 1-3: clearOf on circle triggered ICON_OFF_GRID on bottomRing.cy due to circle bound sampling; switched bottomRing to declarative offsetFrom topRing.center (dy: 12) to keep exact 0.5u grid alignment.",
+        "Story scaffold imported non-existent timeline from ../../site/engine/story-builders.mjs; updated to import keys and wrapPart from ../../../../site/engine/story-builders.mjs."
+      ],
+      "rounds": 4,
+      "summary": "Designed three distinct scissors (cut) icon ideas, reviewed them in a toolbar row with copy, pencil, trash-2, and pen-tool, and selected Idea 1 (horizontal-right open shears) for its unmistakable 16 px legibility and silhouette contrast. Refined it in a declarative program.mjs (class: diagonal, 19.5x20u ink extent, 23.3% coverage, 4u gap between r=3 finger rings, blades crossing at [13.5, 12]), passing icon:draw, icon:fit, checkOptics (0 findings; 12 px light 0.92, 16 px light 1.00, join 0), and audit-icons (0 flags) with no 16 px compact master needed. Authored a one-shot 680 ms snip story.mjs pivoting the upper blade and bottom ring 18 degrees around [13.5, 12], verified across all 6 playStory runs, and confirmed visual family fit in final-row.png.",
+      "elapsedSeconds": 237.9
+    },
+    {
+      "checksPassed": true,
+      "chosenIdea": 1,
+      "filesWritten": [
+        "docs/proposals/trial/hourglass/idea-1.svg",
+        "docs/proposals/trial/hourglass/idea-2.svg",
+        "docs/proposals/trial/hourglass/idea-3.svg",
+        "docs/proposals/trial/hourglass/ideas-row.png",
+        "docs/proposals/trial/hourglass/program.mjs",
+        "docs/proposals/trial/hourglass/icon.svg",
+        "docs/proposals/trial/hourglass/story.mjs",
+        "docs/proposals/trial/hourglass/final-row.png"
+      ],
+      "id": "hourglass",
+      "ideaSummaries": [
+        "Idea 1 (chosen): Framed curved-bulb hourglass with horizontal top/bottom caps and smooth S-curved glass chambers meeting at the central waist — clearest silhouette and widest open counters at 16 px on light and dark.",
+        "Idea 2: Frameless sculpted rounded-corner vessel with an open 2u waist channel and a solid falling sand dot in the lower bulb — softer silhouette, but tighter at 16 px on dark and reads closer to a figure-8 without end caps.",
+        "Idea 3: Framed geometric-funnel hourglass with straight vertical collars, angled funnels, and a filled sand mound resting on the bottom cap — crisp geometry, but the bottom sand mound makes the lower chamber feel heavy at 16 px on dark."
+      ],
+      "misses": [
+        "Scaffolded story.mjs used the catalog-relative import path (../../site/engine/story-builders.mjs) and an unavailable timeline export; updated to ../../../../site/engine/story-builders.mjs importing keys and wrapPart."
+      ],
+      "rounds": 1,
+      "summary": "Designed three hourglass ideas, rendered and inspected them alongside clock, history, calendar, and loader-circle in ideas-row.png, and selected Idea 1 (framed curved-bulb hourglass) for its crisp 16 px legibility and family coherence. Authored declarative program.mjs (class: tall, 13u caps at y=2.5/21.5 so a 180-degree flip stays within 0.51u of the viewBox) which passed icon:draw, icon:fit (15x21u ink extent, 24.3% coverage, center (0,0)u), checkOptics (0 findings; light=1, join=0 from 12 to 64 px, so no icon-16.svg needed), and audit-icons (0 flags, 100% half-grid). Scaffolded and authored a rung-1 180-degree flip animation in story.mjs (740 ms one-shot, smooth inOut onset, verified across all 6 playStory runs) and confirmed optical balance in final-row.png at 16, 20, and 24 px light and dark.",
+      "elapsedSeconds": 196.1
+    }
+  ]
+}
