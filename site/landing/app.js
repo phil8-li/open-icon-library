@@ -509,16 +509,19 @@ async function readData(file) {
   return response.json();
 }
 
-const optics = $("#optics-why");
-// The chapter touches the viewport edge on load. Wait for the first scroll.
-const proofObserver = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  proofObserver.disconnect();
-  Promise.all([import("./optics-chapter.js"), readData("optical-data.json")])
-    .then(([module, data]) => module.init(optics, data, reduce))
-    .catch(() => { $("#ink").textContent = "Comparison unavailable. Showing the final drawings."; });
-}, { rootMargin: "0px 0px -1px" });
-proofObserver.observe(optics);
+function near(selector, mount, rootMargin = "300px") {
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    mount(entry.target);
+  }, { rootMargin }).observe($(selector));
+}
+
+near("#optics-why", el => Promise.all([import("./optics-chapter.js"), readData("optical-data.json")])
+  .then(([m, data]) => m.init(el, data, reduce))
+  .catch(() => { $("#ink").textContent = "Comparison unavailable. Final drawings shown."; }), "0px 0px -1px");
+near("#make-next", el => import("./program-chapter.js").then(m => m.init(el, { loadEngine }))
+  .catch(() => { $("[data-program-verdict]").textContent = "Preview unavailable."; }));
 
 async function initCatalog() {
   const [all, semantics, { createIconSearch }] = await Promise.all([
@@ -543,15 +546,8 @@ async function initCatalog() {
     listen(cell);
     cell.addEventListener("focus", () => highlight(hero, cell, true));
   }
-  const chapter = $("#motion-why");
-  const nearby = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    nearby.disconnect();
-    Promise.all([import("./motion-chapter.js"), loadEngine()])
-      .then(([module, engine]) => module.init(chapter, icons, engine, stories, reduce))
-      .catch(motionError);
-  }, { rootMargin: "300px" });
-  nearby.observe(chapter);
+  near("#motion-why", el => Promise.all([import("./motion-chapter.js"), loadEngine()])
+    .then(([m, engine]) => m.init(el, icons, engine, stories, reduce)).catch(motionError));
   buildWall(all);
   pin(pinned);
   select(pinned, { animate: false });
