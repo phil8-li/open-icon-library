@@ -8,7 +8,8 @@ body {
   font: 400 var(--text-body)/1.4 var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3, b { font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+h1, h2, b { font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+h3 { font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 h2, .section-title { font-size: var(--text-section); }
 a { color: inherit; text-underline-offset: .2em; }
 button, input { border: 0; margin: 0; padding: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
@@ -306,6 +307,7 @@ h1 { align-self: start; grid-column: 1 / -1; font-size: var(--text-hero); line-h
 #make-next .btn:disabled { opacity: .5; }
 [data-program-code] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .bench { display: grid; place-items: center; align-content: center; text-align: center; gap: 16px; }
+.bench > div { display: flex; gap: 10px; }
 .bench > :last-child { min-height: 3lh; }
 .bench [aria-live] { min-height: 5lh; }
 [data-program-step] { width: 100%; padding: 12px; text-align: start; }
@@ -314,9 +316,10 @@ h1 { align-self: start; grid-column: 1 / -1; font-size: var(--text-hero); line-h
 #kits > div { border-block: 1px solid var(--rule); padding-bottom: 20px; }
 #kits img { width: 24px; height: 24px; }
 #kits :is(.links,.copy) { margin-block: 12px; }
+#kits .copy + .copy { margin-left: 8px; }
 
 /* Illustration and comparison. */
-#subjects button { width: 100px; }
+#subjects { gap: 24px; }
 [data-subject] { display: grid; grid-template-columns: 1fr 1fr 2fr; border-block: 1px solid var(--rule); }
 [data-subject] span { display: grid; grid-template-rows: 200px 48px; justify-items: center; font-size: var(--text-meta); }
 [data-subject] span + span { border-inline-start: 1px solid var(--rule); }
