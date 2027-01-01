@@ -32,7 +32,7 @@ main:focus, #demo:focus { outline: none; }
 }
 .btn > span, .copy > span { grid-area: 1 / 1; }
 .transport button { font-size: 15px; }
-.btn::after { content: attr(data-rest); visibility: hidden; grid-area: 1 / 1; }
+.btn[data-rest]::after { content: attr(data-rest); visibility: hidden; grid-area: 1 / 1; }
 .btn.quiet, .copy { color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); }
 .copy { min-height: 44px; min-width: 98px; padding: 0 12px; font-size: 14px; }
 [data-scheme="black"], .nav[data-on="stage"], .nav[data-on="end"] { background: var(--stage); color: var(--on-stage); --ring: var(--focus-on-stage); }
