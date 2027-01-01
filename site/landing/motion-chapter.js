@@ -27,6 +27,22 @@ export function init(chapter, icons, player, stories, reduce) {
       caption.lastChild.data = explanation;
     };
     const play = () => player.playSlot(button, { restart: false, releaseAfterHold: true });
+    // A pressed button keeps the last frame of its story. With reduced motion,
+    // or when the player stops the run, seek straight to that frame.
+    let run;
+    const keep = next => {
+      if (!next || next === run) return;
+      run = next;
+      next.onDone(() => setTimeout(() => {
+        if (run !== next || !next.holds || button.getAttribute("aria-pressed") !== "true") return;
+        keep(player.seekSlot(button, Infinity));
+      }));
+    };
+    const show = pressed => {
+      if (pressed) keep(player.playSlot(button, { restart: false }) ?? player.seekSlot(button, Infinity));
+      else if (run?.holds) run.release({ force: true });
+      else player.stopSlot(button);
+    };
     if (button === preview) selected = describe;
     button.disabled = false;
     button.setAttribute("aria-describedby", says.id);
@@ -44,13 +60,14 @@ export function init(chapter, icons, player, stories, reduce) {
         const pressed = button.getAttribute("aria-pressed") !== "true";
         button.setAttribute("aria-pressed", String(pressed));
         label.data = pressed ? on : off;
+        show(pressed);
       } else {
         if (button.hasAttribute("aria-current")) return;
         preview.removeAttribute("data-preview");
         chapter.querySelector("[aria-current]")?.removeAttribute("aria-current");
         button.setAttribute("aria-current", "page");
+        play();
       }
-      play();
     });
   }
 
