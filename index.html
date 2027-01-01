@@ -42,6 +42,7 @@
 <header class="nav dir-rail" data-nav data-on="stage">
   <a class="nav-name" href="#top">Open Icon Library</a>
   <nav class="nav-links" aria-label="Page">
+    <a href="#motion-why">Why</a>
     <a href="#demo">Icons</a>
     <a href="#start">Install</a>
     <a href="https://github.com/phil8-li/open-icon-library">GitHub</a>
@@ -53,7 +54,7 @@
     <div class="hero-inner" id="hero-stage">
       <div class="hero-copy">
         <h1><!--fact:masterSvgs-->179<!--/fact--> icons,<br>all moving.</h1>
-        <p>Open Icon Library is an open-source icon library by Haoyang (Phil) Li, for React and plain SVG.</p>
+        <p>Motion shows what each button does. Open Icon Library is an open-source icon library by Haoyang (Phil) Li, for React and plain SVG.</p>
         <button class="btn wave" id="hero-run" disabled>Play all</button>
       </div>
       <button class="hero-cell" data-value="search" aria-label="search" disabled><span class="hero-slot" aria-hidden="true"><svg><use href="./sprite.svg#icon-search"></use></svg></span></button>
@@ -80,6 +81,55 @@
   </section>
 
   <div class="rise" data-paper>
+    <section class="chapter" id="motion-why" data-scheme="white" aria-labelledby="motion-title">
+      <div class="intro">
+        <h2 id="motion-title">It moves when it means something.</h2>
+        <p>Try Messages. Three dots rise like someone typing. Now tap Save. Ink fills the bookmark down to its notch.</p>
+      </div>
+      <div class="pair">
+        <nav class="rail" aria-labelledby="places">
+          <h3 id="places">Find your way</h3>
+          <button disabled aria-current="page"><svg><use href="./sprite.svg#icon-home"/></svg>Home</button>
+          <button disabled><svg><use href="./sprite.svg#icon-search"/></svg>Search</button>
+          <button disabled><svg><use href="./sprite.svg#icon-message-circle"/></svg>Messages</button>
+          <button disabled><svg><use href="./sprite.svg#icon-calendar"/></svg>Calendar</button>
+          <button disabled><svg><use href="./sprite.svg#icon-bell"/></svg>Alerts</button>
+        </nav>
+        <div class="rail" role="group" aria-labelledby="changes">
+          <h3 id="changes">Something changed</h3>
+          <button disabled aria-pressed="false" data-on="Saved"><svg><use href="./sprite.svg#icon-bookmark"/></svg>Save</button>
+          <button disabled aria-pressed="false" data-on="Unlocked"><svg><use href="./sprite.svg#icon-lock"/></svg>Lock</button>
+          <button disabled aria-pressed="false" data-on="Copied"><svg><use href="./sprite.svg#icon-copy"/></svg>Copy</button>
+          <button disabled aria-pressed="false" data-on="Deleted"><svg><use href="./sprite.svg#icon-trash-2"/></svg>Delete</button>
+          <button disabled aria-pressed="false" data-on="Liked"><svg><use href="./sprite.svg#icon-heart"/></svg>Like</button>
+        </div>
+      </div>
+      <p id="motion-says">The house outline holds while solid ink rises from the floor to the roof peak, leaving the doorway open, and stays active while hovered.</p>
+      <div class="pair">
+        <button id="compare-bells" disabled>
+          <span><svg><use href="./sprite.svg#icon-bell"/></svg>Moves</span>
+          <span><svg><use href="./sprite.svg#icon-bell"/></svg>Means something</span>
+          <span class="btn">Play both</span>
+        </button>
+        <div class="timeline">
+          <div class="poses meta" role="img" aria-label="Bell: rest, clapper leads, shell follows, counter-swing, rest.">
+            <span><svg viewBox="0 0 24 24"><g id="rest"><path id="clapper" d="M9.5 20.5a3 3 0 0 0 5 0"/><path id="shell" d="M5.5 9.5a6.5 6.5 0 0 1 13 0v2.5c0 1.6.7 2.6 1.8 3.6.7.6.3 1.4-.7 1.4H4.4c-1 0-1.4-.8-.7-1.4 1.1-1 1.8-2 1.8-3.6Z"/></g></svg>0 ms</span>
+            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.597) rotate(-13.933 12 12)"/><use href="#shell" transform="rotate(-.972 12 2.5)"/></svg>60 ms</span>
+            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.068) rotate(-1.586 12 12)"/><use href="#shell" transform="rotate(-8.387 12 2.5)"/></svg>115 ms</span>
+            <span><svg viewBox="0 0 24 24"><use href="#clapper" transform="translate(.321) rotate(-7.4905 12 12)"/><use href="#shell" transform="rotate(6.245 12 2.5)"/></svg>295 ms</span>
+            <span><svg viewBox="0 0 24 24"><use href="#rest"/></svg>940 ms</span>
+          </div>
+          <div class="transport">
+            <button disabled>Play</button>
+            <span><svg><use href="./sprite.svg#icon-bell"/></svg></span>
+            <input type="range" min="0" max="940" value="0" aria-label="Bell timeline" disabled>
+            <span class="meta">0 ms</span>
+          </div>
+        </div>
+      </div>
+      <p class="limit">Motion waits for your input, skips repeat clicks on the current tab and gives way to still frames with reduced motion.</p>
+    </section>
+
     <section id="demo" data-scheme="white" aria-labelledby="demo-title">
       <h2 id="demo-title" class="sr-only">Browse all <!--fact:masterSvgs-->179<!--/fact--> icons</h2>
       <div id="browse">
