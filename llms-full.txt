@@ -33,7 +33,7 @@ Open-source (MIT) monochrome interface icon library (@phil8-li/open-icon-library
 - **SVG sprite & subset CLI:** 182 `<symbol id="icon-...">` entries in `sprite.svg` (hidden root, 0 px layout shift), plus pure `./sprite` (`createSprite`) and `open-icons sprite` to emit only used symbols with optional `--compact` and `--css-stroke`.
 - **React entry point:** 215 named exports (182 unique `forwardRef` components and 33 legacy alias re-exports) plus `react.d.mts` and 182 direct per-icon subpath modules (`./icons/*`). All 182 names match across `svg/`, `sprite.svg`, and React.
 - **Tree-shaken bundle size:** Single `SearchIcon` minified ESM import is 1,063 B versus 45,246 B for `export *` (2.35%, measured with esbuild 0.28.1, `react` external).
-- **Package archive:** 599 files (161.4 kB packed, 752.6 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
+- **Package archive:** 599 files (161.5 kB packed, 752.8 kB unpacked), 0 runtime dependencies, optional peer `react >= 18`.
 
 ## Motion stories, directions, and agent skills (repository-only)
 

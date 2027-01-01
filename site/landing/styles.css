@@ -304,7 +304,7 @@ h1 { align-self: start; grid-column: 1 / -1; font-size: var(--text-hero); line-h
 #make-next input { width: 100%; }
 #make-next label span { font: 13px var(--font-mono); text-align: end; }
 #make-next .btn:disabled { opacity: .5; }
-[data-program-code] { white-space: pre; overflow: auto; }
+[data-program-code] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .bench { display: grid; place-items: center; align-content: center; text-align: center; gap: 16px; }
 .bench > :last-child { min-height: 3lh; }
 .bench [aria-live] { min-height: 5lh; }
