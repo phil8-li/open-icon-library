@@ -7,26 +7,26 @@ export default {
   parts: {
     dotLeft: {
       type: "circle",
-      r: 1.8,
+      r: 2.25,
       fill: "currentColor",
       stroke: "none",
       centeredOn: { target: "dotCenter", axis: "y" },
-      clearOf: { target: "dotCenter", side: "left", gap: 4.4 },
+      clearOf: { target: "dotCenter", side: "left", gap: 3 },
     },
     dotCenter: {
       type: "circle",
-      r: 1.8,
+      r: 2.25,
       fill: "currentColor",
       stroke: "none",
       centeredOn: "canvas",
     },
     dotRight: {
       type: "circle",
-      r: 1.8,
+      r: 2.25,
       fill: "currentColor",
       stroke: "none",
       centeredOn: { target: "dotCenter", axis: "y" },
-      clearOf: { target: "dotCenter", side: "right", gap: 4.4 },
+      clearOf: { target: "dotCenter", side: "right", gap: 3 },
     },
   },
   motion: {
