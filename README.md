@@ -13,7 +13,7 @@ It is for product interfaces: toolbars, menus, buttons, status rows. It has no b
 `@phil8-li/open-icon-library` is not on the npm registry. Install it from a pinned commit:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/f529ba077135fc20f97622003ecd928c8048aa24
 ```
 
 This pin installs 0.3.0.

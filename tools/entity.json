@@ -29,12 +29,12 @@
   "licenseName": "MIT",
   "codeRepository": "https://github.com/phil8-li/open-icon-library",
   "issuesUrl": "https://github.com/phil8-li/open-icon-library/issues",
-  "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97",
-  "pinnedSha": "1c20831d5794af238a5b9bf813f416a429b7bc97",
-  "pinnedShortSha": "1c20831",
-  "pinnedDate": "2026-12-31",
+  "downloadUrl": "https://codeload.github.com/phil8-li/open-icon-library/tar.gz/f529ba077135fc20f97622003ecd928c8048aa24",
+  "pinnedSha": "f529ba077135fc20f97622003ecd928c8048aa24",
+  "pinnedShortSha": "f529ba0",
+  "pinnedDate": "2027-01-01",
   "pinnedVersion": "0.3.0",
-  "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97",
+  "installCommand": "npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/f529ba077135fc20f97622003ecd928c8048aa24",
   "publishedOnNpm": false,
   "owner": {
     "type": "Person",
@@ -501,7 +501,7 @@
     },
     {
       "q": "How do I install Open Icon Library if it is not on npm?",
-      "a": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
+      "a": "Open Icon Library is not published to the public npm registry, so running npm install @phil8-li/open-icon-library returns HTTP 404. Install it from the pinned GitHub commit tarball URL: npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/f529ba077135fc20f97622003ecd928c8048aa24. This installs the scoped package @phil8-li/open-icon-library with zero runtime dependencies."
     },
     {
       "q": "How do I ship only the icons my page uses in a sprite?",

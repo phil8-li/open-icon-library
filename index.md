@@ -37,10 +37,10 @@ The following assets live in the GitHub repository and are excluded from the str
 `@phil8-li/open-icon-library` is not published on the public npm registry. Install it from the pinned GitHub commit tarball:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/1c20831d5794af238a5b9bf813f416a429b7bc97
+npm install https://codeload.github.com/phil8-li/open-icon-library/tar.gz/f529ba077135fc20f97622003ecd928c8048aa24
 ```
 
-Pinned commit: `1c20831` (`1c20831d5794af238a5b9bf813f416a429b7bc97`).
+Pinned commit: `f529ba0` (`f529ba077135fc20f97622003ecd928c8048aa24`).
 
 ### React
 
