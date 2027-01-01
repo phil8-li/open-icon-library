@@ -315,6 +315,7 @@ export async function initProgramChapter(sectionEl, options = {}) {
   }
 
   for (const btn of stepBtns) {
+    btn.disabled = false;
     listen(btn, "click", () => selectStep(Number(btn.getAttribute("data-program-step"))));
   }
   selectStep(0);
