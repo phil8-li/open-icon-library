@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-31",
+  "updatedDate": "2027-01-01",
   "name": "Open Icon Library",
   "siteName": "Open Icon Library",
   "packageName": "@phil8-li/open-icon-library",
@@ -328,8 +328,8 @@
       {
         "label": "Catalog scale",
         "oil": "182 exact glyphs (153 authored, 29 Lucide)",
-        "lucide": "Large catalog (over 1,000 community icons)",
-        "heroicons": "Medium catalog (around 300 concepts across 4 styles)",
+        "lucide": "Very large catalog (2,228 SVG files in the repository on 2027-01-01)",
+        "heroicons": "324 icons at 24 px, outline and solid (2027-01-01)",
         "phosphor": "Large catalog (over 1,000 concepts × 6 weights)",
         "radix": "Compact catalog (around 300 UI glyphs)",
         "tabler": "Very large catalog (thousands of glyphs)",
@@ -339,11 +339,21 @@
         "label": "Compact 16 px masters",
         "oil": "23 dedicated 16 px masters (auto-swap in React at size <= 16; --compact in subset sprites)",
         "lucide": "No separate compact masters",
-        "heroicons": "Yes (dedicated 20 px mini and 16 px micro sets)",
+        "heroicons": "Yes, solid only: all 324 at 20 px and 316 at 16 px",
         "phosphor": "No (uses 6 weights instead)",
         "radix": "Native 15×15 design",
         "tabler": "No separate compact masters",
         "fontawesome": "No separate compact redraws"
+      },
+      {
+        "label": "Matching size and weight",
+        "oil": "Written rule and automatic check, 55 written exceptions",
+        "lucide": "Design rule for consistent visual weight",
+        "heroicons": "Not checked",
+        "phosphor": "Not checked",
+        "radix": "Not checked",
+        "tabler": "Not checked",
+        "fontawesome": "Not checked"
       },
       {
         "label": "Package distribution",
@@ -358,7 +368,7 @@
       {
         "label": "Framework wrappers",
         "oil": "React 18+, raw SVG, subset sprite CLI, JSON catalog",
-        "lucide": "React, Vue, Svelte, Solid, Preact, Angular, SVG",
+        "lucide": "React, React Native, Vue, Svelte, Solid, Preact, Angular, Astro, SVG",
         "heroicons": "React, Vue, raw SVG",
         "phosphor": "React, Vue, Svelte, Elm, Flutter, Web, SVG",
         "radix": "React, raw SVG",
@@ -368,7 +378,7 @@
       {
         "label": "Built-in icon animations",
         "oil": "182 spring-physics stories in repo (not in tarball)",
-        "lucide": "None built in (static glyphs)",
+        "lucide": "None built in. The separate lucide-animated project has 469 for React",
         "heroicons": "None built in (static glyphs)",
         "phosphor": "None built in (static glyphs)",
         "radix": "None built in (static glyphs)",
@@ -419,11 +429,15 @@
   "whenAnotherFits": [
     {
       "name": "Lucide",
-      "body": "Choose Lucide when you need over 1,000 general-purpose icons, a public npm install (lucide-react), or official packages for Vue, Svelte, Solid, Preact, or Angular. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution."
+      "body": "Choose Lucide when you need more than 2,000 icons, a public npm install (lucide-react), or official packages for React Native, Vue, Svelte, Solid, Preact, Angular, or Astro. Open Icon Library already retains 29 Lucide-derived glyphs with upstream attribution."
+    },
+    {
+      "name": "lucide-animated",
+      "body": "Choose lucide-animated when you use React and want motion ready to add. It has 469 animated icons based on Lucide. Each one is copied into your project and needs the motion package."
     },
     {
       "name": "Heroicons",
-      "body": "Choose Heroicons when you want dedicated 20 px mini and 16 px micro optical redraws across the entire catalog, plus matching solid variants and Tailwind CSS conventions on npm."
+      "body": "Choose Heroicons when you want solid icons drawn for small sizes: all 324 at 20 px and 316 at 16 px. It also has outline and solid icons at 24 px, and packages for React and Vue on npm."
     },
     {
       "name": "Phosphor Icons",
