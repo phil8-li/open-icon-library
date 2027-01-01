@@ -210,7 +210,7 @@
       "CalendarIcon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"18\" rx=\"4\"></rect><path d=\"M8 2v4m8-4v4M2 9.5h20\"></path><circle cx=\"7\" cy=\"13.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"13.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"17\" cy=\"13.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"7\" cy=\"17.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"17.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"17\" cy=\"17.5\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"4\"></rect><path d=\"M8 2v3m8-3v3M3 9h18\"></path><circle cx=\"7.5\" cy=\"13\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"13\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"16.5\" cy=\"13\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"7.5\" cy=\"17\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"12\" cy=\"17\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"16.5\" cy=\"17\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"></circle></svg>"
   },
   {
     "name": "chat-collapse",
@@ -751,7 +751,7 @@
       "History"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5\"></path><path d=\"M3.5 4v4.5H8\"></path><path d=\"M12 7.5V12l3 2\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 2.64-6.36L3 8.5\"></path><path d=\"M3 4.5v4h4\"></path><path d=\"M12 7.5V12l3 2\"></path></svg>"
   },
   {
     "name": "home",
@@ -778,7 +778,7 @@
       "Image"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"4\"></rect><circle cx=\"7.5\" cy=\"7.5\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M2 17l5-5 5.5 5.5 3-3 5.8 5.8\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"></rect><circle cx=\"8\" cy=\"8\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M3 17l4.5-4.5 5 5 3-3 4.5 4.5\"></path></svg>"
   },
   {
     "name": "info",
@@ -825,7 +825,7 @@
       "KeyboardHide"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"12\" rx=\"3\"></rect><circle cx=\"6\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"10\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"14\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"18\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M7 11h10\"></path><path d=\"M8.5 18.5 12 22l3.5-3.5\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"3\" width=\"19\" height=\"12\" rx=\"3\"></rect><circle cx=\"6.4\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"10.1\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"13.9\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"17.6\" cy=\"7\" r=\"1\" fill=\"currentColor\" stroke=\"none\"></circle><path d=\"M7.5 11h9\"></path><path d=\"M9 18.5l3 3 3-3\"></path></svg>"
   },
   {
     "name": "layers",
@@ -878,7 +878,7 @@
       "Link2Icon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.88 12.42 18.65 10.65A3.75 3.75 0 0 0 13.35 5.35L11.58 7.12\"></path><path d=\"M7.12 11.58 5.35 13.35A3.75 3.75 0 0 0 10.65 18.65L12.42 16.88\"></path><path d=\"M9.5 14.5 14.5 9.5\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.5 12.5 20 10A4.25 4.25 0 0 0 14 4L11.5 6.5\"></path><path d=\"M6.5 11.5 4 14A4.25 4.25 0 0 0 10 20L12.5 17.5\"></path><path d=\"M9.5 14.5 14.5 9.5\"></path></svg>"
   },
   {
     "name": "list-checks",
@@ -907,7 +907,7 @@
       "LoaderCircleIcon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.5 12a8.5 8.5 0 1 1-5.73-8.04\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-6-8.5\"></path></svg>"
   },
   {
     "name": "lock",
@@ -979,16 +979,17 @@
       "VoiceIcon"
     ],
     "source": "lucide",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19v3\"></path><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"></path><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"></rect></svg>",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 18v3\"></path><path d=\"M19 10v1a7 7 0 0 1-14 0v-1\"></path><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"></rect></svg>",
     "upstream": {
       "icon": "mic",
       "version": "1.22.0",
       "sha256": "9df6e3017c3fa11790474ee115daffb9b09df638c46163b3ba7105b957bd4340",
       "changes": [
+        "primary",
         "compact"
       ]
     },
-    "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 18v4\"></path><path d=\"M19 11a7 7 0 0 1-14 0\"></path><rect x=\"9\" y=\"2\" width=\"6\" height=\"11\" rx=\"3\"></rect></svg>"
+    "compactSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 18v3\"></path><path d=\"M19 11a7 7 0 0 1-14 0\"></path><rect x=\"9\" y=\"3\" width=\"6\" height=\"10\" rx=\"3\"></rect></svg>"
   },
   {
     "name": "minus",
@@ -1020,7 +1021,7 @@
       "Moon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7.5 7.5 0 0 0 10 10Z\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.5 13.5A9.5 9.5 0 1 1 10.5 2.5a8.25 8.25 0 0 0 11 11Z\"></path></svg>"
   },
   {
     "name": "move",
@@ -1304,7 +1305,7 @@
       "Redo"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 19.5A8.5 8.5 0 1 1 18 6l2.5 2.5\"></path><path d=\"M20.5 4v4.5H16\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.5 19.79A9 9 0 1 1 18.36 5.64L21 8.5\"></path><path d=\"M21 4.5v4h-4\"></path></svg>"
   },
   {
     "name": "refresh-cw",
@@ -1313,7 +1314,7 @@
       "RefreshCw"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5\"></path><path d=\"M20.5 4v4.5H16\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-2.64-6.36L21 8.5\"></path><path d=\"M21 4.5v4h-4\"></path></svg>"
   },
   {
     "name": "rotate-ccw",
@@ -1323,7 +1324,7 @@
       "RotateCcwIcon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5\"></path><path d=\"M3.5 4v4.5H8\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 2.64-6.36L3 8.5\"></path><path d=\"M3 4.5v4h4\"></path></svg>"
   },
   {
     "name": "route",
@@ -1540,7 +1541,7 @@
       "SourceLinkIcon"
     ],
     "source": "authored",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.88 12.42 18.65 10.65A3.75 3.75 0 0 0 13.35 5.35L11.58 7.12\"></path><path d=\"M7.12 11.58 5.35 13.35A3.75 3.75 0 0 0 10.65 18.65L12.42 16.88\"></path><path d=\"M9.5 14.5 14.5 9.5\"></path></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.5 12.5 20 10A4.25 4.25 0 0 0 14 4L11.5 6.5\"></path><path d=\"M6.5 11.5 4 14A4.25 4.25 0 0 0 10 20L12.5 17.5\"></path><path d=\"M9.5 14.5 14.5 9.5\"></path></svg>"
   },
   {
     "name": "source-visualization",

@@ -13,7 +13,7 @@ skills hold each visual family's character.
 Priority order (strict):
 
 ```text
-Meaning → Legibility at 16 px → Family coherence → Direction character → Polish
+Meaning → Legibility at 16 px → Same apparent size → Family coherence → Direction character → Polish
 ```
 
 Read before drawing:
@@ -39,6 +39,12 @@ Answer these in plain words before you touch a path:
 7. **16 px test.** What is the one detail that must survive at 16 px? Remove anything that competes with it.
 
 ## 2. Construct on the grid
+
+**First principle: match the apparent size, not the box.** In a row, no icon
+may look larger, smaller, heavier or lighter than its neighbours. A square needs
+a smaller box than a circle, and a solid shape a smaller one than an outline.
+Judge it in a toolbar row without boxes. [Optical size](../../docs/OPTICS.md#optical-size)
+has the size for each shape and the command for the row.
 
 Follow [craft foundations](references/craft-foundations.md). The essentials:
 

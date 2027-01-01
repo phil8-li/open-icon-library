@@ -6,7 +6,7 @@
     "icon": "mic",
     "version": "1.22.0",
     "sha256": "9df6e3017c3fa11790474ee115daffb9b09df638c46163b3ba7105b957bd4340",
-    "changes": ["compact"]
+    "changes": ["primary", "compact"]
   },
   "meaning": {
     "title": "Microphone",

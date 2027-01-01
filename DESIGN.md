@@ -66,6 +66,8 @@ The same icon appears at three scales. Start with a whole wall of magnified stro
 
 **Type.** Set Instrument Sans at its normal width. Headlines use weight 600, tight tracking and close leading. Keep body text at a readable distance from the headline. Reserve Fragment Mono for code, pixel sizes and time.
 
+**Icons.** In a row, every icon looks the same size, so their boxes differ. A circle is drawn larger than a square. [Optical size](docs/OPTICS.md#optical-size) has the rule.
+
 ## At the entrance
 
 Under the fixed directory, the headline takes four columns and two rows of a seven-by-four wall. Give all remaining modules to real icons. The white module follows the pointer or keyboard focus. A single diagonal wave wakes the wall on idle unless the visitor saves data or reduces motion. Play all repeats it. Choosing a module pins it in the viewer and moves to the sheet.

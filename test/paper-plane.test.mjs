@@ -407,15 +407,20 @@ test("search keeps an empty lens and a handle that ends at 21,21, normal and sel
   }
 })
 
-test("0.3.0 redraws the two planes only, adds three 16 px masters, and solids that need their stroke keep it", () => {
+// Redrawn to match the apparent size of their neighbours: docs/OPTICS.md, "Optical size".
+const RESIZED = [
+  "calendar", "history", "image", "link-2", "loader-circle", "microphone", "microphone@16", "moon", "refresh-cw", "rotate-ccw", "source-link",
+]
+
+test("0.3.0 redraws the two planes and the resized icons only, adds three 16 px masters, and solids that need their stroke keep it", () => {
   const { releases } = JSON.parse(read("history.json"))
   const at = releases.findIndex((release) => release.version === "0.3.0")
   assert.deepEqual([Object.keys(releases[at].added).filter(id => contract.ids.includes(id.split("@")[0])), releases[at].removed], [["source-app-artifact@16", "users@16", "wifi-off@16"], []])
-  assert.deepEqual(Object.keys(releases[at].redrawn), Object.keys(DRAWING), "history.json 0.3.0 redrawn")
+  assert.deepEqual(Object.keys(releases[at].redrawn), [...Object.keys(DRAWING), ...RESIZED].sort(), "history.json 0.3.0 redrawn")
   const { state } = foldReleases(releases, at - 1)
   const now = foldReleases(releases, at).state
   const other = [...state].filter(([id, digest]) => !DRAWING[id] && now.get(id) !== digest).map(([id]) => id)
-  assert.deepEqual(other, [], "drawings that changed besides the planes")
+  assert.deepEqual(other.sort(), RESIZED, "drawings that changed besides the planes")
   assert.equal([...state.keys()].filter((id) => !DRAWING[id]).length, 192, "173 other icons and 19 masters for 16 px")
   // Their centre line needs the stroke to reach the outer edge. A rule "filled means no stroke" would make them smaller.
   for (const [name, alias] of [["star-filled", "StarFilledIcon"], ["pin-filled", "PinFilledIcon"]]) {

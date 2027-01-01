@@ -43,8 +43,8 @@ function animateLinkCoupling(svg, ctx) {
   if (!loopB) return;
   // Each loop travels toward the other along the axis joining their centres (read from the glyph,
   // so a horizontal pair and a 45-degree pair both clasp inward, never outward). Travel: 1.8u on a
-  // horizontal pair; 1.2u (0.85, 0.85) on the diagonal pair, which keeps the 1.75u bridge gap and
-  // ~1.9u between the opposing hook ends.
+  // horizontal pair; 1.2u (0.85, 0.85) on the diagonal pair, which keeps 2.25u between the bar and
+  // each loop's arms and 2.7u between the opposing hook ends.
   const centre = (el) => {
     const b = el.getBBox();
     return [b.x + b.width / 2, b.y + b.height / 2];

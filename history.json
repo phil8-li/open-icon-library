@@ -229,9 +229,9 @@
       "added": {
         "bold": "05d03cc8b32cbbef",
         "italic": "24598d9620c195ff",
-        "keyboard-hide": "af2265ee0e6e69b7",
+        "keyboard-hide": "7f68daa77c102b4a",
         "pause": "c1ad805654e37038",
-        "redo": "dc5a9a3044ff68df",
+        "redo": "142bc72faa5b9cc5",
         "source-app-artifact@16": "0f93837bb890e918",
         "stop": "90a6262546b9374e",
         "users@16": "3fa360c6ec2fbb32",
@@ -240,8 +240,19 @@
         "wifi-off@16": "7f79d709a45dc0be"
       },
       "redrawn": {
+        "calendar": "92e64963ff86a146",
+        "history": "6b7c215522e6bec6",
+        "image": "27971c3866158be3",
+        "link-2": "6e7ddcb9ce4ff515",
+        "loader-circle": "af5fd7b1a7f97e6d",
+        "microphone": "d1193c0df07b4753",
+        "microphone@16": "a51136fe62380baf",
+        "moon": "7c6efb7250b3db90",
         "paper-plane": "ec7f41c566a03eae",
-        "paper-plane-filled": "9c73baeceb8f0a2b"
+        "paper-plane-filled": "9c73baeceb8f0a2b",
+        "refresh-cw": "6a0925488383cd60",
+        "rotate-ccw": "8fab11c18bc4c85a",
+        "source-link": "6e7ddcb9ce4ff515"
       },
       "deprecated": {},
       "removed": []

@@ -99,7 +99,7 @@ export function Icon({ name, size = 24, ...props }: Props) {
 }
 ```
 
-**At 16 px and below,** React switches to a simpler drawing by itself, and this component does not. <!--fact:compactMasters-->23<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->10<!--/fact--> of them are not readable at 16 px without it. Use `spriteHref` ([API](docs/API.md#sprite)) for automatic 16 px selection, or add `--compact` and `-16` (`<Icon name="gauge-16" size={16} />`). For all other icons, use the id alone at every size.
+**At 16 px and below,** React switches to a simpler drawing by itself, and this component does not. <!--fact:compactMasters-->23<!--/fact--> dense icons have such a [16 px master](svg/compact/), and <!--fact:unreadable-->11<!--/fact--> of them are not readable at 16 px without it. Use `spriteHref` ([API](docs/API.md#sprite)) for automatic 16 px selection, or add `--compact` and `-16` (`<Icon name="gauge-16" size={16} />`). For all other icons, use the id alone at every size.
 
 ### Optional on-demand motion
 
@@ -133,6 +133,7 @@ Your own nodes stay in place, also when React changes the icon in the middle of 
 | --- | --- |
 | **id** | The name of an icon, for example `arrow-right`. It never changes. One id gives the module, the SVG file and the sprite symbol |
 | **master** | The hand-drawn SVG file on a grid of 24 units. Everything else is generated from it |
+| **optical size** | Icons look the same size in a row, so their boxes differ: a circle is drawn larger than a square. [The rule](docs/OPTICS.md#optical-size) |
 | **16 px master** | A simpler drawing for 16 px and below. <!--fact:compactMasters-->23<!--/fact--> dense icons have one. React switches by itself; a sprite needs `--compact` |
 | **alias** | A second React name for the same component, such as `SearchIcon` for `Search` |
 | **meaning** | The words that search uses, in `semantics.json`: actions, objects, states, a suggested label, and "use that icon instead" hints |
