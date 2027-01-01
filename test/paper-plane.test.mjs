@@ -409,7 +409,7 @@ test("search keeps an empty lens and a handle that ends at 21,21, normal and sel
 
 // Redrawn to match the apparent size of their neighbours: docs/OPTICS.md, "Optical size".
 const RESIZED = [
-  "calendar", "history", "image", "link-2", "loader-circle", "microphone", "microphone@16", "moon", "refresh-cw", "rotate-ccw", "source-link",
+  "calendar", "ellipsis", "history", "image", "link-2", "loader-circle", "microphone", "microphone@16", "moon", "refresh-cw", "rotate-ccw", "source-link",
 ]
 
 test("0.3.0 redraws the two planes and the resized icons only, adds three 16 px masters, and solids that need their stroke keep it", () => {

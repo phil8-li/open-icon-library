@@ -229,7 +229,7 @@
       "added": {
         "bold": "05d03cc8b32cbbef",
         "italic": "24598d9620c195ff",
-        "keyboard-hide": "7f68daa77c102b4a",
+        "keyboard-hide": "80a5df6a170572be",
         "pause": "c1ad805654e37038",
         "redo": "142bc72faa5b9cc5",
         "source-app-artifact@16": "0f93837bb890e918",
@@ -241,6 +241,7 @@
       },
       "redrawn": {
         "calendar": "92e64963ff86a146",
+        "ellipsis": "68b54784f81adb0b",
         "history": "6b7c215522e6bec6",
         "image": "27971c3866158be3",
         "link-2": "6e7ddcb9ce4ff515",
