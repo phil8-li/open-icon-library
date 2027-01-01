@@ -73,23 +73,30 @@ function analyzeMorphability(beforeSvg, afterSvg) {
     if (ca.tag === "path") {
       const sa = pathSignature(ca.attrs.d)
       const sb = pathSignature(cb.attrs.d)
-      if (sa.upperCmds !== sb.upperCmds || sa.numCount !== sb.numCount) return false
+      if (sa.cmds !== sb.cmds || sa.numCount !== sb.numCount) return false
     }
   }
   return true
 }
 
-function measureVariant(svg, compactSvg = null) {
+function measureSvgMetrics(svg) {
   const ext = measureExtent(svg)
   return {
-    svg,
-    compactSvg,
     width: ext.width,
     height: ext.height,
     maxDim: ext.maxDim,
     minDim: ext.minDim,
     coverage: ext.coverage,
     coveragePct: Number((ext.coverage * 100).toFixed(1)),
+  }
+}
+
+function measureVariant(svg, compactSvg = null) {
+  return {
+    svg,
+    compactSvg,
+    ...measureSvgMetrics(svg),
+    compact: compactSvg ? { svg: compactSvg, ...measureSvgMetrics(compactSvg) } : null,
   }
 }
 
