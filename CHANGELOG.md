@@ -25,6 +25,7 @@ What a user of `@phil8-li/open-icon-library` can notice. `history.json` lists ea
 - **Three more drawings for 16 px and below (`users`, `wifi-off`, `source-app-artifact`).** Compact 16 px masters grow from 19 to 22 (written optics exceptions drop from 21 to 17) while 24 px masters stay unchanged.
 - Two error codes: `ICON_PACK_VERSION` and `ICON_PACK_INVALID`.
 - For maintainers: **one icon, one record.** `catalog/<id>/` holds the names, the drawings, the search words and the story of an icon, and `sync-assets.mjs` writes `svg/`, `icons.json`, `semantics.json`, the stories and the rest from it. No published file changed by a byte. `tools/bench-records.mjs` times a build of 1,750 icons.
+- For maintainers: **design an icon by code (`scripts/icon-program/`).** Optional `program.mjs` files in `catalog/<id>/` (with `icon:brief`, `icon:draw`, `icon:fit`, `icon:story`) compile named parts, declarative relations (`touches`, `clearOf`, `centeredOn`, `alignedWith`, `offsetFrom`, `cutOutOf`), and 16 px `compact` rules into deterministic SVG checked against the library's optics and optical-class limits, plus motion scaffolding that throws `ICON_STORY_INCOMPLETE` until authored. Six reference programs in `scripts/icon-program/examples/` prove parity across six shape classes without touching released icons or the npm tarball.
 
 ### Changed
 

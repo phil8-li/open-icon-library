@@ -125,3 +125,18 @@ limits in craft foundations §1.
 | 8 | Reads at 16 px on light and dark at DPR 1 and 2 | reviewer confirmation on the DPR 1 and DPR 2 after sheets |
 | 9 | Original drawing, no brand marks | [provenance rules](references/originality-and-provenance.md) |
 | 10 | Direction character recognisable | the direction skill's `references/checklist.md` passes |
+
+## 6. Authoring by code (optional icon program)
+
+When designing a new icon or iterating on proportions, you may write a declarative `program.mjs` (named parts, relations like `touches`, `clearOf`, `centeredOn`, `alignedWith`, `offsetFrom`, `cutOutOf`, optional `compact` 16 px rules, and `motion` metadata) instead of hand-calculating SVG path coordinates. Hand-drawn `icon.svg` remains a full citizen; `program.mjs` is optional in `catalog/<id>/`.
+
+```sh
+npm run icon:brief -- <id> --class round|square|tall|wide|diagonal|letter|sparse --peers a,b,c
+npm run icon:draw  -- <program.mjs> --out catalog/<id>
+npm run icon:fit   -- <program.mjs>
+npm run icon:story -- <program.mjs> --out catalog/<id>/story.mjs
+```
+
+- `icon:draw` enforces the house rules (24u canvas, 2u stroke, normative radii, live area 2–22, gaps >= 1.5u, and `scripts/check-optics.mjs`) and emits deterministic, zero-transform SVG.
+- `icon:fit` compares ink extent and ink share against the icon's optical class and proposes edits to named parts (never scales the finished SVG).
+- Full reference: [docs/ICON-PROGRAM.md](../../docs/ICON-PROGRAM.md) and `scripts/icon-program/examples/`.

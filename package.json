@@ -110,6 +110,10 @@
   },
   "scripts": {
     "dev": "node site/server.mjs",
+    "icon:brief": "node scripts/icon-program/cli.mjs brief",
+    "icon:draw": "node scripts/icon-program/cli.mjs draw",
+    "icon:fit": "node scripts/icon-program/cli.mjs fit",
+    "icon:story": "node scripts/icon-program/cli.mjs story",
     "test": "node --test",
     "test:smoke": "node --test test/icons.test.mjs test/stroke.test.mjs test/sprite.test.mjs test/search.test.mjs",
     "test:regression": "npm test && node scripts/sync-assets.mjs --check && node scripts/build-inventory.mjs --check && node scripts/build-history.mjs --check && node scripts/check-optics.mjs && node tools/aeo-gen.mjs --check && node tools/aeo-audit.mjs && node check.mjs --only static",

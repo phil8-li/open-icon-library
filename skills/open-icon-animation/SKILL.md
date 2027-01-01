@@ -158,3 +158,7 @@ To improve many stories, follow [the refinement pass](references/motion-language
 
 All five "Done when" lines are answered. Kept stories, and the originals of new variants, have no diff. `means` / `says` /
 `whyRung` describe the real motion. Every flag is gone or justified. `npm test` is green.
+
+## Scaffolding from an icon program
+
+If an icon has a `program.mjs` with `motion: { anchor, actors, pivot }`, run `npm run icon:story -- <program.mjs> --out catalog/<id>/story.mjs` to generate a starter `story.mjs` with the element selectors and computed `[px, py]` pivot pre-wired. The scaffold leaves `verb`, `means`, `says`, `whyRung`, and key poses as explicit `TODO`s and throws `ICON_STORY_INCOMPLETE` until you author real motion — never ship a default wiggle. See [docs/ICON-PROGRAM.md](../../docs/ICON-PROGRAM.md).
