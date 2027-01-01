@@ -72,7 +72,7 @@ The same icon appears at three scales. Start with a whole wall of magnified stro
 
 Under the fixed directory, the headline takes four columns and two rows of a seven-by-four wall. Give all remaining modules to real icons. The white module follows the pointer or keyboard focus. A single diagonal wave wakes the wall on idle unless the visitor saves data or reduces motion. Play all repeats it. Choosing a module pins it in the viewer and moves to the sheet.
 
-Scroll makes the whole wall recede to 80% against a deeper black margin. The white catalog rises directly over it. There is no intervening scroll story.
+Scroll makes the whole wall recede to 80% against a deeper black margin. The white sheet rises directly over it. Short interactive chapters sit between the wall and the catalog. They scroll with the paper, without pinning or capturing the scroll.
 
 ## On the sheet
 

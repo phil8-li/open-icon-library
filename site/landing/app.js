@@ -310,7 +310,7 @@ function motionPreference() {
 function scheduleIdleHeroWave() {
   const run = () => {
     if (reduce.matches || wave || document.visibilityState !== "visible" || navigator.connection?.saveData ||
-        document.documentElement.dataset.capture === "og" || $("#demo").getBoundingClientRect().top < innerHeight / 2) return;
+        document.documentElement.dataset.capture === "og" || $("[data-paper]").getBoundingClientRect().top < innerHeight / 2) return;
     playWave(hero).catch(() => {});
   };
   if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1200 });
@@ -532,6 +532,15 @@ async function initCatalog() {
     listen(cell);
     cell.addEventListener("focus", () => highlight(hero, cell, true));
   }
+  const chapter = $("#motion-why");
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby.disconnect();
+    Promise.all([import("./motion-chapter.js"), loadEngine()])
+      .then(([module, engine]) => module.init(chapter, icons, engine, stories, reduce))
+      .catch(motionError);
+  }, { rootMargin: "300px" });
+  nearby.observe(chapter);
   buildWall(all);
   pin(pinned);
   select(pinned, { animate: false });
