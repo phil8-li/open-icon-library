@@ -4,6 +4,7 @@
 //   icon.svg      the primary drawing
 //   icon-16.svg   the drawing for 16 px and below, only where there is one
 //   story.mjs     the animation story
+//   program.mjs   optional icon program source that compiles to icon.svg / icon-16.svg
 //
 // readRecords() checks the folders. renderSources() turns them into svg/, svg/compact/, icons.json, semantics.json,
 // site/engine/stories/ and the category list of site/catalog-meta.mjs. It is pure: no file, no clock, no git.
@@ -128,7 +129,7 @@ export function readRecords(rootDir) {
     }
     const files = readdirSync(at(id)).filter((file) => !file.startsWith("."))
     const missing = ["icon.json", "icon.svg", "story.mjs"].filter((file) => !files.includes(file))
-    const extra = files.filter((file) => !["icon.json", "icon.svg", "icon-16.svg", "story.mjs"].includes(file))
+    const extra = files.filter((file) => !["icon.json", "icon.svg", "icon-16.svg", "story.mjs", "program.mjs"].includes(file))
     if (missing.length) problems.push(`${folder}: missing ${missing.join(", ")}`)
     if (extra.length) problems.push(`${folder}: unexpected ${extra.join(", ")}`)
     if (missing.length) continue
