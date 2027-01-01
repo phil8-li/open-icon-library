@@ -55,6 +55,8 @@ the row decides. Some icons stay outside on purpose, and each has a written reas
 | `edge` | ink stays 0.9u away from the canvas edge | Nothing is cut off |
 | `pinhole` | no enclosed paper from 0.01u² to 1u² | Such a hole flickers between open and closed |
 | `weight` | ink covers 5% to 42% of the canvas | Lighter fades, heavier is a blot |
+| `class-size` | ink max extent within the icon's shape-class range (`scripts/lib/optical-classes.mjs`) | Icons of one shape read the same size next to neighbours |
+| `class-weight` | ink share within the icon's shape-class range (`scripts/lib/optical-classes.mjs`) | Icons of one shape share visual weight; eye-reviewed keeps use written exceptions |
 | `closed@N` | `light` at least 0.55 at 16 and 20 px, 0.50 at 12, 24, 32, 48 and 64 px | An enclosed counter stays visible |
 | `merged@N` | `join` below 0.40 at 16 and 20 px, below 0.505 at the other sizes | Separate parts stay separate |
 | `duplicate` | no two primary drawings with the same 48 px picture | One picture, one name |

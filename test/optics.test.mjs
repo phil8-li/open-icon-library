@@ -304,17 +304,40 @@ test("a 16 px master is judged at 12 and 16 px, and its primary only above", () 
 // ---------------------------------------------------------------- exceptions
 test("an exception excuses one measured value of one glyph and nothing else", () => {
   const play = [{ name: "play", compact: false, svg: svgOf("play") }]
-  const row = exceptions.find((e) => e.glyph === "play")
+  const row = exceptions.find((e) => e.glyph === "play" && e.rule === "centre")
+  const sizeRow = exceptions.find((e) => e.glyph === "play" && e.rule === "class-size")
   const rules = (rows) => checkOptics({ masters: play, exceptions: rows }).findings.map((f) => f.rule)
-  assert.deepEqual(rules([row]), [])
-  assert.deepEqual(rules([]), ["centre"])
-  assert.deepEqual(rules([{ ...row, value: row.value + 0.04 }]), [])
-  assert.deepEqual(rules([{ ...row, value: row.value + 0.1 }]), ["centre", "stale-exception"])
-  assert.deepEqual(rules([row, { ...row, rule: "edge" }]), ["stale-exception"])
-  assert.deepEqual(rules([row, { ...row, glyph: "no-such-icon" }]), ["stale-exception"])
-  assert.deepEqual(rules([row, { ...row, rule: "no-such-rule" }]), ["stale-exception"])
-  assert.deepEqual(rules([row, { ...row }]), ["stale-exception"], "a second row for the same finding is dead weight")
-  assert.deepEqual(rules([{ ...row, reason: " " }]), ["centre", "stale-exception"])
+  assert.deepEqual(rules([row, sizeRow]), [])
+  assert.deepEqual(rules([sizeRow]), ["centre"])
+  assert.deepEqual(rules([{ ...row, value: row.value + 0.04 }, sizeRow]), [])
+  assert.deepEqual(rules([{ ...row, value: row.value + 0.1 }, sizeRow]), ["centre", "stale-exception"])
+  assert.deepEqual(rules([row, sizeRow, { ...row, rule: "edge" }]), ["stale-exception"])
+  assert.deepEqual(rules([row, sizeRow, { ...row, glyph: "no-such-icon" }]), ["stale-exception"])
+  assert.deepEqual(rules([row, sizeRow, { ...row, rule: "no-such-rule" }]), ["stale-exception"])
+  assert.deepEqual(rules([row, sizeRow, { ...row }]), ["stale-exception"], "a second row for the same finding is dead weight")
+  assert.deepEqual(rules([{ ...row, reason: " " }, sizeRow]), ["centre", "stale-exception"])
+})
+
+test("class-size and class-weight reject drawings outside their optical class", () => {
+  // An 18x18 centreline square (20x20u ink) passes; a 20x20 centreline square (22x22u ink) fails class-size.
+  const normalSquare = drawing('<rect x="3" y="3" width="18" height="18" rx="3"></rect>')
+  const oversizedSquare = drawing('<rect x="2" y="2" width="20" height="20" rx="3"></rect>')
+  const heavySquare = drawing('<rect x="2" y="2" width="20" height="20" rx="3"></rect><path d="M2 8h20M2 13h20M2 18h20M9 2v20M15 2v20"></path>')
+  const tinyDiagonal = drawing('<path d="M7 17 17 7M8.5 11.5l4 4"></path>')
+
+  assert.deepEqual(checkOptics({ masters: [{ name: "box-ok", compact: false, svg: normalSquare }] }).findings.map((f) => f.rule), [])
+  const bigRules = checkOptics({ masters: [{ name: "box-big", compact: false, svg: oversizedSquare }] }).findings.map((f) => f.rule)
+  assert.ok(bigRules.includes("class-size"), `expected class-size for 22x22 square, got ${bigRules}`)
+
+  const heavyRules = checkOptics({ masters: [{ name: "box-heavy", compact: false, svg: heavySquare }] }).findings.map((f) => f.rule)
+  assert.ok(heavyRules.includes("class-size") && heavyRules.includes("class-weight"), `expected class-size and class-weight, got ${heavyRules}`)
+
+  const smallDiag = checkOptics({ masters: [{ name: "diag-small", compact: false, svg: tinyDiagonal }] }).findings.map((f) => f.rule)
+  assert.ok(smallDiag.includes("class-size"), `expected class-size for tiny diagonal, got ${smallDiag}`)
+
+  // Deliberate exceptions (*-filled, assistant-monogram-*) skip class-size / class-weight.
+  const filledRules = checkOptics({ masters: [{ name: "box-filled", compact: false, svg: oversizedSquare }] }).findings.map((f) => f.rule)
+  assert.ok(!filledRules.includes("class-size") && !filledRules.includes("class-weight"))
 })
 
 test("one exception row excuses one finding, and a second fault of the same kind still fails", () => {
@@ -358,8 +381,8 @@ test("the command prints one line per finding and exits 1 when there is one", (t
   // A small library in a folder of its own, because the script reads the drawings next to it.
   const dir = mkdtempSync(join(tmpdir(), "optics-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  for (const folder of ["scripts", "svg/compact"]) mkdirSync(join(dir, folder), { recursive: true })
-  for (const file of ["audit-icons.mjs", "check-optics.mjs", "raster.mjs"]) cpSync(join(ROOT, "scripts", file), join(dir, "scripts", file))
+  for (const folder of ["scripts/lib", "svg/compact"]) mkdirSync(join(dir, folder), { recursive: true })
+  for (const file of ["audit-icons.mjs", "check-optics.mjs", "raster.mjs", "lib/optical-classes.mjs"]) cpSync(join(ROOT, "scripts", file), join(dir, "scripts", file))
   writeFileSync(join(dir, "svg/search.svg"), svgOf("search"))
   writeFileSync(join(dir, "svg/broken.svg"), drawing('<path d="M4 12 L20"></path>'))
   writeFileSync(join(dir, "svg/compact/search.svg"), rootAttr("stroke-width", "3.5")(svgOf("search")))
@@ -372,7 +395,7 @@ test("the command prints one line per finding and exits 1 when there is one", (t
   assert.equal(lines[0], "svg/broken.svg: drawable: broken: path data: L needs a number, but the data ends (limit a plain stroked or filled drawing). Use only shapes, groups, fills and round strokes.")
   assert.equal(lines[1], "svg/compact/search.svg: stroke: 3.50 (limit 2u ± 0.05). Set one stroke width of 2u on the 24 grid.")
   assert.match(lines.at(-1), /^scripts\/optics-exceptions\.json: stale-exception: search edge 0 /)
-  assert.match(all.stdout, new RegExp(`^check-optics: ${lines.length} findings \\(3 masters, 24 rules, 0 written exceptions\\)\n$`))
+  assert.match(all.stdout, new RegExp(`^check-optics: ${lines.length} findings \\(3 masters, ${RULES.length} rules, 0 written exceptions\\)\n$`))
   const report = JSON.parse(readFileSync(join(dir, "out.json"), "utf8"))
   assert.deepEqual(Object.keys(report), ["findings", "excused", "rows"])
   assert.deepEqual(report.findings.map(describe), lines)
