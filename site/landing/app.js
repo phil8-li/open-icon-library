@@ -509,6 +509,17 @@ async function readData(file) {
   return response.json();
 }
 
+const optics = $("#optics-why");
+// The chapter touches the viewport edge on load. Wait for the first scroll.
+const proofObserver = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  proofObserver.disconnect();
+  Promise.all([import("./optics-chapter.js"), readData("optical-data.json")])
+    .then(([module, data]) => module.init(optics, data, reduce))
+    .catch(() => { $("#ink").textContent = "Comparison unavailable. Showing the final drawings."; });
+}, { rootMargin: "0px 0px -1px" });
+proofObserver.observe(optics);
+
 async function initCatalog() {
   const [all, semantics, { createIconSearch }] = await Promise.all([
     readData("../../icons.json"), readData("../../semantics.json"), import("../../search.mjs"),

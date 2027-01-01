@@ -233,8 +233,35 @@ h1 { align-self: start; grid-column: 1 / -1; font-size: var(--text-hero); line-h
   .demo-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* Optical size and weight */
+:is(#optics-why, #motion-why) .intro { column-gap: 0; text-wrap: balance; margin-bottom: var(--thought-gap); }
+.proof-tools, .proof { display: flex; align-items: center; border-top: 1px solid var(--rule); }
+.proof-tools { flex-wrap: wrap; justify-content: space-between; font-size: var(--text-meta); }
+.proof-tools button { min-width: 40px; min-height: 48px; }
+.proof-tools [data-tabs]:first-child button { width: 58px; }
+#boxes::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 1px solid; margin-right: 6px; vertical-align: -2px; }
+#boxes[aria-pressed=true]::before { background: currentColor; }
+.proof { padding-block: var(--thought-gap); }
+.proof h3 { width: 25%; font-size: 22px; }
+.proof button { display: grid; place-items: center; width: 8%; min-height: 64px; }
+.proof button:is(:hover,:focus-visible), #ink { background: var(--paper-soft); }
+.proof svg { width: var(--px, 24px); height: var(--px, 24px); }
+[data-boxes] .proof svg { outline: 1px solid var(--rule-strong); }
+#ink { display: grid; grid-template-columns: 25ch 38ch auto; align-content: center; min-height: 72px; padding-inline: var(--gutter); }
+@media (max-width: 960px) {
+  .proof { flex-wrap: wrap; }
+  .proof h3 { width: 100%; margin-bottom: 12px; }
+  .proof button { width: 12.5%; }
+  #ink { grid-template-columns: auto; min-height: 104px; font-size: 12px; padding-inline: 10px; }
+}
+@media (max-width: 369px) {
+  #optics-title br { display: none; }
+  .proof-tools { font-size: 12px; }
+  .proof-tools button { min-width: 32px; }
+  .proof-tools [data-tabs]:first-child button { width: 48px; }
+}
+
 /* Motion */
-#motion-why .intro { column-gap: 0; text-wrap: balance; margin-bottom: var(--thought-gap); }
 .pair { display: grid; border-block: 1px solid var(--rule); }
 .pair > * { padding-block: 24px; display: grid; }
 .pair > :last-child { border-left: 1px solid var(--rule); }
