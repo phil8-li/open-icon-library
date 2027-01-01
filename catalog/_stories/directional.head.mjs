@@ -38,13 +38,13 @@ function followPair(dist, { out = 165, hold = 155, lag = 28, spring = SPRINGS.ho
 }
 
 /** Shared builder for the three straight cardinal arrows (`arrow-left`, `arrow-right`, `arrow-up`). */
-function cardinalArrowStory({ means, says, duration = 740 }) {
+function cardinalArrowStory({ means, says, whyRung, duration = 740 }) {
   return {
     rung: 1,
     motionClass: "directional",
     means,
     says,
-    whyRung: "Arrowhead leads immediately along its shaft with zero wind-up, tail follows cleanly into a serene apex breath, and both spring home (L-41, L-43, L-61).",
+    whyRung,
     holds: false,
     duration,
     animate(svg, ctx) {
@@ -68,13 +68,13 @@ function cardinalArrowStory({ means, says, duration = 740 }) {
 }
 
 /** Shared builder for the 24x24 single-V chevrons (`chevron-down`, `chevron-left`, `chevron-right`). */
-function chevronStory({ means, says, duration = 720 }) {
+function chevronStory({ means, says, whyRung, duration = 720 }) {
   return {
     rung: 1,
     motionClass: "directional",
     means,
     says,
-    whyRung: "The chevron apex leads immediately in its pointing direction while the wings follow into a calm apex breath and spring home (L-41, L-43, L-61).",
+    whyRung,
     holds: false,
     duration,
     animate(svg, ctx) {

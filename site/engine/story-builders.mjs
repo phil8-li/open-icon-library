@@ -191,13 +191,13 @@ export function crossXStrokes({ getStrokes, means, says, duration = 680 }) {
 }
 
 /** Continuous 360° loop trace for closed circuits (whole silhouette kept >= 78%). */
-export function closedLoopTrace({ getPath, means, says, duration = 840 }) {
+export function closedLoopTrace({ getPath, means, says, whyRung, duration = 840 }) {
   return {
     rung: 3,
     motionClass: "drawing",
     means,
     says,
-    whyRung: "A closed loop with no moving parts traces one full 360-degree circuit cleanly.",
+    whyRung,
     holds: false,
     duration,
     animate(svg, ctx) {

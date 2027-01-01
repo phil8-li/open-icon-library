@@ -38,13 +38,13 @@ function followPair(dist, { out = 165, hold = 155, lag = 28, spring = SPRINGS.ho
 }
 
 /** Shared builder for the three straight cardinal arrows (`arrow-left`, `arrow-right`, `arrow-up`). */
-function cardinalArrowStory({ means, says, duration = 740 }) {
+function cardinalArrowStory({ means, says, whyRung, duration = 740 }) {
   return {
     rung: 1,
     motionClass: "directional",
     means,
     says,
-    whyRung: "Arrowhead leads immediately along its shaft with zero wind-up, tail follows cleanly into a serene apex breath, and both spring home (L-41, L-43, L-61).",
+    whyRung,
     holds: false,
     duration,
     animate(svg, ctx) {
@@ -68,13 +68,13 @@ function cardinalArrowStory({ means, says, duration = 740 }) {
 }
 
 /** Shared builder for the 24x24 single-V chevrons (`chevron-down`, `chevron-left`, `chevron-right`). */
-function chevronStory({ means, says, duration = 720 }) {
+function chevronStory({ means, says, whyRung, duration = 720 }) {
   return {
     rung: 1,
     motionClass: "directional",
     means,
     says,
-    whyRung: "The chevron apex leads immediately in its pointing direction while the wings follow into a calm apex breath and spring home (L-41, L-43, L-61).",
+    whyRung,
     holds: false,
     duration,
     animate(svg, ctx) {
@@ -241,6 +241,7 @@ export const STORIES = {
   "arrow-left": cardinalArrowStory({
     means: "a left arrow: it points left",
     says: "The arrowhead leads left with its shaft following smoothly, pauses calmly at peak, and springs home.",
+    whyRung: "The arrow already has a head and a shaft, so the head can lead to the left and the shaft can follow. Nothing needs to be added.",
   }),
   },
 
@@ -248,6 +249,7 @@ export const STORIES = {
   "arrow-right": cardinalArrowStory({
     means: "a right arrow: it points right",
     says: "The arrowhead leads right with its shaft following smoothly, pauses calmly at peak, and springs home.",
+    whyRung: "The head goes first because it is the part that points right. The shaft follows a moment later, so the arrow moves without adding a mark.",
   }),
   },
 
@@ -255,6 +257,7 @@ export const STORIES = {
   "arrow-up": cardinalArrowStory({
     means: "an up arrow: it points up",
     says: "The arrowhead leads upward with its shaft following smoothly, pauses calmly at peak, and springs home.",
+    whyRung: "Up is the whole message, so the head rises first and the shaft follows it. An added trail would only repeat what the head already says.",
   }),
   },
 
@@ -297,6 +300,7 @@ export const STORIES = {
   "chevron-down": chevronStory({
     means: "a down chevron: it points downward",
     says: "The chevron apex leads downward while its wings follow into a serene apex breath, then springs home.",
+    whyRung: "A chevron is one bent line, so its point can dip while its two ends follow. That shows down without adding a second arrow.",
   }),
   },
 
@@ -304,6 +308,7 @@ export const STORIES = {
   "chevron-left": chevronStory({
     means: "a left chevron: it points left",
     says: "The chevron apex leads left while its wings follow into a serene apex breath, then springs home.",
+    whyRung: "The point is the part that shows the way, so it moves left first and the two ends follow. The line never bends the other way.",
   }),
   },
 
@@ -311,6 +316,7 @@ export const STORIES = {
   "chevron-right": chevronStory({
     means: "a right chevron: it points right",
     says: "The chevron apex leads right while its wings follow into a serene apex breath, then springs home.",
+    whyRung: "The point moves right first and the two ends follow, so the same line shows where you go next. No extra mark is needed.",
   }),
   },
 
